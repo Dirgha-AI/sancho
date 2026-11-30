@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "q_breathing",
+      "text": {
+        "en": "Are you having trouble breathing right now?",
+        "hi": "क्या अभी आपको सांस लेने में तकलीफ हो रही है?",
+        "hi-Latn": "Kya abhi aapko saans lene mein takleef ho rahi hai?",
+        "ta": "இப்போது உங்களுக்கு மூச்சு விடுவதில் சிரமம் உள்ளதா?",
+        "ar": "هل تعاني من صعوبة في التنفس الآن؟",
+        "fr": "Avez-vous du mal à respirer en ce moment ?",
+        "es": "¿Tiene dificultad para respirar ahora mismo?"
+      },
+      "review": "machine_draft"
+    },
+    {
+      "id": "q_chest_pain",
+      "text": {
+        "en": "Are you having chest pain right now?",
+        "hi": "क्या अभी आपके सीने में दर्द हो रहा है?",
+        "hi-Latn": "Kya abhi aapke seene mein dard ho raha hai?",
+        "ta": "இப்போது உங்கள் நெஞ்சில் வலி உள்ளதா?",
+        "ar": "هل تشعر بألم في الصدر الآن؟",
+        "fr": "Avez-vous mal à la poitrine en ce moment ?",
+        "es": "¿Tiene dolor en el pecho ahora mismo?"
+      },
+      "review": "machine_draft"
+    }
+  ],
+  "phrases": [
+    {
+      "language": "en",
+      "wordSegmentation": "spaces",
+      "phrases": ["can't breathe", "cannot breathe", "chest pain"],
+      "review": "machine_draft"
+    },
+    {
+      "language": "hi",
+      "wordSegmentation": "spaces",
+      "phrases": ["सांस नहीं आ रही", "सीने में दर्द"],
+      "review": "machine_draft"
+    },
+    {
+      "language": "hi-Latn",
+      "wordSegmentation": "spaces",
+      "phrases": ["saans nahi aa rahi", "seene mein dard"],
+      "review": "machine_draft"
+    },
+    {
+      "language": "ta",
+      "wordSegmentation": "spaces",
+      "phrases": ["மூச்சு விட முடியவில்லை", "நெஞ்சு வலி"],
+      "review": "machine_draft"
+    },
+    {
+      "language": "ar",
+      "wordSegmentation": "spaces",
+      "phrases": ["لا أستطيع التنفس", "ألم في الصدر"],
+      "review": "machine_draft"
+    },
+    {
+      "language": "fr",
+      "wordSegmentation": "spaces",
+      "phrases": ["je n'arrive pas à respirer", "douleur à la poitrine"],
+      "review": "machine_draft"
+    },
+    {
+      "language": "es",
+      "wordSegmentation": "spaces",
+      "phrases": ["no puedo respirar", "dolor en el pecho"],
+      "review": "machine_draft"
+    }
+  ]
+}

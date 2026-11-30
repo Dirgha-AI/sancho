@@ -1,0 +1,135 @@
+[
+  {
+    "id": "q_breathing",
+    "group": "red_flag",
+    "answer": "yes_no",
+    "order": 1,
+    "promptKey": "q.q_breathing"
+  },
+  {
+    "id": "q_chest_pain",
+    "group": "red_flag",
+    "answer": "yes_no",
+    "order": 2,
+    "promptKey": "q.q_chest_pain"
+  },
+  {
+    "id": "q_complaint",
+    "group": "complaint",
+    "answer": "open",
+    "order": 1,
+    "promptKey": "q.q_complaint"
+  },
+  {
+    "id": "q_onset",
+    "group": "complaint",
+    "answer": "open",
+    "order": 2,
+    "promptKey": "q.q_onset"
+  },
+  {
+    "id": "q_duration",
+    "group": "complaint",
+    "answer": "open",
+    "order": 3,
+    "promptKey": "q.q_duration"
+  },
+  {
+    "id": "q_pattern",
+    "group": "complaint",
+    "answer": "open",
+    "order": 4,
+    "promptKey": "q.q_pattern"
+  },
+  {
+    "id": "q_frequency",
+    "group": "complaint",
+    "answer": "open",
+    "order": 5,
+    "promptKey": "q.q_frequency"
+  },
+  {
+    "id": "q_location",
+    "group": "complaint",
+    "answer": "open",
+    "order": 6,
+    "promptKey": "q.q_location"
+  },
+  {
+    "id": "q_character",
+    "group": "complaint",
+    "answer": "open",
+    "order": 7,
+    "promptKey": "q.q_character"
+  },
+  {
+    "id": "q_severity",
+    "group": "complaint",
+    "answer": "open",
+    "order": 8,
+    "promptKey": "q.q_severity"
+  },
+  {
+    "id": "q_triggers",
+    "group": "complaint",
+    "answer": "open",
+    "order": 9,
+    "promptKey": "q.q_triggers"
+  },
+  {
+    "id": "q_relief",
+    "group": "complaint",
+    "answer": "open",
+    "order": 10,
+    "promptKey": "q.q_relief"
+  },
+  {
+    "id": "q_associated",
+    "group": "complaint",
+    "answer": "open",
+    "order": 11,
+    "promptKey": "q.q_associated"
+  },
+  {
+    "id": "q_changes",
+    "group": "complaint",
+    "answer": "open",
+    "order": 12,
+    "promptKey": "q.q_changes"
+  },
+  {
+    "id": "q_impact",
+    "group": "complaint",
+    "answer": "open",
+    "order": 13,
+    "promptKey": "q.q_impact"
+  },
+  {
+    "id": "q_conditions",
+    "group": "medicines",
+    "answer": "open",
+    "order": 1,
+    "promptKey": "q.q_conditions"
+  },
+  {
+    "id": "q_medicines",
+    "group": "medicines",
+    "answer": "open",
+    "order": 2,
+    "promptKey": "q.q_medicines"
+  },
+  {
+    "id": "q_allergies",
+    "group": "allergies",
+    "answer": "open",
+    "order": 1,
+    "promptKey": "q.q_allergies"
+  },
+  {
+    "id": "q_concerns",
+    "group": "allergies",
+    "answer": "open",
+    "order": 2,
+    "promptKey": "q.q_concerns"
+  }
+]

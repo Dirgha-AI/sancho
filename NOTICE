@@ -1,0 +1,13 @@
+Sancho
+
+Copyright 2026 Salik Shah and contributors.
+
+Sancho source code is licensed under the Apache License, Version 2.0.
+See LICENSE for the full licence text.
+
+Sancho is the project name and brand. This licence does not grant permission
+ to use the Sancho name, logo or other trademarks except as required to
+ describe the origin of the software.
+
+Third-party dependencies, fonts, model weights and copied notices retain their
+ own licences. See THIRD_PARTY_NOTICES.md and docs/model-provenance.md.

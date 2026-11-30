@@ -1,0 +1,3 @@
+export const NOTIFICATION_BODY = "Medicine reminder. Open Sancho.";
+export function shouldNotify(input: { optedIn: boolean; permission: NotificationPermission; pageVisible: boolean }): boolean { return input.optedIn && input.permission === "granted" && !input.pageVisible; }
+export async function requestNotificationOptIn(deps: { requestPermission: () => Promise<NotificationPermission> }): Promise<"granted" | "denied" | "unsupported"> { if (typeof Notification === "undefined") return "unsupported"; const result = await deps.requestPermission(); return result === "granted" ? "granted" : "denied"; }

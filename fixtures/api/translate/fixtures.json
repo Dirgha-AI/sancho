@@ -1,0 +1,17 @@
+[
+  {
+    "id": "translate-en-01",
+    "languageTag": "en",
+    "output": { "text": "Synthetic patient: I take one test tablet each morning." }
+  },
+  {
+    "id": "translate-hi-01",
+    "languageTag": "hi",
+    "output": { "text": "I need to take one tablet every morning." }
+  },
+  {
+    "id": "translate-ta-01",
+    "languageTag": "ta",
+    "output": { "text": "I need to take one tablet every morning." }
+  }
+]

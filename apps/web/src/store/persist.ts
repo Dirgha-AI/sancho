@@ -1,0 +1,1 @@
+export async function requestPersistence(manager: StorageManager | undefined = typeof navigator === "undefined" ? undefined : navigator.storage): Promise<"granted" | "denied" | "unsupported"> { if (!manager?.persist) return "unsupported"; try { return (await manager.persist()) ? "granted" : "denied"; } catch { return "denied"; } }

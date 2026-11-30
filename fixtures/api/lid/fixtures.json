@@ -1,0 +1,9 @@
+[
+  { "id": "lid-en-01", "languageTag": "en", "output": { "languageTag": "en" } },
+  { "id": "lid-hi-01", "languageTag": "hi", "output": { "languageTag": "hi" } },
+  { "id": "lid-hi-latn-01", "languageTag": "hi-Latn", "output": { "languageTag": "hi-Latn" } },
+  { "id": "lid-ta-01", "languageTag": "ta", "output": { "languageTag": "ta" } },
+  { "id": "lid-ar-01", "languageTag": "ar", "output": { "languageTag": "ar" } },
+  { "id": "lid-fr-01", "languageTag": "fr", "output": { "languageTag": "fr" } },
+  { "id": "lid-es-01", "languageTag": "es", "output": { "languageTag": "es" } }
+]

@@ -1,0 +1,5 @@
+import { describe, expect, it } from "vitest";
+import { fitWithin, ocrCandidates } from "./photo";
+import { pickRecordingMime } from "./recorder";
+import { summaryStatus, waitingAnswers } from "./summary";
+describe("voice intake helpers", () => { it("never upscales photos", () => { expect(fitWithin(400, 200)).toEqual({ width: 400, height: 200 }); expect(Math.max(...Object.values(fitWithin(4000, 2000)))).toBe(1600); }); it("marks every OCR candidate unconfirmed", () => { expect(ocrCandidates(["Tablet"], "10000000-0000-4000-8000-000000000001", "hi")[0]?.confirmed).toBe(false); }); it("chooses opus then mp4", () => { expect(pickRecordingMime((type) => type.includes("webm"))).toContain("webm"); expect(pickRecordingMime((type) => type.includes("mp4"))).toBe("audio/mp4"); }); it("maps queue status to one summary status", () => { expect(summaryStatus("local_only")).toBe("saved_on_phone"); expect(summaryStatus("queued")).toBe("waiting_for_network"); expect(summaryStatus("sent")).toBe("sent_to_clinician"); expect(waitingAnswers([{ questionId: "q", value: "missing", inputMode: "button", transcriptStatus: "waiting" }])).toEqual(["q"]); }); });

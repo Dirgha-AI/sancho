@@ -1,0 +1,21 @@
+/* Noto Sans Devanagari, devanagari subset, weights 400 and 600. SIL OFL 1.1, see OFL-1.1.txt. */
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./noto-sans-devanagari-devanagari-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./noto-sans-devanagari-devanagari-600-normal.woff2") format("woff2");
+}
+
+/* Applies only once this file has loaded. Before that, the system font stack is used. */
+:root:lang(hi) {
+  font-family: "Noto Sans Devanagari", system-ui, sans-serif;
+}

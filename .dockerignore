@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules
+**/node_modules
+dist
+**/dist
+**/.vite
+**/.vite-temp
+**/.vitest-cache
+coverage
+test-results
+tests/results
+.mlai
+.env
+.env.*
+*.log
+*.tsbuildinfo

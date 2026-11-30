@@ -1,0 +1,757 @@
+{
+  "choice.yes": {
+    "text": "हाँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.no": {
+    "text": "नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.unsure": {
+    "text": "पता नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.repeat": {
+    "text": "दोबारा सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.stop": {
+    "text": "रुकें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.full_voice": {
+    "text": "पूरी आवाज़ सहायता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.voice_no_tts": {
+    "text": "आवाज़ से जवाब, लिखित उत्तर",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.transcribe_only": {
+    "text": "केवल बोली से लिखना",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.record_only": {
+    "text": "केवल रिकॉर्ड, बाद में प्रोसेस",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.text_only": {
+    "text": "केवल लिखित",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.unsupported": {
+    "text": "अभी समर्थित नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.offline": {
+    "text": "आप ऑफ़लाइन हैं। जवाब इस डिवाइस पर सहेजे गए हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.pending": {
+    "text": "ऑनलाइन होने पर भेजा जाएगा।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.sent": {
+    "text": "क्लिनिक की समीक्षा के लिए सहेजा गया।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.title": {
+    "text": "आपातकालीन सहायता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.reason": {
+    "text": "कारण",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.call": {
+    "text": "112 पर कॉल करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.back": {
+    "text": "शुरू में वापस जाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.emergency": {
+    "text": "आपातकाल: अभी 112 पर कॉल करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "notice.notReviewed": {
+    "text": "आपकी भाषा में अभी समीक्षा नहीं हुई है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "notice.draft": {
+    "text": "मशीन ड्राफ़्ट",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "toast.dismiss": {
+    "text": "बंद करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.title": {
+    "text": "डिज़ाइन गैलरी",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.dialog": {
+    "text": "संवाद खोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.sheet": {
+    "text": "पैनल खोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.toast": {
+    "text": "सूचना दिखाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.progress": {
+    "text": "उदाहरण प्रगति",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "consent.intro": {
+    "text": "माइक्रोफ़ोन इस्तेमाल करने से पहले हम आपकी अनुमति लेंगे। क्लिनिक आपके जवाबों की समीक्षा करेगा। यह ऐप आपातकालीन देखभाल की जगह नहीं लेता।",
+    "review": "machine_draft",
+    "clinical": "consent"
+  },
+  "redflag.intro": {
+    "text": "हर सवाल का जवाब हाँ, नहीं या पता नहीं में दें।",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "medicine.intro": {
+    "text": "",
+    "review": "missing",
+    "clinical": "medicine"
+  },
+  "brief.title": {
+    "text": "AI-drafted intake brief",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.review": {
+    "text": "Clinician review",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.demo": {
+    "text": "Demo clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.ocrUnconfirmed": {
+    "text": "Unconfirmed, from photo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.approveReminder": {
+    "text": "Approve and create reminder",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.reminder": {
+    "text": "Reminder",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_breathing": {
+    "text": "क्या अभी आपको साँस लेने में परेशानी हो रही है?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_chest_pain": {
+    "text": "क्या अभी आपको सीने में दर्द हो रहा है?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_complaint": {
+    "text": "आज आपको सबसे ज़्यादा किस बात से परेशानी है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_duration": {
+    "text": "यह समस्या कब से हो रही है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_medicines": {
+    "text": "आप कौन सी दवाएँ, विटामिन या सप्लीमेंट लेते हैं? अगर पता हो, तो कितनी मात्रा बताएं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_allergies": {
+    "text": "क्या आपको किसी चीज़ या दवा से एलर्जी है? पहले क्या प्रतिक्रिया हुई थी?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speak": {
+    "text": "बोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.replay": {
+    "text": "फिर सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.waiting": {
+    "text": "सहेजा गया · लिखने की प्रतीक्षा में",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "ocr.unconfirmed": {
+    "text": "अपुष्ट (फ़ोटो से पढ़ा गया)",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "voiceNotes.title": {
+    "text": "आवाज़ के नोट्स",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.intro": {
+    "text": "इस फ़ोन पर अपना निजी नोट रिकॉर्ड करें। आपकी मूल आवाज़ हमेशा उसके लिखे पाठ के साथ जुड़ी रहती है।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.new": {
+    "text": "नया वॉइस नोट रिकॉर्ड करें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.search": {
+    "text": "वॉइस नोट्स खोजें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.empty": {
+    "text": "अभी कोई वॉइस नोट नहीं है।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.transcript": {
+    "text": "आपकी भाषा में लिखा रूप",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.createBrief": {
+    "text": "डॉक्टर के लिए संक्षिप्त विवरण बनाएँ",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.briefExplicit": {
+    "text": "यह आपकी अनुमति से बनता है और अपने आप कोई मेडिकल फ़ैसला नहीं जोड़ता।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.delete": {
+    "text": "नोट हटाएँ",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.edited": {
+    "text": "Edited transcript",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.saveEdit": {
+    "text": "Save transcript edit",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.cancelEdit": {
+    "text": "Cancel",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.edit": {
+    "text": "Edit transcript",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.retry": {
+    "text": "Retry transcription",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.timestamps": {
+    "text": "Timestamped segments",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.noTimestamps": {
+    "text": "No timestamps are available for this transcript.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.history": {
+    "text": "Edit history",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.exportTxt": {
+    "text": "Export TXT",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.exportJson": {
+    "text": "Export JSON",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.handoffSaved": {
+    "text": "Draft clinician handoff saved on this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.kicker": {
+    "text": "साँचो · वॉइस क्लिनिक",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.title": {
+    "text": "आपकी सेहत, आपकी अपनी भाषा में",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.intro": {
+    "text": "बोलकर अपनी तकलीफ़ बताएँ या दवाई के पत्ते की फ़ोटो लें। डॉक्टर को 15 सेकंड का साफ़ सारांश मिलता है और आपको आपकी भाषा में दवाई की याद मिलती है।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.language": {
+    "text": "भाषा चुनें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.activeLanguage": {
+    "text": "चुनी हुई भाषा",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.primaryTasks": {
+    "text": "यहाँ से शुरू करें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.startIntake": {
+    "text": "लक्षण जाँच शुरू करें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.startIntakeDescription": {
+    "text": "अपनी तकलीफ़ बोलकर या बड़े बटन दबाकर बताएँ — बुखार, खाँसी, पेट दर्द या बीपी-शुगर।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.startIntakeAction": {
+    "text": "साँचो से बात करें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voiceNote": {
+    "text": "आवाज़ में नोट सहेजें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voiceNoteDescription": {
+    "text": "बाद में सुनने या डॉक्टर को दिखाने के लिए इस फ़ोन पर निजी आवाज़ का नोट रखें।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voiceNoteAction": {
+    "text": "वॉइस नोट्स खोलें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.yourCare": {
+    "text": "आपकी देखभाल और दवाइयाँ",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.savedCases": {
+    "text": "सहेजे गए रिकॉर्ड",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.savedCasesDescription": {
+    "text": "आपके सभी स्वास्थ्य रिकॉर्ड इसी फ़ोन पर सुरक्षित रहते हैं।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.viewCases": {
+    "text": "सहेजे गए रिकॉर्ड देखें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.reminders": {
+    "text": "दवाई की याद (अलार्म)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.remindersDescription": {
+    "text": "याद केवल तभी शुरू होती है जब डॉक्टर पर्चा मंज़ूर करते हैं।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.viewReminders": {
+    "text": "दवाइयाँ देखें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.privacyTitle": {
+    "text": "आपकी गोपनीयता और नियंत्रण",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.privacy": {
+    "text": "माइक्रोफ़ोन, कैमरा या ऑनलाइन भेजने से पहले आपसे पूछा जाता है। आप जब चाहें अपना डेटा डाउनलोड या पूरा मिटा सकते हैं।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.settings": {
+    "text": "सेटिंग्स और गोपनीयता",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.online": {
+    "text": "आप ऑनलाइन हैं। भेजने की अनुमति देने तक सब कुछ फ़ोन पर सुरक्षित रहता है।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.start": {
+    "text": "रिकॉर्डिंग शुरू करें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.stop": {
+    "text": "रिकॉर्डिंग रोकें",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.consent": {
+    "text": "मैं इस रिकॉर्डिंग के लिए माइक्रोफ़ोन के उपयोग की अनुमति देता/देती हूँ।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.back": {
+    "text": "वापस",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.loading": {
+    "text": "वॉइस नोट खुल रहा है…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.saved": {
+    "text": "आपकी मूल आवाज़ इस फ़ोन पर सहेजी गई है।",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "q.q_onset": {
+    "text": "यह समस्या पहली बार कब शुरू हुई?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_pattern": {
+    "text": "क्या यह लगातार रहती है या बीच-बीच में होती है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_frequency": {
+    "text": "यह कितनी बार होता है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_location": {
+    "text": "आपको यह कहाँ महसूस होता है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_character": {
+    "text": "आप इसे अपने शब्दों में कैसे बताएँगे?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_severity": {
+    "text": "अभी यह कितना तेज़ या मुश्किल लग रहा है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_triggers": {
+    "text": "क्या कोई चीज़ इसे शुरू करती है या बढ़ाती है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_relief": {
+    "text": "क्या कोई चीज़ इससे राहत देती है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_associated": {
+    "text": "इसके साथ आपने और क्या महसूस किया है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_changes": {
+    "text": "शुरू होने के बाद से इसमें क्या बदलाव आया है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_impact": {
+    "text": "क्या इससे आपकी नींद या रोज़ के कामों पर असर पड़ा है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_conditions": {
+    "text": "क्या आपको कोई पुरानी बीमारी है या पहले कोई ऑपरेशन हुआ है?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_concerns": {
+    "text": "क्या कोई और बात है जो आप चिकित्सक को बताना चाहेंगे?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.chatAction": {
+    "text": "लक्षणों के बारे में बातचीत शुरू करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voicePromptAction": {
+    "text": "आवाज़ में सवाल सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.secondary": {
+    "text": "आगे बढ़ने के दूसरे तरीके",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.disclaimer": {
+    "text": "Sancho आपकी बताई बातों को चिकित्सक की समीक्षा के लिए दर्ज करता है। यह निदान नहीं करता।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.demoTools": {
+    "text": "डेमो के विकल्प",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.demoPatient": {
+    "text": "डेमो केस खोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.openQueue": {
+    "text": "चिकित्सक की सूची खोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.home": {
+    "text": "होम",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.intake": {
+    "text": "जानकारी",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.reminders": {
+    "text": "याद दिलाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.settings": {
+    "text": "सेटिंग्स",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.questionOf": {
+    "text": "कुल {total} में से सवाल {current}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.repeat": {
+    "text": "सवाल फिर सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.back": {
+    "text": "वापस",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.stop": {
+    "text": "सहेजें और समाप्त करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speakAnswer": {
+    "text": "अपना जवाब बोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.saveAnswer": {
+    "text": "जवाब सहेजें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.continue": {
+    "text": "आगे बढ़ें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.recording": {
+    "text": "रिकॉर्ड हो रहा है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.micUnavailable": {
+    "text": "माइक्रोफ़ोन उपलब्ध नहीं है। आप लिखकर या बटन से जवाब दे सकते हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.startChat": {
+    "text": "निर्देशित बातचीत शुरू करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.chooseLanguage": {
+    "text": "इस बातचीत की भाषा चुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.chatIntro": {
+    "text": "कुछ छोटे सवाल चिकित्सक की समीक्षा के लिए आपकी परेशानी दर्ज करने में मदद करेंगे। आप किसी भी सवाल को छोड़ सकते हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.consentIntro": {
+    "text": "इस डेमो में आपके जवाब यहीं रहेंगे, जब तक आप अलग से क्लाउड पर भेजने की अनुमति न दें। यह ऐप निदान नहीं करता।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.cloudConsent": {
+    "text": "मैं इन जवाबों को डेमो चिकित्सक सेवा को भेजने की अनुमति देता/देती हूँ।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.yes": {
+    "text": "हाँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.no": {
+    "text": "नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.unsure": {
+    "text": "पता नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.skip": {
+    "text": "अभी छोड़ें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.typeAnswer": {
+    "text": "अपने शब्दों में जवाब लिखें…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.send": {
+    "text": "जवाब सहेजें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.savedWords": {
+    "text": "आपके शब्द चिकित्सक की समीक्षा के लिए इसी सवाल के साथ रखे गए हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.emergency": {
+    "text": "इस जवाब पर तुरंत ध्यान देना ज़रूरी हो सकता है। कृपया अभी आपातकालीन सहायता लें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.summary": {
+    "text": "अपने जवाब देखें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.summaryIntro": {
+    "text": "आपके जवाब आपकी बताई जानकारी का रिकॉर्ड हैं, निदान नहीं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.sendToClinician": {
+    "text": "चिकित्सक की समीक्षा के लिए भेजें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.keepOpen": {
+    "text": "जवाब देखते रहें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.cloudRequired": {
+    "text": "क्लाउड पर भेजना बंद है। कुछ भी नहीं भेजा गया। केस भेजने से पहले अनुमति दें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.caseCreated": {
+    "text": "डेमो केस चिकित्सक की समीक्षा के लिए भेजा गया।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.home": {
+    "text": "होम",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.urgent": {
+    "text": "तुरंत सहायता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.ready": {
+    "text": "तैयार",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.saving": {
+    "text": "सहेजा जा रहा है",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

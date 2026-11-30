@@ -1,0 +1,21 @@
+/* Noto Sans Tamil, tamil subset, weights 400 and 600. SIL OFL 1.1, see OFL-1.1.txt. */
+@font-face {
+  font-family: "Noto Sans Tamil";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./noto-sans-tamil-tamil-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./noto-sans-tamil-tamil-600-normal.woff2") format("woff2");
+}
+
+/* Applies only once this file has loaded. Before that, the system font stack is used. */
+:root:lang(ta) {
+  font-family: "Noto Sans Tamil", system-ui, sans-serif;
+}

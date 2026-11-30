@@ -1,0 +1,65 @@
+[
+  {
+    "id": "extract-en-01",
+    "languageTag": "en",
+    "output": {
+      "candidates": [
+        { "key": "dosing_time", "value": "each morning", "span": "each morning", "source": "patient_audio" }
+      ]
+    }
+  },
+  {
+    "id": "extract-hi-01",
+    "languageTag": "hi",
+    "output": {
+      "candidates": [
+        { "key": "dosing_time", "value": "every morning", "span": "रोज़ सुबह", "source": "patient_audio" }
+      ]
+    }
+  },
+  {
+    "id": "extract-hi-latn-01",
+    "languageTag": "hi-Latn",
+    "output": {
+      "candidates": [
+        { "key": "symptom_phrase", "value": "chest pain", "span": "seene mein dard", "source": "patient_audio" }
+      ]
+    }
+  },
+  {
+    "id": "extract-ta-01",
+    "languageTag": "ta",
+    "output": {
+      "candidates": [
+        { "key": "dosing_time", "value": "every morning", "span": "தினமும் காலையில்", "source": "patient_audio" }
+      ]
+    }
+  },
+  {
+    "id": "extract-ar-01",
+    "languageTag": "ar",
+    "output": {
+      "candidates": [
+        { "key": "dosing_time", "value": "every morning", "span": "كل صباح", "source": "patient_audio" }
+      ]
+    }
+  },
+  {
+    "id": "extract-fr-01",
+    "languageTag": "fr",
+    "output": {
+      "candidates": [
+        { "key": "symptom_phrase", "value": "chest pain", "span": "douleur à la poitrine", "source": "patient_audio" }
+      ]
+    }
+  },
+  {
+    "id": "extract-es-01",
+    "languageTag": "es",
+    "output": {
+      "candidates": [
+        { "key": "symptom_phrase", "value": "chest pain", "span": "dolor en el pecho", "source": "patient_audio" }
+      ]
+    }
+  }
+]

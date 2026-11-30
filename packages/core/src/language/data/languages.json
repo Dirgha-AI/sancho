@@ -1,0 +1,107 @@
+[
+  {
+    "bcp47": "en",
+    "iso6393": "eng",
+    "script": "Latn",
+    "dir": "ltr",
+    "nativeName": "English",
+    "englishName": "English",
+    "tier": "full_voice",
+    "review": {
+      "consent": "machine_draft",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "machine_draft",
+      "tts": "machine_draft"
+    }
+  },
+  {
+    "bcp47": "hi",
+    "iso6393": "hin",
+    "script": "Deva",
+    "dir": "ltr",
+    "nativeName": "हिन्दी",
+    "englishName": "Hindi",
+    "tier": "full_voice",
+    "review": {
+      "consent": "machine_draft",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "machine_draft",
+      "tts": "machine_draft"
+    }
+  },
+  {
+    "bcp47": "hi-Latn",
+    "iso6393": "hin",
+    "script": "Latn",
+    "dir": "ltr",
+    "nativeName": "Hinglish",
+    "englishName": "Hinglish (Hindi in Latin script)",
+    "tier": "voice_no_tts",
+    "review": {
+      "consent": "machine_draft",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "machine_draft",
+      "tts": "missing"
+    }
+  },
+  {
+    "bcp47": "ta",
+    "iso6393": "tam",
+    "script": "Taml",
+    "dir": "ltr",
+    "nativeName": "தமிழ்",
+    "englishName": "Tamil",
+    "tier": "full_voice",
+    "review": {
+      "consent": "machine_draft",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "machine_draft",
+      "tts": "machine_draft"
+    }
+  },
+  {
+    "bcp47": "ar",
+    "iso6393": "ara",
+    "script": "Arab",
+    "dir": "rtl",
+    "nativeName": "العربية",
+    "englishName": "Arabic",
+    "tier": "transcribe_only",
+    "review": {
+      "consent": "machine_draft",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "missing",
+      "tts": "missing"
+    }
+  },
+  {
+    "bcp47": "fr",
+    "iso6393": "fra",
+    "script": "Latn",
+    "dir": "ltr",
+    "nativeName": "Français",
+    "englishName": "French",
+    "tier": "text_only",
+    "review": {
+      "consent": "missing",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "missing",
+      "tts": "missing"
+    }
+  },
+  {
+    "bcp47": "es",
+    "iso6393": "spa",
+    "script": "Latn",
+    "dir": "ltr",
+    "nativeName": "Español",
+    "englishName": "Spanish",
+    "tier": "text_only",
+    "review": {
+      "consent": "missing",
+      "redFlags": "machine_draft",
+      "medicineInstructions": "missing",
+      "tts": "missing"
+    }
+  }
+]

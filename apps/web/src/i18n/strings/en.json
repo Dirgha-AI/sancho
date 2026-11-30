@@ -1,0 +1,757 @@
+{
+  "choice.yes": {
+    "text": "Yes",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "choice.no": {
+    "text": "No",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "choice.unsure": {
+    "text": "Not sure",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "choice.repeat": {
+    "text": "Repeat",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "choice.stop": {
+    "text": "Stop",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "tier.full_voice": {
+    "text": "Full voice support",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "tier.voice_no_tts": {
+    "text": "Voice input, written replies",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "tier.transcribe_only": {
+    "text": "Speech to text only",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "tier.record_only": {
+    "text": "Recording only, processed later",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "tier.text_only": {
+    "text": "Text only",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "tier.unsupported": {
+    "text": "Not supported yet",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "banner.offline": {
+    "text": "You are offline. Answers are saved on this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "banner.pending": {
+    "text": "Waiting to send until you are online.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "banner.sent": {
+    "text": "Saved for clinician review.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "emergency.title": {
+    "text": "Emergency help",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "emergency.reason": {
+    "text": "Reason",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "emergency.call": {
+    "text": "Call 112",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "emergency.back": {
+    "text": "Back to start",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "banner.emergency": {
+    "text": "Emergency: call 112 now.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "notice.notReviewed": {
+    "text": "Not yet reviewed in your language",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "notice.draft": {
+    "text": "Machine draft",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "toast.dismiss": {
+    "text": "Dismiss",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "gallery.title": {
+    "text": "Design gallery",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "gallery.dialog": {
+    "text": "Open dialog",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "gallery.sheet": {
+    "text": "Open side panel",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "gallery.toast": {
+    "text": "Show notification",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "gallery.progress": {
+    "text": "Example progress",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "consent.intro": {
+    "text": "We will ask for your permission before the microphone is used. A clinician will review your answers. This app does not replace emergency care.",
+    "review": "machine_draft",
+    "clinical": "consent"
+  },
+  "redflag.intro": {
+    "text": "Answer each question with yes, no or not sure.",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "medicine.intro": {
+    "text": "Take your medicine only as your clinician has written it on your prescription.",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "brief.title": {
+    "text": "AI-drafted intake brief",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinician.review": {
+    "text": "Clinician review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinician.demo": {
+    "text": "Demo clinician",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinician.ocrUnconfirmed": {
+    "text": "Unconfirmed, from photo",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinician.approveReminder": {
+    "text": "Approve and create reminder",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinician.reminder": {
+    "text": "Reminder",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "q.q_breathing": {
+    "text": "Are you having trouble breathing right now?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_chest_pain": {
+    "text": "Are you having chest pain right now?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_complaint": {
+    "text": "Tell me what is bothering you most today.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_duration": {
+    "text": "How long has this been happening?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_medicines": {
+    "text": "What medicines, vitamins or supplements do you take? If you know, include how much.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_allergies": {
+    "text": "Do you have any allergies, or have you had a reaction to a medicine?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speak": {
+    "text": "Speak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.replay": {
+    "text": "Replay",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.waiting": {
+    "text": "Saved. Waiting to be transcribed",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "ocr.unconfirmed": {
+    "text": "Unconfirmed",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "voiceNotes.title": {
+    "text": "Voice notes",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.intro": {
+    "text": "Record a private note on this device. The original audio stays linked to its transcript.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.new": {
+    "text": "Record a voice note",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.search": {
+    "text": "Search voice notes",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.empty": {
+    "text": "No voice notes yet.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.transcript": {
+    "text": "Original-language transcript",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.createBrief": {
+    "text": "Create clinician brief",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.briefExplicit": {
+    "text": "This action is explicit and does not create medical facts automatically.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.delete": {
+    "text": "Delete note",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.edited": {
+    "text": "Edited transcript",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.saveEdit": {
+    "text": "Save transcript edit",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.cancelEdit": {
+    "text": "Cancel",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.edit": {
+    "text": "Edit transcript",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.retry": {
+    "text": "Retry transcription",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.timestamps": {
+    "text": "Timestamped segments",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.noTimestamps": {
+    "text": "No timestamps are available for this transcript.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.history": {
+    "text": "Edit history",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.exportTxt": {
+    "text": "Export TXT",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.exportJson": {
+    "text": "Export JSON",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.handoffSaved": {
+    "text": "Draft clinician handoff saved on this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.kicker": {
+    "text": "Sancho",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.title": {
+    "text": "Your care, in your words",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.intro": {
+    "text": "Start a health intake or save a private voice note. Your original words stay linked to your record.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.language": {
+    "text": "Language",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.activeLanguage": {
+    "text": "Active language",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.primaryTasks": {
+    "text": "Start here",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.startIntake": {
+    "text": "Start health intake",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.startIntakeDescription": {
+    "text": "Answer guided questions with your voice or large buttons.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.startIntakeAction": {
+    "text": "Consult Sancho",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voiceNote": {
+    "text": "Record a voice note",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voiceNoteDescription": {
+    "text": "Keep a private note on this device for your own review or a clinician handoff.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voiceNoteAction": {
+    "text": "Open voice notes",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.yourCare": {
+    "text": "Your saved care",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.savedCases": {
+    "text": "Saved cases",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.savedCasesDescription": {
+    "text": "Your saved intake records are kept on this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.viewCases": {
+    "text": "View saved cases",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.reminders": {
+    "text": "Medicine reminders",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.remindersDescription": {
+    "text": "Reminders appear only after a clinician approves an instruction.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.viewReminders": {
+    "text": "View reminders",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.privacyTitle": {
+    "text": "Your privacy and choices",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.privacy": {
+    "text": "We ask before using the microphone, camera, or cloud processing. Health information is not placed in links or logs. Check Settings to review consent and device storage.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.settings": {
+    "text": "Settings",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.online": {
+    "text": "You are online. Saved work stays on this device until it is ready to send.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.start": {
+    "text": "Start recording",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.stop": {
+    "text": "Stop recording",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.consent": {
+    "text": "I agree to let Sancho use my microphone for this recording.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.back": {
+    "text": "Back",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.loading": {
+    "text": "Loading voice note?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "voiceNotes.saved": {
+    "text": "Your original audio is saved on this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "q.q_onset": {
+    "text": "When did this first begin?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_pattern": {
+    "text": "Does it stay there, or does it come and go?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_frequency": {
+    "text": "How often does it happen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_location": {
+    "text": "Where do you feel it?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_character": {
+    "text": "How would you describe it in your own words?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_severity": {
+    "text": "How strong or difficult is it right now?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_triggers": {
+    "text": "Have you noticed anything that brings it on or makes it worse?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_relief": {
+    "text": "Is there anything that makes it feel better?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_associated": {
+    "text": "What else have you noticed along with it?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_changes": {
+    "text": "Has it changed since it began?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_impact": {
+    "text": "How is this affecting your sleep or usual activities?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_conditions": {
+    "text": "Do you have any ongoing health conditions or past operations?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_concerns": {
+    "text": "Is there anything else you would like the clinician to know?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.chatAction": {
+    "text": "Start symptom conversation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.voicePromptAction": {
+    "text": "Use spoken prompts",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.secondary": {
+    "text": "More ways to continue",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.disclaimer": {
+    "text": "Sancho records what you tell it for clinician review. It does not diagnose.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.demoTools": {
+    "text": "Demo tools",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.demoPatient": {
+    "text": "Load a synthetic sample case",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "dashboard.openQueue": {
+    "text": "Open clinician queue",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "shell.home": {
+    "text": "Home",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "shell.intake": {
+    "text": "Intake",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "shell.reminders": {
+    "text": "Reminders",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "shell.settings": {
+    "text": "Settings",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.questionOf": {
+    "text": "Question {current} of {total}",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.repeat": {
+    "text": "Repeat question",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.back": {
+    "text": "Back",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.stop": {
+    "text": "Save and finish",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.speakAnswer": {
+    "text": "Speak your answer",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.saveAnswer": {
+    "text": "Save answer",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.continue": {
+    "text": "Continue",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.recording": {
+    "text": "Recording",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.micUnavailable": {
+    "text": "Microphone is unavailable. You can answer with text or buttons.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.startChat": {
+    "text": "Start a guided conversation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.chooseLanguage": {
+    "text": "Choose the language for this conversation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.chatIntro": {
+    "text": "A few short questions will help capture your concern for clinician review. You can skip any question.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.consentIntro": {
+    "text": "Your answers stay in this open demo unless you separately allow cloud sharing. This app does not diagnose.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.cloudConsent": {
+    "text": "I agree to send these answers to the demo clinician service.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.yes": {
+    "text": "Yes",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.no": {
+    "text": "No",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.unsure": {
+    "text": "Not sure",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.skip": {
+    "text": "Skip for now",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.typeAnswer": {
+    "text": "Type your answer in your own words…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.send": {
+    "text": "Save answer",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.savedWords": {
+    "text": "Your words are kept with this question for clinician review.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.emergency": {
+    "text": "This answer may need urgent attention. Please seek emergency help now.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.summary": {
+    "text": "Review your answers",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.summaryIntro": {
+    "text": "Your answers are a record of what you shared, not a diagnosis.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.sendToClinician": {
+    "text": "Send for clinician review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.keepOpen": {
+    "text": "Keep reviewing",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.cloudRequired": {
+    "text": "Cloud sharing is off. Nothing was sent. Allow sharing before you send this case.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.caseCreated": {
+    "text": "Case sent for clinician review (synthetic demo).",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.home": {
+    "text": "Home",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.urgent": {
+    "text": "Urgent",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.ready": {
+    "text": "Ready",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "intake.saving": {
+    "text": "Saving",
+    "review": "reviewed",
+    "clinical": null
+  }
+}

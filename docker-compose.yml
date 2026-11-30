@@ -1,0 +1,32 @@
+# Sancho single-container demo appliance.
+#
+#   docker compose up --build
+#
+# Builds the web app + API and serves the full app on http://localhost:4000
+# using synthetic demo data only. No API keys, network services or patient data
+# are used. DEMO_MODE defaults to true and CASE_STORE is in-memory, so nothing
+# is written to disk.
+services:
+  sancho:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sancho
+    restart: unless-stopped
+    environment:
+      DEMO_MODE: "true"
+      API_PORT: "4000"
+      HOST: "0.0.0.0"
+      CASE_STORE: "memory"
+      WEB_ORIGIN: "http://localhost:4000"
+      # Optional. Leave unset and chat uses deterministic local replies.
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+    ports:
+      # Reachable from outside the host so a reviewer can open http://<host>:4000.
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/v1/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      start_period: 5s
+      retries: 3

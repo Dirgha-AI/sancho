@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { ConfigError, loadConfig } from "../src/config.js";
+
+describe("loadConfig", () => {
+  it("defaults to demo mode, port 8787, the local web origin and the JSON case store when unset", () => {
+    expect(loadConfig({})).toEqual({
+      demoMode: true,
+      apiPort: 8787,
+      sarvamKeyPresent: false,
+      webOrigin: "http://127.0.0.1:5173",
+      caseStore: "json",
+      dataDir: expect.stringMatching(/\.data[\\/]$/),
+      sqlitePath: "./data/sancho.db",
+      providerMode: "demo",
+      whisperKeyPresent: false,
+      authJwtSecretPresent: false,
+      authJwtIssuer: "sancho",
+    });
+  });
+
+  it("treats an empty DEMO_MODE as demo mode", () => {
+    expect(loadConfig({ DEMO_MODE: "" }).demoMode).toBe(true);
+  });
+
+  it("turns demo mode off only for the value false, ignoring case and spaces", () => {
+    expect(loadConfig({ DEMO_MODE: " FALSE ", AUTH_JWT_SECRET: "synthetic-jwt-secret" }).demoMode).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "0" }).demoMode).toBe(true);
+  });
+
+  it("accepts a valid API_PORT", () => {
+    expect(loadConfig({ API_PORT: "9000" }).apiPort).toBe(9000);
+  });
+
+  it.each(["", "0", "65536", "-1", "08787", "8787.5", "abc", " 8787"])(
+    "rejects API_PORT %j with a ConfigError that names the variable",
+    (value) => {
+      expect(() => loadConfig({ API_PORT: value })).toThrow(ConfigError);
+      expect(() => loadConfig({ API_PORT: value })).toThrow(/API_PORT/);
+    },
+  );
+
+  it("reports a key as present only when it is not blank", () => {
+    expect(loadConfig({ SARVAM_API_KEY: "" }).sarvamKeyPresent).toBe(false);
+    expect(loadConfig({ SARVAM_API_KEY: "   " }).sarvamKeyPresent).toBe(false);
+    expect(loadConfig({ SARVAM_API_KEY: ["synthetic", "test", "value"].join("-") }).sarvamKeyPresent).toBe(true);
+  });
+
+  it("never exposes the key value in the returned config", () => {
+    const key = "synthetic-key-value-0123456789";
+    const config = loadConfig({ SARVAM_API_KEY: key });
+
+    expect(JSON.stringify(config)).not.toContain(key);
+  });
+
+  it("accepts a bare WEB_ORIGIN and rejects one with a path or a trailing slash", () => {
+    expect(loadConfig({ WEB_ORIGIN: "http://localhost:4173" }).webOrigin).toBe("http://localhost:4173");
+    expect(() => loadConfig({ WEB_ORIGIN: "http://localhost:4173/" })).toThrow(/WEB_ORIGIN/);
+    expect(() => loadConfig({ WEB_ORIGIN: "not a url" })).toThrow(ConfigError);
+  });
+
+  it("accepts json, file, memory and sqlite case stores", () => {
+    expect(loadConfig({ CASE_STORE: "json" }).caseStore).toBe("json");
+    expect(loadConfig({ CASE_STORE: "file" }).caseStore).toBe("file");
+    expect(loadConfig({ CASE_STORE: "memory" }).caseStore).toBe("memory");
+    expect(loadConfig({ CASE_STORE: "sqlite", SQLITE_PATH: "./data/custom.db" })).toMatchObject({
+      caseStore: "sqlite",
+      sqlitePath: "./data/custom.db",
+    });
+    expect(() => loadConfig({ CASE_STORE: "postgres" })).toThrow(/CASE_STORE/);
+    expect(() => loadConfig({ SQLITE_PATH: "  " })).toThrow(/SQLITE_PATH/);
+  });
+
+  it("selects and validates provider modes without exposing provider keys", () => {
+    const whisperKey = "synthetic-whisper-key-0123456789";
+    const config = loadConfig({
+      DEMO_MODE: "false",
+      AUTH_JWT_SECRET: "synthetic-jwt-secret-0123456789abcdef",
+      PROVIDER_MODE: "whisper",
+      WHISPER_API_KEY: whisperKey,
+      WHISPER_API_URL: "https://asr.example.test/v1/audio/transcriptions",
+    });
+    expect(config.providerMode).toBe("whisper");
+    expect(config.whisperKeyPresent).toBe(true);
+    expect(JSON.stringify(config)).not.toContain(whisperKey);
+    expect(loadConfig({ PROVIDER_MODE: "sarvam" }).providerMode).toBe("sarvam");
+    expect(() => loadConfig({ PROVIDER_MODE: "other" })).toThrow(/PROVIDER_MODE/);
+    expect(() => loadConfig({ WHISPER_API_URL: "file:///tmp/audio" })).toThrow(/WHISPER_API_URL/);
+    expect(() => loadConfig({ WHISPER_API_URL: "https://user:pass@example.test/asr" })).toThrow(/WHISPER_API_URL/);
+    expect(() => loadConfig({ WHISPER_API_URL: "https://example.test/asr?key=synthetic" })).toThrow(/WHISPER_API_URL/);
+  });
+
+  it("requires a JWT secret outside demo mode and never returns its value", () => {
+    expect(() => loadConfig({ DEMO_MODE: "false" })).toThrow(/AUTH_JWT_SECRET/);
+    expect(() => loadConfig({ DEMO_MODE: "false", AUTH_JWT_SECRET: "  " })).toThrow(/AUTH_JWT_SECRET/);
+    const secret = "synthetic-jwt-secret-0123456789abcdef";
+    const config = loadConfig({ DEMO_MODE: "false", AUTH_JWT_SECRET: secret, AUTH_JWT_ISSUER: "synthetic-issuer" });
+    expect(config.authJwtSecretPresent).toBe(true);
+    expect(config.authJwtIssuer).toBe("synthetic-issuer");
+    expect(JSON.stringify(config)).not.toContain(secret);
+    expect(() => loadConfig({ AUTH_JWT_ISSUER: " " })).toThrow(/AUTH_JWT_ISSUER/);
+  });
+});

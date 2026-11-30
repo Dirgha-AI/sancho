@@ -1,0 +1,6 @@
+import { createApprovedInstruction } from "@sancho/core";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { CallOverlay } from "./CallOverlay";
+const instruction = createApprovedInstruction({ id: "10000000-0000-4000-8000-000000000001", clinicianId: "clinician", approvedAtISO: "2026-11-19T12:00:00.000Z", medicineName: "Test Medicine A", strength: "10 mg", dose: "1 tablet", frequency: "once", duration: "1 day", schedule: { timesOfDay: ["12:00"], startDate: "2026-11-19", durationDays: 1 }, patientLanguage: "en", instructionText: "Take with water", instructionReview: "reviewed", acknowledgedUnreviewed: false });
+describe("call reminder", () => { it("keeps exact text and choices available when avatar is unavailable", () => { expect(instruction.ok).toBe(true); if (!instruction.ok) return; const markup = renderToStaticMarkup(<CallOverlay instruction={instruction.value} text={"Test Medicine A\n10 mg\nTake with water"} dueAtISO="2026-11-19T12:00:00.000Z" onClose={() => undefined} />); expect(markup).toContain("Take with water"); expect(markup).toContain("Taken"); expect(markup).toContain("Snooze 10 minutes"); expect(markup).toContain("Skip"); }); });

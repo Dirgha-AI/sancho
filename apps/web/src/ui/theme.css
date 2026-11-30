@@ -1,0 +1,163 @@
+@import "./fonts/fonts.css";
+@import "tailwindcss";
+
+/*
+ * Design tokens for Sancho — Calm Clinical Mint & Crisp White system.
+ * Light values are the default. Dark values apply under data-theme="dark", and under the
+ * prefers-color-scheme block when no data-theme is set. src/ui/contrast.test.ts checks
+ * every text (4.5:1) and boundary (3:1) pair in both light and dark modes.
+ *
+ * Palette: crisp white (#ffffff), soft mint surface (#f1f8f4), forest ink (#132a1e),
+ * healing emerald accent (#157347), pastel tints for joyful warmth.
+ * Typography: Instrument Sans across display & body for friendly mobile/desktop legibility.
+ */
+@theme static {
+  --color-canvas: #ffffff;
+  --color-surface: #eef6f1;
+  --color-ink: #0f2419;
+  --color-ink-muted: #2d4a3a;
+  --color-action: #0f6b40;
+  --color-action-ink: #ffffff;
+  --color-boundary: #587565;
+  --color-focus: #0f6b40;
+  --color-danger: #c42b23;
+  --color-warning: #8f4f00;
+
+  /* Joyful pastel card tints (calm, high-readability editorial accents) */
+  --color-pastel-mint: #eaf7ef;
+  --color-pastel-sky: #edf5ff;
+  --color-pastel-butter: #fff7e4;
+  --color-pastel-lavender: #f3efff;
+
+  /* shadcn/ui semantic names */
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-action);
+  --color-primary-foreground: var(--color-action-ink);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-surface);
+  --color-muted-foreground: var(--color-ink-muted);
+  --color-popover: var(--color-canvas);
+  --color-popover-foreground: var(--color-ink);
+  --color-card: var(--color-canvas);
+  --color-card-foreground: var(--color-ink);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-boundary);
+  --color-input: var(--color-boundary);
+  --color-ring: var(--color-focus);
+
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-card: 1.25rem;
+  --spacing-touch: 3.5rem; /* 56 px */
+
+  --text-body: 1.0625rem; /* 17 px */
+
+  --duration-base: 200ms;
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="dark"] {
+  --color-canvas: #0f1b15;
+  --color-surface: #16261e;
+  --color-ink: #eef7f1;
+  --color-ink-muted: #b5cfc0;
+  --color-action: #58c78a;
+  --color-action-ink: #0c2116;
+  --color-boundary: #6a8a78;
+  --color-focus: #58c78a;
+  --color-danger: #ff948c;
+  --color-warning: #ffcb7a;
+  --color-pastel-mint: #17382a;
+  --color-pastel-sky: #162b3a;
+  --color-pastel-butter: #3a2f1a;
+  --color-pastel-lavender: #2a2338;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-canvas: #0f1b15;
+    --color-surface: #16261e;
+    --color-ink: #eef7f1;
+    --color-ink-muted: #b5cfc0;
+    --color-action: #58c78a;
+    --color-action-ink: #0c2116;
+    --color-boundary: #6a8a78;
+    --color-focus: #58c78a;
+    --color-danger: #ff948c;
+    --color-warning: #ffcb7a;
+    --color-pastel-mint: #17382a;
+    --color-pastel-sky: #162b3a;
+    --color-pastel-butter: #3a2f1a;
+    --color-pastel-lavender: #2a2338;
+  }
+}
+
+:root[data-text="large"] {
+  --text-body: 1.3125rem; /* 21 px */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-base: 0ms;
+  }
+}
+
+@keyframes voice-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.32; }
+  50% { transform: scale(1.16); opacity: 0.12; }
+}
+
+@keyframes calm-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  * { -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  h1 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.005em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-action) 20%, transparent);
+  }
+}
+
+@layer utilities {
+  .shadow-soft { box-shadow: 0 2px 6px rgba(19,42,30,.04), 0 12px 28px -18px rgba(19,42,30,.14); }
+  .card-lift { transition: transform .18s var(--ease-calm), box-shadow .18s var(--ease-calm), border-color .18s var(--ease-calm); }
+  .card-lift:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px rgba(21,115,71,.20); border-color: color-mix(in oklab, var(--color-action) 45%, var(--color-boundary)); }
+  .press { transition: transform .1s var(--ease-calm); }
+  .press:active { transform: translateY(1px) scale(.985); }
+  .voice-ring { animation: voice-breathe 2.8s ease-in-out infinite; }
+  .calm-enter { animation: calm-enter .22s var(--ease-calm) both; }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+  .scroll-slim { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-boundary) 55%, transparent) transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-lift, .press, .voice-ring, .calm-enter { transition: none; animation: none; }
+  .card-lift:hover { transform: none; }
+  html { scroll-behavior: auto; }
+}

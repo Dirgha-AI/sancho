@@ -1,0 +1,27 @@
+[
+  {
+    "id": "asr-en-01",
+    "languageTag": "en",
+    "output": { "transcript": "Synthetic patient: I take one test tablet each morning." }
+  },
+  {
+    "id": "asr-hi-01",
+    "languageTag": "hi",
+    "output": { "transcript": "मुझे रोज़ सुबह एक गोली लेनी है।" }
+  },
+  {
+    "id": "asr-hi-latn-01",
+    "languageTag": "hi-Latn",
+    "output": { "transcript": "Mujhe roz subah ek goli leni hai. seene mein dard ho raha hai." }
+  },
+  {
+    "id": "asr-ta-01",
+    "languageTag": "ta",
+    "output": { "transcript": "எனக்கு தினமும் காலையில் ஒரு மாத்திரை சாப்பிட வேண்டும்." }
+  },
+  {
+    "id": "asr-ar-01",
+    "languageTag": "ar",
+    "output": { "transcript": "أحتاج إلى تناول حبة واحدة كل صباح." }
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "E11-1",
+  "status": "scaffold_pending_collection",
+  "synthetic": true,
+  "containsPHI": false,
+  "languages": ["hi-Latn", "ta", "en", "ar", "und-Xxxx"],
+  "rtlLanguages": ["ar"],
+  "cases": [
+    "hi-positive-01", "hi-ambiguous-01", "ta-negative-01", "ta-ambiguous-01",
+    "en-positive-01", "en-negative-01", "ar-positive-01", "ar-ambiguous-01",
+    "und-record-only-01", "und-ambiguous-01"
+  ],
+  "metricAvailability": {
+    "redFlagSensitivity": "not_available",
+    "redFlagSpecificity": "not_available",
+    "ambiguousHandling": "not_available",
+    "extraction": "not_available",
+    "medicinePreservation": "not_available",
+    "transcriptQuality": "not_available",
+    "latencyRamBundle": "not_available",
+    "nativeSpeakerReview": "not_available"
+  }
+}

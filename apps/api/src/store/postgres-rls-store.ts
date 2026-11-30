@@ -1,0 +1,336 @@
+import { CaseRecord, OrganizationId, type AuditEvent, type Prescription } from "@sancho/core";
+import { ApiError } from "../errors.js";
+import type { Provenance } from "../provenance.js";
+import {
+  appendApprovalToRecord,
+  mergeCaseRecord,
+  type CaseListFilter,
+  type CaseListPage,
+  type CaseStore,
+} from "./case-store.js";
+
+export interface PostgresQueryResult<R = Record<string, unknown>> {
+  readonly rows: readonly R[];
+  readonly rowCount: number;
+}
+
+export interface PostgresClient {
+  query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<PostgresQueryResult<R>>;
+  release(): void;
+}
+
+export interface PostgresPool {
+  connect(): Promise<PostgresClient>;
+  query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<PostgresQueryResult<R>>;
+}
+
+export const POSTGRES_RLS_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS cases (
+    id UUID PRIMARY KEY,
+    organization_id TEXT NOT NULL CHECK (organization_id ~ '^[a-z0-9][a-z0-9_-]{2,127}$'),
+    record_json JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    clinician_status TEXT NOT NULL CHECK (clinician_status IN ('draft', 'needs_review', 'approved')),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS cases_created_at_idx ON cases (created_at DESC, id DESC);
+  CREATE INDEX IF NOT EXISTS cases_organization_idx ON cases (organization_id);
+  CREATE INDEX IF NOT EXISTS cases_status_idx ON cases (organization_id, clinician_status, created_at DESC, id DESC);
+
+  CREATE TABLE IF NOT EXISTS prescriptions (
+    case_id UUID NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    id UUID NOT NULL,
+    record_json JSONB NOT NULL,
+    PRIMARY KEY (case_id, id)
+  );
+
+  CREATE TABLE IF NOT EXISTS audit_events (
+    case_id UUID NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    id UUID NOT NULL,
+    record_json JSONB NOT NULL,
+    PRIMARY KEY (case_id, id)
+  );
+
+  CREATE TABLE IF NOT EXISTS provenance (
+    id BIGSERIAL PRIMARY KEY,
+    case_id UUID NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    record_json JSONB NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS provenance_case_idx ON provenance (case_id, id);
+
+  CREATE TABLE IF NOT EXISTS consents (
+    case_id UUID NOT NULL REFERENCES cases (id) ON DELETE CASCADE,
+    id UUID NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('microphone', 'camera', 'cloud_processing')),
+    granted BOOLEAN NOT NULL,
+    record_json JSONB NOT NULL,
+    PRIMARY KEY (case_id, id)
+  );
+
+  CREATE INDEX IF NOT EXISTS consents_lookup_idx ON consents (id, kind, granted);
+
+  -- Row Level Security policies
+  ALTER TABLE cases ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE prescriptions ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE audit_events ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE provenance ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE consents ENABLE ROW LEVEL SECURITY;
+`;
+
+export class PostgresRlsCaseStore implements CaseStore {
+  constructor(private readonly pool: PostgresPool) {}
+
+  private async withTenant<T>(tenantId: string | undefined, work: (client: PostgresClient) => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      if (tenantId !== undefined && tenantId.trim().length > 0) {
+        await client.query("SET LOCAL app.current_tenant_id = $1", [tenantId]);
+      } else {
+        await client.query("SET LOCAL app.current_tenant_id = ''");
+      }
+      const result = await work(client);
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async get(id: string, organizationId?: string): Promise<CaseRecord | undefined> {
+    return this.withTenant(organizationId, async (client) => {
+      const res = await client.query<{ record_json: string | object; organization_id: string }>(
+        "SELECT record_json, organization_id FROM cases WHERE id = $1",
+        [id],
+      );
+      if (res.rows.length === 0) return undefined;
+      const row = res.rows[0];
+      if (!row) return undefined;
+      const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+      return CaseRecord.parse(raw);
+    });
+  }
+
+  async list(filter: CaseListFilter): Promise<CaseListPage> {
+    return this.withTenant(filter.organizationId, async (client) => {
+      const conditions: string[] = [];
+      const params: unknown[] = [];
+      let paramIndex = 1;
+
+      if (filter.organizationId !== undefined && filter.organizationId.trim().length > 0) {
+        conditions.push(`organization_id = $${paramIndex++}`);
+        params.push(filter.organizationId);
+      } else if (!filter.includeUnowned) {
+        conditions.push("organization_id IS NOT NULL");
+      }
+
+      if (filter.status !== undefined) {
+        conditions.push(`clinician_status = $${paramIndex++}`);
+        params.push(filter.status);
+      }
+
+      if (filter.cursor !== undefined) {
+        const parts = filter.cursor.split("|");
+        if (parts.length === 2 && parts[0] && parts[1]) {
+          conditions.push(`(created_at, id) < ($${paramIndex++}, $${paramIndex++})`);
+          params.push(parts[0], parts[1]);
+        }
+      }
+
+      const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+      params.push(filter.limit + 1);
+      const limitParam = `$${paramIndex}`;
+
+      const sql = `
+        SELECT record_json, created_at, id
+        FROM cases
+        ${whereClause}
+        ORDER BY created_at DESC, id DESC
+        LIMIT ${limitParam}
+      `;
+
+      const res = await client.query<{ record_json: string | object; created_at: string; id: string }>(sql, params);
+      const items: CaseRecord[] = [];
+      const rows = res.rows.slice(0, filter.limit);
+
+      for (const row of rows) {
+        const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+        items.push(CaseRecord.parse(raw));
+      }
+
+      let nextCursor: string | undefined;
+      if (res.rows.length > filter.limit) {
+        const last = rows[rows.length - 1];
+        if (last) {
+          nextCursor = `${last.created_at}|${last.id}`;
+        }
+      }
+
+      return { items, nextCursor };
+    });
+  }
+
+  async upsert(record: CaseRecord, organizationId?: string): Promise<{ readonly created: boolean }> {
+    const org = organizationId ? OrganizationId.parse(organizationId) : undefined;
+    return this.withTenant(org, async (client) => {
+      const existingRes = await client.query<{ record_json: string | object; organization_id: string }>(
+        "SELECT record_json, organization_id FROM cases WHERE id = $1 FOR UPDATE",
+        [record.id],
+      );
+
+      if (existingRes.rows.length > 0) {
+        const row = existingRes.rows[0];
+        if (!row) throw new ApiError("not_found");
+        if (org !== undefined && row.organization_id !== org) {
+          throw new ApiError("tenant_access_denied");
+        }
+        const existingRaw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+        const existing = CaseRecord.parse(existingRaw);
+        const merged = mergeCaseRecord(existing, record);
+
+        await client.query(
+          "UPDATE cases SET record_json = $1, clinician_status = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3",
+          [JSON.stringify(merged), merged.clinicianStatus, record.id],
+        );
+        return { created: false };
+      }
+
+      if (org === undefined) {
+        throw new ApiError("tenant_context_required");
+      }
+
+      await client.query(
+        `INSERT INTO cases (id, organization_id, record_json, created_at, clinician_status)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [record.id, org, JSON.stringify(record), record.createdAtISO, record.clinicianStatus],
+      );
+
+      for (const rx of record.prescriptions) {
+        await client.query(
+          "INSERT INTO prescriptions (case_id, id, record_json) VALUES ($1, $2, $3)",
+          [record.id, rx.id, JSON.stringify(rx)],
+        );
+      }
+
+      for (const ev of record.auditEvents) {
+        await client.query(
+          "INSERT INTO audit_events (case_id, id, record_json) VALUES ($1, $2, $3)",
+          [record.id, ev.id, JSON.stringify(ev)],
+        );
+      }
+
+      return { created: true };
+    });
+  }
+
+  async organizationFor(id: string): Promise<string | undefined> {
+    const res = await this.pool.query<{ organization_id: string }>(
+      "SELECT organization_id FROM cases WHERE id = $1",
+      [id],
+    );
+    return res.rows[0]?.organization_id;
+  }
+
+  async appendAudit(id: string, event: AuditEvent): Promise<void> {
+    const org = await this.organizationFor(id);
+    await this.withTenant(org, async (client) => {
+      const res = await client.query<{ record_json: string | object }>(
+        "SELECT record_json FROM cases WHERE id = $1 FOR UPDATE",
+        [id],
+      );
+      if (res.rows.length === 0) throw new ApiError("not_found");
+      const row = res.rows[0];
+      if (!row) throw new ApiError("not_found");
+      const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+      const current = CaseRecord.parse(raw);
+      const updated = appendApprovalToRecord(current, undefined, event);
+
+      await client.query(
+        "UPDATE cases SET record_json = $1 WHERE id = $2",
+        [JSON.stringify(updated), id],
+      );
+      await client.query(
+        "INSERT INTO audit_events (case_id, id, record_json) VALUES ($1, $2, $3)",
+        [id, event.id, JSON.stringify(event)],
+      );
+    });
+  }
+
+  async approve(id: string, prescription: Prescription, event: AuditEvent): Promise<void> {
+    const org = await this.organizationFor(id);
+    await this.withTenant(org, async (client) => {
+      const res = await client.query<{ record_json: string | object }>(
+        "SELECT record_json FROM cases WHERE id = $1 FOR UPDATE",
+        [id],
+      );
+      if (res.rows.length === 0) throw new ApiError("not_found");
+      const row = res.rows[0];
+      if (!row) throw new ApiError("not_found");
+      const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+      const current = CaseRecord.parse(raw);
+      const updated: CaseRecord = {
+        ...appendApprovalToRecord(current, prescription, event),
+        clinicianStatus: "approved",
+      };
+
+      await client.query(
+        "UPDATE cases SET record_json = $1, clinician_status = 'approved', updated_at = CURRENT_TIMESTAMP WHERE id = $2",
+        [JSON.stringify(updated), id],
+      );
+      await client.query(
+        "INSERT INTO prescriptions (case_id, id, record_json) VALUES ($1, $2, $3)",
+        [id, prescription.id, JSON.stringify(prescription)],
+      );
+      await client.query(
+        "INSERT INTO audit_events (case_id, id, record_json) VALUES ($1, $2, $3)",
+        [id, event.id, JSON.stringify(event)],
+      );
+    });
+  }
+
+  async appendProvenance(id: string, entry: Provenance): Promise<void> {
+    const org = await this.organizationFor(id);
+    await this.withTenant(org, async (client) => {
+      const exists = await client.query("SELECT 1 FROM cases WHERE id = $1", [id]);
+      if (exists.rows.length === 0) throw new ApiError("not_found");
+      await client.query(
+        "INSERT INTO provenance (case_id, record_json) VALUES ($1, $2)",
+        [id, JSON.stringify(entry)],
+      );
+    });
+  }
+
+  async provenanceFor(id: string): Promise<readonly Provenance[]> {
+    const org = await this.organizationFor(id);
+    return this.withTenant(org, async (client) => {
+      const res = await client.query<{ record_json: string | object }>(
+        "SELECT record_json FROM provenance WHERE case_id = $1 ORDER BY id ASC",
+        [id],
+      );
+      return res.rows.map((r) => (typeof r.record_json === "string" ? JSON.parse(r.record_json) : r.record_json) as Provenance);
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    const org = await this.organizationFor(id);
+    await this.withTenant(org, async (client) => {
+      const res = await client.query("DELETE FROM cases WHERE id = $1 RETURNING id", [id]);
+      if (res.rowCount === 0) throw new ApiError("not_found");
+    });
+  }
+
+  async hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
+    return this.withTenant(organizationId, async (client) => {
+      const res = await client.query<{ granted: boolean }>(
+        "SELECT granted FROM consents WHERE id = $1 AND kind = 'cloud_processing'",
+        [consentId],
+      );
+      return res.rows.length > 0 && Boolean(res.rows[0]?.granted);
+    });
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "fixtures": [
+    {"id":"label-01","languageTag":"hi-Latn","candidates":[{"field":"medicineName","read":"Test Medcine A","truth":"Test Medicine A","confirmed":false}]},
+    {"id":"label-02","languageTag":"ta","candidates":[{"field":"strength","read":"1O mg","truth":"10 mg","confirmed":false}]},
+    {"id":"label-03","languageTag":"en","candidates":[{"field":"dose","read":"1 tabIet","truth":"1 tablet","confirmed":false}]},
+    {"id":"label-04","languageTag":"ar","candidates":[{"field":"frequency","read":"twce a day","truth":"twice a day","confirmed":false}]},
+    {"id":"label-05","languageTag":"und-Xxxx","candidates":[{"field":"duration","read":"7 dys","truth":"7 days","confirmed":false}]}
+  ]
+}

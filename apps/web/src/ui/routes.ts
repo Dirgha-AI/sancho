@@ -1,0 +1,70 @@
+/**
+ * Every destination the app serves. A destination is a page module in `pages/`;
+ * its path is computed from the page name, so a path cannot exist without a page.
+ * Sub-paths (`/clinician/cases/:id`, `/voice-notes/:id`, `/voice-notes/new`) and
+ * the dev-only `/design` gallery are matched separately in `screens.tsx`.
+ */
+interface PageDefinition {
+  readonly name: string;
+  readonly page: string;
+  readonly label: string;
+  readonly detail: string;
+}
+
+const PAGES = [
+  { name: "home", page: "home", label: "Home", detail: "Your care overview." },
+  { name: "intake", page: "intake", label: "Start intake", detail: "Describe a concern in your own words." },
+  { name: "chat", page: "chat", label: "Sancho Consult", detail: "Ask a question and get a grounded answer." },
+  { name: "consult", page: "consult", label: "Consult (same chat)", detail: "Open the consult chat from its own address." },
+  { name: "cases", page: "cases", label: "Saved cases", detail: "Cases stored on this device." },
+  { name: "clinician", page: "clinician", label: "Clinician queue", detail: "Review the demo case." },
+  { name: "reminders", page: "reminders", label: "Reminders", detail: "What is due next." },
+  { name: "voiceNotes", page: "voice-notes", label: "Voice notes", detail: "Recordings kept on this device." },
+  { name: "settings", page: "settings", label: "Settings", detail: "Language, text size and permissions." },
+  { name: "consent", page: "consent", label: "Permissions", detail: "Microphone, camera and cloud processing." },
+  { name: "emergency", page: "emergency", label: "Emergency help", detail: "What to do right now." },
+] as const satisfies readonly PageDefinition[];
+
+export type RouteName = (typeof PAGES)[number]["name"];
+
+export interface Route {
+  readonly name: RouteName;
+  readonly page: string;
+  readonly path: string;
+  readonly label: string;
+  readonly detail: string;
+}
+
+const ROOT = "/";
+
+/** The page named home is the root; every other page lives at its own name. */
+function pathFor(page: string): string {
+  return page === "home" ? ROOT : `${ROOT}${page}`;
+}
+
+export const ROUTES: readonly Route[] = PAGES.map((entry) => ({
+  name: entry.name,
+  page: entry.page,
+  path: pathFor(entry.page),
+  label: entry.label,
+  detail: entry.detail,
+}));
+
+const HOME_ALIASES: ReadonlySet<string> = new Set(["", "/home", "/start"]);
+
+/** `/start` and `/home` are the same screen as `/`, so one path per destination is canonical. */
+export function canonicalPath(pathname: string): string {
+  return HOME_ALIASES.has(pathname) ? ROOT : pathname;
+}
+
+export function routePath(name: RouteName): string {
+  const route = ROUTES.find((candidate) => candidate.name === name);
+  if (route === undefined) throw new Error(`Unknown route: ${name}`);
+  return route.path;
+}
+
+/** The static route this pathname belongs to, or null when it is a sub-path or unknown. */
+export function matchRoute(pathname: string): Route | null {
+  const path = canonicalPath(pathname);
+  return ROUTES.find((route) => route.path === path) ?? null;
+}

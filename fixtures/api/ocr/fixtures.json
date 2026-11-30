@@ -1,0 +1,9 @@
+[
+  { "id": "ocr-en-misread-01", "languageTag": "en", "output": { "candidates": ["Metf0rmin 500 mg"] } },
+  { "id": "ocr-hi-01", "languageTag": "hi", "output": { "candidates": ["मेटफ़ॉर्मिन 500 mg"] } },
+  { "id": "ocr-hi-latn-01", "languageTag": "hi-Latn", "output": { "candidates": ["Metformin 500 mg"] } },
+  { "id": "ocr-ta-01", "languageTag": "ta", "output": { "candidates": ["மெட்ஃபார்மின் 500 mg"] } },
+  { "id": "ocr-ar-01", "languageTag": "ar", "output": { "candidates": ["ميتفورمين 500 mg"] } },
+  { "id": "ocr-fr-01", "languageTag": "fr", "output": { "candidates": ["Metformine 500 mg"] } },
+  { "id": "ocr-es-01", "languageTag": "es", "output": { "candidates": ["Metformina 500 mg"] } }
+]
