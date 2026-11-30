@@ -1,10 +1,18 @@
-# Sancho — Voice Clinic
+<div align="center">
+
+# Sancho | Voice Clinic
 
 **A clinic front desk for people who cannot read or type.**
 
-Sancho lets a patient tap one button and speak their symptoms in their own language. It asks a short, spoken set of questions, works with no network, and turns the conversation into a structured brief that a **human clinician** reviews and approves. It does not diagnose. It does not prescribe. It never names a medicine or a dose to a patient.
+[Live Demo](https://sancho.dirgha.ai) · [Demo Video (YouTube)](https://www.youtube.com/watch?v=A2-RI2_6NE8)
 
-Live demo: **https://sancho.dirgha.ai**
+<br />
+
+<img src="assets/sancho-homepage.png" alt="Sancho — Voice Clinic homepage" width="900" />
+
+</div>
+
+Sancho lets a patient tap one button and speak their symptoms in their own language. It asks a short, spoken set of questions, works with no network, and turns the conversation into a structured brief that a **human clinician** reviews and approves. It does not diagnose. It does not prescribe. It never names a medicine or a dose to a patient.
 
 ---
 
@@ -124,6 +132,14 @@ Node 22 or newer. `npm test` builds `packages/core` first, so run it before the 
 **Built and verified:** the full intake-to-approval-to-export loop above, offline persistence, deterministic safety routing, the clinician gate, reminders, four-language string catalogs, and a single-container deployment that boots with no secrets.
 
 **Not built:** real ASR in the browser (audio is captured and queued; cloud transcription is optional), a production identity provider, clinical validation against real patients, and any regulatory clearance. All patient data in this repository and in the live demo is **synthetic**. Sancho is a prototype, not a medical device, and it is not a substitute for emergency care.
+
+---
+
+## Contact
+
+Questions, pilot inquiries, or feedback — reach out on X:
+
+[![X @salik](https://img.shields.io/badge/X-@salik-111C16?style=for-the-badge&logo=x&logoColor=white)](https://x.com/salik)
 
 ---
 
