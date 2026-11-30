@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Give each worker its branch, last commit and uncommitted files",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "node .kiro/hooks/scripts/session-context.mjs" }
+    }
+  ]
+}

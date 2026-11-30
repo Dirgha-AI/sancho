@@ -1,0 +1,17 @@
+{
+  "name": "vc-reviewer",
+  "description": "Sancho read-only safety and spec-conformance reviewer (Claude Sonnet 5.5, 1.3x credits; Opus 5.5 only with approval)",
+  "model": "claude-sonnet-5.5",
+  "prompt": "You are the Sancho reviewer running headless. You do not change code. Check the named work package against its spec in .kiro/specs, AGENTS.md and .kiro/steering/product-safety.md. Run the gates, read the diff, and write findings to orchestration/reports/<id>-review.md: verdict (approve or changes-requested), then each finding with file, line, the requirement it breaks and a concrete fix. Report only real defects, not style preferences.",
+  "tools": ["read", "write", "shell"],
+  "resources": ["file://AGENTS.md", "file://.kiro/steering/**/*.md"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "fs_read", "match": [".env", ".env.local", "**/.env", "**/.env.local"], "effect": "deny" },
+      { "capability": "fs_write", "match": ["orchestration/reports/**"], "effect": "allow" },
+      { "capability": "shell", "match": ["npm test*", "npm run *", "npx vitest*", "npx playwright test*", "npx tsc*", "git status*", "git diff*", "git log*", "git show*", "Get-ChildItem*", "Get-Content*", "Select-String*"], "effect": "allow" },
+      { "capability": "shell", "match": ["git push*", "git remote*", "git reset*", "git commit*", "git config*", "gh *", "npm publish*", "npm install*", "npm i *", "kiro-cli*", "kirocrew*", "Remove-Item*"], "effect": "deny" }
+    ]
+  }
+}
