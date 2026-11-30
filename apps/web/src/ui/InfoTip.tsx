@@ -49,7 +49,7 @@ export function InfoTip({
         <span
           id={tipId}
           role="note"
-          className="absolute end-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-border bg-card p-3 text-xs leading-relaxed text-ink shadow-soft"
+          className="absolute end-0 top-full z-50 mt-2 w-72 rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed text-ink shadow-lg"
         >
           {body}
         </span>
