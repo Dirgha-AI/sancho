@@ -16,12 +16,14 @@ Two jobs run on every push and pull request:
 
 - **gates** — `npm ci`, typecheck, lint, `npm test`, build, size, licences, notices,
   security-audit.
-- **crew** — installs `services/dirgha-crew/requirements.txt` and runs the Python
-  pytest suite (Rule 14 / Arniko parity, tool boundary, evals).
+- **crew** — installs `services/dirgha-crew/requirements.txt`, runs the Python pytest
+  suite (Rule 14 / Arniko parity, tool boundary, evals) and prints the eval report
+  (`evals/adk/run.py`).
+- **e2e** — installs Chromium and runs the Playwright browser gate.
 
-The browser (Playwright) gate is deliberately not wired in yet: it is knowingly red on
-the seed commit (pre-existing axe/dashboard failures, see `PREP_STATUS.md`) and needs
-Chromium plus root on a host-mode runner.
+One Playwright test is marked `fixme` and visible in the report: a case queued while
+offline is not re-posted after reconnect (`[R2.3]`). That is a real product gap, listed
+in `research/PREP_STATUS.md`, not hidden by excluding the spec.
 
 ## Pushing
 
