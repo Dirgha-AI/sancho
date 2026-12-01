@@ -25,6 +25,7 @@
     "security-audit": "node scripts/security-audit.mjs",
     "notices": "node scripts/notices.mjs",
     "gates": "node scripts/gates.mjs",
+    "report": "node scripts/report.mjs",
     "eval:metrics": "node evaluation/metrics.mjs",
     "governance:parity": "node scripts/make-governance-parity.mjs",
     "dev": "node scripts/dev.mjs",
