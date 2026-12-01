@@ -13,10 +13,10 @@ against `demo-storyboard.md`, so the recording plan rests on what exists.
 | 4 | Red flag offline | **Works, with a caveat** | Deterministic gate wired into intake; escalates offline via an explicit answer | Spoken phrases need clinical review of the pack |
 | 5 | Refusal on camera | **Built** | API verifies an Ed25519 clinician approval; `scripts/demo-approval-refusal.mjs` shows the stripped approval refused; the UI client surfaces the code | Show it inside the clinician screen |
 | 6 | Receipt verify offline | **Built** | `/receipt` verifies the seven fields with WebCrypto + BLAKE3, with a tamper toggle | None |
-| 7 | FHIR → OpenMRS import | **Partial** | Export plus `validateFhirR4Bundle`, an offline structural R4 check | OpenMRS/Bahmni import; HAPI validator in CI |
+| 7 | FHIR → OpenMRS import | **Partial** | Export, `validateFhirR4Bundle` (offline structural R4) and `scripts/validate-fhir.mjs`, which also posts to the official validator when `FHIR_VALIDATOR_URL` is set | OpenMRS/Bahmni import; the published validator images refuse anonymous pulls, so the container path is documented but unverified |
 | 8 | Trace + `adk eval` | **Partial** | Crew, offline runner, `evals/adk/run.py` prints "N cases, N pass" | OTel export; deploy; a real trace |
 | 9 | The ask | n/a | — | Content |
-| — | UGC posts | **Not started** | — | Two LinkedIn posts |
+| — | UGC posts | **Drafted** | `research/ugc-posts.md` has both posts | Post them (reach and engagement are scored, not existence) |
 
 ## CI
 

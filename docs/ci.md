@@ -10,7 +10,7 @@ GitHub (GitHub Actions minutes are exhausted on this account).
 | Gitea | `http://127.0.0.1:3030` (loopback only), `DEFAULT_PRIVATE = private` |
 | Runner | `local-sancho-runner`, **host mode**, labels `ubuntu-latest:host`, `self-hosted:host` |
 | Host toolchain | Node 22 (CI installs 24 via `actions/setup-node`), Python 3.12, docker |
-| Workflow | `.github/workflows/ci.yml` (Gitea reads this path) |
+| Workflow | `.gitea/workflows/ci.yml` (Gitea reads this path; GitHub does not, so GitHub Actions minutes are not spent) |
 
 Two jobs run on every push and pull request:
 
