@@ -1,10 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { recordRequests } from "./helpers";
 const CASE_PATH = "/clinician/cases/10000000-0000-4000-8000-000000000001";
+/**
+ * Consent is a Yes/No sequence on /consent now (microphone, camera, cloud). A visit
+ * needs all three before intake will open, so the helper grants them first.
+ */
+async function grantConsent(page: Page): Promise<void> {
+  await page.goto("/consent");
+  for (let step = 0; step < 3; step += 1) {
+    await page.getByRole("button", { name: "Yes", exact: true }).click();
+  }
+}
 async function openControlledIntake(page: Page): Promise<void> {
   await page.goto("/intake");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  await page.reload();
+  await grantConsent(page);
+  await page.goto("/intake");
 }
 test("[R2.1] clinician queue opens the deterministic synthetic case", async ({ page }) => {
   const requests = recordRequests(page); await page.goto("/clinician");
@@ -22,9 +33,7 @@ test("[R2.2] emergency route exposes tel:112 without network access", async ({ p
 test("[R2.1] full Hindi/Hinglish consent-gated offline capture and reload", async ({ page, context }) => {
   await openControlledIntake(page);
   await page.getByRole("button", { name: /Hinglish/ }).click();
-  await page.getByRole("button", { name: /Allow microphone/ }).click();
-  await page.getByRole("button", { name: /Allow camera/ }).click();
-  await page.getByRole("button", { name: /Allow cloud/ }).click();
+  // Consent (microphone, camera, cloud) was granted by openControlledIntake.
   await context.setOffline(true);
   await page.getByRole("button", { name: /Start intake/ }).click();
   await expect(page.getByText(/Question 1 of/)).toBeVisible();
@@ -37,9 +46,7 @@ test("[R2.3] offline capture uploads exactly once when connectivity returns", as
   page.on("request", (request) => { if (request.method() === "POST" && new URL(request.url()).pathname === "/v1/cases") uploads += 1; });
   await openControlledIntake(page);
   await page.getByRole("button", { name: /Hinglish/ }).click();
-  await page.getByRole("button", { name: /Allow microphone/ }).click();
-  await page.getByRole("button", { name: /Allow camera/ }).click();
-  await page.getByRole("button", { name: /Allow cloud/ }).click();
+  // Consent (microphone, camera, cloud) was granted by openControlledIntake.
   await context.setOffline(true);
   await page.getByRole("button", { name: /Start intake/ }).click();
   await expect(page.getByText(/Question 1 of/)).toBeVisible();

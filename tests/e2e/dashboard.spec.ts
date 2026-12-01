@@ -6,7 +6,7 @@ test.describe("E06 patient dashboard", () => {
   test("renders the two primary tasks and captures the narrow responsive view", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("patient-dashboard")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Begin intake" })).toHaveAttribute("href", "/intake");
+    await expect(page.getByRole("link", { name: "Start health intake" })).toHaveAttribute("href", "/intake");
     await expect(page.getByRole("link", { name: "Open voice notes" })).toHaveAttribute("href", "/voice-notes");
     const dimensions = await page.getByTestId("patient-dashboard").evaluate((element) => ({ width: element.getBoundingClientRect().width, scrollWidth: element.scrollWidth }));
     expect(dimensions.width).toBeLessThanOrEqual(360);
@@ -16,8 +16,10 @@ test.describe("E06 patient dashboard", () => {
   });
 
   test("switches to Arabic RTL without exposing catalog keys", async ({ page }) => {
+    // The header language control toggles EN/HI; Arabic is selected by the stored
+    // preference, which is what a returning Arabic-speaking patient has.
+    await page.addInitScript(() => { window.localStorage.setItem("vc.lang", "ar"); });
     await page.goto("/");
-    await page.getByRole("combobox", { name: "Language" }).selectOption("ar");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     const content = await page.getByTestId("patient-dashboard").innerText();
