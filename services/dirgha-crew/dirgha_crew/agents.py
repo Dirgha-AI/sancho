@@ -1,0 +1,142 @@
+"""The four-agent Dirgha crew on Google ADK.
+
+Graph: frontline voice intake → safety supervisor → DPDP privacy/redaction →
+clinical brief & FHIR handoff.
+
+Every tool call passes `governance_gate`, a `before_tool_callback` that applies
+Rule 14 before the tool runs: it returns `None` to allow the call, or a refusal
+dictionary to skip it. The tool functions additionally route through
+`tools.call_tool`, so the gate holds even if an agent is ever wired without the
+callback.
+
+Model names come from the environment and default to a fixture-friendly value; the
+offline runner in `runner.py` exercises the same tools with no model at all.
+"""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from google.adk.agents.llm_agent import Agent
+
+from . import tools
+from .policy import ALLOW, evaluate_tool_call
+
+DEFAULT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-flash-latest")
+TRUSTED_KEYS_STATE = "trusted_public_keys"
+APPROVAL_STATE = "clinician_approval"
+REDACTED_STATE = "redacted_transcript"
+
+
+# --- tools: plain functions the agents may call ---------------------------------
+
+
+def read_case(case_id: str) -> dict[str, Any]:
+    """Read a synthetic case summary by id. Read-only."""
+    return tools.call_tool("read_case", {"id": case_id})
+
+
+def screen_transcript(text: str) -> dict[str, Any]:
+    """Confirm the deterministic clinical screen has run for this text.
+
+    This never diagnoses; it exists so a model cannot skip the gate before acting.
+    """
+    return tools.call_tool("lokahi_screen", {"text": text})
+
+
+def redact_identifiers(text: str) -> dict[str, Any]:
+    """Redact Aadhaar, PAN, phone and e-mail from text before it is stored or logged."""
+    return tools.call_tool("arniko_redact", {"text": text})
+
+
+def draft_brief(spans: list[dict[str, Any]]) -> dict[str, Any]:
+    """Produce an evidence-linked, explicitly-labelled draft brief for a clinician."""
+    return tools.call_tool("dirgha_brief", {"spans": spans})
+
+
+def export_fhir_bundle() -> dict[str, Any]:
+    """Produce an empty HL7 FHIR R4 document Bundle scaffold for an approved case."""
+    return tools.call_tool("fhir_export", {})
+
+
+# --- the Rule 14 gate as an ADK callback ----------------------------------------
+
+
+def governance_gate(tool: Any, args: dict[str, Any], tool_context: Any) -> dict[str, Any] | None:
+    """Return `None` to run the tool, or a refusal dict to skip it.
+
+    The trust anchor and any clinician approval are read from session state, never
+    from the model's arguments, so a model cannot approve its own action.
+    """
+    state = getattr(tool_context, "state", {}) or {}
+    try:
+        trusted = list(state.get(TRUSTED_KEYS_STATE) or [])
+        approval = state.get(APPROVAL_STATE)
+    except AttributeError:
+        trusted, approval = [], None
+    decision = evaluate_tool_call(str(getattr(tool, "name", "")), dict(args or {}), approval, trusted)
+    if decision.verdict == ALLOW:
+        return None
+    return {"refused": True, "tool": decision.tool, "verdict": decision.verdict, "reason": decision.reason}
+
+
+# --- the four agents ------------------------------------------------------------
+
+frontline_voice = Agent(
+    name="frontline_voice",
+    model=DEFAULT_MODEL,
+    description="Collects a patient's concern in their own words over voice or text.",
+    instruction=(
+        "You collect a patient's concern for a frontline clinic. You never diagnose and never "
+        "name a medicine or a dose. You read the case with read_case and confirm the deterministic "
+        "screen with screen_transcript before drawing any conclusion. If a red-flag emergency is "
+        "possible, you stop and route to emergency help with no network."
+    ),
+    tools=[read_case, screen_transcript],
+    before_tool_callback=governance_gate,
+)
+
+safety_supervisor = Agent(
+    name="safety_supervisor",
+    model=DEFAULT_MODEL,
+    description="Runs the deterministic screen and decides SAFE_CONTINUE or EMERGENCY override.",
+    instruction=(
+        "You are a safety supervisor. The clinical screen is deterministic and runs before you. "
+        "You never override it, never diagnose, and never prescribe. Report the screen result "
+        "faithfully and escalate when it says an emergency is possible."
+    ),
+    tools=[screen_transcript],
+    before_tool_callback=governance_gate,
+)
+
+privacy_redaction = Agent(
+    name="privacy_redaction",
+    model=DEFAULT_MODEL,
+    description="Redacts identifiers and enforces DPDP residency at the tool boundary.",
+    instruction=(
+        "You redact structured identifiers with redact_identifiers before anything is stored or "
+        "logged. You do not send patient data to a tool that is not on your list."
+    ),
+    tools=[redact_identifiers],
+    before_tool_callback=governance_gate,
+)
+
+clinical_brief = Agent(
+    name="clinical_brief",
+    model=DEFAULT_MODEL,
+    description="Produces an evidence-linked 15-second brief and the FHIR handoff.",
+    instruction=(
+        "You write a short, evidence-linked brief with draft_brief. Every symptom fact keeps its "
+        "transcript span; unclear fields stay visibly flagged. You produce the FHIR scaffold with "
+        "export_fhir_bundle. You never diagnose, never prescribe, and never create a reminder or "
+        "medication request without a clinician's signed approval."
+    ),
+    tools=[draft_brief, export_fhir_bundle],
+    before_tool_callback=governance_gate,
+)
+
+# The ADK CLI loads `root_agent`. The brief stage is the terminal node of the graph.
+root_agent = clinical_brief
+
+AGENTS = (frontline_voice, safety_supervisor, privacy_redaction, clinical_brief)

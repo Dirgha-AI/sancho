@@ -1,0 +1,9 @@
+# The Dirgha crew runs on Google ADK for Python (Agent Runtime is Python-only in
+# documented form; see docs/decisions/0001-governance-boundary.md).
+google-adk==2.15.1
+# Rule 14 parity needs the same canonical hash the TypeScript side uses.
+blake3==1.0.11
+# Ed25519 verification of clinician approvals (pulled by google-adk).
+cryptography==50.0.2
+# Tests only.
+pytest==9.2.0
