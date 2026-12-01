@@ -97,3 +97,4 @@ jobs:
         run: |
           . .venv/bin/activate
           python -m pytest services/dirgha-crew/tests -q
+          python evals/adk/run.py
