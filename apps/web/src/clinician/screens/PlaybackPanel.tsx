@@ -26,7 +26,10 @@ export function PlaybackPanel({ record }: { readonly record: CaseRecord }): Reac
         const media = await store.readMediaBytes(record.id);
         const audio = media.find((entry) => entry.kind === "audio");
         if (audio === undefined || cancelled) return;
-        objectUrl = URL.createObjectURL(new Blob([audio.bytes], { type: "audio/webm" }));
+        // Copy onto an explicit ArrayBuffer so the bytes are a valid BlobPart.
+        const bytes = new Uint8Array(new ArrayBuffer(audio.bytes.length));
+        bytes.set(audio.bytes);
+        objectUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/webm" }));
         setSrc(objectUrl);
       } catch {
         // No on-device audio for this case: the panel stays hidden.

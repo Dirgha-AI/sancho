@@ -71,7 +71,7 @@ export const EvidenceRef = z.strictObject({
     ref.audioEndMs !== undefined &&
     ref.audioEndMs <= ref.audioStartMs
   ) {
-    context.addIssue({ code: "custom", message: "audio window must not be empty", path: ["audioEndMs"] });
+    context.addIssue({ code: "custom", message: "audio range must not be empty", path: ["audioEndMs"] });
   }
 });
 export type EvidenceRef = z.infer<typeof EvidenceRef>;

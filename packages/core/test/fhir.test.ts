@@ -191,11 +191,11 @@ describe("validateFhirR4Bundle", () => {
   it("flags the wrong R4 element name for Provenance.recorded", () => {
     const bundle = toFhirR4Bundle(makeRecord());
     const index = bundle.entry.findIndex((entry) => entry.resource.resourceType === "Provenance");
-    const resource = bundle.entry[index]?.resource as { recorded?: unknown } | undefined;
+    const resource = bundle.entry[index]?.resource as Record<string, unknown> | undefined;
     if (resource !== undefined) {
-      const recorded = resource.recorded;
-      delete resource.recorded;
-      resource.recordedAt = recorded;
+      const recorded = resource["recorded"];
+      delete resource["recorded"];
+      resource["recordedAt"] = recorded;
     }
     const problems = validateFhirR4Bundle(bundle);
     expect(problems.map((problem) => problem.path)).toContain(`entry[${index}].resource.recordedAt`);
