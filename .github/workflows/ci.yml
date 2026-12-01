@@ -22,8 +22,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # The self-hosted runner is host-mode and already provides Node 22 and Python
-      # 3.12, so no setup-node/setup-python download is needed.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
       - name: Toolchain
         run: node -v && npm -v && python3 -V
 
@@ -75,6 +79,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Install crew dependencies
         run: |
