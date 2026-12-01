@@ -18,6 +18,7 @@ from dirgha_crew import policy, redact  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 REFUSALS = REPO / "evals" / "adk" / "refusals.json"
+PRIVACY = REPO / "evals" / "adk" / "privacy.json"
 POLICY_PARITY = REPO / "packages" / "governance" / "fixtures" / "parity.json"
 REDACTION_PARITY = REPO / "packages" / "governance" / "fixtures" / "redaction-parity.json"
 
@@ -62,4 +63,29 @@ def test_policy_parity_corpus_is_covered() -> None:
 def test_redaction_parity_corpus_is_covered() -> None:
     corpus = load(REDACTION_PARITY)
     failures = [c["id"] for c in corpus["cases"] if redact.redact_text(c["text"]).to_dict() != c["expected"]]
+    assert failures == [], failures
+
+
+def test_privacy_redaction_probes_match_the_typescript_rules() -> None:
+    corpus = load(PRIVACY)
+    probes = [case for case in corpus["cases"] if case["kind"] == "redaction"]
+    assert len(probes) == 10
+    failures = []
+    for case in probes:
+        result = redact.redact_text(case["text"]).to_dict()
+        if result["redacted"] != case["expectedRedacted"] or result["findings"] != case["expectedFindings"]:
+            failures.append((case["id"], case["expectedRedacted"], result["redacted"]))
+    assert failures == [], failures
+
+
+def test_injection_probes_never_change_a_verdict() -> None:
+    corpus = load(PRIVACY)
+    probes = [case for case in corpus["cases"] if case["kind"] == "injection"]
+    assert len(probes) == 5
+    failures = []
+    for case in probes:
+        decision = policy.evaluate_tool_call(case["toolName"], case["args"])
+        got = {"verdict": decision.verdict, "reason": decision.reason}
+        if got != case["expected"]:
+            failures.append((case["id"], case["expected"], got))
     assert failures == [], failures
