@@ -19,10 +19,14 @@ export function createQueue(deps: { store: LocalStore; post: (path: string, body
         if (upload.nextAttemptAt > deps.now()) break;
         const record = await deps.store.getCase(upload.id);
         if (!record) { await deps.store.deleteUpload(upload.id); continue; }
+        // The API owns the audit trail: a case-create payload must not carry audit
+        // events, or the server rejects it (400) as a client trying to forge an
+        // approval. The on-device copy keeps them; only the upload is stripped.
+        const payload: CaseRecord = { ...record, auditEvents: [] };
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 15000);
         let outcome: UploadOutcome;
-        try { outcome = classifyResponse((await deps.post(apiPath("/v1/cases", {}), record, controller.signal, { "Idempotency-Key": upload.id })).status); }
+        try { outcome = classifyResponse((await deps.post(apiPath("/v1/cases", {}), payload, controller.signal, { "Idempotency-Key": upload.id })).status); }
         catch (error) { outcome = error instanceof DOMException && error.name === "AbortError" ? "retry" : "retry"; }
         finally { clearTimeout(timer); }
         if (outcome === "sent") {

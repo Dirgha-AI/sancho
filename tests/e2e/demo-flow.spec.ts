@@ -41,10 +41,7 @@ test("[R2.1] full Hindi/Hinglish consent-gated offline capture and reload", asyn
   await expect(page.getByText(QUESTION_ONE)).toBeVisible();
   await expect(page.getByText(/Microphone is not available/)).toHaveCount(0);
 });
-// Known failing, recorded in research/PREP_STATUS.md: after the offline capture is
-// queued, reconnecting does not re-post the case. Left as `fixme` so the suite is
-// honest about it rather than green by omission.
-test.fixme("[R2.3] offline capture uploads exactly once when connectivity returns", async ({ page, context }) => {
+test("[R2.3] offline capture uploads exactly once when connectivity returns", async ({ page, context }) => {
   let uploads = 0;
   // The PWA service worker relays the upload, so count at the context, not the page:
   // service-worker-initiated requests are not reliably attributed to the page.

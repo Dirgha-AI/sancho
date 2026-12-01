@@ -21,9 +21,10 @@ Two jobs run on every push and pull request:
   (`evals/adk/run.py`).
 - **e2e** — installs Chromium and runs the Playwright browser gate.
 
-One Playwright test is marked `fixme` and visible in the report: a case queued while
-offline is not re-posted after reconnect (`[R2.3]`). That is a real product gap, listed
-in `research/PREP_STATUS.md`, not hidden by excluding the spec.
+All Playwright tests pass; nothing is skipped. (`[R2.3]`, the offline capture that was
+not re-posted after reconnect, was a real bug and is fixed — the upload carried a
+client `intake_started` audit event that the API rejects, so it is now stripped on
+upload. See `research/PREP_STATUS.md`.)
 
 ## Pushing
 

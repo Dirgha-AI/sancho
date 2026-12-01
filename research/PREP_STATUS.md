@@ -31,11 +31,15 @@ Allow-* consent buttons that the app no longer has. All are fixed. Run 50 on
 `feat/import-voice-lane` is green: **gates, e2e (50 passed, 1 skipped) and crew
 (30 pytest, 56/56 eval cases)**.
 
-**One test is marked `fixme`, and it is a real product gap, not a flake:**
-`[R2.3] offline capture uploads exactly once when connectivity returns`. A capture
-queued while offline is not re-posted after reconnect, so the case never reaches the
-clinic queue. It is left visible in the report rather than hidden by excluding the
-spec. This should be fixed before a clinic pilot.
+All 51 Playwright tests pass. Run 50 on `feat/import-voice-lane` is green: **gates, e2e
+and crew (30 pytest, 56/56 eval cases)**.
+
+`[R2.3]` (offline capture uploads once on reconnect) was a real bug and is fixed: the
+queue posted a case that still carried its client-side `intake_started` audit event,
+and the API rejects any case-create with audit events, so every offline capture was
+answered `400` and marked rejected. The upload now strips audit events (the server owns
+the audit trail; the on-device copy keeps them), and `apps/web/src/queue/queue.test.ts`
+covers the queue's post, retry, rejection and offline paths.
 
 ## Scoring risk that only a person can close
 
