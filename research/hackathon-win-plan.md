@@ -12,7 +12,7 @@ Written 2026-12-01 IST, with the rubric, timeline, and prize structure read from
 | Innovation & presentation | 20% | A demo that does something other teams' demos cannot. |
 | User Generated Content | 10% | The LinkedIn post. Cheapest 10% in the competition. |
 
-Timeline: idea submission closes **3 Dec 23:59 IST**; prototype submission evaluated **7–13 Dec**; top teams announced **15 Dec**; virtual demo day **18–19 Dec**. Shortlisted teams get **$100 GCP credits**. Jury round includes Google Cloud SMEs — which means the technical claims get read by people who can tell when a "multi-agent system" is three prompts in a trench coat.
+Timeline, corrected against the organiser's own phase table: idea submission closes **3 Dec** (date only is published, so file by 2 Dec); **the prototype build phase ends 6 Dec**; 7–13 Dec is the evaluation window, not a submission gate; top teams announced **15 Dec**; virtual demo day **18–19 Dec**. Shortlisted teams get **$100 GCP credits**. Jury round includes Google Cloud SMEs — which means the technical claims get read by people who can tell when a "multi-agent system" is three prompts in a trench coat.
 
 Two halves of the field will split predictably: teams that build an impressive voice chatbot with the Gemini API (strong on product, weak on Enterprise), and teams that wire Gemini Enterprise into an enterprise workflow but demo an unremarkable conversation (strong on Enterprise, weak on product). **Only a team that scores on both can win**, and both are 25% each — half the total.
 
@@ -45,11 +45,11 @@ The rubric text the jury reads in those 90 seconds: Enterprise capability, produ
 
 Each item below changes a decision, so none of it is optional reading. Ordered by how much it can change the build.
 
-1. **Gemini Enterprise Agent Platform, TypeScript path.** Whether a TS ADK agent deploys to Agent Runtime or Cloud Run, what session/memory/OTel APIs exist, and what `adk eval` looks like in TS. If the TS surface is thin, the crew moves to Python ADK — which is decided *before* the voice runtime is written, not after. Source: `docs.cloud.google.com/gemini-enterprise-agent-platform`.
-2. **Live API limits and cost against $100 of credits.** Audio sessions are capped at 15 minutes and the API is still preview; we need the per-minute audio token rates, RPM/TPM, and a rehearsal budget so the demo does not die on a quota. Source: AI Studio pricing and rate-limits pages, plus a measured burn test.
+1. ~~Gemini Enterprise Agent Platform, TypeScript path.~~ **Closed: Python ADK on Agent Runtime.** TypeScript reaches Agent Runtime only through the custom-container tier; `adk eval` is Python-only in documented form and Agent Engine is Python-only. The gate becomes an in-process Python function, not a service. Citations on SAL-236 and in `submission-mechanics.md`.
+2. ~~Live API limits and cost against $100 of credits.~~ **Partly closed:** the model is GA, the wall that bites is a roughly ten-minute WebSocket connection rather than the audio-session cap, and two-way talk costs about $0.023/min — so demo plus rehearsal fits inside $100 comfortably. The measured burn test still awaits a key.
 3. **Chirp 3 accuracy on real Hinglish clinic audio.** No public benchmark answers this. We need 20–30 recorded synthetic clips (scripted, synthetic voices, noisy background) and a WER number we can quote — or a decision to route Indic ASR through a different path. This is the single biggest technical unknown.
-4. **ABDM sandbox access.** Whether client credentials are obtainable in days or weeks decides whether ABDM appears in the demo at all or only in the deck as a documented seam.
-5. **What "UGC" is scored on.** Exact tag/hashtag requirements and whether it is judged on reach or existence. Cheap to close, worth 10%.
+4. ~~ABDM sandbox access.~~ **Closed: deck-only.** Enrolment requires HIP/HIU entity status plus health-facility registration with no published SLA. The demo shows a mocked gateway with real FHIR payloads and a real consent artefact.
+5. ~~What "UGC" is scored on.~~ **Closed:** the rubric says "the reach and engagement they generate", so existence is not enough — two posts, at least one with video, planned for distribution.
 6. **Prior Hack2skill winner shapes.** Two or three winning submissions from comparable editions, to see how much the jury rewards polish versus depth.
 7. **PS 03's exact text** as published, to make sure every rubric phrase in our submission mirrors the organiser's own words.
 8. **Submission mechanics.** Whether the repo must be public at submission, whether the demo video is uploaded or linked, and what the technical pre-screen inspects. Getting this wrong is a zero.
@@ -59,7 +59,7 @@ Each item below changes a decision, so none of it is optional reading. Ordered b
 ### Phase A — Close the unknowns (Dec 1–3)
 
 - Research items 1–3 in parallel; item 3 runs as a real fixture test, not a search.
-- Freeze and re-upload the idea submission: verify the team name on slide 1, PS 03 selected, "take forward for evaluation: Yes", PDF under 5 MB. **Deadline 3 Dec 23:59 IST.**
+- Freeze and re-upload the idea submission: verify the team name on slide 1, PS 03 selected, "take forward for evaluation: Yes", PDF under 5 MB. **Deadline 3 Dec; file by 2 Dec.**
 - Publish the first LinkedIn UGC post (build-in-public framing), tagging the three handles.
 
 **Exit:** idea submitted; a written answer to "TS ADK or Python ADK" with evidence; a measured ASR number; $100 credits requested if shortlisted.
