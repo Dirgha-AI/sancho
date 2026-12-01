@@ -9,6 +9,7 @@ import {
 import type { Hono } from "hono";
 import type { Context } from "hono";
 import { ApiError, issuePaths } from "../errors.js";
+import { approvalSignatureValid } from "../governance/approval-signature.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
 import type { CaseStore } from "../store/case-store.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
@@ -37,6 +38,7 @@ export function registerCaseRoutes(
   store: CaseStore,
   demoMode: boolean,
   auth: TenantAuthOptions,
+  trustedClinicianKeys: readonly string[] = [],
 ): void {
   function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
@@ -155,6 +157,15 @@ export function registerCaseRoutes(
     }
     if ((await store.get(id)) === undefined) {
       throw new ApiError("not_found");
+    }
+
+    // With trusted clinician keys configured, the approval must be signed. Stripping
+    // the signature is refused before any prescription is stored.
+    if (trustedClinicianKeys.length > 0) {
+      const signature = isRecord(body) ? body.signature : undefined;
+      if (!approvalSignatureValid(signature, { caseId: id, prescription: input }, trustedClinicianKeys)) {
+        throw new ApiError("approval_signature_invalid");
+      }
     }
 
     const approval = createApprovedInstruction({

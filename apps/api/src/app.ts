@@ -25,6 +25,11 @@ export interface AppOptions {
   readonly openrouterKey?: string;
   /** LiveKit credentials. Without them the voice route reports `unconfigured` and the app runs in tap mode. */
   readonly livekit?: LiveKitOptions | null;
+  /**
+   * Ed25519 public keys trusted to sign clinician approvals. When this is non-empty, an
+   * approval must carry a valid signature over the exact payload, or it is refused.
+   */
+  readonly trustedClinicianKeys?: readonly string[];
 }
 
 export interface AppDeps {
@@ -122,7 +127,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     }),
   );
 
-  registerCaseRoutes(app, store, options.demoMode, auth);
+  registerCaseRoutes(app, store, options.demoMode, auth, options.trustedClinicianKeys ?? []);
   registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
   registerProviderRoutes(app, {
     store,

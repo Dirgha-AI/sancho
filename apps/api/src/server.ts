@@ -22,6 +22,18 @@ try {
   throw error;
 }
 
+/** Reads the trusted clinician public keys from the environment. A blank or invalid value yields no trusted keys. */
+function trustedClinicianKeys(): string[] {
+  const raw = (process.env.CLINICIAN_TRUSTED_KEYS ?? "").trim();
+  if (raw === "") return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 let store: CaseStore;
 try {
   store =
@@ -47,6 +59,7 @@ const app = createApp(
     // The voice lane remains unavailable until the red-flag pack and prompts
     // have qualified clinical review. It cannot be enabled by environment config.
     livekit: null,
+    trustedClinicianKeys: trustedClinicianKeys(),
   },
   {
     sarvamKey: process.env.SARVAM_API_KEY,
