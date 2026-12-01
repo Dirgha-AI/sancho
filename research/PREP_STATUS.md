@@ -27,8 +27,9 @@ job runs typecheck, lint, tests, build, size, licences, notices and security-aud
 The browser (Playwright) gate runs as its own job. The seed commit had 29 failures:
 two shared axe causes (the header language control's accessible name, and a 4.41:1
 danger colour) and four stale specs written against a language combobox and
-Allow-* consent buttons that the app no longer has. All are fixed and the gate runs
-in CI.
+Allow-* consent buttons that the app no longer has. All are fixed. Run 50 on
+`feat/import-voice-lane` is green: **gates, e2e (50 passed, 1 skipped) and crew
+(30 pytest, 56/56 eval cases)**.
 
 **One test is marked `fixme`, and it is a real product gap, not a flake:**
 `[R2.3] offline capture uploads exactly once when connectivity returns`. A capture
