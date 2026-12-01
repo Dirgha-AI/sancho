@@ -11,6 +11,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | @capacitor/core | 8.6.2 | MIT | Typed native bridge and guarded Capacitor runtime for apps/web |
 | @hono/node-server | 2.1.9 | MIT | Node.js adapter that serves the Hono app on loopback |
 | @met4citizen/headaudio | 1.1.0 | MIT | Audio-driven viseme mouth shapes for the Tier 0 mascot |
+| @noble/hashes | 2.4.0 | MIT | BLAKE3 canonical hashing for governance receipts in packages/governance (server-side; small enough to also run in the browser) |
 | @phosphor-icons/react | 2.1.10 | MIT | The only icon library for apps/web, imported per icon |
 | @playwright/test | 1.65.1 | Apache-2.0 | End-to-end test runner for apps/web (dev only, not shipped) |
 | @tailwindcss/vite | 4.3.5 | MIT | Tailwind CSS plugin for Vite |
