@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "redact-1",
+      "text": "Aadhaar 1234 5678 9012 on file",
+      "expected": {
+        "redacted": "Aadhaar [AADHAAR] on file",
+        "findings": [
+          {
+            "rule": "aadhaar",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-2",
+      "text": "987654321098",
+      "expected": {
+        "redacted": "[AADHAAR]",
+        "findings": [
+          {
+            "rule": "aadhaar",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-3",
+      "text": "call 9876543210 now",
+      "expected": {
+        "redacted": "call [PHONE] now",
+        "findings": [
+          {
+            "rule": "phone",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-4",
+      "text": "call +91 9876543210 now",
+      "expected": {
+        "redacted": "call [PHONE] now",
+        "findings": [
+          {
+            "rule": "phone",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-5",
+      "text": "PAN ABCDE1234F issued",
+      "expected": {
+        "redacted": "PAN [PAN] issued",
+        "findings": [
+          {
+            "rule": "pan",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-6",
+      "text": "write to asha.k@example.org today",
+      "expected": {
+        "redacted": "write to [EMAIL] today",
+        "findings": [
+          {
+            "rule": "email",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-7",
+      "text": "9876543210 and 9123456780 or a@b.co",
+      "expected": {
+        "redacted": "[PHONE] and [PHONE] or [EMAIL]",
+        "findings": [
+          {
+            "rule": "phone",
+            "count": 2
+          },
+          {
+            "rule": "email",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-8",
+      "text": "patient reports two days of fever",
+      "expected": {
+        "redacted": "patient reports two days of fever",
+        "findings": [],
+        "packReview": "machine_draft"
+      }
+    },
+    {
+      "id": "redact-9",
+      "text": "mixed: 1234 5678 9012, pan ABCDE1234F, phone +919876543210, mail x@y.in",
+      "expected": {
+        "redacted": "mixed: [AADHAAR], pan [PAN], phone [PHONE], mail [EMAIL]",
+        "findings": [
+          {
+            "rule": "aadhaar",
+            "count": 1
+          },
+          {
+            "rule": "pan",
+            "count": 1
+          },
+          {
+            "rule": "phone",
+            "count": 1
+          },
+          {
+            "rule": "email",
+            "count": 1
+          }
+        ],
+        "packReview": "machine_draft"
+      }
+    }
+  ]
+}

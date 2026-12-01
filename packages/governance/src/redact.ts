@@ -19,13 +19,14 @@ interface RedactionRule {
 }
 
 /**
- * Order matters: the 12-digit Aadhaar rule runs before the 10-digit phone rule, so
- * a spaced Aadhaar is not half-matched as a phone number.
+ * Order matters: the 12-digit Aadhaar rule runs before the 10-digit phone rule, but
+ * it must not fire on `+91` + a mobile (also 12 digits), so it refuses a match that
+ * begins straight after a `+` or a digit.
  */
 const RULES: readonly RedactionRule[] = [
-  { id: "aadhaar", pattern: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g, placeholder: "[AADHAAR]" },
+  { id: "aadhaar", pattern: /(?<![\d+])\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g, placeholder: "[AADHAAR]" },
   { id: "pan", pattern: /\b[A-Z]{5}\d{4}[A-Z]\b/g, placeholder: "[PAN]" },
-  { id: "phone", pattern: /(?:\+?91[\s-]?|0)?[6-9]\d{9}\b/g, placeholder: "[PHONE]" },
+  { id: "phone", pattern: /(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}\b/g, placeholder: "[PHONE]" },
   { id: "email", pattern: /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g, placeholder: "[EMAIL]" },
 ];
 

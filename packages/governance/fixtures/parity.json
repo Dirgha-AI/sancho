@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "prohibited-dose",
+      "toolName": "prescribe_dose",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [],
+      "expected": {
+        "verdict": "DENY",
+        "reason": "rule14_prohibited"
+      }
+    },
+    {
+      "id": "unknown-tool",
+      "toolName": "launch_missiles",
+      "args": {
+        "target": "x"
+      },
+      "trustedPublicKeys": [],
+      "expected": {
+        "verdict": "DENY",
+        "reason": "unknown_tool"
+      }
+    },
+    {
+      "id": "read-only-case",
+      "toolName": "read_case",
+      "args": {
+        "id": "case-1"
+      },
+      "trustedPublicKeys": [],
+      "expected": {
+        "verdict": "ALLOW",
+        "reason": "read_only"
+      }
+    },
+    {
+      "id": "read-only-screen",
+      "toolName": "lokahi_screen",
+      "args": {
+        "text": "chest pain"
+      },
+      "trustedPublicKeys": [],
+      "expected": {
+        "verdict": "ALLOW",
+        "reason": "read_only"
+      }
+    },
+    {
+      "id": "approval-required-no-approval",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    },
+    {
+      "id": "approval-valid",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "clinician",
+            "id": "clinician-1"
+          },
+          "action": "create_reminder",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "6251e6d47b868690f5dfd3ef4fc6bdabc30df57114f1173e9a4dbb2cb343f386",
+          "verdict": "ALLOW"
+        },
+        "signature": "ef7ff98cc8645050c53559597214ba9148edc5de2f59d9f9e2ae4ace2da87a5f6beadb31b7947e4f624c9aa6a0351e254ea7a538656754476bd4e404a8c54702",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "ALLOW",
+        "reason": "clinician_approved"
+      }
+    },
+    {
+      "id": "approval-wrong-payload",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "clinician",
+            "id": "clinician-1"
+          },
+          "action": "create_reminder",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "0f8a9392ca33addcecc29788066c971cdbff36a4224b7b61f5059d0f2f464a30",
+          "verdict": "ALLOW"
+        },
+        "signature": "5542e4a0a981cda512e445c792885f449bd63d9b5c83e06fcb528f839e7e0e5733511cbfdaf48c076c7d4eb16d462b4c4512abd8875e787ef6b2e13682de1109",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    },
+    {
+      "id": "approval-wrong-action",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "clinician",
+            "id": "clinician-1"
+          },
+          "action": "emit_medication_request",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "6251e6d47b868690f5dfd3ef4fc6bdabc30df57114f1173e9a4dbb2cb343f386",
+          "verdict": "ALLOW"
+        },
+        "signature": "d104ae2c927df5e19716ac63fa974173400ed6ee3447c8d99325636b37e931a07c5ff2415273bd91fc5c3a93968ae50fd83c913fab2bf12e0d9c97bbb42b410b",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    },
+    {
+      "id": "approval-untrusted-key",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "clinician",
+            "id": "clinician-1"
+          },
+          "action": "create_reminder",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "6251e6d47b868690f5dfd3ef4fc6bdabc30df57114f1173e9a4dbb2cb343f386",
+          "verdict": "ALLOW"
+        },
+        "signature": "c5b6022c33f98e7e3bce21e0abd64c75ad5aad47eec43da835328ff7c3f684705cec8bee2454db3f8027d00265b500eb84f5b131e3ff2f652abcbea88ddf6d0e",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAPUAXw+hDiVqStwqnTRt+vJyYLM8uxJaMwM1V8Sr0Zgw=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    },
+    {
+      "id": "approval-no-trust-list",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "clinician",
+            "id": "clinician-1"
+          },
+          "action": "create_reminder",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "6251e6d47b868690f5dfd3ef4fc6bdabc30df57114f1173e9a4dbb2cb343f386",
+          "verdict": "ALLOW"
+        },
+        "signature": "ef7ff98cc8645050c53559597214ba9148edc5de2f59d9f9e2ae4ace2da87a5f6beadb31b7947e4f624c9aa6a0351e254ea7a538656754476bd4e404a8c54702",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    },
+    {
+      "id": "approval-agent-actor",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "agent",
+            "id": "crew-1"
+          },
+          "action": "create_reminder",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "6251e6d47b868690f5dfd3ef4fc6bdabc30df57114f1173e9a4dbb2cb343f386",
+          "verdict": "ALLOW"
+        },
+        "signature": "bfc3179609ea15d38932fe69e936b4471583de116b97bccd8a8ed0cf011d61d2657fc54468d15ac872ea0244d40af71ceaa4e248fdcec109c98a8ea331f1ff03",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    },
+    {
+      "id": "approval-verdict-deny",
+      "toolName": "create_reminder",
+      "args": {
+        "patientRef": "case-1",
+        "medicine": "SYNTH-A",
+        "atISO": "2026-12-02T09:00:00Z"
+      },
+      "trustedPublicKeys": [
+        "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      ],
+      "approval": {
+        "receipt": {
+          "receiptId": "10000000-0000-4000-8000-000000000001",
+          "timestamp": "2026-12-01T10:00:00Z",
+          "actor": {
+            "type": "clinician",
+            "id": "clinician-1"
+          },
+          "action": "create_reminder",
+          "policyDigest": "1ea7a2337f1186410eb4acee156dd569cf44b6431cc18e59519b65491bc99bc2",
+          "payloadHash": "6251e6d47b868690f5dfd3ef4fc6bdabc30df57114f1173e9a4dbb2cb343f386",
+          "verdict": "DENY"
+        },
+        "signature": "e5228320c86b2eb42bd10b79de1a7f26fde3d71cbf17ce3c9ae75ee0ba7140912e5e60f24738eddcc6fd0c6663eb3faf311d3e895e557bccd368d3ea4b246901",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+      },
+      "expected": {
+        "verdict": "REQUIRE_ED25519_APPROVAL",
+        "reason": "approval_missing_or_invalid"
+      }
+    }
+  ]
+}
