@@ -14,6 +14,7 @@ interface PageDefinition {
 const PAGES = [
   { name: "home", page: "home", label: "Home", detail: "Your care overview." },
   { name: "intake", page: "intake", label: "Start intake", detail: "Describe a concern in your own words." },
+  { name: "voice", page: "voice", label: "Voice intake", detail: "Speak your concern instead of tapping." },
   { name: "chat", page: "chat", label: "Sancho Consult", detail: "Ask a question and get a grounded answer." },
   { name: "consult", page: "consult", label: "Consult (same chat)", detail: "Open the consult chat from its own address." },
   { name: "cases", page: "cases", label: "Saved cases", detail: "Cases stored on this device." },

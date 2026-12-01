@@ -262,8 +262,12 @@ export class SqliteCaseStore implements CaseStore {
     });
   }
 
-  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
-    const parameters: SQLInputValue[] = [consentId, "cloud_processing", 1];
+  hasConsent(
+    consentId: string,
+    kind: "microphone" | "camera" | "cloud_processing",
+    organizationId?: string,
+  ): Promise<boolean> {
+    const parameters: SQLInputValue[] = [consentId, kind, 1];
     let owner = "";
     if (organizationId !== undefined) {
       owner = "AND cases.organization_id = ?";
@@ -276,5 +280,9 @@ export class SqliteCaseStore implements CaseStore {
       )
       .get(...parameters);
     return Promise.resolve(row !== undefined);
+  }
+
+  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
+    return this.hasConsent(consentId, "cloud_processing", organizationId);
   }
 }

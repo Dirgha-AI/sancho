@@ -4,6 +4,8 @@ import { gzipSync } from "node:zlib";
 export const INITIAL_ROUTE_LIMIT_BYTES = 200 * 1024;
 /** 30 KiB for each chunk whose name contains "avatar". */
 export const AVATAR_CHUNK_LIMIT_BYTES = 30 * 1024;
+/** The voice route chunk is reported but not capped: it is lazy and never part of the initial route. */
+export const VOICE_CHUNK_HINT = "voice";
 
 /**
  * @typedef {{
@@ -72,6 +74,7 @@ function kib(bytes) {
  * @param {{
  *   initial: readonly { file: string; gzip: number }[];
  *   avatar: readonly { file: string; gzip: number }[];
+ *   lazy?: readonly { file: string; gzip: number }[];
  * }} input
  * @returns {string[]} problem lines; an empty list means the sizes pass
  */
@@ -90,6 +93,15 @@ export function evaluateSizes(input) {
     if (chunk.gzip > AVATAR_CHUNK_LIMIT_BYTES) {
       problems.push(
         `avatar chunk ${chunk.file} is ${kib(chunk.gzip)} KiB gzip; the limit is ${kib(AVATAR_CHUNK_LIMIT_BYTES)} KiB`,
+      );
+    }
+  }
+
+  const initialFiles = new Set(input.initial.map((file) => file.file));
+  for (const chunk of input.lazy ?? []) {
+    if (initialFiles.has(chunk.file)) {
+      problems.push(
+        `lazy chunk ${chunk.file} is loaded by the initial route; it must stay behind its own route`,
       );
     }
   }

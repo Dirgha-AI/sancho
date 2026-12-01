@@ -92,6 +92,38 @@ const ProviderRequestBase = {
   fixtureId: FixtureId.optional(),
 };
 
+/**
+ * A request for a real-time voice room. Both consent ids must already name granted records on the stored case:
+ * the room token is never issued before the microphone and cloud-processing choices are on record.
+ */
+export const VoiceSessionRequestSchema = z.strictObject({
+  caseId: UuidV4,
+  languageTag: NonEmpty,
+  consentId: UuidV4,
+  microphoneConsentId: UuidV4,
+});
+export type VoiceSessionRequest = z.infer<typeof VoiceSessionRequestSchema>;
+
+/** Which lane will answer. `local-scripted` needs no key and no network. */
+export const VoiceModel = z.enum(["gemini-live", "local-scripted"]);
+export type VoiceModel = z.infer<typeof VoiceModel>;
+
+export const VoiceSessionResponseSchema = z.strictObject({
+  url: NonEmpty,
+  token: NonEmpty,
+  room: NonEmpty,
+  expiresAtISO: IsoInstant,
+  model: VoiceModel,
+});
+export type VoiceSessionResponse = z.infer<typeof VoiceSessionResponseSchema>;
+
+export const VoiceStatusResponseSchema = z.strictObject({
+  available: z.boolean(),
+  model: VoiceModel.nullable(),
+  reason: z.enum(["ready", "unconfigured"]),
+});
+export type VoiceStatusResponse = z.infer<typeof VoiceStatusResponseSchema>;
+
 export const AsrRequestSchema = z.strictObject({ ...ProviderRequestBase, audioBase64: Base64Text });
 export type AsrRequest = z.infer<typeof AsrRequestSchema>;
 

@@ -753,5 +753,80 @@
     "text": "Saving",
     "review": "reviewed",
     "clinical": null
+  },
+  "voice.title": {
+    "text": "Voice intake is unavailable",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.subtitle": {
+    "text": "The voice flow is disabled until clinical review is complete. Use tap mode instead.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.start": {
+    "text": "Start speaking",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.connecting": {
+    "text": "Connecting…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stop": {
+    "text": "Finish and review",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.useTapMode": {
+    "text": "Use tap mode instead",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.waiting": {
+    "text": "Waiting for the assistant…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableTitle": {
+    "text": "Voice is unavailable right now",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableBody": {
+    "text": "Clinical review of the voice intake rules is pending. You can continue by tapping your answers.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneCloud": {
+    "text": "Cloud voice assistant",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneLocal": {
+    "text": "Local voice assistant",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.consentRequired": {
+    "text": "Allow microphone and cloud processing in Permissions before starting.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.refused": {
+    "text": "This device is not allowed to open a voice visit. Please use tap mode.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.question.q_breathing": {
+    "text": "Are you having trouble breathing right now?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "voice.question.q_chest_pain": {
+    "text": "Are you having chest pain right now?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
   }
 }

@@ -44,6 +44,9 @@ const app = createApp(
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,
     openrouterKey: process.env.OPENROUTER_API_KEY,
+    // The voice lane remains unavailable until the red-flag pack and prompts
+    // have qualified clinical review. It cannot be enabled by environment config.
+    livekit: null,
   },
   {
     sarvamKey: process.env.SARVAM_API_KEY,

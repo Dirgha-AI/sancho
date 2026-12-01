@@ -44,6 +44,18 @@ if (!existsSync(manifestPath)) {
       gzip: gzipBytes(readFileSync(join(buildDir, file))),
     }));
 
+    const voiceFiles = [
+      ...new Set(
+        Object.values(manifest)
+          .filter((entry) => (entry.name ?? entry.file).includes("voice"))
+          .map((entry) => entry.file),
+      ),
+    ];
+    const voice = voiceFiles.map((file) => ({
+      file,
+      gzip: gzipBytes(readFileSync(join(buildDir, file))),
+    }));
+
     console.log("Initial route (gzip):");
     for (const file of initial) {
       console.log(`  ${file.file}  ${kib(file.gzip)} KiB`);
@@ -55,7 +67,11 @@ if (!existsSync(manifestPath)) {
       console.log(`Avatar chunk (gzip): ${chunk.file}  ${kib(chunk.gzip)} KiB`);
     }
 
-    const problems = evaluateSizes({ initial, avatar });
+    for (const chunk of voice) {
+      console.log(`Voice chunk (gzip, lazy): ${chunk.file}  ${kib(chunk.gzip)} KiB`);
+    }
+
+    const problems = evaluateSizes({ initial, avatar, lazy: voice });
     if (problems.length > 0) {
       for (const problem of problems) {
         fail(problem);

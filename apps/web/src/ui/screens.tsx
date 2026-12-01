@@ -17,6 +17,7 @@ const ChatPage = lazy(() => import("../pages/chat").then((page) => ({ default: p
 const ConsentPage = lazy(() => import("../pages/consent").then((page) => ({ default: page.ConsentPage })));
 const ConsultPage = lazy(() => import("../pages/consult").then((page) => ({ default: page.ConsultPage })));
 const IntakePage = lazy(() => import("../pages/intake").then((page) => ({ default: page.IntakePage })));
+const VoicePage = lazy(() => import("../pages/voice").then((page) => ({ default: page.VoicePage })));
 const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNotesPage })));
 const VoiceNoteNewPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteNewPage })));
 const VoiceNoteDetailPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteDetailPage })));
@@ -37,6 +38,7 @@ function Loading({ label }: { readonly label: string }): React.JSX.Element {
 export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) => ReactNode>> = {
   home: () => <HomePage />,
   intake: ({ navigate }) => <Suspense fallback={<Loading label="intake" />}><IntakePage onBack={() => navigate(routePath("home"))} /></Suspense>,
+  voice: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="voice" />}><VoicePage onNavigate={navigate} languageTag={languageTag} /></Suspense>,
   chat: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="Sancho Consult" />}><ChatPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   consult: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="consult" />}><ConsultPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   cases: ({ navigate }) => <Suspense fallback={<Loading label="saved cases" />}><CasesPage onBack={() => navigate(routePath("home"))} /></Suspense>,

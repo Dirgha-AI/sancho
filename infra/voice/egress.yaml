@@ -1,0 +1,19 @@
+# LiveKit Egress configuration.
+#
+# The API key and secret are injected as environment variables by compose
+# (`EGRESS_CONFIG_BODY` overrides this file's `api_key`/`api_secret`), so no
+# secret is stored here.
+
+ws_url: ws://livekit:7880
+insecure: true
+
+redis:
+  address: redis:6379
+
+# Recordings are written to the container's /out volume, which the agent reads
+# for the span-audio route. There is deliberately no upload destination: a
+# patient's audio never leaves this host.
+log_level: info
+
+api_key: devkey
+api_secret: devsecret

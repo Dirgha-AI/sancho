@@ -11,6 +11,7 @@ import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
 import { registerProviderRoutes } from "./routes/providers.js";
+import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 
 export interface AppOptions {
@@ -22,6 +23,8 @@ export interface AppOptions {
   readonly providerMode?: ProviderMode;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  /** LiveKit credentials. Without them the voice route reports `unconfigured` and the app runs in tap mode. */
+  readonly livekit?: LiveKitOptions | null;
 }
 
 export interface AppDeps {
@@ -92,6 +95,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/ocr",
     "/v1/extract",
     "/v1/chat",
+    "/v1/voice/status",
+    "/v1/voice/session",
   ]) {
     app.use(path, requireTenant);
   }
@@ -118,6 +123,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   );
 
   registerCaseRoutes(app, store, options.demoMode, auth);
+  registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
   registerProviderRoutes(app, {
     store,
     providers,

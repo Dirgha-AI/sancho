@@ -753,5 +753,80 @@
     "text": "सहेजा जा रहा है",
     "review": "machine_draft",
     "clinical": null
+  },
+  "voice.title": {
+    "text": "आवाज़ से सवाल-जवाब अभी उपलब्ध नहीं हैं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.subtitle": {
+    "text": "आवाज़ वाला तरीका चिकित्सकीय समीक्षा पूरी होने तक बंद है। कृपया टैप करके जवाब दें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.start": {
+    "text": "बोलना शुरू करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.connecting": {
+    "text": "जोड़ रहे हैं…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stop": {
+    "text": "समाप्त करें और देखें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.useTapMode": {
+    "text": "इसके बजाय टैप करके जवाब दें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.waiting": {
+    "text": "सहायक की प्रतीक्षा है…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableTitle": {
+    "text": "अभी आवाज़ उपलब्ध नहीं है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableBody": {
+    "text": "आवाज़ के सवालों की चिकित्सकीय समीक्षा बाकी है। आप टैप करके जवाब दे सकते हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneCloud": {
+    "text": "क्लाउड आवाज़ सहायक",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneLocal": {
+    "text": "इसी डिवाइस का आवाज़ सहायक",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.consentRequired": {
+    "text": "आवाज़ शुरू करने से पहले अनुमतियों में माइक्रोफ़ोन और क्लाउड प्रोसेसिंग की अनुमति दें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.refused": {
+    "text": "यह डिवाइस आवाज़ विज़िट नहीं खोल सकता। कृपया टैप मोड इस्तेमाल करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.question.q_breathing": {
+    "text": "क्या अभी आपको सांस लेने में तकलीफ़ हो रही है?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "voice.question.q_chest_pain": {
+    "text": "क्या अभी आपके सीने में दर्द हो रहा है?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
   }
 }

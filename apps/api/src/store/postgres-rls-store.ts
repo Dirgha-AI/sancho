@@ -324,13 +324,21 @@ export class PostgresRlsCaseStore implements CaseStore {
     });
   }
 
-  async hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
+  async hasConsent(
+    consentId: string,
+    kind: "microphone" | "camera" | "cloud_processing",
+    organizationId?: string,
+  ): Promise<boolean> {
     return this.withTenant(organizationId, async (client) => {
       const res = await client.query<{ granted: boolean }>(
-        "SELECT granted FROM consents WHERE id = $1 AND kind = 'cloud_processing'",
-        [consentId],
+        "SELECT granted FROM consents WHERE id = $1 AND kind = $2",
+        [consentId, kind],
       );
       return res.rows.length > 0 && Boolean(res.rows[0]?.granted);
     });
+  }
+
+  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
+    return this.hasConsent(consentId, "cloud_processing", organizationId);
   }
 }

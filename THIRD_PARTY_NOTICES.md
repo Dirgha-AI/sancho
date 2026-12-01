@@ -23,6 +23,8 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | dexie | 4.4.7 | Apache-2.0 | Encrypted IndexedDB persistence for the offline shell |
 | fast-check | 4.10.2 | MIT | Property-based tests |
 | hono | 4.13.19 | MIT | HTTP gateway framework for apps/api |
+| livekit-client | 2.26.0 | Apache-2.0 | WebRTC room client used by the (disabled) voice intake page in apps/web |
+| livekit-server-sdk | 2.20.1 | Apache-2.0 | Issues LiveKit room tokens from apps/api for the (disabled) voice route |
 | Noto Sans Arabic (arabic subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Arabic script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-arabic 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | Noto Sans Devanagari (devanagari subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Hindi and Hinglish script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-devanagari 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | Noto Sans Tamil (tamil subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Tamil script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-tamil 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |

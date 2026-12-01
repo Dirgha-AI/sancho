@@ -1,0 +1,148 @@
+# Sancho real-time voice stack.
+#
+#   cp infra/voice/.env.example .env      # optional; every value has a working default
+#   docker compose -f infra/voice/docker-compose.yml up --build
+#
+# With no .env and no Gemini key the stack still starts: the app serves on :4000,
+# LiveKit accepts rooms with the dev credentials below, and the voice screen
+# says "voice unavailable, tap mode" only when LiveKit itself is unreachable.
+
+name: sancho-voice
+
+x-livekit-env: &livekit-env
+  LIVEKIT_URL: ws://livekit:7880
+  LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+  LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-devsecret}
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    container_name: sancho-livekit
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-devsecret}"
+      LIVEKIT_CONFIG: ""
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:7880/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: sancho-voice-redis
+    restart: unless-stopped
+    # Egress coordinates through Redis; nothing else touches it and it holds no
+    # patient data, so it is never persisted.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  egress:
+    image: livekit/egress:v1.15.0
+    container_name: sancho-egress
+    restart: unless-stopped
+    depends_on:
+      livekit:
+        condition: service_started
+      redis:
+        condition: service_started
+    cap_add:
+      - SYS_ADMIN
+    shm_size: 1gb
+    environment:
+      EGRESS_CONFIG_BODY: |
+        api_key: ${LIVEKIT_API_KEY:-devkey}
+        api_secret: ${LIVEKIT_API_SECRET:-devsecret}
+        ws_url: ws://livekit:7880
+        insecure: true
+        log_level: info
+        redis:
+          address: redis:6379
+    volumes:
+      # The recording file is the audio an evidence span points at. There is no
+      # upload destination: a patient's voice never leaves this host.
+      - recordings:/out
+
+  speech:
+    build:
+      context: ./speech
+    container_name: sancho-speech
+    restart: unless-stopped
+    environment:
+      STT_MODEL: ${STT_MODEL:-small}
+      STT_LANGUAGE: ${STT_LANGUAGE:-hi}
+      TTS_VOICE: ${TTS_VOICE:-hi_IN-pratham-medium}
+
+  agent:
+    build:
+      context: ../..
+      dockerfile: infra/voice/agent/Dockerfile
+    container_name: sancho-voice-agent
+    restart: unless-stopped
+    depends_on:
+      livekit:
+        condition: service_started
+      speech:
+        condition: service_started
+    environment:
+      <<: *livekit-env
+      SPEECH_URL: http://speech:8000
+      RECORDINGS_DIR: /out
+      # The Pipecat telephony lane reaches the same gate over this boundary. The
+      # token is internal to the compose network.
+      VOICE_INTERNAL_TOKEN: ${VOICE_INTERNAL_TOKEN:-dev-internal-token}
+      AGENT_HTTP_PORT: "8080"
+    volumes:
+      - recordings:/out
+    ports:
+      - "8080:8080"
+
+  pipecat:
+    build:
+      context: ./pipecat
+    container_name: sancho-pipecat
+    restart: unless-stopped
+    profiles: ["telephony"]
+    environment:
+      TELEPHONY_ENABLED: ${TELEPHONY_ENABLED:-false}
+      GATE_URL: http://agent:8080/v1/voice/gate
+      VOICE_INTERNAL_TOKEN: ${VOICE_INTERNAL_TOKEN:-dev-internal-token}
+      SPEECH_URL: http://speech:8000
+      # A SIP provider account is required before this lane carries a real call.
+      SIP_TRUNK_URI: ${SIP_TRUNK_URI:-}
+      SIP_USERNAME: ${SIP_USERNAME:-}
+      SIP_PASSWORD: ${SIP_PASSWORD:-}
+      SIP_FROM_NUMBER: ${SIP_FROM_NUMBER:-}
+    ports:
+      - "8070:8070"
+
+  sancho:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: sancho-voice-app
+    restart: unless-stopped
+    depends_on:
+      livekit:
+        condition: service_started
+    environment:
+      DEMO_MODE: "true"
+      API_PORT: "4000"
+      HOST: "0.0.0.0"
+      CASE_STORE: "memory"
+      <<: *livekit-env
+      # What the browser should dial. Compose cannot know the host's public name,
+      # so the API derives ws://<request-host>:7880 unless this is set.
+      VOICE_PUBLIC_WS_URL: ${VOICE_PUBLIC_WS_URL:-}
+    ports:
+      - "4000:4000"
+
+volumes:
+  recordings:

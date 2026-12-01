@@ -95,6 +95,10 @@ export {
   TranslateResponseSchema,
   TtsRequestSchema,
   TtsResponseSchema,
+  VoiceModel,
+  VoiceSessionRequestSchema,
+  VoiceSessionResponseSchema,
+  VoiceStatusResponseSchema,
   type ApproveRequest,
   type AsrRequest,
   type CapabilitiesResponse,
@@ -114,4 +118,7 @@ export {
   type ProviderMode,
   type TranslateRequest,
   type TtsRequest,
+  type VoiceSessionRequest,
+  type VoiceSessionResponse,
+  type VoiceStatusResponse,
 } from "./api-contracts.js";

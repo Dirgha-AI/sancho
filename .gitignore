@@ -8,6 +8,10 @@ test-results/
 !.env.example
 *.log
 tests/results/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
 apps/api/.data/
 apps/web/android/.gradle/
 apps/web/android/**/build/

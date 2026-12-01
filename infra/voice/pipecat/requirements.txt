@@ -1,0 +1,4 @@
+pipecat-ai==0.0.99
+httpx==0.28.1
+fastapi==0.121.2
+uvicorn==0.41.0

@@ -37,6 +37,15 @@ export interface CaseStore {
   provenanceFor(id: string): Promise<readonly Provenance[]>;
   /** Removes the case and its provenance. Throws `not_found` when the case is unknown. */
   delete(id: string): Promise<void>;
+  /**
+   * True when `consentId` names a granted record of `kind` on a stored case. The voice lane uses this to refuse a
+   * room token until the microphone and cloud-processing consents are both on record.
+   */
+  hasConsent(
+    consentId: string,
+    kind: "microphone" | "camera" | "cloud_processing",
+    organizationId?: string,
+  ): Promise<boolean>;
   hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean>;
 }
 
@@ -242,16 +251,24 @@ abstract class BaseCaseStore implements CaseStore {
     });
   }
 
-  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
+  hasConsent(
+    consentId: string,
+    kind: "microphone" | "camera" | "cloud_processing",
+    organizationId?: string,
+  ): Promise<boolean> {
     return this.read((state) =>
       [...state.values()].some(
         (stored) =>
           (organizationId === undefined || stored.organizationId === organizationId) &&
           stored.record.consents.some(
-            (consent) => consent.id === consentId && consent.kind === "cloud_processing" && consent.granted,
+            (consent) => consent.id === consentId && consent.kind === kind && consent.granted,
           ),
       ),
     );
+  }
+
+  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
+    return this.hasConsent(consentId, "cloud_processing", organizationId);
   }
 }
 
