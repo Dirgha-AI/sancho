@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { loadEnv, type Plugin } from "vite";
+import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 import { ROUTES } from "./src/ui/routes";
 
@@ -74,6 +75,14 @@ export default defineConfig(({ mode }) => {
     build: {
       target: "chrome111",
       manifest: true,
+    },
+    test: {
+      // The route-link test reads every source file, which exceeds vitest's 5 s
+      // default on a loaded 8 GB machine. This raises the budget; no assertion changes.
+      testTimeout: 30_000,
+      // Cap concurrency so a full run does not thrash a small machine. Raise it on CI.
+      maxWorkers: process.env.CI ? undefined : 2,
+      minWorkers: 1,
     },
   };
 });
