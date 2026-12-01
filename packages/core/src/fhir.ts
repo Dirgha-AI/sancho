@@ -189,7 +189,7 @@ export function toFhirR4Bundle(input: CaseRecord): FhirR4Bundle {
   const provenance: FhirResource = {
     resourceType: "Provenance",
     id: `provenance-${record.id}`,
-    recordedAt: record.createdAtISO,
+    recorded: record.createdAtISO,
     target: targets.map(reference),
     agent:
       record.provenance.length === 0
@@ -222,4 +222,112 @@ export function toFhirR4Bundle(input: CaseRecord): FhirR4Bundle {
       resource,
     })),
   };
+}
+
+export interface FhirProblem {
+  readonly path: string;
+  readonly message: string;
+}
+
+const COMPOSITION_STATUSES: ReadonlySet<string> = new Set([
+  "preliminary",
+  "final",
+  "amended",
+  "entered-in-error",
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasReference(value: unknown): boolean {
+  return isRecord(value) && typeof value.reference === "string" && value.reference.length > 0;
+}
+
+/**
+ * Structural HL7 FHIR R4 checks for one generated document Bundle, offline.
+ *
+ * This is not the full FHIR validator — that is the HAPI validator container, run in
+ * CI when Docker is available. This catches the mistakes a hand-written builder makes:
+ * a wrong element name (`recordedAt` instead of `recorded`), a missing required field,
+ * or a non-document Bundle. It never returns resource values, so health data cannot
+ * reach a log through a validation error.
+ */
+export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
+  const problems: FhirProblem[] = [];
+  if (!isRecord(bundle)) return [{ path: "bundle", message: "not an object" }];
+  if (bundle.resourceType !== "Bundle") problems.push({ path: "resourceType", message: "must be Bundle" });
+  if (bundle.type !== "document") problems.push({ path: "type", message: "must be document" });
+  if (!Array.isArray(bundle.entry) || bundle.entry.length === 0) {
+    problems.push({ path: "entry", message: "a document bundle needs at least one entry" });
+    return problems;
+  }
+
+  const entries = bundle.entry.filter(isRecord);
+  const resources = entries.map((entry) => (isRecord(entry.resource) ? entry.resource : null));
+  resources.forEach((resource, index) => {
+    if (resource === null) {
+      problems.push({ path: `entry[${index}].resource`, message: "missing resource" });
+      return;
+    }
+    if (typeof resource.resourceType !== "string" || resource.resourceType.length === 0) {
+      problems.push({ path: `entry[${index}].resource.resourceType`, message: "missing resourceType" });
+    }
+  });
+
+  const first = resources[0];
+  if (first !== null && first !== undefined && first.resourceType !== "Composition") {
+    problems.push({ path: "entry[0].resource", message: "a document bundle starts with a Composition" });
+  }
+
+  resources.forEach((resource, index) => {
+    if (resource === null) return;
+    const path = `entry[${index}].resource`;
+    switch (resource.resourceType) {
+      case "Composition":
+        if (!COMPOSITION_STATUSES.has(String(resource.status))) {
+          problems.push({ path: `${path}.status`, message: "must be a Composition status" });
+        }
+        if (!isRecord(resource.type)) problems.push({ path: `${path}.type`, message: "missing" });
+        if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+        if (typeof resource.date !== "string") problems.push({ path: `${path}.date`, message: "missing" });
+        if (typeof resource.title !== "string") problems.push({ path: `${path}.title`, message: "missing" });
+        break;
+      case "Observation":
+        if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+        if (!isRecord(resource.code)) problems.push({ path: `${path}.code`, message: "missing" });
+        if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+        break;
+      case "Provenance": {
+        // R4 names this element `recorded`; `recordedAt` is not a FHIR element.
+        if (typeof resource.recorded !== "string") {
+          problems.push({ path: `${path}.recorded`, message: "missing (R4 element is 'recorded')" });
+        }
+        if (resource.recordedAt !== undefined) problems.push({ path: `${path}.recordedAt`, message: "not a FHIR R4 element" });
+        if (!Array.isArray(resource.target) || resource.target.length === 0) {
+          problems.push({ path: `${path}.target`, message: "missing" });
+        }
+        if (!Array.isArray(resource.agent) || resource.agent.length === 0) {
+          problems.push({ path: `${path}.agent`, message: "missing" });
+        }
+        break;
+      }
+      case "MedicationRequest":
+        if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+        if (typeof resource.intent !== "string") problems.push({ path: `${path}.intent`, message: "missing" });
+        if (!isRecord(resource.medicationCodeableConcept) && !hasReference(resource.medicationReference)) {
+          problems.push({ path: `${path}.medication[x]`, message: "missing medication" });
+        }
+        if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+        break;
+      default:
+        break;
+    }
+  });
+
+  if (typeof bundle.total === "number" && bundle.total !== resources.length) {
+    problems.push({ path: "total", message: "does not match the entry count" });
+  }
+
+  return problems;
 }

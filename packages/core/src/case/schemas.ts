@@ -52,6 +52,9 @@ export type FactReviewStatus = z.infer<typeof FactReviewStatus>;
 export const EvidenceRef = z.strictObject({
   answerId: UuidV4,
   audioBlobId: UuidV4.optional(),
+  /** Where this fact starts and ends in the case audio, in milliseconds. Optional: a tap answer has no audio. */
+  audioStartMs: z.int().min(0).optional(),
+  audioEndMs: z.int().min(0).optional(),
   span: z
     .strictObject({
       start: z.int().min(0),
@@ -61,6 +64,15 @@ export const EvidenceRef = z.strictObject({
     })
     .refine((span) => span.start <= span.end, { message: "span start must not be after end", path: ["end"] })
     .optional(),
+})
+.superRefine((ref, context) => {
+  if (
+    ref.audioStartMs !== undefined &&
+    ref.audioEndMs !== undefined &&
+    ref.audioEndMs <= ref.audioStartMs
+  ) {
+    context.addIssue({ code: "custom", message: "audio window must not be empty", path: ["audioEndMs"] });
+  }
 });
 export type EvidenceRef = z.infer<typeof EvidenceRef>;
 

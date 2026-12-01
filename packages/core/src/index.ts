@@ -47,7 +47,7 @@ export { EMERGENCY_DIAL_TARGET, routeRedFlags, type RoutingDecision } from "./re
 export { BriefSchema, compileBrief, type Brief } from "./brief/brief.js";
 export { createApprovedInstruction, buildReminder, type ApprovedResult, type MissingFieldResult } from "./approval/instructions.js";
 export { dueTimes } from "./approval/schedule.js";
-export { toFhirR4Bundle, type FhirBundleEntry, type FhirR4Bundle, type FhirResource } from "./fhir.js";
+export { toFhirR4Bundle, validateFhirR4Bundle, type FhirBundleEntry, type FhirProblem, type FhirR4Bundle, type FhirResource } from "./fhir.js";
 export { bundledGreetings, loadGreetings, reviewedGreeting, type ReviewedGreeting } from "./approval/greetings.js";
 export {
   DEMO_ORGANIZATION_ID,

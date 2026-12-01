@@ -6,6 +6,7 @@ import {
   createConsentId,
   createUuidV4,
   toFhirR4Bundle,
+  validateFhirR4Bundle,
   type FhirR4Bundle,
   type FhirResource,
   type Prescription,
@@ -179,5 +180,35 @@ describe("FHIR R4 export", () => {
         { reference: `urn:uuid:${bundle.entry.find((entry) => entry.resource.resourceType === "Observation")?.resource.id}` },
       ]),
     );
+  });
+});
+
+describe("validateFhirR4Bundle", () => {
+  it("accepts the bundle the builder produces", () => {
+    expect(validateFhirR4Bundle(toFhirR4Bundle(makeRecord()))).toEqual([]);
+  });
+
+  it("flags the wrong R4 element name for Provenance.recorded", () => {
+    const bundle = toFhirR4Bundle(makeRecord());
+    const index = bundle.entry.findIndex((entry) => entry.resource.resourceType === "Provenance");
+    const resource = bundle.entry[index]?.resource as { recorded?: unknown } | undefined;
+    if (resource !== undefined) {
+      const recorded = resource.recorded;
+      delete resource.recorded;
+      resource.recordedAt = recorded;
+    }
+    const problems = validateFhirR4Bundle(bundle);
+    expect(problems.map((problem) => problem.path)).toContain(`entry[${index}].resource.recordedAt`);
+  });
+
+  it("requires a document bundle to start with a Composition", () => {
+    const bundle = toFhirR4Bundle(makeRecord());
+    const reordered = { ...bundle, entry: [...bundle.entry].reverse() };
+    expect(validateFhirR4Bundle(reordered).map((problem) => problem.path)).toContain("entry[0].resource");
+  });
+
+  it("rejects a non-document bundle and a non-object", () => {
+    expect(validateFhirR4Bundle({ resourceType: "Bundle", type: "collection", entry: [] }).length).toBeGreaterThan(0);
+    expect(validateFhirR4Bundle(null)).toEqual([{ path: "bundle", message: "not an object" }]);
   });
 });
