@@ -11,6 +11,7 @@ import { SanchoAudio } from "@/native/SanchoAudio";
 import { CATALOGS } from "@/i18n/catalogs";
 import { resolveString } from "@/i18n/resolve";
 import { requestMicrophone, startTake, type Take } from "./recorder";
+import { promptAudioUrl } from "./promptManifest";
 import type { IntakeEvent, IntakeState } from "./machine";
 import { findPathwayQuestion, pickLangText, type IllnessPathway } from "./pathways";
 
@@ -48,7 +49,8 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
   useEffect(() => {
     if (!isQuestion || phase !== "prompting") return;
     let alive = true;
-    void playPrompt(`/prompts/${state.language.bcp47}/${question.id}.webm`).then((result) => {
+    const promptUrl = promptAudioUrl(state.language.bcp47, question.id);
+    void (promptUrl === null ? Promise.resolve("error" as const) : playPrompt(promptUrl)).then((result) => {
       if (!alive) return;
       if (result === "ended") {
         onEvent({ type: "promptEnded" });
@@ -206,7 +208,8 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             onClick={() => {
               stopPrompt();
               stopSpeech();
-              void playPrompt(`/prompts/${state.language.bcp47}/${question.id}.webm`).then((result) => {
+              const replayUrl = promptAudioUrl(state.language.bcp47, question.id);
+              void (replayUrl === null ? Promise.resolve("error" as const) : playPrompt(replayUrl)).then((result) => {
                 if (result === "error") {
                   void speakTextBilingual({ text: promptText, languageTag: state.language.bcp47 });
                 }
