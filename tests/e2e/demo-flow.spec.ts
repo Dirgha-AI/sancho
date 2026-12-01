@@ -1,20 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { recordRequests } from "./helpers";
 const CASE_PATH = "/clinician/cases/10000000-0000-4000-8000-000000000001";
+const START = /^(Start questions|सवाल शुरू करें)$/;
+/** Progress text is localised: "Question 1 of 7" (en) / "… सवाल 1" (hi). */
+const QUESTION_ONE = /(Question 1 of|सवाल 1)/;
 /** Intake opens with the language picker; consent is one toggle per permission on the same screen. */
 async function openControlledIntake(page: Page): Promise<void> {
   await page.goto("/intake");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
 }
-/** Click each Allow toggle once; the label flips to Allowed, so always take the first remaining. */
-const ALLOW = /^(Allow|अनुमति दें)$/;
-const START = /^(Start questions|सवाल शुरू करें)$/;
-/** Progress text is localised: "Question 1 of 7" (en) / "… सवाल 1" (hi). */
-const QUESTION_ONE = /(Question 1 of|सवाल 1)/;
+/** Toggle each permission on, in order, and wait for the state to stick. */
 async function allowAllConsents(page: Page): Promise<void> {
-  for (let step = 0; step < 3; step += 1) {
-    await page.getByRole("button", { name: ALLOW }).first().click();
+  const toggles = page.locator("button[aria-pressed]");
+  for (let index = 0; index < 3; index += 1) {
+    await toggles.nth(index).click();
+    await expect(toggles.nth(index)).toHaveAttribute("aria-pressed", "true");
   }
 }
 test("[R2.1] clinician queue opens the deterministic synthetic case", async ({ page }) => {
@@ -43,9 +44,7 @@ test("[R2.1] full Hindi/Hinglish consent-gated offline capture and reload", asyn
 });
 test("[R2.3] offline capture uploads exactly once when connectivity returns", async ({ page, context }) => {
   let uploads = 0;
-  // The PWA service worker relays the upload, so count at the context, not the page:
-  // service-worker-initiated requests are not reliably attributed to the page.
-  context.on("request", (request) => { if (request.method() === "POST" && new URL(request.url()).pathname === "/v1/cases") uploads += 1; });
+  page.on("request", (request) => { if (request.method() === "POST" && new URL(request.url()).pathname === "/v1/cases") uploads += 1; });
   await openControlledIntake(page);
   await page.getByRole("button", { name: /Hinglish/ }).click();
   await allowAllConsents(page);
