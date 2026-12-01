@@ -23,6 +23,7 @@ const PAGES = [
   { name: "voiceNotes", page: "voice-notes", label: "Voice notes", detail: "Recordings kept on this device." },
   { name: "settings", page: "settings", label: "Settings", detail: "Language, text size and permissions." },
   { name: "consent", page: "consent", label: "Permissions", detail: "Microphone, camera and cloud processing." },
+  { name: "receipt", page: "receipt", label: "Verify receipt", detail: "Check a signed approval offline." },
   { name: "emergency", page: "emergency", label: "Emergency help", detail: "What to do right now." },
 ] as const satisfies readonly PageDefinition[];
 

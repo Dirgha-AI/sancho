@@ -828,5 +828,50 @@
     "text": "क्या अभी आपके सीने में दर्द हो रहा है?",
     "review": "machine_draft",
     "clinical": "redFlag"
+  },
+  "receipt.title": {
+    "text": "हस्ताक्षरित स्वीकृति जाँचें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.subtitle": {
+    "text": "यह रसीद इसी डिवाइस पर जाँची जाती है। कोई नेटवर्क नहीं, कोई सर्वर नहीं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.checking": {
+    "text": "जाँच रहे हैं…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.verified": {
+    "text": "हस्ताक्षर ऑफ़लाइन सत्यापित",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.notVerified": {
+    "text": "सत्यापित नहीं हो सका",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.fieldsHeading": {
+    "text": "सात हस्ताक्षरित फ़ील्ड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.tamper": {
+    "text": "एक फ़ील्ड बदलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.restore": {
+    "text": "रसीद बहाल करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.offlineNote": {
+    "text": "BLAKE3 हैश और Ed25519 हस्ताक्षर आपके ब्राउज़र में दोबारा जाँचे जाते हैं।",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

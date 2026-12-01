@@ -17,6 +17,7 @@
         "@capacitor/android": "8.6.2",
         "@capacitor/core": "8.6.2",
         "@met4citizen/headaudio": "1.1.0",
+        "@noble/hashes": "2.4.0",
         "@phosphor-icons/react": "2.1.10",
         "@tailwindcss/vite": "4.3.5",
         "@sancho/core": "0.0.0",

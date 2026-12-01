@@ -828,5 +828,50 @@
     "text": "Are you having chest pain right now?",
     "review": "machine_draft",
     "clinical": "redFlag"
+  },
+  "receipt.title": {
+    "text": "Verify a signed approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.subtitle": {
+    "text": "This receipt is checked on this device. No network, no server.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.checking": {
+    "text": "Checking…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.verified": {
+    "text": "Signature verified offline",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.notVerified": {
+    "text": "Cannot verify",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.fieldsHeading": {
+    "text": "The seven signed fields",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.tamper": {
+    "text": "Tamper with a field",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.restore": {
+    "text": "Restore the receipt",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.offlineNote": {
+    "text": "The BLAKE3 hash and the Ed25519 signature are recomputed in your browser.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

@@ -1,0 +1,16 @@
+{
+  "receipt": {
+    "receiptId": "60000000-0000-4000-8000-000000000006",
+    "timestamp": "2026-12-06T09:00:00Z",
+    "actor": {
+      "type": "clinician",
+      "id": "clinician-demo"
+    },
+    "action": "approve_instruction",
+    "policyDigest": "bcbaed8f57bc30db15490060ba2f6834cf33349ce729307ef834f7876bc8b8ef",
+    "payloadHash": "6d8cf4b11f0b6369c3a55ae18570ed816b958fb80ad0824dc8be385d21946152",
+    "verdict": "ALLOW"
+  },
+  "signature": "c56e41c72d47f3ebafd79683d1cd4fd9bab9e09f1384d1252e30db6c721cb7f0b6c18f9f8f76205bfabd7f1b813a3b36578c4682ade23b7499c960f55f574706",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+}
