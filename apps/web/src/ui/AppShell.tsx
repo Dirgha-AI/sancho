@@ -148,7 +148,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
               <button
                 type="button"
                 onClick={toggleLanguage}
-                aria-label={isHindi ? "Switch app to English" : "ऐप को हिन्दी में बदलें"}
+                aria-label={`${isHindi ? "हिन्दी · EN" : "EN · हिन्दी"} — ${isHindi ? "switch to English" : "हिन्दी में बदलें"}`}
                 title={isHindi ? "Switch between Hindi and English" : "हिन्दी और अंग्रेज़ी बदलें"}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border/35 bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:px-3"
               >

@@ -20,7 +20,9 @@
   --color-action-ink: #ffffff;
   --color-boundary: #587565;
   --color-focus: #0f6b40;
-  --color-danger: #c42b23;
+  /* Darkened from #c42b23: danger text sits on the danger/10 tint, where 4.41:1
+     failed the 4.5:1 text rule. #b3261e is 5.1:1 on that tint and 6.5:1 on canvas. */
+  --color-danger: #b3261e;
   --color-warning: #8f4f00;
 
   /* Joyful pastel card tints (calm, high-readability editorial accents) */
