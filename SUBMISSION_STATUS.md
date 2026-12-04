@@ -18,8 +18,8 @@ Updated **4 December 2026**. Branch `feat/import-voice-lane` (base `1f37e77` + U
 
 1. **GitHub Private Push (`Dirgha-AI/sancho` & `salikshah/sancho-enterprise`):**
    - Created `https://github.com/Dirgha-AI/sancho` (`PRIVATE`, `main`) and pushed `f4a594f` (`feat/import-voice-lane`), plus updated `salikshah/sancho-enterprise` (`PRIVATE`). Ready to flip `PUBLIC` on submission day (`7–13 Dec`) or import `apps/web` into Google AI Studio (`dirgha-ai-v1` Free tier).
-2. **Final Demo Videos Rendered (`heygen/heygen-voice-1-turbo:free`, `bram` 44.1 kHz):**
-   - `D:\Programs\Capy\workspace\video\sancho\sancho-demo-final.mp4` — **86.13 s**, **3,413,736 bytes**, `1920x1080` @ 30 fps H.264 + AAC `44.1 kHz` mono (`sancho-demo-final.srt` alongside).
+2. **Final Demo Videos Rendered (`Sancho_Voice_Clinic_Demo_EN.mp4` + Google ADK / Receipt Extension via `heygen/heygen-voice-1-turbo:free` `bram`):**
+   - `D:\Programs\Capy\workspace\video\sancho\sancho-demo-final.mp4` — **181.27 s (`3:01`)**, **9,372,498 bytes**, `1920x1080` @ 30 fps H.264 + AAC `48 kHz` stereo (`sancho-demo-final.srt` alongside). Combines the updated `Dirgha-AI/sancho` title card (`0–3.5s`), all 9 live interactive Playwright walkthrough scenes (`3.5–148.9s`), and new animated scenes for the Ed25519 Offline Receipt / HTTP 403 Refusal (`14.32s`) + 4-Agent Google ADK Pipeline & Gemini Roadmap (`18.02s`).
    - `D:\Programs\Capy\workspace\video\sancho\sancho-tamper-clip.mp4` — **20.00 s**, **286,671 bytes**, `1920x1080` @ 30 fps.
    - Captured refreshed white-background screenshots (`shot-01-home.png` .. `shot-06-receipt-tampered.png`) from the live built server (`http://127.0.0.1:8799`).
 3. **Crisp White Dirgha.ai UI/UX Redesign (`apps/web`):**
