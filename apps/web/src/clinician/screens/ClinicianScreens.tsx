@@ -34,7 +34,48 @@ const blankFields = { medicineName: { value: "Paracetamol", source: "typed", con
 function labelForStatus(record: CaseRecord): string { return record.clinicianStatus === "needs_review" ? "Needs clinician review" : record.clinicianStatus === "approved" ? "Approved" : "Draft"; }
 function CaseHeader({ record }: { readonly record: CaseRecord }) {
   const language = lookupLanguage(bundledRegistry, record.languageDetected ?? record.languagesSpoken[0] ?? "und");
-  return <section aria-labelledby="case-title" className="rounded-xl border bg-muted/30 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm text-muted-foreground">Synthetic case · {record.id}</p><h1 id="case-title" className="text-2xl font-semibold">Clinician evidence workspace</h1></div><span className="rounded-full border px-3 py-1 text-sm">{labelForStatus(record)}</span></div><dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4"><div><dt className="text-muted-foreground">Language</dt><dd lang={language.bcp47} dir={language.dir} className="font-medium">{record.languageDetected ?? "und"} · {language.englishName}</dd></div><div><dt className="text-muted-foreground">Queue state</dt><dd className="font-medium">{labelForStatus(record)}</dd></div><div><dt className="text-muted-foreground">Red-flag state</dt><dd className="font-medium">{record.redFlagState}</dd></div><div><dt className="text-muted-foreground">Age</dt><dd className="font-medium">{ageHours(record.createdAtISO, new Date(now))} hours</dd></div></dl></section>;
+  const isApproved = record.clinicianStatus === "approved";
+  return (
+    <section aria-labelledby="case-title" className="rounded-3xl border border-border/30 bg-canvas p-5 shadow-soft">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <p className="font-mono text-xs text-ink-muted">Synthetic case · {record.id}</p>
+          <h1 id="case-title" className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+            Clinician evidence workspace
+          </h1>
+        </div>
+        <span
+          className={`rounded-full border px-3.5 py-1 text-xs font-semibold ${
+            isApproved
+              ? "border-primary/30 bg-[var(--color-pastel-mint)] text-primary"
+              : "border-warning/35 bg-[var(--color-pastel-butter)] text-warning"
+          }`}
+        >
+          {labelForStatus(record)}
+        </span>
+      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+        <div className="rounded-2xl border border-border/15 bg-surface px-3.5 py-2.5">
+          <dt className="text-xs text-ink-muted">Language</dt>
+          <dd lang={language.bcp47} dir={language.dir} className="mt-0.5 font-semibold text-ink">
+            {record.languageDetected ?? "und"} · {language.englishName}
+          </dd>
+        </div>
+        <div className="rounded-2xl border border-border/15 bg-surface px-3.5 py-2.5">
+          <dt className="text-xs text-ink-muted">Queue state</dt>
+          <dd className="mt-0.5 font-semibold text-ink">{labelForStatus(record)}</dd>
+        </div>
+        <div className="rounded-2xl border border-border/15 bg-surface px-3.5 py-2.5">
+          <dt className="text-xs text-ink-muted">Red-flag state</dt>
+          <dd className="mt-0.5 font-semibold text-ink">{record.redFlagState}</dd>
+        </div>
+        <div className="rounded-2xl border border-border/15 bg-surface px-3.5 py-2.5">
+          <dt className="text-xs text-ink-muted">Age</dt>
+          <dd className="mt-0.5 font-semibold text-ink">{ageHours(record.createdAtISO, new Date(now))} hours</dd>
+        </div>
+      </dl>
+    </section>
+  );
 }
 
 function AudioEvidence({ record, audioSrc }: { readonly record: CaseRecord; readonly audioSrc?: string }) {
@@ -68,7 +109,7 @@ function initialDraft(record: CaseRecord, startDate: string): PrescriptionDraft 
 export function PrescriptionForm({ record, source, onApproved }: { readonly record: CaseRecord; readonly source: CaseSource; readonly onApproved: (updated: CaseRecord) => void }) {
   const [now] = useState(() => new Date().toISOString()); const [draft, setDraft] = useState(() => initialDraft(record, localDate(new Date(now)))); const [dialog, setDialog] = useState(false); const [done, setDone] = useState(false); const [reminderStatus, setReminderStatus] = useState(""); const [error, setError] = useState<string | null>(null); const state = approvalState(draft, bundledRegistry); const preview = useMemo(() => state.enabled ? previewReminder({ draft, clinicianId: DEMO_CLINICIAN.clinicianId, now, registry: bundledRegistry }) : null, [draft, state.enabled, now]);
   const confirmApproval = async () => { if (!preview?.ok) return; try { const result = await approveCase({ caseId: record.id, draft, clinicianId: DEMO_CLINICIAN.clinicianId, now, confirmedInDialog: true, registry: bundledRegistry }, { source, approveOnGateway: null, newAuditId: () => crypto.randomUUID() }); registerApprovedInstruction(result.instruction); setDialog(false); setDone(true); setError(null); onApproved(result.record); try { const permission = await SanchoAlarms.requestNotificationPermission(); const summary = await scheduleApprovedInstruction(result.instruction); setReminderStatus(SanchoAlarms.isNative() ? summary.exact ? `Approved. ${summary.scheduled} exact reminders scheduled${permission === "granted" ? "." : "; notification permission is denied."}` : "Approved. Exact alarm permission is required; reminders remain available inside Sancho." : permission === "granted" ? "Approved. In-app and browser background reminders are enabled while Sancho is running." : "Approved. In-app reminders are active while Sancho is open; notification permission is unavailable."); } catch { setReminderStatus("Approved. Native reminder scheduling failed; reminders remain available inside Sancho."); } } catch (approvalError) { setError(approvalError instanceof Error ? approvalError.message : "Approval failed"); } };
-  return <Card><CardHeader><CardTitle>Structured prescription</CardTitle></CardHeader><CardContent><div className="grid gap-2 sm:grid-cols-2">{(Object.entries(draft.fields) as [keyof typeof draft.fields, (typeof draft.fields)[keyof typeof draft.fields]][]).map(([name, field]) => <label key={name} className="grid min-w-0 gap-1 break-words text-base">{FIELD_LABELS[name]}<input className="w-full min-w-0 rounded border p-2 focus-visible:outline focus-visible:outline-2" value={field.value} onChange={(event) => setDraft({ ...draft, fields: { ...draft.fields, [name]: { ...field, value: event.target.value, source: "typed", confirmed: true } } })} /></label>)}</div><Button type="button" className="mt-4" disabled={!state.enabled} onClick={() => setDialog(true)}>Approve and create reminder</Button>{done ? <p role="status">Approved. Reminder created from the clinician-approved instruction.</p> : null}{reminderStatus ? <p role="status">{reminderStatus}</p> : null}{error ? <p role="alert">{error}</p> : null}<Dialog open={dialog} onOpenChange={setDialog}><DialogContent><DialogHeader><DialogTitle>Confirm reminder</DialogTitle><DialogDescription>{preview?.ok ? preview.reminder.text : "Complete every field before approving."}</DialogDescription></DialogHeader><DialogFooter><DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose><Button type="button" disabled={!preview?.ok} onClick={() => void confirmApproval()}>Confirm approval</Button></DialogFooter></DialogContent></Dialog></CardContent></Card>;
+  return <Card><CardHeader><CardTitle>Structured prescription</CardTitle></CardHeader><CardContent><div className="grid gap-3 sm:grid-cols-2">{(Object.entries(draft.fields) as [keyof typeof draft.fields, (typeof draft.fields)[keyof typeof draft.fields]][]).map(([name, field]) => <label key={name} className={`grid min-w-0 gap-1 break-words text-sm font-medium text-ink-muted ${name === "instructionText" ? "sm:col-span-2" : ""}`}>{FIELD_LABELS[name]}<input className="w-full min-w-0 rounded-xl border border-border/40 bg-canvas px-3 py-2 text-base font-normal text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" value={field.value} onChange={(event) => setDraft({ ...draft, fields: { ...draft.fields, [name]: { ...field, value: event.target.value, source: "typed", confirmed: true } } })} /></label>)}</div><Button type="button" className="mt-4 min-h-12 w-full sm:w-auto" disabled={!state.enabled} onClick={() => setDialog(true)}>Approve and create reminder</Button>{done ? <p role="status">Approved. Reminder created from the clinician-approved instruction.</p> : null}{reminderStatus ? <p role="status">{reminderStatus}</p> : null}{error ? <p role="alert">{error}</p> : null}<Dialog open={dialog} onOpenChange={setDialog}><DialogContent><DialogHeader><DialogTitle>Confirm reminder</DialogTitle><DialogDescription>{preview?.ok ? preview.reminder.text : "Complete every field before approving."}</DialogDescription></DialogHeader><DialogFooter><DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose><Button type="button" disabled={!preview?.ok} onClick={() => void confirmApproval()}>Confirm approval</Button></DialogFooter></DialogContent></Dialog></CardContent></Card>;
 }
 export function ApproveDialog() { return null; }
 export function CasePage({ record, onBack }: { readonly record: CaseRecord; readonly onBack: () => void }) {

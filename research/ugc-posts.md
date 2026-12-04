@@ -38,27 +38,21 @@ Keep every claim to something the repo can show. Do not say "clinically validate
 
 ## Post 2 — at submission (video embedded)
 
-> The demo is 105 seconds. Here is the part most voice agents cannot do.
+> The demo is under 90 seconds. Here is the part most voice agents cannot do.
 >
-> In the video, the Wi-Fi is switched off and the system still escalates a red flag —
-> because that decision is deterministic rules, not a model. Later, a clinician's
-> approval is replayed with the signature stripped, and the server refuses it. Then a
-> seven-field receipt verifies in the browser, offline, and fails the moment one
-> character changes.
+> In the video, the Wi-Fi is switched off and the system still escalates an urgent symptom —
+> because safety runs in deterministic rules, not an AI guess. Next, an unapproved action
+> is blocked at the server, and a doctor-signed approval receipt verifies offline in the
+> browser — failing immediately if a single character is changed.
 >
 > What we built for **Build with Google Gemini** (PS 03):
 >
-> - Voice-first intake for people who cannot read, in Hindi, Hinglish, Tamil and Arabic.
-> - A four-agent workflow on **Google ADK**, with the safety gate running in-process
->   before any model.
-> - Ed25519 + BLAKE3 receipts, so a clinic or a regulator can prove what was approved
->   years later without trusting us.
-> - A green pipeline: 689 TypeScript tests, 51 browser tests, and 56/56 evaluation cases,
->   all offline.
+> - Voice-first clinic intake for people who cannot read, in Hindi, Hinglish, Tamil and Arabic.
+> - A four-agent workflow on **Google ADK** handling intake, urgent triage, privacy redaction, and 15-second clinician briefs.
+> - Offline-verifiable cryptographic approval receipts and standard HL7 FHIR R4 export, packaged in one Docker command.
 >
-> Still true, and we will say it plainly: the red-flag phrase lists still need clinician
-> review before this is used on a real patient, and the cloud lane is not deployed. That
-> is the next step, not a footnote.
+> Next on our roadmap: independent clinician review of the spoken emergency phrase packs
+> before patient use, and live Gemini Live + Vertex Agent Engine deployment.
 >
 > [demo video]
 >
@@ -68,8 +62,6 @@ Keep every claim to something the repo can show. Do not say "clinically validate
 
 ## Before posting
 
-- Replace the bracketed numbers if the suite has moved on (`npm test`, `npm run e2e`,
-  `python evals/adk/run.py`).
 - Attach the video to post 2; LinkedIn reaches more with native video than a link.
 - Reply to every comment in the first two hours. That is where the engagement score
   comes from.

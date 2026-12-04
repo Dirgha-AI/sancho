@@ -58,12 +58,15 @@ function ActionTile({
 }): React.JSX.Element {
   return (
     <div
-      className="card-lift relative flex flex-col justify-between gap-4 rounded-3xl border border-border/35 p-5 shadow-soft"
-      style={{ backgroundColor: pastelBg }}
+      className="card-lift relative flex flex-col justify-between gap-4 rounded-3xl border border-border/30 bg-canvas p-5 shadow-soft"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-border/20 bg-canvas text-primary shadow-xs" aria-hidden="true">
+          <span
+            className="grid size-11 shrink-0 place-items-center rounded-2xl border border-border/25 text-primary shadow-xs"
+            style={{ backgroundColor: pastelBg }}
+            aria-hidden="true"
+          >
             {icon}
           </span>
           <div className="grid gap-1">
@@ -75,7 +78,7 @@ function ActionTile({
       </div>
 
       {illustration ? (
-        <div className="overflow-hidden rounded-2xl border border-border/25 bg-canvas">
+        <div className="overflow-hidden rounded-2xl border border-border/20 bg-surface">
           <img
             src={illustration}
             alt={illustrationAlt ?? ""}
@@ -85,7 +88,10 @@ function ActionTile({
           />
         </div>
       ) : preview ? (
-        <div className="flex h-28 flex-col justify-center overflow-hidden rounded-2xl border border-border/25 bg-canvas p-3">
+        <div
+          className="flex h-28 flex-col justify-center overflow-hidden rounded-2xl border border-border/20 p-3"
+          style={{ backgroundColor: pastelBg }}
+        >
           {preview}
         </div>
       ) : null}
@@ -93,7 +99,7 @@ function ActionTile({
       <Link
         href={href}
         onClick={() => playChime("tap")}
-        className={`press inline-flex min-h-14 w-full items-center justify-between rounded-2xl border border-primary/25 bg-canvas px-4 text-base font-semibold text-primary transition-colors hover:bg-surface ${FOCUS_RING}`}
+        className={`press inline-flex min-h-14 w-full items-center justify-between rounded-2xl border border-primary/25 bg-surface px-4 text-base font-semibold text-primary transition-colors hover:bg-[var(--color-pastel-mint)] ${FOCUS_RING}`}
       >
         <span>{actionLabel}</span>
         <span aria-hidden="true">→</span>
@@ -149,13 +155,13 @@ export function PatientDashboard(): React.JSX.Element {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         {online ? null : <StatusBanner state="offline" message={text("banner.offline")} />}
 
-        {/* HERO: Minimalist 1-Tap Voice Intake + Joyful Illustration */}
-        <section className="calm-enter grid items-stretch gap-6 rounded-3xl border border-border/30 bg-[var(--color-pastel-mint)] p-6 shadow-soft lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:p-8">
+        {/* HERO: Minimalist 1-Tap Voice Intake + Crisp White Framing */}
+        <section className="calm-enter grid items-stretch gap-6 rounded-3xl border border-border/30 bg-canvas p-6 shadow-soft lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:p-8">
           <div className="flex flex-col justify-between gap-5">
             <div className="grid gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold tracking-wide text-primary">
-                  {isHindi ? "एक टैप में आवाज़ से स्वास्थ्य जाँच" : "Voice-first primary care"}
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-[var(--color-pastel-mint)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  {isHindi ? "एक टैप · ऑफ़लाइन-रेडी क्लिनिक जाँच" : "Voice-first · Offline-ready intake"}
                 </span>
                 <div className="flex items-center gap-1">
                   <button
@@ -205,6 +211,18 @@ export function PatientDashboard(): React.JSX.Element {
                 <span>{text("dashboard.startIntakeAction")}</span>
                 <span className="sr-only"> — {text("dashboard.startIntake")}</span>
               </Link>
+
+              <ul className="grid grid-cols-1 gap-2 pt-2 text-xs text-ink-muted sm:grid-cols-3" aria-label={isHindi ? "सुरक्षा नियम" : "Safety architecture"}>
+                <li className="rounded-xl border border-border/20 bg-surface px-3 py-2 font-medium">
+                  {isHindi ? "बिना इंटरनेट तुरंत 112 सहायता" : "Instant offline 112 emergency help"}
+                </li>
+                <li className="rounded-xl border border-border/20 bg-surface px-3 py-2 font-medium">
+                  {isHindi ? "बिना अनुमति सब कुछ फ़ोन में सुरक्षित" : "Private on your phone until you share"}
+                </li>
+                <li className="rounded-xl border border-border/20 bg-surface px-3 py-2 font-medium">
+                  {isHindi ? "हर दवाई केवल डॉक्टर की मंज़ूरी के बाद" : "Every medicine signed by a doctor"}
+                </li>
+              </ul>
             </div>
           </div>
 

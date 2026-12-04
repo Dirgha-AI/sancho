@@ -8,9 +8,11 @@ WORKDIR /app
 # No native build step: every dependency ships prebuilt binaries (only fsevents,
 # macOS-only, has an install script), so the builder needs no toolchain.
 
-# Copy package manifests
+# Copy package manifests for all workspaces
 COPY package.json package-lock.json ./
 COPY packages/core/package.json ./packages/core/
+COPY packages/governance/package.json ./packages/governance/
+COPY packages/cloud-adapters/package.json ./packages/cloud-adapters/
 COPY apps/api/package.json ./apps/api/
 COPY apps/web/package.json ./apps/web/
 
@@ -20,15 +22,19 @@ RUN npm ci
 # Copy full source tree
 COPY tsconfig.base.json vitest.config.mjs ./
 COPY packages/core ./packages/core
+COPY packages/governance ./packages/governance
+COPY packages/cloud-adapters ./packages/cloud-adapters
 COPY apps/api ./apps/api
 COPY apps/web ./apps/web
 COPY scripts ./scripts
 COPY fixtures ./fixtures
 
-# Build core, the API (to dist) and the web app (to apps/web/dist)
-RUN npm run build -w packages/core
-RUN npm run build -w apps/api
-RUN npm run build -w apps/web
+# Build workspace packages, the API (to dist) and the web app (to apps/web/dist)
+RUN npm run build -w packages/core \
+ && npm run build -w packages/governance \
+ && npm run build -w packages/cloud-adapters \
+ && npm run build -w apps/api \
+ && npm run build -w apps/web
 
 # Production runtime stage
 FROM node:24-bookworm-slim AS runtime
@@ -48,6 +54,8 @@ RUN groupadd -r sancho && useradd -r -g sancho sancho
 COPY --from=builder --chown=sancho:sancho /app/package.json /app/package-lock.json ./
 COPY --from=builder --chown=sancho:sancho /app/node_modules ./node_modules
 COPY --from=builder --chown=sancho:sancho /app/packages/core ./packages/core
+COPY --from=builder --chown=sancho:sancho /app/packages/governance ./packages/governance
+COPY --from=builder --chown=sancho:sancho /app/packages/cloud-adapters ./packages/cloud-adapters
 COPY --from=builder --chown=sancho:sancho /app/apps/api ./apps/api
 COPY --from=builder --chown=sancho:sancho /app/apps/web/dist ./apps/web/dist
 COPY --from=builder --chown=sancho:sancho /app/fixtures ./fixtures

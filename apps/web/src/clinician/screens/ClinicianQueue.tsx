@@ -51,12 +51,19 @@ export const DEMO_CASE: CaseRecord = {
 
 export function ClinicianLayout({ children }: { readonly children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 p-4 sm:p-6" data-clinician-layout>
-      <header className="flex items-center justify-between border-b pb-4">
-        <Link href={routePath("clinician")} className="font-semibold">
-          Sancho
-        </Link>
-        <span aria-label="Signed in clinician">{DEMO_CLINICIAN.label}</span>
+    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 bg-canvas p-4 sm:p-6" data-clinician-layout>
+      <header className="flex items-center justify-between border-b border-border/25 pb-4">
+        <div className="flex items-center gap-2.5">
+          <Link href={routePath("clinician")} className="font-display text-lg font-semibold tracking-tight text-ink">
+            Sancho
+          </Link>
+          <span className="rounded-full border border-primary/20 bg-[var(--color-pastel-mint)] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            Clinician
+          </span>
+        </div>
+        <span aria-label="Signed in clinician" className="rounded-xl border border-border/25 bg-surface px-3 py-1.5 text-sm font-medium text-ink-muted">
+          {DEMO_CLINICIAN.label}
+        </span>
       </header>
       {children}
     </div>

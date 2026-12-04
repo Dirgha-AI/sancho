@@ -2,34 +2,31 @@
 @import "tailwindcss";
 
 /*
- * Design tokens for Sancho — Calm Clinical Mint & Crisp White system.
+ * Design tokens for Sancho — Dirgha Crisp White Editorial & Clinical Emerald system.
  * Light values are the default. Dark values apply under data-theme="dark", and under the
  * prefers-color-scheme block when no data-theme is set. src/ui/contrast.test.ts checks
  * every text (4.5:1) and boundary (3:1) pair in both light and dark modes.
- *
- * Palette: crisp white (#ffffff), soft mint surface (#f1f8f4), forest ink (#132a1e),
- * healing emerald accent (#157347), pastel tints for joyful warmth.
- * Typography: Instrument Sans across display & body for friendly mobile/desktop legibility.
  */
 @theme static {
   --color-canvas: #ffffff;
-  --color-surface: #eef6f1;
+  --color-surface: #f8faf9;
   --color-ink: #0f2419;
   --color-ink-muted: #2d4a3a;
   --color-action: #0f6b40;
   --color-action-ink: #ffffff;
   --color-boundary: #587565;
   --color-focus: #0f6b40;
+  --color-terracotta: #963d2b;
   /* Darkened from #c42b23: danger text sits on the danger/10 tint, where 4.41:1
      failed the 4.5:1 text rule. #b3261e is 5.1:1 on that tint and 6.5:1 on canvas. */
   --color-danger: #b3261e;
   --color-warning: #8f4f00;
 
-  /* Joyful pastel card tints (calm, high-readability editorial accents) */
-  --color-pastel-mint: #eaf7ef;
-  --color-pastel-sky: #edf5ff;
-  --color-pastel-butter: #fff7e4;
-  --color-pastel-lavender: #f3efff;
+  /* Crisp white-compatible editorial tints (4.5:1 WCAG AA verified) */
+  --color-pastel-mint: #f2f9f5;
+  --color-pastel-sky: #f3f7fe;
+  --color-pastel-butter: #fdf9ee;
+  --color-pastel-lavender: #f7f4fe;
 
   /* shadcn/ui semantic names */
   --color-background: var(--color-canvas);
@@ -50,7 +47,7 @@
   --color-ring: var(--color-focus);
 
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Literata", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --radius-md: 0.75rem;
