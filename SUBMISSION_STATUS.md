@@ -16,27 +16,28 @@ Updated **4 December 2026**. Branch `feat/import-voice-lane` (base `1f37e77` + U
 
 ## Completed work
 
-1. **Crisp White Dirgha.ai UI/UX Redesign (`apps/web`):**
+1. **GitHub Private Push (`Dirgha-AI/sancho` & `salikshah/sancho-enterprise`):**
+   - Created `https://github.com/Dirgha-AI/sancho` (`PRIVATE`, `main`) and pushed `f4a594f` (`feat/import-voice-lane`), plus updated `salikshah/sancho-enterprise` (`PRIVATE`). Ready to flip `PUBLIC` on submission day (`7–13 Dec`) or import `apps/web` into Google AI Studio (`dirgha-ai-v1` Free tier).
+2. **Final Demo Videos Rendered (`heygen/heygen-voice-1-turbo:free`, `bram` 44.1 kHz):**
+   - `D:\Programs\Capy\workspace\video\sancho\sancho-demo-final.mp4` — **86.13 s**, **3,413,736 bytes**, `1920x1080` @ 30 fps H.264 + AAC `44.1 kHz` mono (`sancho-demo-final.srt` alongside).
+   - `D:\Programs\Capy\workspace\video\sancho\sancho-tamper-clip.mp4` — **20.00 s**, **286,671 bytes**, `1920x1080` @ 30 fps.
+   - Captured refreshed white-background screenshots (`shot-01-home.png` .. `shot-06-receipt-tampered.png`) from the live built server (`http://127.0.0.1:8799`).
+3. **Crisp White Dirgha.ai UI/UX Redesign (`apps/web`):**
    - Added self-hosted `Literata` variable display font alongside `Instrument Sans` and `IBM Plex Mono` (`apps/web/src/ui/fonts/fonts.css`, `theme.css`).
    - Redesigned `/` (`PatientDashboard.tsx`), `/receipt` (`ReceiptVerifier.tsx`), `/clinician` & `/clinician/cases/:id` (`ClinicianQueue.tsx`, `ClinicianScreens.tsx`), and `/emergency` (`EmergencyScreen.tsx`) onto pure-white editorial cards with plain-English safety pillars, unclipped full-width prescription `Instructions`, and a single-screen 4-step offline receipt verifier.
-2. **Docker Build Fix (`Dockerfile`):**
+4. **Docker Build Fix (`Dockerfile`):**
    - Added missing `@sancho/governance` and `@sancho/cloud-adapters` workspace manifests, sources, build steps, and runtime artifacts so `docker compose up --build` compiles cleanly.
-3. **Documentation & Storyboard Alignment:**
-   - Simplified `README.md`, `SUBMISSION.md`, and `D:\Programs\Capy\workspace\video\sancho\SCRIPT.md` to plain-English product value, Mermaid workflow diagrams, and **Scope & Roadmap** framing (moving internal test counts here instead of hero marketing copy).
-4. **Demo Media Captures (`D:\Programs\Capy\workspace\video\sancho\`):**
-   - Captured refreshed white-background screenshots (`shot-01-home.png` .. `shot-06-receipt-tampered.png`) from the live built server (`http://127.0.0.1:8799`).
-   - Rendered `sancho-tamper-clip.mp4` (`20.0s`, `1920x1080` @ 30fps, `286,671` bytes).
-   - Updated `synth.mjs` and `synth_and_render.py` strictly for `heygen/heygen-voice-1-turbo` (`bram`) PCM narration + white editorial frames.
+5. **Documentation & Storyboard Alignment:**
+   - Simplified `README.md`, `SUBMISSION.md`, `research/ugc-posts.md`, and `D:\Programs\Capy\workspace\video\sancho\SCRIPT.md` to plain-English product value, Mermaid workflow diagrams, and **Scope & Roadmap** framing.
 
 ---
 
 ## Pending & blocked
 
-1. **HeyGen `bram` VO rendering (`D:\Programs\Capy\workspace\video\sancho\synth.mjs`):** Blocked on missing `OPENROUTER_API_KEY` (previous key removed in `B7` rotation; keyless `POST /api/v1/audio/speech` returns HTTP `401`). Once a key is supplied, `node synth.mjs && py -3 synth_and_render.py` produces `sancho-demo-final.mp4`.
-2. **Prototype upload & LinkedIn UGC (`7–13 Dec`):** Opens after tonight's shortlist evaluation; requires final `sancho-demo-final.mp4`, public GitHub repo approval (`salikshah/sancho-enterprise`), and LinkedIn posts (`research/ugc-posts.md`).
-3. **Email confirmed:** Using `salik.shah@gmail.com` on Hack2Skill and Google AI Studio (`dirgha-ai-v1` Free tier verified available with $0 spend).
-4. **AI Studio Import (`apps/web`):** AI Studio (`aistudio.google.com/app/apps`) can import **`apps/web` only** from `salikshah/sancho-enterprise` on the Free tier (`dirgha-ai-v1`) once the local changes in `sancho-enterprise-voice` are committed and pushed to GitHub.
-5. **Roadmap gates (unchanged):**
+1. **Google AI Studio `apps/web` Import (`$0` Free Tier):** In `aistudio.google.com/app/apps`, import **`Dirgha-AI/sancho`** with root directory **`apps/web`** on Free-tier project **`dirgha-ai-v1`** (`gen-lang-client-0983913855`) if live static preview URL is desired.
+2. **Prototype upload & LinkedIn UGC (`7–13 Dec`):** Opens after tonight's shortlist evaluation; flip `Dirgha-AI/sancho` to `PUBLIC` on submission day (`12–13 Dec`), upload `sancho-demo-final.mp4`, and publish LinkedIn posts (`research/ugc-posts.md`).
+3. **Email confirmed:** `salik.shah@gmail.com` confirmed for Hack2Skill and AI Studio.
+4. **Roadmap gates (unchanged):**
    - Clinician sign-off on spoken red-flag phrases (`REVIEWED_PACK = False` in `infra/voice/agent/sancho_voice/gate.py`).
    - Live Gemini Live / Vertex Agent Engine deploy awaits `$100` hackathon credits or active billing + `GOOGLE_API_KEY`.
 
