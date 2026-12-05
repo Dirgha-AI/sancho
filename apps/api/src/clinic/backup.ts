@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { z } from "zod";
 import { StoredAccounts } from "./identity.js";
@@ -21,15 +21,22 @@ import { canonicalJson, sha256Hex, verifyReceipt, type ApprovalReceipt } from ".
 
 const GZIP_LIMIT = 1_073_741_824;
 const SHA256 = /^[a-f0-9]{64}$/;
+/** Format 2 adds the box's FHIR store. Format 1 archives predate it and are refused rather than restored short. */
+const BUNDLE_VERSION = 2;
+
+const EncodedDatabase = z.strictObject({
+  sha256: z.string().regex(SHA256),
+  base64: z.string().min(1),
+});
+type EncodedDatabase = z.infer<typeof EncodedDatabase>;
 
 const BackupBundle = z.strictObject({
   format: z.literal("sancho-clinic-backup"),
-  version: z.literal(1),
+  version: z.literal(BUNDLE_VERSION),
   createdAtISO: z.string().min(1).max(64),
-  database: z.strictObject({
-    sha256: z.string().regex(SHA256),
-    base64: z.string().min(1),
-  }),
+  database: EncodedDatabase,
+  /** The FHIR store, or null when the box had none at backup time. Never omitted, so a restore cannot forget it. */
+  fhirDatabase: EncodedDatabase.nullable(),
   accounts: StoredAccounts,
   keys: z.array(
     z.strictObject({
@@ -55,6 +62,8 @@ export interface BackupReport {
   readonly file: string;
   readonly createdAtISO: string;
   readonly databaseBytes: number;
+  readonly fhirDatabaseBytes: number;
+  readonly fhirRecords: number;
   readonly receipts: number;
 }
 
@@ -62,8 +71,14 @@ export interface RestoreReport {
   readonly file: string;
   readonly createdAtISO: string;
   readonly databaseBytes: number;
+  readonly fhirDatabaseBytes: number;
+  readonly fhirRecords: number;
   readonly receiptsVerified: number;
   readonly cases: number;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parseBundle(file: string): BackupBundle {
@@ -79,6 +94,12 @@ function parseBundle(file: string): BackupBundle {
     parsed = JSON.parse(text);
   } catch {
     throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not valid JSON");
+  }
+  if (isRecord(parsed) && parsed["format"] === "sancho-clinic-backup" && parsed["version"] !== BUNDLE_VERSION) {
+    throw new ClinicBackupError(
+      "clinic_backup_version_unsupported",
+      "the backup predates the FHIR store; restore refused — take a fresh backup on this box",
+    );
   }
   const result = BackupBundle.safeParse(parsed);
   if (!result.success) {
@@ -125,19 +146,29 @@ function validateAccountKeys(bundle: BackupBundle): void {
 }
 
 function databaseBytes(bundle: BackupBundle): Buffer {
+  return decodeDatabase(bundle.database, "database", "clinic_backup_database_tampered");
+}
+
+function fhirDatabaseBytes(bundle: BackupBundle): Buffer | null {
+  return bundle.fhirDatabase === null
+    ? null
+    : decodeDatabase(bundle.fhirDatabase, "FHIR database", "clinic_backup_fhir_database_tampered");
+}
+
+function decodeDatabase(encoded: EncodedDatabase, label: string, tamperedCode: string): Buffer {
   let bytes: Buffer;
   try {
-    bytes = Buffer.from(bundle.database.base64, "base64");
+    bytes = Buffer.from(encoded.base64, "base64");
   } catch {
-    throw new ClinicBackupError("clinic_backup_invalid", "the backup database is not base64");
+    throw new ClinicBackupError("clinic_backup_invalid", `the backup ${label} is not base64`);
   }
-  if (bytes.length === 0) throw new ClinicBackupError("clinic_backup_invalid", "the backup database is empty");
-  if (bytes.toString("base64") !== bundle.database.base64) {
-    throw new ClinicBackupError("clinic_backup_invalid", "the backup database is not valid base64");
+  if (bytes.length === 0) throw new ClinicBackupError("clinic_backup_invalid", `the backup ${label} is empty`);
+  if (bytes.toString("base64") !== encoded.base64) {
+    throw new ClinicBackupError("clinic_backup_invalid", `the backup ${label} is not valid base64`);
   }
   const digest = sha256Hex(bytes);
-  if (digest !== bundle.database.sha256) {
-    throw new ClinicBackupError("clinic_backup_database_tampered", "the backup database does not match its SHA-256");
+  if (digest !== encoded.sha256) {
+    throw new ClinicBackupError(tamperedCode, `the backup ${label} does not match its SHA-256`);
   }
   return bytes;
 }
@@ -196,6 +227,54 @@ function stamp(now: Date): string {
   return now.toISOString().replace(/[-:T]/g, "").slice(0, 14);
 }
 
+/**
+ * A consistent snapshot of an open SQLite file with SQLite's own VACUUM INTO,
+ * so the live WAL is never copied byte for byte. Returns null when the file
+ * does not exist yet.
+ */
+function snapshotDatabase(database: string): Buffer | null {
+  if (!existsSync(database)) return null;
+  const temporary = join(dirname(database), `.snapshot-${randomBytes(6).toString("hex")}.db`);
+  let db: DatabaseSync | undefined;
+  try {
+    db = new DatabaseSync(database);
+    db.exec(`VACUUM INTO '${temporary.replaceAll("'", "''")}'`);
+  } finally {
+    db?.close();
+  }
+  try {
+    return readFileSync(temporary);
+  } finally {
+    if (existsSync(temporary)) unlinkSync(temporary);
+  }
+}
+
+/** Reads the FHIR snapshot with SQLite and refuses an archive whose store is corrupt. */
+function verifyFhirDatabase(bytes: Buffer): number {
+  const directory = mkdtempSync(join(tmpdir(), "sancho-verify-fhir-"));
+  const database = join(directory, "verify.db");
+  writeFileSync(database, bytes, { mode: 0o600 });
+  let db: DatabaseSync | undefined;
+  try {
+    db = new DatabaseSync(database);
+    const check = db.prepare("PRAGMA integrity_check").get();
+    const verdict = check === undefined ? "invalid" : String(Object.values(check)[0] ?? "invalid");
+    if (verdict !== "ok") {
+      throw new ClinicBackupError(
+        "clinic_backup_fhir_database_corrupt",
+        "the backup FHIR database failed its integrity check",
+      );
+    }
+    const records = db
+      .prepare("SELECT COUNT(*) AS count FROM (SELECT DISTINCT resource_type, id FROM fhir_resources)")
+      .get();
+    return Number(records?.["count"] ?? 0);
+  } finally {
+    db?.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 function backupName(now: Date): string {
   const time = now.toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
   return `sancho-backup-${time}.json.gz`;
@@ -208,9 +287,6 @@ export function createBackup(options: {
   readonly now?: () => number;
 }): BackupReport {
   const database = join(options.clinicDir, "data", "sancho.db");
-  if (!existsSync(database)) {
-    throw new ClinicBackupError("clinic_backup_no_store", "the box has no case store yet; start the box once first");
-  }
   const accountsFile = join(options.clinicDir, "accounts", "accounts.json");
   if (!existsSync(accountsFile)) {
     throw new ClinicBackupError("clinic_backup_no_accounts", "the box has no clinician accounts to back up");
@@ -236,20 +312,13 @@ export function createBackup(options: {
     return { id: account.id, pem };
   });
 
-  const temporary = join(options.clinicDir, "data", `.snapshot-${randomBytes(6).toString("hex")}.db`);
-  let db: DatabaseSync | undefined;
-  try {
-    db = new DatabaseSync(database);
-    db.exec(`VACUUM INTO '${temporary.replaceAll("'", "''")}'`);
-  } finally {
-    db?.close();
+  // Snapshot the case store and the FHIR store with SQLite's own VACUUM INTO, before anything is written.
+  const bytes = snapshotDatabase(database);
+  if (bytes === null) {
+    throw new ClinicBackupError("clinic_backup_no_store", "the box has no case store yet; start the box once first");
   }
-  let bytes: Buffer;
-  try {
-    bytes = readFileSync(temporary);
-  } finally {
-    if (existsSync(temporary)) unlinkSync(temporary);
-  }
+  // The FHIR store is snapshotted the same way, from its own file: a live WAL is never copied by hand.
+  const fhirBytes = snapshotDatabase(join(options.clinicDir, "data", "fhir.db"));
 
   const receipts = readReceipts(join(options.clinicDir, "receipts"));
   for (const receipt of receipts) {
@@ -265,15 +334,18 @@ export function createBackup(options: {
   const now = new Date((options.now ?? Date.now)());
   const bundle: BackupBundle = {
     format: "sancho-clinic-backup",
-    version: 1,
+    version: BUNDLE_VERSION,
     createdAtISO: now.toISOString(),
     database: { sha256: sha256Hex(bytes), base64: bytes.toString("base64") },
+    fhirDatabase:
+      fhirBytes === null ? null : { sha256: sha256Hex(fhirBytes), base64: fhirBytes.toString("base64") },
     accounts,
     keys: privateKeys,
     receipts,
   };
   // Fail before writing an archive that a restore would later refuse.
   verifyDatabase(bytes, bundle);
+  const fhirRecords = fhirBytes === null ? 0 : verifyFhirDatabase(fhirBytes);
   const directory = options.outFile === undefined ? join(options.clinicDir, "backups") : undefined;
   if (directory !== undefined) mkdirSync(directory, { recursive: true, mode: 0o700 });
   let file = options.outFile ?? join(directory as string, backupName(now));
@@ -285,6 +357,8 @@ export function createBackup(options: {
     file,
     createdAtISO: bundle.createdAtISO,
     databaseBytes: bytes.length,
+    fhirDatabaseBytes: fhirBytes?.length ?? 0,
+    fhirRecords,
     receipts: receipts.length,
   };
 }
@@ -309,7 +383,17 @@ export function verifyBackup(file: string): RestoreReport {
     receiptsVerified += 1;
   }
   const cases = verifyDatabase(bytes, bundle);
-  return { file, createdAtISO: bundle.createdAtISO, databaseBytes: bytes.length, receiptsVerified, cases };
+  const fhirBytes = fhirDatabaseBytes(bundle);
+  const fhirRecords = fhirBytes === null ? 0 : verifyFhirDatabase(fhirBytes);
+  return {
+    file,
+    createdAtISO: bundle.createdAtISO,
+    databaseBytes: bytes.length,
+    fhirDatabaseBytes: fhirBytes?.length ?? 0,
+    fhirRecords,
+    receiptsVerified,
+    cases,
+  };
 }
 
 /**
@@ -324,6 +408,7 @@ export function restoreBackup(options: {
   const report = verifyBackup(options.file);
   const bundle = parseBundle(options.file);
   const bytes = databaseBytes(bundle);
+  const fhirBytes = fhirDatabaseBytes(bundle);
   const now = new Date((options.now ?? Date.now)());
   const suffix = `.pre-restore-${stamp(now)}`;
 
@@ -336,6 +421,11 @@ export function restoreBackup(options: {
   const database = join(dataDir, "sancho.db");
   const databaseTemporary = join(dataDir, `.restore-${randomBytes(6).toString("hex")}.db`);
   writeFileSync(databaseTemporary, bytes, { mode: 0o600 });
+
+  const fhirDatabase = join(dataDir, "fhir.db");
+  const fhirTemporary =
+    fhirBytes === null ? null : join(dataDir, `.restore-fhir-${randomBytes(6).toString("hex")}.db`);
+  if (fhirBytes !== null && fhirTemporary !== null) writeFileSync(fhirTemporary, fhirBytes, { mode: 0o600 });
 
   const accountsTemporary = join(options.clinicDir, `.accounts-${randomBytes(6).toString("hex")}.json`);
   writeFileSync(accountsTemporary, `${JSON.stringify(bundle.accounts, null, 2)}\n`, { mode: 0o600 });
@@ -356,6 +446,14 @@ export function restoreBackup(options: {
     if (existsSync(sidecar)) renameSync(sidecar, `${sidecar}${suffix}`);
   }
   renameSync(databaseTemporary, database);
+
+  // The FHIR store is rewritten from the archive too. When the archive has none, the live file is moved aside
+  // rather than left beside older cases: a restore must leave the box in exactly the archived state.
+  if (existsSync(fhirDatabase)) renameSync(fhirDatabase, `${fhirDatabase}${suffix}`);
+  for (const sidecar of [`${fhirDatabase}-wal`, `${fhirDatabase}-shm`]) {
+    if (existsSync(sidecar)) renameSync(sidecar, `${sidecar}${suffix}`);
+  }
+  if (fhirTemporary !== null) renameSync(fhirTemporary, fhirDatabase);
 
   if (existsSync(accountsDir)) renameSync(accountsDir, `${accountsDir}${suffix}`);
   mkdirSync(accountsDir, { recursive: true, mode: 0o700 });

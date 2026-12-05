@@ -148,6 +148,8 @@ function commandBackup(args: Args): void {
   console.log(`backup: ${report.file}`);
   console.log(`created: ${report.createdAtISO}`);
   console.log(`database bytes: ${report.databaseBytes}`);
+  console.log(`fhir database bytes: ${report.fhirDatabaseBytes}`);
+  console.log(`fhir records: ${report.fhirRecords}`);
   console.log(`receipts: ${report.receipts}`);
   console.log("Move this file off the box as well as keeping it on a second drive.");
 }
@@ -169,6 +171,7 @@ function commandRestore(args: Args): void {
   console.log("restore complete");
   console.log(`receipts verified: ${report.receiptsVerified}`);
   console.log(`cases: ${report.cases}`);
+  console.log(`fhir records: ${report.fhirRecords}`);
   console.log("Start the box again with: scripts/clinic-box.sh start");
 }
 
@@ -189,6 +192,20 @@ function commandDoctor(args: Args): void {
       db.close();
     }
   }
+  const fhirDatabase = join(dir, "data", "fhir.db");
+  let fhirIntegrity = "no store yet";
+  let fhirRecords = 0;
+  if (existsSync(fhirDatabase)) {
+    const db = new DatabaseSync(fhirDatabase, { readOnly: true });
+    try {
+      const check = db.prepare("PRAGMA integrity_check").get();
+      fhirIntegrity = check === undefined ? "invalid" : String(Object.values(check)[0] ?? "invalid");
+      const count = db.prepare("SELECT COUNT(*) AS count FROM (SELECT DISTINCT resource_type, id FROM fhir_resources)").get();
+      fhirRecords = Number(count?.["count"] ?? 0);
+    } finally {
+      db.close();
+    }
+  }
   const accounts = new ClinicAccounts(join(dir, "accounts"));
   const receipts = new ReceiptStore(join(dir, "receipts"));
   let verified = 0;
@@ -203,10 +220,14 @@ function commandDoctor(args: Args): void {
   }
   const store = { integrityCheck: () => integrity };
   if (integrity !== "ok" && integrity !== "no store yet") assertStoreIntegrity(store);
+  const fhirStore = { integrityCheck: () => fhirIntegrity };
+  if (fhirIntegrity !== "ok" && fhirIntegrity !== "no store yet") assertStoreIntegrity(fhirStore, "FHIR store");
   console.log(`box: ${dir}`);
   console.log(`free bytes: ${available}`);
   console.log(`database integrity: ${integrity}`);
   console.log(`cases: ${cases}`);
+  console.log(`fhir database integrity: ${fhirIntegrity}`);
+  console.log(`fhir records: ${fhirRecords}`);
   console.log(`clinicians: ${accounts.list().length}`);
   console.log(`receipts: ${receipts.count()} (valid signatures: ${verified})`);
   if (verified !== receipts.count()) {

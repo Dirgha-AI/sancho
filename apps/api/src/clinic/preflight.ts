@@ -38,12 +38,12 @@ export function assertFreeSpace(path: string, minFreeBytes: number, statfs: Stat
 }
 
 /** SQLite's own integrity check must pass before the box serves a request. */
-export function assertStoreIntegrity(store: IntegrityCheckable): void {
+export function assertStoreIntegrity(store: IntegrityCheckable, label = "case store"): void {
   const verdict = store.integrityCheck();
   if (verdict !== "ok") {
     throw new ClinicPreflightError(
       "clinic_store_corrupt",
-      `clinic_store_corrupt: the case store failed its integrity check (${verdict})`,
+      `clinic_store_corrupt: the ${label} failed its integrity check (${verdict})`,
     );
   }
 }
@@ -52,6 +52,8 @@ export interface ClinicPreflight {
   readonly dir: string;
   readonly minFreeBytes: number;
   readonly store?: IntegrityCheckable;
+  /** The box's FHIR store. Its integrity check gates the boot exactly like the case store's. */
+  readonly fhirStore?: IntegrityCheckable;
   /** Clinic approvals require a real signing secret; an empty one is a named refusal, not a 401 later. */
   readonly jwtSecret?: string;
 }
@@ -65,5 +67,6 @@ export function runClinicPreflight(options: ClinicPreflight, statfs: Statfs = st
     );
   }
   if (options.store !== undefined) assertStoreIntegrity(options.store);
+  if (options.fhirStore !== undefined) assertStoreIntegrity(options.fhirStore, "FHIR store");
   return available;
 }
