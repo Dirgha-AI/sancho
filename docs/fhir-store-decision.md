@@ -22,6 +22,46 @@ No new npm dependency was added in M6, so there is no `docs/licences.md`
 row to add. If/when a server SDK is adopted, it gets a pinned version and
 a licence row in the same commit (POLICY.md enforcement).
 
+## What M8 added, and what is still open (2026-12-05)
+
+`sancho-M8-rehearsal-fixes` (rehearsal finding F3) makes the box durable
+**without** executing this decision:
+
+- `apps/api/src/providers/sqlite-fhir-store.ts` implements the existing
+  `FhirStore` port on `node:sqlite` — Node's bundled SQLite, which already
+  backs the box's case store. No npm dependency, so no version pin and no
+  NOTICE row: Node is MIT, SQLite is public domain. This is an adapter on
+  the port, not a FHIR server; it has no REST surface and no terminology
+  service.
+- `createFhirStoreFromEnv(env, { clinicDatabasePath })` returns the box
+  store only when no HTTP FHIR server is configured, so an adopted Medplum
+  or HAPI server still wins without a code change at the call sites.
+- The store appends a version on update, keeps history, shares the port's
+  patient/date/ABHA predicate with the in-memory store, and refuses to open
+  a corrupt file with `store_corrupt` rather than serving partial data.
+
+Exactly what remains before the hosted decision is executed:
+
+1. **Choose the server and price the box.** Medplum (needs PostgreSQL +
+   Valkey) versus HAPI (JVM + PostgreSQL) against the clinic box's power,
+   memory and disk budget — still UNKNOWN, still Salik/infra.
+2. **Install nothing until then.** M8 installed no server, pulled no
+   server image, created no cloud account and spent nothing.
+3. **SDK swap behind the port.** Replace the fetch skeleton with the
+   chosen SDK at a pinned version, with its licence row and NOTICE entry in
+   the same commit. The port and the mapping do not change.
+4. **Wire the selected store into the runtime.** No API route reads the
+   FHIR port yet; the selection function exists and is tested, but nothing
+   calls it in the server. That wiring needs the hosting choice first.
+5. **Back up the FHIR database.** The clinic backup bundles `sancho.db`
+   only; `data/fhir.db` is not in the archive and its restore is untested.
+   Until that changes, a restore rebuilds cases and receipts but not the
+   longitudinal FHIR records.
+6. **Validate the mapping.** Point `FHIR_VALIDATOR_URL` at the approved
+   validator (blocker 5 below) and record the result; validation is still
+   structural-only.
+
+
 ## Candidates (evidence fetched 2026-12-05)
 
 ### Medplum — recommended first candidate for the pilot
@@ -122,3 +162,7 @@ spend, no external call. The HTTP adapter's contract tests run against
 a local fake fetch handler (`apps/api/test/fhir-store.test.ts`); the
 in-memory store carries the offline/demo path. Deployment evidence is
 recorded here so the decision can be executed without re-litigating it.
+
+M8 changed the offline path, not the decision: the box now writes through
+`SqliteFhirStore` (see above), the HTTP adapter is still a skeleton with
+no live server, and the hosted candidates are unchanged.

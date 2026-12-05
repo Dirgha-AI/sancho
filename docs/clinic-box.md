@@ -112,6 +112,15 @@ A restore checks, before replacing any file:
 
 A tampered receipt, a changed prescription or a changed database byte refuses the restore. The old files are moved aside with a `.pre-restore-<timestamp>` suffix, never deleted.
 
+A refusal is machine-readable (M8): the CLI prints `<code>: <message>` — for example
+`clinic_backup_database_tampered: the backup database does not match its SHA-256` — and exits
+non-zero. Add `--json` to `backup`, `verify` or `restore` and the same refusal arrives on stdout as
+`{"ok":false,"error":{"code","message"}}`. Success output is unchanged.
+
+The archive covers `<box>/data/sancho.db` only. The durable FHIR store at `<box>/data/fhir.db`
+added in M8 is not in the bundle yet, so a restore does not bring back longitudinal FHIR records
+(see `docs/fhir-store-decision.md`, "What M8 added").
+
 The archive contains private keys. Keep it on an encrypted drive and take a second copy off the box.
 
 ## Device reality

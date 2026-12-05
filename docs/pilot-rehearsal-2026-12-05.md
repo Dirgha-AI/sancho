@@ -12,6 +12,11 @@ Nothing here is clinical evidence. All patients, utterances, fingerprints and ke
 No live ASR, SFU or model provider was called; the call provider is the in-core fake and the FHIR
 store is the in-core in-memory implementation.
 
+**M8 note (2026-12-05).** `sancho-M8-rehearsal-fixes` closes the three code findings F2, F3 and F4
+below and reran this day on the final tree. The M7 table and numbers stay as the record of the M7
+run; the rerun's changed steps and the finding→commit→evidence mapping are in "M8 rerun" and
+"Findings closed in M8". The human blockers are unchanged.
+
 ## How the run was made
 
 - Merge `sancho/clinic-box` into `sancho/main` first (commit `c7581a4`, separate from this work).
@@ -86,6 +91,26 @@ What each step proves, in one line:
    in-app guard refuses `https://example.com` by name (`air_gap_blocked`). The whole day ran in a
    container capped at 4 GiB with no swap, with a cgroup peak of 1460 MiB.
 
+## M8 rerun (final tree, 2026-12-05)
+
+Same runner and same command as above, from a fresh clone of the tree at `7f30cb6` (M7 + the three
+fixes). All nine step assertions pass; the day took 3.981 s and the container peaked at 1386.1 MiB
+against the 4 GiB cap. Two steps now assert more, because the fixes changed the surface:
+
+| Step | Result | Seconds | Evidence line (M8) |
+| :--- | :--- | ---: | :--- |
+| 4 records: FHIR search, derivedFrom, consent, pack id, restart | PASS | 0.239 | `search=Communication,Consent,DocumentReference,Encounter,Flag,Observation,Patient \| observations=2 \| derivedFrom=resolved \| consent=id+digest only \| pack_state_tag=machine_draft \| pack_id_tag=hi-Latn \| persistence=reopen+separate-process (8 records, 1 versions) \| versions=1` |
+| 6 evening: backup, tampered restore refused, good restore, doctor | PASS | 1.528 | `backup=/box/backups/sancho-backup-20261205-100214.json.gz \| verify=valid \| tampered_code=clinic_backup_database_tampered \| tampered_verify=clinic_backup_database_tampered: the backup database does not match its SHA-256 \| tampered_restore=refused, wrote nothing \| restore=ok \| doctor=receipts: 1 (valid signatures: 1) \| low_disk_method=threshold \| low_disk=clinic_low_disk` |
+
+Steps 1, 2a–2c, 3, 5 and 7 reproduce their M7 evidence unchanged (boot 0.975 s, call 0.052 s,
+network audit 0.549 s; `raw_egress=unreachable`, `airGapped=true`).
+
+Step 4 now writes through the box's durable SQLite store at `<box>/data/fhir.db`, asserts the
+Observation carries `urn:sancho:pack-id = hi-Latn` beside `machine_draft`, then closes the store and
+reopens the same file **from a separate `node` process**: 8 records, the Encounter's single version
+and the pack tag are all still there. That is a store restart, not yet an API-process restart (see
+"What this does not prove").
+
 ## Failures found in the layers
 
 | # | Finding | Where | Class |
@@ -95,6 +120,28 @@ What each step proves, in one line:
 | F3 | The FHIR store is durable only in memory. The port's in-memory implementation is what the day used; the HTTP adapter has an injected transport and no live server, and the M6 deployment decision is still unexecuted. The day proves mapping, search and provenance, not records across a box restart. | `packages/core/src/fhir/memory-store.ts:26`, `apps/api/src/providers/fhir-store.ts:14-28`, `docs/fhir-store-decision.md` | code / decision |
 | F4 | A tampered backup is refused with prose, not its machine code. `runCli` prints `error.message`, so the operator sees "the backup database does not match its SHA-256" and not `clinic_backup_database_tampered`. The refusal itself is correct and wrote nothing. | `apps/api/src/clinic/cli.ts:210-216`, `apps/api/src/clinic/backup.ts:127-143` (`clinic_backup_database_tampered`) | code (low) |
 | F5 | Spoken Hindi cannot escalate on its own. The bundled Hindi pack is `machine_draft`, so the phrase alone yields `unclear`; the day's Hindi emergency came from the explicit tap answer. This is the M3 design, not a new defect, but it is the reason a spoken-only patient cannot reach the emergency screen in Hindi today. | `packages/core/src/redflags/evaluate.ts:62-71`, `packages/core/src/language/packs.ts:330-348` | human (sign-off), already tracked as H2 |
+
+## Findings closed in M8 (2026-12-05)
+
+`sancho-M8-rehearsal-fixes` closes the code findings below on `sancho/main`. Each row names the
+commit, the test that fails without the fix and the rehearsal evidence that shows it inside the day.
+
+| Finding | Fix | Test evidence (run on `dirgha-server`) |
+| :--- | :--- | :--- |
+| F2 — `FhirWriteContext.packId` accepted but never written | `be3d1ad` — `urn:sancho:pack-id` stamped by `stampWriteContext` and by the mapping for spoken-intake facts; no pack id invented when the context has none | `packages/core/test/fhir-store.test.ts`: "stamps the exact pack id on a rehearsal-shaped written Observation", "invents no pack id when the write context carries none", "stamps the language-pack id next to the review state on spoken-intake facts"; day step 4 `pack_id_tag=hi-Latn` |
+| F3 — FHIR records durable only in memory | `211021b` — `SqliteFhirStore` behind the same port on `node:sqlite`; create/update version history, port search filters shared with the in-memory store, `store_corrupt` refusal; `createFhirStoreFromEnv` selects it only when no HTTP server is configured | `apps/api/test/sqlite-fhir-store.test.ts`: close → reopen → search and history intact, corrupt file refuses, selection; day step 4 `persistence=reopen+separate-process (8 records, 1 versions)` |
+| F4 — tampered restore refused with prose, not its code | `a184294` — CLI prints `<code>: <message>` and exits non-zero, `--json` emits `{"ok":false,"error":{code,message}}`, success output unchanged | `apps/api/test/clinic-cli.test.ts` (spawned process): tampered restore exits non-zero with `clinic_backup_database_tampered`, database hash unchanged; good restore/verify exit 0; day step 6 `tampered_code=clinic_backup_database_tampered` |
+| Rerun — the day proves the fixes end to end | `7f30cb6` — runner extended in step 4 and step 6 | 9/9 steps PASS in a fresh air-gapped container, 3.981 s, peak 1386.1 MiB |
+
+**F1 is not closed by M8.** The stored *case* and *brief* still carry no language-pack identity or
+review state; the FHIR meta now does. A clinician can see the pack id on the FHIR Observation but a
+case read from the case store still cannot answer "which pack produced this?" — that needs the pack
+sidecar or case field F1 describes, and is the first item in the code blockers below.
+
+Integrate-first note (POLICY.md): these fixes wire the existing M3/M6 components and point the
+existing port at `node:sqlite` (Node's stdlib SQLite, already the box's case-store engine). No npm
+dependency was added; the lockfile and NOTICE are unchanged. Medplum and HAPI FHIR (Apache-2.0)
+remain the hosted-server candidates — building a FHIR server is still out of scope.
 
 Harness limitations, named so they are not counted as layer failures:
 
@@ -115,18 +162,23 @@ Harness limitations, named so they are not counted as layer failures:
 
 ### Code (ours to fix before a pilot)
 
-1. **Pack provenance in the record (F1, F2).** Add the pack id and review state to the case (or a
-   sidecar referenced by the case), surface it in the brief, and stamp the pack id in FHIR meta.
-   Until then the clinician view can show the source quote but not which pack/version produced it,
-   and `FhirWriteContext.packId` is a dead field.
-2. **Durable FHIR records (F3).** Execute the Medplum/HAPI decision or add a SQLite-backed
-   `FhirStore` implementation for the box, so "briefs land in the FHIR store" survives the evening
-   restart and the next visit's search. Today it is in-memory only.
-3. **Machine-readable refusal in the backup CLI (F4).** Print the error code next to the message
-   (one line) so the runbook's "refused by name" instruction is literally true.
-4. **Wire the day into a repeatable gate.** The script is committed, but it is not part of
-   `npm run gates` because it needs Docker and a primed npm cache. Decide whether CI runs it
-   nightly on `dirgha-server` or by hand before a pilot, and record the decision.
+1. **Pack provenance in the record (F1).** The dead `FhirWriteContext.packId` is fixed (M8, F2):
+   stored FHIR resources now carry `urn:sancho:pack-id`. What is still missing is the same identity
+   on the case and the brief. Add the pack id and review state to the case (or a sidecar referenced
+   by the case) and surface it in the brief; until then a case read from the case store can show the
+   source quote but not which pack produced it.
+2. **Durable FHIR records (F3) — closed for the box; the hosted decision is still open (human).**
+   M8 adds a SQLite-backed `FhirStore` at `<box>/data/fhir.db`, proven across a store close/reopen
+   in a separate process. What remains is the hosting decision (item 1 under Human): Medplum or
+   HAPI on the box, replacement of the fetch skeleton with the chosen SDK, backup coverage of
+   `fhir.db` (the current backup bundles `sancho.db` only), and wiring the selected store into the
+   API runtime — no route uses the FHIR port yet.
+3. **Machine-readable refusal in the backup CLI (F4) — closed.** Refusals print
+   `<code>: <message>` and `--json` emits the same refusal structurally; runbook wording is now
+   literally true.
+4. **Wire the day into a repeatable gate.** Still open. The script is committed and green, but it is
+   not part of `npm run gates` because it needs Docker and a primed npm cache. Decide whether CI
+   runs it nightly on `dirgha-server` or by hand before a pilot, and record the decision.
 
 ### Human (Salik / clinician / legal)
 
@@ -144,7 +196,7 @@ Harness limitations, named so they are not counted as layer failures:
 5. **ABHA/ABDM identity.** The FHIR Patient carries an empty ABHA identifier by design; linking a
    real ABHA number is outside this milestone and remains a legal/identity decision.
 
-## Gates on the final tree
+## Gates on the M7 tree
 
 Run on `dirgha-server` from a fresh clone of the milestone commit, `npm ci` from the primed cache:
 
@@ -158,11 +210,29 @@ Run on `dirgha-server` from a fresh clone of the milestone commit, `npm ci` from
 M6 baseline was 755 tests + 51 e2e; the difference is the clinic-box suites brought in by the
 merge (M2/M2b), not a change in the rehearsal.
 
+## Gates on the M8 final tree
+
+Run on `dirgha-server` from a fresh clone of `7f30cb6` (the M8 fixes), `npm ci` from the primed
+cache. Every command below ran there; none ran on the laptop.
+
+| Gate | Result |
+| :--- | :--- |
+| `npm run typecheck` | pass |
+| `npm run lint` | 0 errors, 7 pre-existing warnings |
+| `npm test` | 114 files, 783 tests pass (core 227, governance 31, cloud-adapters 13, api 246, web 206, root 60) |
+| `npm run gates` | typecheck, lint, test, build, size, licences, notices, security-audit pass |
+| `npm run e2e` | 51 Playwright tests pass |
+
+M7 baseline was 775 tests + 51 e2e; M8 adds 8 unit tests (3 core pack-id, 4 SQLite store, 1 spawned
+CLI) and no e2e change. The rehearsal rerun above is the ninth-step evidence for the same tree.
+
 ## What this does not prove
 
 - It does not prove clinical safety, diagnostic accuracy or that any language is supported for
   spoken intake. Packs are `machine_draft`.
-- It does not prove records survive a restart (F3), nor that a real FHIR server accepts the
-  adapter's requests.
+- It does not prove an **API-process** restart keeps FHIR records: step 4 closes the store and
+  reopens the same file from a second `node` process, which is a store restart. The API does not
+  serve the FHIR port yet, and no route writes to it, so an end-to-end server restart is not
+  exercised. Nor does it prove a real FHIR server accepts the adapter's requests.
 - It does not prove the 4 GB claim on real hardware.
 - It does not replace the human signature, the LOI or the legal review.
