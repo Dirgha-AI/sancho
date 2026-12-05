@@ -26,7 +26,7 @@ function reference(resource: FhirResource): { readonly reference: string } {
   return { reference: `urn:uuid:${resource.id}` };
 }
 
-function base64Utf8(value: string): string {
+export function base64Utf8(value: string): string {
   const bytes = new TextEncoder().encode(value);
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   let output = "";
@@ -282,52 +282,186 @@ export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
 
   resources.forEach((resource, index) => {
     if (resource === null) return;
-    const path = `entry[${index}].resource`;
-    switch (resource.resourceType) {
-      case "Composition":
-        if (!COMPOSITION_STATUSES.has(String(resource.status))) {
-          problems.push({ path: `${path}.status`, message: "must be a Composition status" });
-        }
-        if (!isRecord(resource.type)) problems.push({ path: `${path}.type`, message: "missing" });
-        if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
-        if (typeof resource.date !== "string") problems.push({ path: `${path}.date`, message: "missing" });
-        if (typeof resource.title !== "string") problems.push({ path: `${path}.title`, message: "missing" });
-        break;
-      case "Observation":
-        if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
-        if (!isRecord(resource.code)) problems.push({ path: `${path}.code`, message: "missing" });
-        if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
-        break;
-      case "Provenance": {
-        // R4 names this element `recorded`; `recordedAt` is not a FHIR element.
-        if (typeof resource.recorded !== "string") {
-          problems.push({ path: `${path}.recorded`, message: "missing (R4 element is 'recorded')" });
-        }
-        if (resource.recordedAt !== undefined) problems.push({ path: `${path}.recordedAt`, message: "not a FHIR R4 element" });
-        if (!Array.isArray(resource.target) || resource.target.length === 0) {
-          problems.push({ path: `${path}.target`, message: "missing" });
-        }
-        if (!Array.isArray(resource.agent) || resource.agent.length === 0) {
-          problems.push({ path: `${path}.agent`, message: "missing" });
-        }
-        break;
-      }
-      case "MedicationRequest":
-        if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
-        if (typeof resource.intent !== "string") problems.push({ path: `${path}.intent`, message: "missing" });
-        if (!isRecord(resource.medicationCodeableConcept) && !hasReference(resource.medicationReference)) {
-          problems.push({ path: `${path}.medication[x]`, message: "missing medication" });
-        }
-        if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
-        break;
-      default:
-        break;
-    }
+    checkFhirResource(resource, `entry[${index}].resource`, problems);
   });
+  problems.push(...unresolvedReferences(resources, (index) => `entry[${index}].resource`));
 
   if (typeof bundle.total === "number" && bundle.total !== resources.length) {
     problems.push({ path: "total", message: "does not match the entry count" });
   }
 
+  return problems;
+}
+
+/** Structural checks for one resource. Shared by the bundle validator and validateFhirResources. */
+function checkFhirResource(resource: Record<string, unknown>, path: string, problems: FhirProblem[]): void {
+  switch (resource.resourceType) {
+    case "Composition":
+      if (!COMPOSITION_STATUSES.has(String(resource.status))) {
+        problems.push({ path: `${path}.status`, message: "must be a Composition status" });
+      }
+      if (!isRecord(resource.type)) problems.push({ path: `${path}.type`, message: "missing" });
+      if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+      if (typeof resource.date !== "string") problems.push({ path: `${path}.date`, message: "missing" });
+      if (typeof resource.title !== "string") problems.push({ path: `${path}.title`, message: "missing" });
+      break;
+    case "Observation":
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      if (!isRecord(resource.code)) problems.push({ path: `${path}.code`, message: "missing" });
+      if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+      break;
+    case "Provenance": {
+      // R4 names this element `recorded`; `recordedAt` is not a FHIR element.
+      if (typeof resource.recorded !== "string") {
+        problems.push({ path: `${path}.recorded`, message: "missing (R4 element is 'recorded')" });
+      }
+      if (resource.recordedAt !== undefined) problems.push({ path: `${path}.recordedAt`, message: "not a FHIR R4 element" });
+      if (!Array.isArray(resource.target) || resource.target.length === 0) {
+        problems.push({ path: `${path}.target`, message: "missing" });
+      }
+      if (!Array.isArray(resource.agent) || resource.agent.length === 0) {
+        problems.push({ path: `${path}.agent`, message: "missing" });
+      }
+      break;
+    }
+    case "MedicationRequest":
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      if (typeof resource.intent !== "string") problems.push({ path: `${path}.intent`, message: "missing" });
+      if (!isRecord(resource.medicationCodeableConcept) && !hasReference(resource.medicationReference)) {
+        problems.push({ path: `${path}.medication[x]`, message: "missing medication" });
+      }
+      if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+      break;
+    case "Patient":
+      if (resource.identifier !== undefined && !Array.isArray(resource.identifier)) {
+        problems.push({ path: `${path}.identifier`, message: "must be an array when present" });
+      }
+      break;
+    case "Encounter":
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+      break;
+    case "Flag":
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      if (!isRecord(resource.code)) problems.push({ path: `${path}.code`, message: "missing" });
+      if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+      break;
+    case "Communication": {
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      const payload = Array.isArray(resource.payload) ? resource.payload : [];
+      const first = payload[0];
+      const hasContent =
+        isRecord(first) && (typeof first.contentString === "string" || hasReference(first.contentReference));
+      if (!hasContent) problems.push({ path: `${path}.payload`, message: "missing payload content" });
+      break;
+    }
+    case "Consent":
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      if (!isRecord(resource.scope)) problems.push({ path: `${path}.scope`, message: "missing" });
+      if (!hasReference(resource.patient)) problems.push({ path: `${path}.patient`, message: "missing patient reference" });
+      break;
+    case "Binary":
+      if (typeof resource.contentType !== "string") problems.push({ path: `${path}.contentType`, message: "missing" });
+      break;
+    case "DocumentReference":
+      if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
+      if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+      break;
+    default:
+      break;
+  }
+}
+
+function collectReferences(value: unknown, path: string, out: { path: string; reference: string }[]): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => collectReferences(item, `${path}[${index}]`, out));
+    return;
+  }
+  if (!isRecord(value)) {
+    return;
+  }
+  if (typeof value.reference === "string" && value.reference.length > 0) {
+    out.push({ path, reference: value.reference });
+  }
+  for (const [key, entry] of Object.entries(value)) {
+    collectReferences(entry, `${path}.${key}`, out);
+  }
+}
+
+/**
+ * Reference integrity over a resource set: every `urn:uuid:` or relative
+ * `<Type>/<id>` reference must resolve to a resource in the set. Contained
+ * (`#…`) and absolute-URL references are out of scope for this offline
+ * check. Messages never include reference values.
+ */
+function unresolvedReferences(
+  resources: readonly (Record<string, unknown> | null)[],
+  pathFor: (index: number) => string,
+): FhirProblem[] {
+  const ids = new Set<string>();
+  const keys = new Set<string>();
+  for (const resource of resources) {
+    if (resource === null) {
+      continue;
+    }
+    if (typeof resource.id === "string") {
+      ids.add(resource.id);
+      if (typeof resource.resourceType === "string") {
+        keys.add(`${resource.resourceType}/${resource.id}`);
+      }
+    }
+  }
+  const problems: FhirProblem[] = [];
+  resources.forEach((resource, index) => {
+    if (resource === null) {
+      return;
+    }
+    const found: { path: string; reference: string }[] = [];
+    collectReferences(resource, pathFor(index), found);
+    for (const item of found) {
+      const reference = item.reference;
+      if (reference.startsWith("#")) {
+        continue;
+      }
+      if (reference.startsWith("urn:uuid:")) {
+        if (!ids.has(reference.slice("urn:uuid:".length))) {
+          problems.push({ path: item.path, message: "reference does not resolve within the set" });
+        }
+        continue;
+      }
+      const match = /^([A-Z][A-Za-z]*)\/([^/]+)(?:\/.*)?$/.exec(reference);
+      if (match !== null && !keys.has(`${match[1]}/${match[2]}`)) {
+        problems.push({ path: item.path, message: "reference does not resolve within the set" });
+      }
+    }
+  });
+  return problems;
+}
+
+/**
+ * Structural validation for a bare resource set (the store mapping in
+ * fhir/mapping.ts), offline. This is the same check the bundle validator
+ * runs, plus reference integrity across the set. It is not the full FHIR
+ * validator — that is the HAPI validator container (scripts/validate-fhir.mjs),
+ * run when a server is chosen; labelled follow-on in docs/fhir-mapping.md.
+ */
+export function validateFhirResources(resources: readonly unknown[]): FhirProblem[] {
+  const problems: FhirProblem[] = [];
+  const records = resources.map((resource, index) => {
+    if (!isRecord(resource)) {
+      problems.push({ path: `resources[${index}]`, message: "not an object" });
+      return null;
+    }
+    if (typeof resource.resourceType !== "string" || resource.resourceType.length === 0) {
+      problems.push({ path: `resources[${index}].resourceType`, message: "missing resourceType" });
+    }
+    return resource;
+  });
+  records.forEach((resource, index) => {
+    if (resource !== null) {
+      checkFhirResource(resource, `resources[${index}]`, problems);
+    }
+  });
+  problems.push(...unresolvedReferences(records, (index) => `resources[${index}]`));
   return problems;
 }

@@ -70,7 +70,39 @@ export { EMERGENCY_DIAL_TARGET, routeRedFlags, type RoutingDecision } from "./re
 export { BriefSchema, compileBrief, type Brief } from "./brief/brief.js";
 export { createApprovedInstruction, buildReminder, type ApprovedResult, type MissingFieldResult } from "./approval/instructions.js";
 export { dueTimes } from "./approval/schedule.js";
-export { toFhirR4Bundle, validateFhirR4Bundle, type FhirBundleEntry, type FhirProblem, type FhirR4Bundle, type FhirResource } from "./fhir.js";
+export { toFhirR4Bundle, validateFhirR4Bundle, validateFhirResources, type FhirBundleEntry, type FhirProblem, type FhirR4Bundle, type FhirResource } from "./fhir.js";
+export {
+  ABHA_IDENTIFIER_SYSTEM,
+  FhirActorRole,
+  FhirSearchParams,
+  FhirStoreError,
+  FhirWriteContext,
+  PACK_REVIEW_STATE_SYSTEM,
+  SESSION_TAG_SYSTEM,
+  fhirReferenceId,
+  fhirResourceKey,
+  parseFhirWriteContext,
+  stampWriteContext,
+  type FhirResourceVersion,
+  type FhirStore,
+  type FhirStoreErrorCode,
+  type FhirTransactionEntry,
+  type StoredFhirResource,
+} from "./fhir/port.js";
+export { InMemoryFhirStore } from "./fhir/memory-store.js";
+export {
+  FHIR_MAPPING_VERSION,
+  FHIR_MAPPING_VERSION_SYSTEM,
+  FhirClinicianSignOff,
+  FhirMappingInput,
+  FhirPackContext,
+  FhirReceiptRef,
+  PENDING_LICENCE_SYSTEM,
+  mapCaseToFhirResources,
+  toFhirTransactionBundle,
+  type FhirTransactionBundle,
+  type FhirTransactionBundleEntry,
+} from "./fhir/mapping.js";
 export { bundledGreetings, loadGreetings, reviewedGreeting, type ReviewedGreeting } from "./approval/greetings.js";
 export {
   ADVICE_PATTERNS,
