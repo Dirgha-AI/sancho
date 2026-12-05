@@ -77,6 +77,7 @@ export {
   FhirSearchParams,
   FhirStoreError,
   FhirWriteContext,
+  PACK_ID_TAG_SYSTEM,
   PACK_REVIEW_STATE_SYSTEM,
   SESSION_TAG_SYSTEM,
   fhirReferenceId,
@@ -90,6 +91,7 @@ export {
   type StoredFhirResource,
 } from "./fhir/port.js";
 export { InMemoryFhirStore } from "./fhir/memory-store.js";
+export { matchesFhirSearch } from "./fhir/search.js";
 export {
   FHIR_MAPPING_VERSION,
   FHIR_MAPPING_VERSION_SYSTEM,

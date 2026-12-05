@@ -5,7 +5,7 @@ import { PackReviewState } from "../language/packs.js";
 import { routeRedFlags } from "../redflags/route.js";
 import { ConsentArtefactRef, HexDigest } from "../telemedicine/session.js";
 import { base64Utf8, type FhirResource } from "../fhir.js";
-import { ABHA_IDENTIFIER_SYSTEM, PACK_REVIEW_STATE_SYSTEM } from "./port.js";
+import { ABHA_IDENTIFIER_SYSTEM, PACK_ID_TAG_SYSTEM, PACK_REVIEW_STATE_SYSTEM } from "./port.js";
 
 /**
  * Sancho -> FHIR R4 mapping, version 1.0.0 (sancho-M6). This is the
@@ -16,7 +16,7 @@ import { ABHA_IDENTIFIER_SYSTEM, PACK_REVIEW_STATE_SYSTEM } from "./port.js";
  * Rules that are differentiators, not commodity:
  * - every extracted fact becomes an Observation whose `derivedFrom` points
  *   at the source-quote resource carrying the original-language transcript;
- * - a fact derived from a spoken intake keeps its language-pack
+ * - a fact derived from a spoken intake keeps its language-pack id and
  *   `review_state` in the resource meta — no silent upgrade of a
  *   machine-draft pack;
  * - a red-flag escalation becomes a Flag + Communication recording the
@@ -89,12 +89,16 @@ function reference(id: string): { readonly reference: string } {
   return { reference: `urn:uuid:${id}` };
 }
 
-function metaTags(packReviewState?: PackReviewState): readonly { readonly system: string; readonly code: string }[] {
+function metaTags(
+  packReviewState?: PackReviewState,
+  packId?: string,
+): readonly { readonly system: string; readonly code: string }[] {
   return [
     { system: FHIR_MAPPING_VERSION_SYSTEM, code: FHIR_MAPPING_VERSION },
     ...(packReviewState === undefined
       ? []
       : [{ system: PACK_REVIEW_STATE_SYSTEM, code: packReviewState }]),
+    ...(packId === undefined ? [] : [{ system: PACK_ID_TAG_SYSTEM, code: packId }]),
   ];
 }
 
@@ -122,8 +126,9 @@ export function mapCaseToFhirResources(rawInput: FhirMappingInput): readonly Fhi
   const encounterId = `encounter-${record.id}`;
   const sourceQuoteId = `source-quote-${record.id}`;
   const packReviewState = input.packContext?.packReviewState;
-  const meta = (state?: PackReviewState): { readonly tag: readonly { readonly system: string; readonly code: string }[] } => ({
-    tag: metaTags(state),
+  const packId = input.packContext?.packId;
+  const meta = (state?: PackReviewState, id?: string): { readonly tag: readonly { readonly system: string; readonly code: string }[] } => ({
+    tag: metaTags(state, id),
   });
 
   const patient: FhirResource = {
@@ -205,7 +210,7 @@ export function mapCaseToFhirResources(rawInput: FhirMappingInput): readonly Fhi
               },
             ],
           }),
-      meta: meta(fact.source === "patient_audio" ? packReviewState : undefined),
+      meta: fact.source === "patient_audio" ? meta(packReviewState, packId) : meta(),
     } satisfies FhirResource;
   });
 
@@ -234,7 +239,7 @@ export function mapCaseToFhirResources(rawInput: FhirMappingInput): readonly Fhi
         subject: reference(patientId),
         encounter: reference(encounterId),
         period: { start: record.createdAtISO },
-        meta: meta(packReviewState),
+        meta: meta(packReviewState, packId),
       }
     : undefined;
 
@@ -247,7 +252,7 @@ export function mapCaseToFhirResources(rawInput: FhirMappingInput): readonly Fhi
         subject: reference(patientId),
         encounter: reference(encounterId),
         payload: [{ contentString: `Red-flag routing: ${routing.action}` }],
-        meta: meta(packReviewState),
+        meta: meta(packReviewState, packId),
       }
     : undefined;
 
@@ -342,7 +347,7 @@ export function mapCaseToFhirResources(rawInput: FhirMappingInput): readonly Fhi
       },
       what: [reference(target.id)],
     })),
-    meta: meta(packReviewState),
+    meta: meta(packReviewState, packId),
   };
 
   return [...targets, provenance];

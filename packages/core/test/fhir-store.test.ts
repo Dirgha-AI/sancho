@@ -4,6 +4,7 @@ import {
   ConsentArtefactRef,
   FhirStoreError,
   InMemoryFhirStore,
+  PACK_ID_TAG_SYSTEM,
   bundledLanguagePacks,
   mapCaseToFhirResources,
   packForLanguage,
@@ -171,6 +172,26 @@ describe("Sancho to FHIR mapping (sancho-M6)", () => {
     expect(JSON.stringify(resources)).not.toContain("clinician_reviewed");
   });
 
+  it("stamps the language-pack id next to the review state on spoken-intake facts", () => {
+    const pack = hiLatnPackContext();
+    const resources = mapCaseToFhirResources(fullMappingInput());
+    const spoken = byType(resources, "Observation").filter((resource) =>
+      metaTags(resource).some((tag) => tag.system === "urn:sancho:pack-review-state"),
+    );
+    expect(spoken.length).toBeGreaterThan(0);
+    for (const observation of spoken) {
+      expect(metaTags(observation)).toContainEqual({ system: "urn:sancho:pack-id", code: pack.packId });
+      expect(metaTags(observation)).toContainEqual({
+        system: "urn:sancho:pack-review-state",
+        code: pack.packReviewState,
+      });
+    }
+    // The mapping does not invent a pack id where there is no spoken-intake pack context.
+    for (const resource of byType(resources, "Patient").concat(byType(resources, "Consent"))) {
+      expect(metaTags(resource).some((tag) => tag.system === "urn:sancho:pack-id")).toBe(false);
+    }
+  });
+
   it("records the clinician_review_unclear routing as Flag + Communication, and emergency when triggered", () => {
     const resources = mapCaseToFhirResources(fullMappingInput());
     const flag = byType(resources, "Flag")[0];
@@ -263,6 +284,37 @@ describe("InMemoryFhirStore", () => {
     const read = await store.read("Patient", CASE_ID);
     expect(read?.resource.id).toBe(CASE_ID);
     expect(await store.read("Patient", "missing-id")).toBeNull();
+  });
+
+  it("stamps the exact pack id on a rehearsal-shaped written Observation", async () => {
+    const store = new InMemoryFhirStore();
+    const pack = hiLatnPackContext();
+    const resources = mapCaseToFhirResources(fullMappingInput());
+    for (const resource of resources) {
+      await store.create(resource, writeContext);
+    }
+    const observations = await store.search({ resourceType: "Observation", patientId: CASE_ID });
+    expect(observations.length).toBeGreaterThan(0);
+    for (const observation of observations) {
+      expect(metaTags(observation.resource)).toContainEqual({
+        system: PACK_ID_TAG_SYSTEM,
+        code: pack.packId,
+      });
+      expect(metaTags(observation.resource)).toContainEqual({
+        system: "urn:sancho:pack-review-state",
+        code: pack.packReviewState,
+      });
+    }
+  });
+
+  it("invents no pack id when the write context carries none", async () => {
+    const store = new InMemoryFhirStore();
+    const bareContext: FhirWriteContext = { actorId: "clinician-1", actorRole: "clinician", atISO: AT };
+    const stored = await store.create({ resourceType: "Patient", id: CASE_ID }, bareContext);
+    expect(metaTags(stored.resource).some((tag) => tag.system === PACK_ID_TAG_SYSTEM)).toBe(false);
+    expect(
+      metaTags(stored.resource).some((tag) => tag.system === "urn:sancho:pack-review-state"),
+    ).toBe(false);
   });
 
   it("updates create new versions and never mutate history", async () => {

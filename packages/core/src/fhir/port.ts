@@ -26,6 +26,9 @@ export const ABHA_IDENTIFIER_SYSTEM = "urn:sancho:abha-number" as const;
 /** Meta-tag system that carries the language-pack review state on a stored resource. */
 export const PACK_REVIEW_STATE_SYSTEM = "urn:sancho:pack-review-state" as const;
 
+/** Meta-tag system that carries the language-pack id a spoken intake fact came from. */
+export const PACK_ID_TAG_SYSTEM = "urn:sancho:pack-id" as const;
+
 /** Meta-tag system that carries the originating session id on a stored resource. */
 export const SESSION_TAG_SYSTEM = "urn:sancho:session" as const;
 
@@ -84,6 +87,7 @@ export type FhirStoreErrorCode =
   | "invalid_write_context"
   | "validation_failed"
   | "transport_failed"
+  | "store_corrupt"
   | "not_configured";
 
 export class FhirStoreError extends Error {
@@ -160,9 +164,10 @@ export function assertFhirResource(resource: FhirResource): void {
 
 /**
  * Stamps the write context into a copy of the resource meta: lastUpdated,
- * versionId, and tags for the session and the pack review state. Existing
- * tags (including the mapping-version tag) are preserved. The input
- * resource is never mutated.
+ * versionId, and tags for the session, the pack review state and the pack
+ * id. Existing tags (including the mapping-version tag) are preserved. A
+ * field the context does not carry stamps nothing — no pack id is invented.
+ * The input resource is never mutated.
  */
 export function stampWriteContext(
   resource: FhirResource,
@@ -185,6 +190,9 @@ export function stampWriteContext(
   }
   if (context.packReviewState !== undefined) {
     addTag(PACK_REVIEW_STATE_SYSTEM, context.packReviewState);
+  }
+  if (context.packId !== undefined) {
+    addTag(PACK_ID_TAG_SYSTEM, context.packId);
   }
   return {
     ...resource,
