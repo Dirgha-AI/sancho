@@ -11,7 +11,9 @@
 //
 // Nothing here calls a live ASR, model or call provider. ASR transcripts are
 // labelled fixture inputs, the call provider is the in-core fake, and the FHIR
-// store is the in-core in-memory implementation. Synthetic data only.
+// store is the box's SQLite-backed port implementation (sancho-M8, finding F3):
+// step 4 closes it and reopens the same file in a separate process. Synthetic
+// data only.
 
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -19,12 +21,12 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { Socket } from "node:net";
 import { networkInterfaces } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 import {
   CallSession,
   FakeCallProvider,
-  InMemoryFhirStore,
+  PACK_ID_TAG_SYSTEM,
   PACK_REVIEW_STATE_SYSTEM,
   activeRedFlagPack,
   bundledLanguagePacks,
@@ -39,6 +41,7 @@ import {
   verifyCallChain,
 } from "@sancho/core";
 import { verifyReceipt } from "../apps/api/dist/clinic/receipts.js";
+import { SqliteFhirStore } from "../apps/api/dist/providers/sqlite-fhir-store.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const BOX = resolve(process.env.CLINIC_DIR ?? join(ROOT, ".clinic"));
@@ -560,9 +563,10 @@ async function day() {
     ];
   });
 
-  // Step 4: records land in the FHIR store port.
-  await step("4", "records: FHIR search, derivedFrom, consent-by-digest, pack state", async () => {
-    const store = new InMemoryFhirStore();
+  // Step 4: records land in the durable FHIR store and survive a restart.
+  await step("4", "records: FHIR search, derivedFrom, consent, pack id, restart", async () => {
+    const database = join(BOX, "data", "fhir.db");
+    const store = new SqliteFhirStore(database);
     const resources = mapCaseToFhirResources({
       record: { ...feverCase, clinicianStatus: "approved" },
       consentArtefactRef: { artefactId: CONSENT_ARTEFACT_ID, digest: CONSENT_ARTEFACT_DIGEST },
@@ -603,6 +607,10 @@ async function day() {
         tags.some((tag) => tag.system === PACK_REVIEW_STATE_SYSTEM && tag.code === "machine_draft"),
         "a machine-draft fact lost its review state in meta",
       );
+      check(
+        tags.some((tag) => tag.system === PACK_ID_TAG_SYSTEM && tag.code === latnPack.packId),
+        `a spoken-intake fact lost its pack id: ${JSON.stringify(tags)}`,
+      );
     }
     const sourceQuote = await store.read("DocumentReference", `source-quote-${CASE_ID}`);
     check(sourceQuote !== null, "the source-quote DocumentReference is missing");
@@ -631,13 +639,51 @@ async function day() {
     const targets = (provenance.resource.target ?? []).map((item) => item.reference);
     check(targets.includes(`urn:uuid:observation-${FACT_ONE_ID}`), "Provenance does not target the first observation");
     check(targets.includes(`urn:uuid:receipt-${CASE_ID}`), "Provenance does not target the receipt reference");
+    const versions = (await store.history("Encounter", `encounter-${CASE_ID}`)).length;
+    store.close();
+
+    // Restart: close the store, then reopen the same file from a separate
+    // process. Records and history must still be found — the finding was that
+    // an evening restart lost them.
+    const storeModule = pathToFileURL(join(ROOT, "apps", "api", "dist", "providers", "sqlite-fhir-store.js")).href;
+    const probe = execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        [
+          `import { SqliteFhirStore } from ${JSON.stringify(storeModule)};`,
+          "const store = new SqliteFhirStore(process.env.REHEARSAL_FHIR_DB);",
+          "const found = await store.search({ patientId: process.env.REHEARSAL_PATIENT });",
+          'const history = await store.history("Encounter", `encounter-${process.env.REHEARSAL_PATIENT}`);',
+          'const observation = await store.read("Observation", `observation-${process.env.REHEARSAL_FACT}`);',
+          'const packIds = (observation?.resource.meta?.tag ?? []).filter((tag) => tag.system === "urn:sancho:pack-id");',
+          "store.close();",
+          "console.log(JSON.stringify({ count: found.length, versions: history.length, packIds }));",
+        ].join("\n"),
+      ],
+      {
+        cwd: ROOT,
+        encoding: "utf8",
+        env: { ...process.env, REHEARSAL_FHIR_DB: database, REHEARSAL_PATIENT: CASE_ID, REHEARSAL_FACT: FACT_ONE_ID },
+      },
+    );
+    const after = JSON.parse(probe.trim());
+    check(after.count === found.length, `restart lost records: ${after.count} of ${found.length} found`);
+    check(after.versions === versions, `restart lost history: ${after.versions} of ${versions} versions`);
+    check(
+      after.packIds.some((tag) => tag.code === latnPack.packId),
+      "the pack id tag did not survive the restart",
+    );
     return [
       `search=${[...types].sort().join(",")}`,
       `observations=${observations.length}`,
       "derivedFrom=resolved",
       "consent=id+digest only",
       "pack_state_tag=machine_draft",
-      `versions=${(await store.history("Encounter", `encounter-${CASE_ID}`)).length}`,
+      `pack_id_tag=${latnPack.packId}`,
+      `persistence=reopen+separate-process (${after.count} records, ${after.versions} versions)`,
+      `versions=${versions}`,
     ];
   });
 
@@ -792,11 +838,19 @@ async function day() {
     const refusedVerify = cli(["verify", "--file", tamperedBackup]);
     check(refusedVerify.code !== 0, "a tampered backup verified");
     check(
+      refusedVerify.stderr.includes("clinic_backup_database_tampered"),
+      `tampered verify was not refused by code: ${lastLine(refusedVerify.stderr)}`,
+    );
+    check(
       refusedVerify.stderr.includes("does not match its SHA-256"),
       `tampered verify was not refused by name: ${lastLine(refusedVerify.stderr)}`,
     );
     const refusedRestore = cli(["restore", "--dir", BOX, "--file", tamperedBackup, "--yes"]);
     check(refusedRestore.code !== 0, "a tampered backup restored");
+    check(
+      refusedRestore.stderr.includes("clinic_backup_database_tampered"),
+      `tampered restore was not refused by code: ${lastLine(refusedRestore.stderr)}`,
+    );
     check(
       refusedRestore.stderr.includes("does not match its SHA-256"),
       `tampered restore was not refused by name: ${lastLine(refusedRestore.stderr)}`,
@@ -855,6 +909,7 @@ async function day() {
     return [
       `backup=${backupFile}`,
       "verify=valid",
+      "tampered_code=clinic_backup_database_tampered",
       `tampered_verify=${lineWith(refusedVerify.stderr, "SHA-256")}`,
       "tampered_restore=refused, wrote nothing",
       "restore=ok",
