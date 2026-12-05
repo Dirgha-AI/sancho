@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { bundledRegistry } from "@sancho/core";
+import { bundledRegistry, type FhirStore } from "@sancho/core";
 import { ApiError, errorBody, statusFor } from "./errors.js";
 import { ConfigError, type ProviderMode } from "./config.js";
 import { createLogger } from "./logger.js";
@@ -10,6 +10,7 @@ import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
+import { registerFhirRoutes } from "./routes/fhir.js";
 import { registerProviderRoutes } from "./routes/providers.js";
 import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
@@ -54,6 +55,11 @@ export interface AppDeps {
   readonly fixtures?: DemoFixtures;
   /** Receives one JSON line per provider call. The default drops the lines. */
   readonly logSink?: (line: string) => void;
+  /**
+   * The box's FHIR store. Present only on a clinic box, where the routes are clinician-only; without it the
+   * FHIR read/write surface is not mounted at all rather than answering from a store that vanishes on restart.
+   */
+  readonly fhirStore?: FhirStore;
 }
 
 const DEFAULT_WEB_ORIGIN = "http://127.0.0.1:5173";
@@ -89,7 +95,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/*",
     cors({
       origin: (origin) => (origin === webOrigin ? origin : null),
-      allowMethods: ["GET", "POST", "DELETE"],
+      allowMethods: ["GET", "POST", "PUT", "DELETE"],
       allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization"],
     }),
   );
@@ -136,6 +142,9 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   registerCaseRoutes(app, store, options.demoMode, auth, options.trustedClinicianKeys ?? [], options.clinic);
   registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
   if (options.clinic !== undefined) registerClinicRoutes(app, options.clinic, store);
+  if (options.clinic !== undefined && deps.fhirStore !== undefined) {
+    registerFhirRoutes(app, deps.fhirStore, options.clinic, deps.now ?? Date.now);
+  }
   registerProviderRoutes(app, {
     store,
     providers,

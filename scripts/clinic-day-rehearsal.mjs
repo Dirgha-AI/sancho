@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { Socket } from "node:net";
 import { networkInterfaces } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 import {
   CallSession,
@@ -41,7 +41,6 @@ import {
   verifyCallChain,
 } from "@sancho/core";
 import { verifyReceipt } from "../apps/api/dist/clinic/receipts.js";
-import { SqliteFhirStore } from "../apps/api/dist/providers/sqlite-fhir-store.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const BOX = resolve(process.env.CLINIC_DIR ?? join(ROOT, ".clinic"));
@@ -61,6 +60,7 @@ const CALL_CASE_ID = "66666666-6666-4666-8666-666666666666";
 const ANSWER_ID = "77777777-7777-4777-8777-777777777777";
 const FACT_ONE_ID = "88888888-8888-4888-8888-888888888888";
 const FACT_TWO_ID = "99999999-9999-4999-8999-999999999999";
+const TAP_FACT_ID = "98989898-9898-4898-8898-989898989898";
 const TRANSCRIPT = "Mujhe teen din se bukhaar hai aur sar dard hai";
 const FEVER_SPAN = "teen din se bukhaar hai";
 const HEADACHE_SPAN = "sar dard";
@@ -72,6 +72,9 @@ const AT_LATER = "2026-12-05T18:30:00.000Z";
 
 const results = [];
 let server = null;
+// FHIR totals from step 4, reused by step 6 so the backup and restore can be checked against the same numbers.
+let fhirRecordCount = 0;
+let fhirSearchableCount = 0;
 
 function fail(message) {
   throw new Error(message);
@@ -351,6 +354,10 @@ async function day() {
   });
 
   // Step 2: morning OPD, three synthetic patients, every segment's source labelled.
+  const hiPack = packForLanguage(bundledLanguagePacks, "hi");
+  const latnPack = packForLanguage(bundledLanguagePacks, "hi-Latn");
+  check(hiPack !== undefined && latnPack !== undefined, "bundled Hindi packs are missing");
+
   const feverCase = caseRecord({
     id: CASE_ID,
     transcript: TRANSCRIPT,
@@ -368,6 +375,8 @@ async function day() {
         language: "hi-Latn",
         originalText: FEVER.text,
         reviewStatus: "drafted",
+        packId: latnPack.packId,
+        packReviewState: latnPack.reviewState,
         evidenceRef: { answerId: ANSWER_ID, span: FEVER },
       },
       {
@@ -379,14 +388,12 @@ async function day() {
         language: "hi-Latn",
         originalText: HEADACHE.text,
         reviewStatus: "drafted",
+        packId: latnPack.packId,
+        packReviewState: latnPack.reviewState,
         evidenceRef: { answerId: ANSWER_ID, span: HEADACHE },
       },
     ],
   });
-
-  const hiPack = packForLanguage(bundledLanguagePacks, "hi");
-  const latnPack = packForLanguage(bundledLanguagePacks, "hi-Latn");
-  check(hiPack !== undefined && latnPack !== undefined, "bundled Hindi packs are missing");
 
   await step("2a", "morning OPD: Hindi chest pain escalates before any brief", async () => {
     const screening = evaluateRedFlags({
@@ -447,20 +454,60 @@ async function day() {
     }
     check(brief.reportedFacts[0].originalText === FEVER.text, "the first source quote does not match the transcript");
     check(brief.unknowns.includes("temperature"), "an unanswered required key was not reported as unknown");
-    // Pack identity is visible in this transcript and in the FHIR meta below, but
-    // NOT in the Brief itself. Assert the current shape so the gap cannot silently
-    // be reported as covered (see docs/pilot-rehearsal-2026-12-05.md).
+    // F1: the pack that produced each fact is on the fact and in the brief, next to the pack's review state.
+    // A brief NEVER lets a missing pack look like a review: the key is present, with an explicit null.
+    for (const fact of brief.reportedFacts) {
+      check(fact.packId === latnPack.packId, `a brief fact lost its pack id: ${JSON.stringify(fact.packId)}`);
+      check(
+        fact.packReviewState === latnPack.reviewState,
+        `a brief fact lost its pack review state: ${JSON.stringify(fact.packReviewState)}`,
+      );
+    }
+    const stored = await http(`/v1/cases/${CASE_ID}`);
+    for (const fact of stored.body.facts) {
+      check(fact.packId === latnPack.packId, "the stored case lost a fact's pack id");
+      check(fact.packReviewState === latnPack.reviewState, "the stored case lost a fact's pack review state");
+    }
+    // A tap answer in the same brief carries an explicit null pack and the tap source, and no draft label.
+    const mixed = compileBrief(
+      {
+        ...feverCase,
+        facts: [
+          ...feverCase.facts,
+          {
+            id: TAP_FACT_ID,
+            key: "q_chest_pain",
+            value: "no",
+            source: "tap",
+            confirmed: false,
+            language: "hi-Latn",
+            reviewStatus: "drafted",
+            packId: null,
+            packReviewState: null,
+          },
+        ],
+      },
+      [],
+    );
+    const tapFact = mixed.reportedFacts.find((fact) => fact.source === "tap");
+    check(tapFact !== undefined, "the mixed brief lost the tap fact");
+    check(tapFact.packId === null && tapFact.packReviewState === null, "a tap fact claimed a language pack");
+    check(tapFact.draftLabel === undefined, "a tap fact was labelled as model output");
+    check(
+      mixed.reportedFacts.filter((fact) => fact.source === "patient_audio").every((fact) => fact.packId === latnPack.packId),
+      "the mixed brief lost the spoken facts' pack",
+    );
     const briefFields = Object.keys(brief).sort().join(",");
-    check(!briefFields.includes("pack"), "the brief unexpectedly carries pack context");
     return [
       `source=fixture-asr hi-Latn (code-switch en)`,
       `facts=${brief.reportedFacts.length}`,
       `quotes="${FEVER.text}"; "${HEADACHE.text}"`,
       `pack=${latnPack.packId}`,
       `review_state=${latnPack.reviewState}`,
+      `pack_in_brief=${brief.reportedFacts.map((fact) => `${fact.packId}/${fact.packReviewState}`).join(",")}`,
+      "tap_fact=null_pack source=tap draft_label=none",
       `unknowns=${brief.unknowns.join(",")}`,
       `brief_fields=${briefFields}`,
-      "pack_in_brief_schema=no (recorded gap)",
     ];
   });
 
@@ -563,10 +610,30 @@ async function day() {
     ];
   });
 
-  // Step 4: records land in the durable FHIR store and survive a restart.
-  await step("4", "records: FHIR search, derivedFrom, consent, pack id, restart", async () => {
-    const database = join(BOX, "data", "fhir.db");
-    const store = new SqliteFhirStore(database);
+  // Step 4: records land in the box's FHIR store through the API and survive an API restart.
+  await step("4", "records: FHIR write + search via API, pack id, API restart", async () => {
+    const login = await http("/v1/clinic/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ clinicianId: ADMIN_ID, password: ADMIN_PASSWORD }),
+    });
+    check(login.status === 200, `FHIR login failed (HTTP ${login.status})`);
+    const token = login.body?.token;
+    check(typeof token === "string" && token.length > 0, "FHIR login returned no token");
+    const bearer = { authorization: `Bearer ${token}` };
+
+    async function readResource(type, id) {
+      const response = await http(`/v1/fhir/${type}/${id}`, { headers: bearer });
+      check(response.status === 200, `${type}/${id} was not readable (HTTP ${response.status})`);
+      return response.body.resource;
+    }
+
+    async function searchPatient() {
+      const response = await http(`/v1/fhir?patient=${CASE_ID}`, { headers: bearer });
+      check(response.status === 200, `FHIR search failed (HTTP ${response.status})`);
+      return response.body.items.map((entry) => entry.resource);
+    }
+
     const resources = mapCaseToFhirResources({
       record: { ...feverCase, clinicianStatus: "approved" },
       consentArtefactRef: { artefactId: CONSENT_ARTEFACT_ID, digest: CONSENT_ARTEFACT_DIGEST },
@@ -578,31 +645,34 @@ async function day() {
       packContext: { packId: latnPack.packId, packReviewState: latnPack.reviewState },
       sessionId: "day-2026-12-05-opd",
     });
+    // Written through the running API, not by opening the file behind its back: this is the boot path under test.
     for (const resource of resources) {
-      await store.create(resource, {
-        actorId: "fixture-asr",
-        actorRole: "system",
-        atISO: AT,
-        sessionId: "day-2026-12-05-opd",
-        packId: latnPack.packId,
-        packReviewState: latnPack.reviewState,
+      const created = await http(`/v1/fhir/${resource.resourceType}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...bearer },
+        body: JSON.stringify(resource),
       });
+      check(
+        created.status === 201,
+        `${resource.resourceType} was not written through the API (HTTP ${created.status}: ${JSON.stringify(created.body)})`,
+      );
     }
-    const found = await store.search({ patientId: CASE_ID });
-    const types = new Set(found.map((entry) => entry.resource.resourceType));
+
+    const found = await searchPatient();
+    const types = new Set(found.map((resource) => resource.resourceType));
     for (const required of ["Encounter", "Observation", "DocumentReference", "Consent"]) {
       check(types.has(required), `FHIR search by patient did not return a ${required}`);
     }
-    const observations = found.filter((entry) => entry.resource.resourceType === "Observation");
+    const observations = found.filter((resource) => resource.resourceType === "Observation");
     check(observations.length === 2, `expected 2 observations, found ${observations.length}`);
     for (const observation of observations) {
-      const derived = observation.resource.derivedFrom;
+      const derived = observation.derivedFrom;
       check(Array.isArray(derived) && derived.length === 1, "an observation has no derivedFrom");
       check(
         derived[0].reference === `urn:uuid:source-quote-${CASE_ID}`,
         `derivedFrom does not resolve to the source quote: ${derived[0].reference}`,
       );
-      const tags = observation.resource.meta?.tag ?? [];
+      const tags = observation.meta?.tag ?? [];
       check(
         tags.some((tag) => tag.system === PACK_REVIEW_STATE_SYSTEM && tag.code === "machine_draft"),
         "a machine-draft fact lost its review state in meta",
@@ -612,69 +682,79 @@ async function day() {
         `a spoken-intake fact lost its pack id: ${JSON.stringify(tags)}`,
       );
     }
-    const sourceQuote = await store.read("DocumentReference", `source-quote-${CASE_ID}`);
-    check(sourceQuote !== null, "the source-quote DocumentReference is missing");
-    const content = sourceQuote.resource.content?.[0];
-    check(content?.contentType === "text/plain; charset=utf-8", "the source quote has no text content");
-    const decoded = Buffer.from(content.data, "base64").toString("utf8");
-    check(decoded === TRANSCRIPT, "the source quote does not decode to the original transcript");
 
-    const consent = await store.read("Consent", `consent-${CASE_ID}`);
-    check(consent !== null, "the Consent resource is missing");
-    const consentJson = JSON.stringify(consent.resource);
+    const sourceQuote = await readResource("DocumentReference", `source-quote-${CASE_ID}`);
+    const content = sourceQuote.content?.[0];
+    check(content?.contentType === "text/plain; charset=utf-8", "the source quote has no text content");
+    check(Buffer.from(content.data, "base64").toString("utf8") === TRANSCRIPT, "the source quote is not the transcript");
+
+    const consent = await readResource("Consent", `consent-${CASE_ID}`);
+    const consentJson = JSON.stringify(consent);
     check(!consentJson.includes(CONSENT_ARTEFACT_BODY), "the consent artefact content is in the FHIR store");
-    check(consent.resource.data === undefined, "the Consent carries a data element");
-    const extensions = new Map((consent.resource.extension ?? []).map((item) => [item.url, item.valueString]));
+    check(consent.data === undefined, "the Consent carries a data element");
+    const extensions = new Map((consent.extension ?? []).map((item) => [item.url, item.valueString]));
     check(extensions.get("urn:sancho:consent-artefact-id") === CONSENT_ARTEFACT_ID, "the consent artefact id is missing");
     check(
       extensions.get("urn:sancho:consent-artefact-digest") === CONSENT_ARTEFACT_DIGEST,
       "the consent artefact digest is missing",
     );
 
-    const binary = await store.read("Binary", `receipt-${CASE_ID}`);
-    check(binary !== null, "the receipt reference Binary is missing");
-    check(binary.resource.data === undefined, "the receipt Binary embeds the receipt artefact");
-    const provenance = await store.read("Provenance", `provenance-${CASE_ID}`);
-    check(provenance !== null, "the Provenance resource is missing");
-    const targets = (provenance.resource.target ?? []).map((item) => item.reference);
+    const binary = await readResource("Binary", `receipt-${CASE_ID}`);
+    check(binary.data === undefined, "the receipt Binary embeds the receipt artefact");
+    const provenance = await readResource("Provenance", `provenance-${CASE_ID}`);
+    const targets = (provenance.target ?? []).map((item) => item.reference);
     check(targets.includes(`urn:uuid:observation-${FACT_ONE_ID}`), "Provenance does not target the first observation");
     check(targets.includes(`urn:uuid:receipt-${CASE_ID}`), "Provenance does not target the receipt reference");
-    const versions = (await store.history("Encounter", `encounter-${CASE_ID}`)).length;
-    store.close();
 
-    // Restart: close the store, then reopen the same file from a separate
-    // process. Records and history must still be found — the finding was that
-    // an evening restart lost them.
-    const storeModule = pathToFileURL(join(ROOT, "apps", "api", "dist", "providers", "sqlite-fhir-store.js")).href;
-    const probe = execFileSync(
-      process.execPath,
-      [
-        "--input-type=module",
-        "-e",
-        [
-          `import { SqliteFhirStore } from ${JSON.stringify(storeModule)};`,
-          "const store = new SqliteFhirStore(process.env.REHEARSAL_FHIR_DB);",
-          "const found = await store.search({ patientId: process.env.REHEARSAL_PATIENT });",
-          'const history = await store.history("Encounter", `encounter-${process.env.REHEARSAL_PATIENT}`);',
-          'const observation = await store.read("Observation", `observation-${process.env.REHEARSAL_FACT}`);',
-          'const packIds = (observation?.resource.meta?.tag ?? []).filter((tag) => tag.system === "urn:sancho:pack-id");',
-          "store.close();",
-          "console.log(JSON.stringify({ count: found.length, versions: history.length, packIds }));",
-        ].join("\n"),
-      ],
-      {
-        cwd: ROOT,
-        encoding: "utf8",
-        env: { ...process.env, REHEARSAL_FHIR_DB: database, REHEARSAL_PATIENT: CASE_ID, REHEARSAL_FACT: FACT_ONE_ID },
-      },
-    );
-    const after = JSON.parse(probe.trim());
-    check(after.count === found.length, `restart lost records: ${after.count} of ${found.length} found`);
-    check(after.versions === versions, `restart lost history: ${after.versions} of ${versions} versions`);
+    // A second version through the API, so the restart has history to lose.
+    const encounter = await readResource("Encounter", `encounter-${CASE_ID}`);
+    const updated = await http(`/v1/fhir/Encounter/encounter-${CASE_ID}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", ...bearer },
+      body: JSON.stringify({ ...encounter, identifier: [{ system: "urn:sancho:rehearsal-revision", value: "2" }] }),
+    });
+    check(updated.status === 200, `the Encounter update failed (HTTP ${updated.status})`);
+    check(updated.body.versionId === "2", `the Encounter update did not make version 2 (${updated.body.versionId})`);
+    const historyBefore = await http(`/v1/fhir/Encounter/encounter-${CASE_ID}/_history`, { headers: bearer });
+    check(historyBefore.status === 200 && historyBefore.body.items.length === 2, "history before the restart is not 2 versions");
+
+    // Kill the API process, then start a new one against the same box volume. The finding was that an evening
+    // restart lost the records; this is the container-level proof, through the same HTTP surface the box serves.
+    await stopServer(server);
+    server = startServer();
+    const restartedHealth = await waitForHealth();
+    check(restartedHealth.status === "ok", "the restarted API is not healthy");
+    const after = await searchPatient();
+    check(after.length === found.length, `restart lost records: ${after.length} of ${found.length} found`);
+    const historyAfter = await http(`/v1/fhir/Encounter/encounter-${CASE_ID}/_history`, { headers: bearer });
     check(
-      after.packIds.some((tag) => tag.code === latnPack.packId),
+      historyAfter.status === 200 && historyAfter.body.items.length === 2,
+      `restart lost history: ${historyAfter.body?.items?.length ?? 0} of 2 versions`,
+    );
+    check(
+      after
+        .filter((resource) => resource.resourceType === "Observation")
+        .every((observation) =>
+          (observation.meta?.tag ?? []).some(
+            (tag) => tag.system === PACK_ID_TAG_SYSTEM && tag.code === latnPack.packId,
+          ),
+        ),
       "the pack id tag did not survive the restart",
     );
+    // doctor is a second process reading the same box, so it runs with the API stopped. The box then starts again
+    // for the rest of the day, which is itself a second restart against the same volume.
+    await stopServer(server);
+    const doctor = cli(["doctor", "--dir", BOX]);
+    check(doctor.code === 0, `doctor after the restart failed: ${lastLine(doctor.stderr)}`);
+    check(doctor.stdout.includes("fhir database integrity: ok"), "doctor does not report a healthy FHIR store");
+    fhirRecordCount = resources.length;
+    fhirSearchableCount = after.length;
+    check(
+      doctor.stdout.includes(`fhir records: ${fhirRecordCount}`),
+      `doctor does not report ${fhirRecordCount} FHIR records: ${lineWith(doctor.stdout, "fhir records")}`,
+    );
+    server = startServer();
+    await waitForHealth();
     return [
       `search=${[...types].sort().join(",")}`,
       `observations=${observations.length}`,
@@ -682,8 +762,9 @@ async function day() {
       "consent=id+digest only",
       "pack_state_tag=machine_draft",
       `pack_id_tag=${latnPack.packId}`,
-      `persistence=reopen+separate-process (${after.count} records, ${after.versions} versions)`,
-      `versions=${versions}`,
+      `write=api restart=kill+start`,
+      `persistence=${after.length} records, ${historyAfter.body.items.length} versions`,
+      `doctor=${lineWith(doctor.stdout, "fhir records")}`,
     ];
   });
 
@@ -813,19 +894,39 @@ async function day() {
 
   // Step 6: evening backup, tamper, restore, low-disk refusal.
   await stopServer(server);
-  await step("6", "evening: backup, tampered restore refused, good restore, doctor", async () => {
+  await step("6", "evening: backup incl. FHIR store, tampered restore refused, good restore, doctor", async () => {
+    const fhirDatabaseFile = join(BOX, "data", "fhir.db");
+    check(existsSync(fhirDatabaseFile), "the FHIR store file is missing before the backup");
+    const doctorBefore = cli(["doctor", "--dir", BOX]);
+    check(doctorBefore.code === 0, `doctor before backup failed: ${lastLine(doctorBefore.stderr)}`);
+    check(fhirRecordCount > 0 && fhirSearchableCount > 0, "step 4 did not record the FHIR totals");
+    check(
+      doctorBefore.stdout.includes(`fhir records: ${fhirRecordCount}`),
+      `doctor before backup reports the wrong FHIR count: ${lineWith(doctorBefore.stdout, "fhir records")}`,
+    );
+
     const backup = cli(["backup", "--dir", BOX]);
     check(backup.code === 0, `backup failed: ${lastLine(backup.stderr)}`);
     const backupLine = backup.stdout.split(/\r?\n/).find((line) => line.startsWith("backup: "));
     check(backupLine !== undefined, "backup printed no file path");
     const backupFile = backupLine.slice("backup: ".length).trim();
     check(existsSync(backupFile), `backup file is missing: ${backupFile}`);
+    check(
+      backup.stdout.includes(`fhir records: ${fhirRecordCount}`),
+      `the backup did not archive the FHIR store: ${lineWith(backup.stdout, "fhir records")}`,
+    );
 
     const verified = cli(["verify", "--file", backupFile]);
     check(verified.code === 0 && verified.stdout.includes("backup is valid"), `backup verify failed: ${lastLine(verified.stderr)}`);
+    check(
+      verified.stdout.includes(`fhirRecords: ${fhirRecordCount}`),
+      `backup verify did not report the FHIR records: ${lineWith(verified.stdout, "fhirRecords")}`,
+    );
 
     const databaseFile = join(BOX, "data", "sancho.db");
     const databaseHashBefore = sha256(readFileSync(databaseFile));
+    // Taken after the backup: VACUUM INTO checkpoints the source WAL, so the file's bytes legitimately change there.
+    const fhirHashBefore = sha256(readFileSync(fhirDatabaseFile));
     const receiptsBefore = readdirSync(join(BOX, "receipts")).filter((name) => name.endsWith(".json")).length;
 
     const bundle = JSON.parse(gunzipSync(readFileSync(backupFile)).toString("utf8"));
@@ -862,14 +963,84 @@ async function day() {
     const preRestore = readdirSync(join(BOX, "data")).filter((name) => name.includes(".pre-restore-"));
     check(preRestore.length === 0, "the refused restore moved box files aside");
 
+    // The same tamper assertion, aimed at the FHIR store file specifically.
+    const fhirBundle = JSON.parse(gunzipSync(readFileSync(backupFile)).toString("utf8"));
+    const fhirBase64 = fhirBundle.fhirDatabase.base64;
+    fhirBundle.fhirDatabase.base64 = `${fhirBase64.slice(0, 10)}${fhirBase64[10] === "A" ? "B" : "A"}${fhirBase64.slice(11)}`;
+    const tamperedFhirBackup = join(OUT, "backup-fhir-tampered.json.gz");
+    writeFileSync(tamperedFhirBackup, gzipSync(Buffer.from(JSON.stringify(fhirBundle), "utf8"), { level: 9 }));
+
+    const refusedFhirVerify = cli(["verify", "--file", tamperedFhirBackup]);
+    check(refusedFhirVerify.code !== 0, "a backup with a tampered FHIR store verified");
+    check(
+      refusedFhirVerify.stderr.includes("clinic_backup_fhir_database_tampered"),
+      `tampered FHIR verify was not refused by code: ${lastLine(refusedFhirVerify.stderr)}`,
+    );
+    check(
+      refusedFhirVerify.stderr.includes("does not match its SHA-256"),
+      `tampered FHIR verify was not refused by name: ${lastLine(refusedFhirVerify.stderr)}`,
+    );
+    const refusedFhirRestore = cli(["restore", "--dir", BOX, "--file", tamperedFhirBackup, "--yes"]);
+    check(refusedFhirRestore.code !== 0, "a backup with a tampered FHIR store restored");
+    check(
+      refusedFhirRestore.stderr.includes("clinic_backup_fhir_database_tampered"),
+      `tampered FHIR restore was not refused by code: ${lastLine(refusedFhirRestore.stderr)}`,
+    );
+    check(
+      sha256(readFileSync(fhirDatabaseFile)) === fhirHashBefore,
+      "the refused FHIR restore changed the FHIR store",
+    );
+    const preRestoreAfterFhir = readdirSync(join(BOX, "data")).filter((name) => name.includes(".pre-restore-"));
+    check(preRestoreAfterFhir.length === 0, "the refused FHIR restore moved box files aside");
+
     const restored = cli(["restore", "--dir", BOX, "--file", backupFile, "--yes"]);
     check(restored.code === 0, `good restore failed: ${lastLine(restored.stderr)}`);
+    check(
+      restored.stdout.includes(`fhir records: ${fhirRecordCount}`),
+      `the restore did not report the FHIR records: ${lineWith(restored.stdout, "fhir records")}`,
+    );
     const doctor = cli(["doctor", "--dir", BOX]);
     check(doctor.code === 0, `doctor after restore failed: ${lastLine(doctor.stderr)}`);
+    check(doctor.stdout.includes("fhir database integrity: ok"), "doctor reports an unhealthy FHIR store after restore");
+    check(
+      doctor.stdout.includes(`fhir records: ${fhirRecordCount}`),
+      `doctor reports the wrong FHIR record count after restore: ${lineWith(doctor.stdout, "fhir records")}`,
+    );
     const receiptLine = doctor.stdout.split(/\r?\n/).find((line) => line.startsWith("receipts: ")) ?? "";
     const match = /receipts: (\d+) \(valid signatures: (\d+)\)/.exec(receiptLine);
     check(match !== null, `doctor did not report receipt signatures: ${receiptLine}`);
     check(Number(match[2]) === Number(match[1]) && Number(match[1]) > 0, "doctor found an invalid receipt signature");
+
+    // The restored FHIR records must be searchable through the API, not merely present on disk.
+    server = startServer();
+    let restoredSearch = 0;
+    let restoredHistory = 0;
+    try {
+      await waitForHealth();
+      const login = await http("/v1/clinic/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ clinicianId: ADMIN_ID, password: ADMIN_PASSWORD }),
+      });
+      check(login.status === 200, `login after restore failed (HTTP ${login.status})`);
+      const search = await http(`/v1/fhir?patient=${CASE_ID}`, {
+        headers: { authorization: `Bearer ${login.body.token}` },
+      });
+      check(search.status === 200, `FHIR search after restore failed (HTTP ${search.status})`);
+      restoredSearch = search.body.items.length;
+      check(
+        restoredSearch === fhirSearchableCount,
+        `restore lost FHIR records: ${restoredSearch} of ${fhirSearchableCount} searchable`,
+      );
+      const history = await http(`/v1/fhir/Encounter/encounter-${CASE_ID}/_history`, {
+        headers: { authorization: `Bearer ${login.body.token}` },
+      });
+      check(history.status === 200, `FHIR history after restore failed (HTTP ${history.status})`);
+      restoredHistory = history.body.items.length;
+      check(restoredHistory === 2, `restore lost FHIR version history: ${restoredHistory} of 2 versions`);
+    } finally {
+      await stopServer(server);
+    }
 
     // Low disk: try a small tmpfs first (M2b method). Without CAP_SYS_ADMIN the
     // mount is denied and the threshold path is used instead; both end in the
@@ -909,10 +1080,15 @@ async function day() {
     return [
       `backup=${backupFile}`,
       "verify=valid",
+      `fhir_in_backup=${fhirRecordCount} records`,
       "tampered_code=clinic_backup_database_tampered",
       `tampered_verify=${lineWith(refusedVerify.stderr, "SHA-256")}`,
       "tampered_restore=refused, wrote nothing",
+      "tampered_fhir_code=clinic_backup_fhir_database_tampered",
+      `tampered_fhir_verify=${lineWith(refusedFhirVerify.stderr, "SHA-256")}`,
+      "tampered_fhir_restore=refused, wrote nothing",
       "restore=ok",
+      `restored_search=${restoredSearch} records, ${restoredHistory} versions`,
       `doctor=${receiptLine}`,
       `low_disk_method=${method}`,
       method === "threshold" ? `tmpfs=${mountError}` : "tmpfs=4m",

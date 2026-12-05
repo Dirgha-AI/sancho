@@ -7,6 +7,8 @@ import { createApp } from "./app.js";
 import { ConfigError, loadConfig, loadDotEnv } from "./config.js";
 import { JsonFileCaseStore, MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
+import { createFhirStoreFromEnv } from "./providers/fhir-store.js";
+import { SqliteFhirStore } from "./providers/sqlite-fhir-store.js";
 import { installAirGap } from "./clinic/air-gap.js";
 import { loadClinicConfig } from "./clinic/config.js";
 import { ClinicAccounts } from "./clinic/identity.js";
@@ -72,12 +74,26 @@ try {
   process.exit(1);
 }
 
+// The FHIR store lives beside the case store and is opened the same way. It is local by construction: the box is
+// air-gapped, so a hosted FHIR server would be unreachable. That deployment decision stays open (docs/fhir-store-
+// decision.md); the selected store is a port implementation, not a second API shape.
+let fhirStore: ReturnType<typeof createFhirStoreFromEnv> = null;
+if (clinic.enabled) {
+  try {
+    fhirStore = createFhirStoreFromEnv({}, { clinicDatabasePath: resolve(clinic.dir, "data", "fhir.db") });
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "FHIR store could not start");
+    process.exit(1);
+  }
+}
+
 if (clinic.enabled) {
   try {
     runClinicPreflight({
       dir: clinic.dir,
       minFreeBytes: clinic.minFreeBytes,
       store: store instanceof SqliteCaseStore ? store : undefined,
+      fhirStore: fhirStore instanceof SqliteFhirStore ? fhirStore : undefined,
       jwtSecret: process.env.AUTH_JWT_SECRET,
     });
   } catch (error) {
@@ -122,6 +138,7 @@ const app = createApp(
     whisperApiUrl: process.env.WHISPER_API_URL,
     openrouterKey: process.env.OPENROUTER_API_KEY,
     store,
+    fhirStore: fhirStore ?? undefined,
     logSink: (line) => console.log(line),
   },
 );
