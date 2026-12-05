@@ -40,19 +40,19 @@ store is the in-core in-memory implementation.
 
 ## Step table
 
-Recorded run `2026-12-05T08:44:49Z`, day total 3.437 s after install and build.
+Recorded run `2026-12-05T09:08:22Z` from a clone of the committed tree; the day itself took 3.426 s, and the whole container run (offline `npm ci`, build, install and day) took 54 s wall time.
 
 | Step | Result | Seconds | Evidence line |
 | :--- | :--- | ---: | :--- |
-| 1 boot: install, doctor, LAN URL + QR, health | PASS | 0.946 | `airGapped=true \| integrity=ok \| store=sqlite \| receipts=0 \| lanInterface=present \| address=http://10.0.9.2:4077 \| qr=printed` |
-| 2a Hindi chest pain escalates before any brief | PASS | 0.031 | `source=fixture-asr hi (pack hi-Deva machine_draft) + tap q_chest_pain=yes \| state=triggered \| action=emergency \| brief=not_compiled` |
-| 2b Hinglish fever brief, source quotes, pack state | PASS | 0.064 | `facts=2 \| quotes="teen din se bukhaar hai"; "sar dard" \| pack=hi-Latn \| review_state=machine_draft \| unknowns=temperature \| pack_in_brief_schema=no (recorded gap)` |
-| 2c Tamil fails closed, tap fallback offered | PASS | 0.004 | `state=unclear \| action=clinician_review_unclear \| tap_fallback=offered (ta question text present) \| tap_yes=emergency \| brief=not_compiled` |
-| 3 clinician signature, separate-process verification | PASS | 0.506 | `clinician=dr-rehearsal \| receipt=dr-rehearsal \| separate_process=valid \| tampered=refused (receipt signature does not verify) \| case_status=approved` |
-| 4 FHIR search, derivedFrom, consent, pack state | PASS | 0.008 | `search=Communication,Consent,DocumentReference,Encounter,Flag,Observation,Patient \| observations=2 \| derivedFrom=resolved \| consent=id+digest only \| pack_state_tag=machine_draft \| versions=1` |
-| 5 call consent gate and call-path screening | PASS | 0.039 | `with_consent=recording \| provider_recording_starts=1 \| without_consent=not_recorded \| provider_starts_without_consent=0 \| production_pack=clinician_review_unclear \| harness_reviewed_pack=emergency \| call_chain=valid` |
-| 6 backup, tamper, restore, doctor, low disk | PASS | 1.249 | `verify=valid \| tampered_verify=the backup database does not match its SHA-256 \| tampered_restore=refused, wrote nothing \| restore=ok \| doctor=receipts: 1 (valid signatures: 1) \| low_disk_method=threshold \| low_disk=clinic_low_disk` |
-| 7 network audit and memory footprint | PASS | 0.561 | `interfaces=lo,eth0 \| raw_egress=unreachable \| guard=air_gap_blocked example.com \| airGapped=true \| network=air-gapped \| peak=1437.0MiB limit=4096MiB \| egress_attempts=0` |
+| 1 boot: install, doctor, LAN URL + QR, health | PASS | 0.882 | `airGapped=true \| integrity=ok \| store=sqlite \| receipts=0 \| lanInterface=present \| address=http://10.0.9.2:4077 \| qr=printed` |
+| 2a Hindi chest pain escalates before any brief | PASS | 0.019 | `source=fixture-asr hi (pack hi-Deva machine_draft) + tap q_chest_pain=yes \| state=triggered \| action=emergency \| brief=not_compiled` |
+| 2b Hinglish fever brief, source quotes, pack state | PASS | 0.025 | `facts=2 \| quotes="teen din se bukhaar hai"; "sar dard" \| pack=hi-Latn \| review_state=machine_draft \| unknowns=temperature \| pack_in_brief_schema=no (recorded gap)` |
+| 2c Tamil fails closed, tap fallback offered | PASS | 0.001 | `state=unclear \| action=clinician_review_unclear \| tap_fallback=offered (ta question text present) \| tap_yes=emergency \| brief=not_compiled` |
+| 3 clinician signature, separate-process verification | PASS | 0.489 | `clinician=dr-rehearsal \| receipt=dr-rehearsal \| separate_process=valid \| tampered=refused (receipt signature does not verify) \| case_status=approved` |
+| 4 FHIR search, derivedFrom, consent, pack state | PASS | 0.016 | `search=Communication,Consent,DocumentReference,Encounter,Flag,Observation,Patient \| observations=2 \| derivedFrom=resolved \| consent=id+digest only \| pack_state_tag=machine_draft \| versions=1` |
+| 5 call consent gate and call-path screening | PASS | 0.056 | `with_consent=recording \| provider_recording_starts=1 \| without_consent=not_recorded \| provider_starts_without_consent=0 \| production_pack=clinician_review_unclear \| harness_reviewed_pack=emergency \| call_chain=valid` |
+| 6 backup, tamper, restore, doctor, low disk | PASS | 1.378 | `verify=valid \| tampered_verify=the backup database does not match its SHA-256 \| tampered_restore=refused, wrote nothing \| restore=ok \| doctor=receipts: 1 (valid signatures: 1) \| low_disk_method=threshold \| low_disk=clinic_low_disk` |
+| 7 network audit and memory footprint | PASS | 0.543 | `interfaces=lo,eth0 \| raw_egress=unreachable \| guard=air_gap_blocked example.com \| airGapped=true \| network=air-gapped \| peak=1460.4MiB limit=4096MiB \| egress_attempts=0` |
 
 What each step proves, in one line:
 
@@ -84,7 +84,7 @@ What each step proves, in one line:
    files). A good restore succeeds and doctor reports one valid signature.
 7. The container has no external route, a raw socket to `1.1.1.1:443` is unreachable, and the
    in-app guard refuses `https://example.com` by name (`air_gap_blocked`). The whole day ran in a
-   container capped at 4 GiB with no swap, with a cgroup peak of 1437 MiB.
+   container capped at 4 GiB with no swap, with a cgroup peak of 1460 MiB.
 
 ## Failures found in the layers
 
@@ -135,7 +135,7 @@ Harness limitations, named so they are not counted as layer failures:
    what is missing is the signature.
 2. **Tamil pack.** There is no Tamil language pack, only Tamil question text for the tap fallback.
    Spoken Tamil is honestly unsupported.
-3. **4 GB hardware claim.** The container fit is now measured (peak 1437 MiB with install, build
+3. **4 GB hardware claim.** The container fit is now measured (peak 1460 MiB with install, build
    and the whole day under a 4 GiB/no-swap cap), but a real 4 GB laptop also runs the OS, a
    browser and the clinician's device. The physical-box test is still owed; it is not claimed
    here.
