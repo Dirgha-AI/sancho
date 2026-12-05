@@ -27,6 +27,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | Noto Sans Devanagari (devanagari subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Hindi and Hinglish script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-devanagari 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | Noto Sans Tamil (tamil subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Tamil script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-tamil 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | oxlint | 1.94.0 | MIT | Linter for the whole repository |
+| qrcode-generator | 1.4.4 | MIT | Vendored QR encoder (`scripts/vendor/qrcode-generator-1.4.4.js`, upstream SHA-256 `18AE399F81182BC9DE916E9C77B195DF20CC58D6F2D55A62B085A299F1BF1780`) that prints the clinic-box LAN address; not a runtime dependency |
 | react | 19.3.1 | MIT | UI library for apps/web |
 | react-dom | 19.3.1 | MIT | DOM renderer for apps/web |
 | shadcn | 4.23.0 | MIT | CLI that generates the shadcn/ui component files in apps/web/src/ui (dev only) |

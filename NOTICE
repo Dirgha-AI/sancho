@@ -11,3 +11,9 @@ Sancho is the project name and brand. This licence does not grant permission
 
 Third-party dependencies, fonts, model weights and copied notices retain their
  own licences. See THIRD_PARTY_NOTICES.md and docs/model-provenance.md.
+
+Vendored, not a dependency: qrcode-generator 1.4.4 (MIT), Copyright (c) 2009
+Kazuhiko Arase, in scripts/vendor/qrcode-generator-1.4.4.js. The licence text is
+scripts/vendor/LICENSE.qrcode-generator.txt. It prints the clinic-box LAN
+address as a QR code. Upstream:
+https://github.com/kazuhikoarase/qrcode-generator

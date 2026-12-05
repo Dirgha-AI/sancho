@@ -97,6 +97,13 @@ export class SqliteCaseStore implements CaseStore {
     this.db.close();
   }
 
+  /** SQLite's integrity report for the whole database, or "ok". */
+  integrityCheck(): string {
+    const row = this.db.prepare("PRAGMA integrity_check").get();
+    if (row === undefined) return "invalid";
+    return String(Object.values(row)[0] ?? "invalid");
+  }
+
   private transaction<T>(work: () => T): T {
     this.db.exec("BEGIN IMMEDIATE");
     try {

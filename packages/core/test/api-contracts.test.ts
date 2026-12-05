@@ -165,6 +165,6 @@ describe("request contract rules", () => {
         "internal_error",
       ]),
     );
-    expect(ErrorCodeSchema.options).toHaveLength(15);
+    expect(ErrorCodeSchema.options).toHaveLength(16);
   });
 });

@@ -18,6 +18,7 @@ export const ERROR_CODES = [
   "provider_unconfigured",
   "tenant_context_required",
   "tenant_access_denied",
+  "clinic_key_missing",
   "internal_error",
 ] as const;
 
@@ -40,6 +41,7 @@ const STATUS: Readonly<Record<ErrorCode, ErrorStatus>> = {
   provider_unconfigured: 503,
   tenant_context_required: 403,
   tenant_access_denied: 403,
+  clinic_key_missing: 503,
   internal_error: 500,
 };
 
@@ -58,6 +60,7 @@ const MESSAGES: Readonly<Record<ErrorCode, string>> = {
   provider_unconfigured: "No speech or language provider is configured.",
   tenant_context_required: "A tenant context is required for this request.",
   tenant_access_denied: "The tenant context cannot access this resource.",
+  clinic_key_missing: "This clinician has no signing key on this box. Approval is refused.",
   internal_error: "The gateway could not complete the request.",
 };
 

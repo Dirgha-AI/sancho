@@ -9,6 +9,8 @@ test-results/
 *.log
 tests/results/
 apps/api/.data/
+.clinic/
+clinic-box/
 apps/web/android/.gradle/
 apps/web/android/**/build/
 apps/web/android/app/src/main/assets/public/

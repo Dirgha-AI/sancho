@@ -28,6 +28,10 @@ Then open **http://localhost:4000**. That is the real app, not a server landing 
 
 If you want to change a default, copy `.env.example` to `.env`. Every value in it is optional.
 
+### One clinic, one laptop, no internet
+
+For a health centre with no reliable internet, `./scripts/clinic-box.sh install` prepares a self-contained box: a local SQLite store, per-clinician Ed25519 signing keys, signed approval receipts, dated backups and an air-gapped mode that refuses outbound calls. It prints the LAN URL and a QR code for the clinician device. See [docs/clinic-box.md](docs/clinic-box.md) and the one-page [runbook](docs/clinic-runbook.md). The box is a deployment floor, not a new clinical feature.
+
 ### What works with zero keys
 
 Everything in the demo path:

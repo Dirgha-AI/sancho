@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
@@ -7,12 +7,26 @@ import { createApp } from "./app.js";
 import { ConfigError, loadConfig, loadDotEnv } from "./config.js";
 import { JsonFileCaseStore, MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
+import { installAirGap } from "./clinic/air-gap.js";
+import { loadClinicConfig } from "./clinic/config.js";
+import { ClinicAccounts } from "./clinic/identity.js";
+import { runClinicPreflight } from "./clinic/preflight.js";
+import { ReceiptStore } from "./clinic/receipts.js";
+import { ClinicRuntime } from "./clinic/runtime.js";
 
 // apps/api/src and apps/api/dist are both three levels below the repository root.
+const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const initialClinic = loadClinicConfig(process.env, repoRoot);
+if (initialClinic.enabled) {
+  // The box owns its own .env. Load it before the repository file so the box wins.
+  loadDotEnv(pathToFileURL(join(initialClinic.dir, ".env")));
+}
 loadDotEnv(new URL("../../../.env", import.meta.url));
 
+let clinic: ReturnType<typeof loadClinicConfig>;
 let config: ReturnType<typeof loadConfig>;
 try {
+  clinic = loadClinicConfig(process.env, repoRoot);
   config = loadConfig(process.env);
 } catch (error) {
   if (error instanceof ConfigError) {
@@ -22,11 +36,21 @@ try {
   throw error;
 }
 
+if (clinic.enabled && clinic.airGapped) {
+  installAirGap();
+}
+
 let store: CaseStore;
 try {
+  if (clinic.enabled) {
+    mkdirSync(join(clinic.dir, "data"), { recursive: true, mode: 0o700 });
+  }
+  const database = clinic.enabled
+    ? resolve(clinic.dir, "data", "sancho.db")
+    : resolve(config.sqlitePath);
   store =
-    config.caseStore === "sqlite"
-      ? new SqliteCaseStore(resolve(config.sqlitePath))
+    clinic.enabled || config.caseStore === "sqlite"
+      ? new SqliteCaseStore(database)
       : config.caseStore === "json" || config.caseStore === "file"
         ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")))
         : new MemoryCaseStore();
@@ -36,6 +60,35 @@ try {
   process.exit(1);
 }
 
+if (clinic.enabled) {
+  try {
+    runClinicPreflight({
+      dir: clinic.dir,
+      minFreeBytes: clinic.minFreeBytes,
+      store: store instanceof SqliteCaseStore ? store : undefined,
+      jwtSecret: process.env.AUTH_JWT_SECRET,
+    });
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "clinic preflight failed");
+    process.exit(1);
+  }
+}
+
+const clinicRuntime = clinic.enabled
+  ? new ClinicRuntime({
+      directory: clinic.dir,
+      organizationId: clinic.organizationId,
+      airGapped: clinic.airGapped,
+      minFreeBytes: clinic.minFreeBytes,
+      accounts: new ClinicAccounts(join(clinic.dir, "accounts")),
+      receipts: new ReceiptStore(join(clinic.dir, "receipts")),
+      auth: {
+        jwtSecret: process.env.AUTH_JWT_SECRET ?? "",
+        jwtIssuer: config.authJwtIssuer,
+      },
+    })
+  : undefined;
+
 const app = createApp(
   {
     demoMode: config.demoMode,
@@ -44,6 +97,7 @@ const app = createApp(
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,
     openrouterKey: process.env.OPENROUTER_API_KEY,
+    clinic: clinicRuntime,
   },
   {
     sarvamKey: process.env.SARVAM_API_KEY,
@@ -85,3 +139,8 @@ serve({
 console.log(
   `Sancho API listening on ${hostname}:${config.apiPort} (demo mode ${config.demoMode ? "on" : "off"})`,
 );
+if (clinic.enabled) {
+  console.log(
+    `Clinic box: ${clinic.dir} (${clinic.airGapped ? "air-gapped" : "connected"}, store sqlite)`,
+  );
+}
