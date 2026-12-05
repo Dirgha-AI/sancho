@@ -13,7 +13,7 @@ cd /src
 tar --exclude=node_modules --exclude=.git --exclude=dist --exclude=.clinic -cf - . | tar -xf - -C /work
 cd /work
 npm ci --ignore-scripts --no-audit --no-fund
-./scripts/clinic-box.sh install --no-start --dir /box --admin-id dr-container --admin-name "Dr Container" --admin-password synthetic-container-password
+bash ./scripts/clinic-box.sh install --no-start --dir /box --admin-id dr-container --admin-name "Dr Container" --admin-password synthetic-container-password
 node apps/api/dist/clinic/cli.js doctor --dir /box
 CLINIC_DIR=/box CLINIC_BOX=1 API_PORT=4055 node apps/api/dist/server.js >/tmp/box.log 2>&1 &
 pid=$!
