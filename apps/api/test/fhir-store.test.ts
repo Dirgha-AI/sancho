@@ -96,7 +96,7 @@ describe("HTTP FHIR store construction gate", () => {
     const { fetchFn, calls } = fakeFetch(() => jsonResponse(200, patient));
     const store = createFhirStoreFromEnv(
       { FHIR_STORE_BASE_URL: `${BASE_URL}/`, FHIR_STORE_ACCESS_TOKEN: SYNTHETIC_TOKEN },
-      fetchFn,
+      { fetchFn },
     );
     expect(store?.storeId).toBe("http-fhir");
     expect(calls).toEqual([]);

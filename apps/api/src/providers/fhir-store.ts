@@ -9,6 +9,7 @@ import {
   type FhirWriteContext,
   type StoredFhirResource,
 } from "@sancho/core";
+import { createSqliteFhirStore } from "./sqlite-fhir-store.js";
 
 /**
  * HTTP implementation of the FHIR store port (sancho-M6). This module is
@@ -24,7 +25,9 @@ import {
  * provenance and versioning rules around the port. The transport here is
  * the platform fetch behind an injected seam — no vendor SDK is adopted
  * until the deployment decision lands, because an SDK would bind the port
- * to one server's shape before that decision exists.
+ * to one server's shape before that decision exists. With no server
+ * configured, `createFhirStoreFromEnv` can hand back the box's durable
+ * SQLite store instead (sancho-M8, finding F3) — same port, no REST.
  */
 
 export class HttpFhirStoreConfigError extends Error {
@@ -80,7 +83,8 @@ function isFhirBaseUrl(value: string): boolean {
 
 /**
  * Resolves FHIR store config from an env record. No variables set means no
- * HTTP store (`null`; the caller falls back to InMemoryFhirStore). A token
+ * HTTP store (`null`; the caller may then open the box's SQLite store or
+ * fall back to InMemoryFhirStore). A token
  * without a base URL, or an invalid base URL, fails closed by variable
  * name: the error lists variable names and never any value.
  */
@@ -411,16 +415,35 @@ export function createHttpFhirStore(config: HttpFhirStoreConfig, fetchFn?: FhirF
   return fetchFn === undefined ? new HttpFhirStore(config) : new HttpFhirStore(config, fetchFn);
 }
 
+export interface FhirStoreEnvOptions {
+  readonly fetchFn?: FhirFetch;
+  /**
+   * Path to the box's durable FHIR database, used only when no HTTP FHIR
+   * server is configured. This is a file path supplied by the clinic
+   * runtime, not an environment variable: the runtime owns box layout.
+   */
+  readonly clinicDatabasePath?: string;
+}
+
 /**
- * The one selection point for the HTTP FHIR store. Full env config gives
- * an HttpFhirStore; no config gives `null` (the caller uses
- * InMemoryFhirStore); partial or invalid config throws by variable name.
+ * The one selection point for the FHIR store. Full env config gives an
+ * HttpFhirStore; with no HTTP config and a clinic database path, a durable
+ * SqliteFhirStore for the box; with neither, `null` (the caller uses
+ * InMemoryFhirStore). Partial or invalid config throws by variable name.
  * Routes must call this rather than read the environment themselves.
  */
 export function createFhirStoreFromEnv(
   env: Readonly<Record<string, string | undefined>>,
-  fetchFn?: FhirFetch,
-): HttpFhirStore | null {
+  options: FhirStoreEnvOptions = {},
+): FhirStore | null {
   const config = resolveHttpFhirStoreConfig(env);
-  return config === null ? null : createHttpFhirStore(config, fetchFn);
+  if (config !== null) {
+    return options.fetchFn === undefined
+      ? new HttpFhirStore(config)
+      : new HttpFhirStore(config, options.fetchFn);
+  }
+  if (options.clinicDatabasePath !== undefined) {
+    return createSqliteFhirStore(options.clinicDatabasePath);
+  }
+  return null;
 }

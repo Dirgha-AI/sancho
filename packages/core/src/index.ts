@@ -80,6 +80,7 @@ export {
   PACK_ID_TAG_SYSTEM,
   PACK_REVIEW_STATE_SYSTEM,
   SESSION_TAG_SYSTEM,
+  assertFhirResource,
   fhirReferenceId,
   fhirResourceKey,
   parseFhirWriteContext,
