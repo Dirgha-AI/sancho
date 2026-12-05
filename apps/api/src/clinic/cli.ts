@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { createBackup, restoreBackup, verifyBackup } from "./backup.js";
+import { createBackup, restoreBackup, verifyBackup, ClinicBackupError } from "./backup.js";
 import { ClinicAccounts } from "./identity.js";
 import { assertFreeSpace, assertStoreIntegrity } from "./preflight.js";
 import { ReceiptStore, verifyReceipt } from "./receipts.js";
@@ -12,11 +12,37 @@ import { ReceiptStore, verifyReceipt } from "./receipts.js";
 const USAGE = `usage:
   clinic account add --dir <box> --id <id> --name <name>
   clinic account list --dir <box>
-  clinic backup --dir <box> [--out <file>]
-  clinic verify --file <backup>
-  clinic restore --dir <box> --file <backup> --yes
+  clinic backup --dir <box> [--out <file>] [--json]
+  clinic verify --file <backup> [--json]
+  clinic restore --dir <box> --file <backup> --yes [--json]
   clinic doctor --dir <box>
-  clinic address [--port <port>]`;
+  clinic address [--port <port>]
+
+Refusals print "<code>: <message>" on stderr and exit non-zero; --json prints
+{"ok":false,"error":{"code","message"}} on stdout instead. Codes are the
+library's own (clinic_backup_database_tampered, clinic_backup_receipt_invalid, …).`;
+
+/** A refusal raised by the CLI itself, carrying the same kind of machine code as the library refusals. */
+class CliRefusal extends Error {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = "CliRefusal";
+    this.code = code;
+  }
+}
+
+/** The machine-readable refusal report for any error that reaches the top level. */
+export function refusalOf(error: unknown): { readonly code: string; readonly message: string } {
+  if (error instanceof ClinicBackupError || error instanceof CliRefusal) {
+    return { code: error.code, message: error.message };
+  }
+  return {
+    code: "clinic_cli_failed",
+    message: error instanceof Error ? error.message : String(error),
+  };
+}
 
 class Args {
   private readonly values = new Map<string, string>();
@@ -60,7 +86,9 @@ class Args {
 
   required(name: string): string {
     const value = this.values.get(name);
-    if (value === undefined || value.trim().length === 0) throw new Error(`--${name} is required`);
+    if (value === undefined || value.trim().length === 0) {
+      throw new CliRefusal("clinic_argument_missing", `--${name} is required`);
+    }
     return value.trim();
   }
 }
@@ -98,7 +126,7 @@ function commandAccount(args: Args, env: Readonly<Record<string, string | undefi
     }
     return;
   }
-  if (action !== "add") throw new Error(USAGE);
+  if (action !== "add") throw new CliRefusal("clinic_usage", USAGE);
   const id = args.required("id");
   const name = args.required("name");
   const supplied = env.CLINIC_ACCOUNT_PASSWORD;
@@ -132,7 +160,10 @@ function commandVerify(args: Args): void {
 
 function commandRestore(args: Args): void {
   if (!args.flag("yes")) {
-    throw new Error("restore rewrites the box; re-run with --yes after reading the runbook");
+    throw new CliRefusal(
+      "clinic_restore_not_confirmed",
+      "restore rewrites the box; re-run with --yes after reading the runbook",
+    );
   }
   const report = restoreBackup({ clinicDir: boxDir(args), file: args.required("file") });
   console.log("restore complete");
@@ -191,7 +222,7 @@ export function runCli(argv: readonly string[], env: Readonly<Record<string, str
   const args = new Args(argv);
   const [group, ...rest] = args.command;
   if (group === "account") {
-    if (rest.length === 0) throw new Error(USAGE);
+    if (rest.length === 0) throw new CliRefusal("clinic_usage", USAGE);
     commandAccount(args, env);
     return;
   }
@@ -204,14 +235,21 @@ export function runCli(argv: readonly string[], env: Readonly<Record<string, str
     console.log(localAddress(Number(raw)));
     return;
   }
-  throw new Error(USAGE);
+  throw new CliRefusal("clinic_usage", USAGE);
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const argv = process.argv.slice(2);
+  const json = argv.includes("--json");
   try {
-    runCli(process.argv.slice(2));
+    runCli(argv);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    const refusal = refusalOf(error);
+    if (json) {
+      console.log(JSON.stringify({ ok: false, error: refusal }));
+    } else {
+      console.error(`${refusal.code}: ${refusal.message}`);
+    }
     process.exitCode = 1;
   }
 }
