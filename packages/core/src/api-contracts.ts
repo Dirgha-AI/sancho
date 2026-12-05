@@ -25,6 +25,7 @@ export const ErrorCodeSchema = z.enum([
   "timeout",
   "provider_error",
   "provider_unconfigured",
+  "clinic_key_missing",
   "internal_error",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
@@ -43,6 +44,18 @@ export const HealthResponseSchema = z.strictObject({
   status: z.literal("ok"),
   demoMode: z.boolean(),
   providers: z.strictObject({ configured: z.boolean() }),
+  clinic: z
+    .strictObject({
+      box: z.literal(true),
+      airGapped: z.boolean(),
+      network: z.enum(["air-gapped", "connected"]),
+      store: z.literal("sqlite"),
+      databaseIntegrity: z.literal("ok"),
+      freeBytes: z.int().min(0),
+      minFreeBytes: z.int().min(0),
+      receipts: z.int().min(0),
+    })
+    .optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 

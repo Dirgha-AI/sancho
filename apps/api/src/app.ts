@@ -13,6 +13,9 @@ import { registerCaseRoutes } from "./routes/cases.js";
 import { registerProviderRoutes } from "./routes/providers.js";
 import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
+import { registerClinicRoutes } from "./clinic/routes.js";
+import { ClinicKeyMissingError } from "./clinic/identity.js";
+import type { ClinicRuntime } from "./clinic/runtime.js";
 
 export interface AppOptions {
   readonly demoMode: boolean;
@@ -30,6 +33,8 @@ export interface AppOptions {
    * approval must carry a valid signature over the exact payload, or it is refused.
    */
   readonly trustedClinicianKeys?: readonly string[];
+  /** Present only on a clinic box. It switches approval to local clinician keys. */
+  readonly clinic?: ClinicRuntime;
 }
 
 export interface AppDeps {
@@ -111,6 +116,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
       status: "ok",
       demoMode: options.demoMode,
       providers: { configured },
+      ...(options.clinic === undefined ? {} : { clinic: options.clinic.health() }),
     }),
   );
 
@@ -127,8 +133,9 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     }),
   );
 
-  registerCaseRoutes(app, store, options.demoMode, auth, options.trustedClinicianKeys ?? []);
+  registerCaseRoutes(app, store, options.demoMode, auth, options.trustedClinicianKeys ?? [], options.clinic);
   registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
+  if (options.clinic !== undefined) registerClinicRoutes(app, options.clinic, store);
   registerProviderRoutes(app, {
     store,
     providers,
@@ -143,6 +150,9 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   app.onError((error, c) => {
     if (error instanceof ApiError) {
       return c.json(errorBody(error.code, error.fields), statusFor(error.code));
+    }
+    if (error instanceof ClinicKeyMissingError) {
+      return c.json(errorBody("clinic_key_missing"), statusFor("clinic_key_missing"));
     }
     // The error object is not logged, so request content cannot leak through a stack trace.
     return c.json(errorBody("internal_error"), 500);

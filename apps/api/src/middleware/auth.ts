@@ -79,19 +79,43 @@ export function verifyBearerJwt(c: Context, options: JwtVerificationOptions): Re
   return payload;
 }
 
-/** Creates synthetic HS256 tokens for tests only; production callers use their identity provider. */
-export function signJwtForTests(options: TestJwtOptions): string {
+export interface JwtSignOptions {
+  readonly secret: string;
+  readonly issuer: string;
+  readonly subjectId: string;
+  readonly organizationId: string;
+  readonly roles: readonly TenantRole[];
+  /** Absolute expiry in seconds since the Unix epoch. Defaults to five minutes from now. */
+  readonly expiresAtSeconds?: number;
+  readonly claims?: Readonly<Record<string, unknown>>;
+}
+
+/** Signs an HS256 bearer token. The clinic box uses this for its local clinician sessions. */
+export function signJwt(options: JwtSignOptions): string {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
   const payload = Buffer.from(
     JSON.stringify({
-      iss: options.issuer ?? "sancho",
-      exp: options.expiresAt ?? Math.floor(Date.now() / 1000) + 300,
-      sub: options.subjectId ?? "synthetic-subject",
-      organizationId: options.organizationId ?? "org-a",
-      roles: options.roles ?? ["patient"],
+      iss: options.issuer,
+      exp: options.expiresAtSeconds ?? Math.floor(Date.now() / 1000) + 300,
+      sub: options.subjectId,
+      organizationId: options.organizationId,
+      roles: options.roles,
       ...options.claims,
     }),
   ).toString("base64url");
   const signature = createHmac("sha256", options.secret).update(`${header}.${payload}`).digest("base64url");
   return `${header}.${payload}.${signature}`;
+}
+
+/** Creates synthetic HS256 tokens for tests only; production callers use their identity provider. */
+export function signJwtForTests(options: TestJwtOptions): string {
+  return signJwt({
+    secret: options.secret,
+    issuer: options.issuer ?? "sancho",
+    subjectId: options.subjectId ?? "synthetic-subject",
+    organizationId: options.organizationId ?? "org-a",
+    roles: options.roles ?? ["patient"],
+    expiresAtSeconds: options.expiresAt,
+    claims: options.claims,
+  });
 }

@@ -13,6 +13,7 @@ import { approvalSignatureValid } from "../governance/approval-signature.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
 import type { CaseStore } from "../store/case-store.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
+import type { ClinicRuntime } from "../clinic/runtime.js";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const LIST_PAGE_SIZE = 20;
@@ -39,6 +40,7 @@ export function registerCaseRoutes(
   demoMode: boolean,
   auth: TenantAuthOptions,
   trustedClinicianKeys: readonly string[] = [],
+  clinic?: ClinicRuntime,
 ): void {
   function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
@@ -83,7 +85,10 @@ export function registerCaseRoutes(
       throw new ApiError("not_found");
     }
     if (owner !== undefined) requireTenantAction(context, "case_write", owner);
-    const { created } = await store.upsert(parsed.data, context.organizationId);
+    const { created } = await store.upsert(
+      parsed.data,
+      clinic === undefined ? context.organizationId : undefined,
+    );
     return c.json(parsed.data, created ? 201 : 200);
   });
 
@@ -149,7 +154,14 @@ export function registerCaseRoutes(
 
   app.post("/v1/cases/:id/approve", async (c) => {
     const id = requireUuid(c.req.param("id"), "id");
-    const context = await requireCase(c, id, "clinician_approval");
+    const context =
+      clinic === undefined
+        ? await requireCase(c, id, "clinician_approval")
+        : clinic.requireClinician(c);
+    if (clinic !== undefined) {
+      const owner = await store.organizationFor(id);
+      requireTenantAction(context, "clinician_approval", owner ?? clinic.organizationId);
+    }
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     const input = isRecord(body) ? body.prescription : undefined;
     if (!isRecord(input)) {
@@ -183,14 +195,21 @@ export function registerCaseRoutes(
       throw new ApiError("incomplete_approval", ["prescription"]);
     }
 
-    await store.approve(id, prescription.data, {
-      id: createAuditId(),
-      atISO: prescription.data.approvedAtISO,
-      actorType: "clinician",
-      actorId: approval.value.clinicianId,
-      action: "approve_instruction",
-      caseId: id,
-    });
-    return c.json(approval.value);
+    const pending = clinic === undefined ? undefined : clinic.pendingReceipt(id, prescription.data, context.subjectId);
+    try {
+      await store.approve(id, prescription.data, {
+        id: createAuditId(),
+        atISO: prescription.data.approvedAtISO,
+        actorType: "clinician",
+        actorId: approval.value.clinicianId,
+        action: "approve_instruction",
+        caseId: id,
+      });
+    } catch (error) {
+      pending?.discard();
+      throw error;
+    }
+    pending?.commit();
+    return c.json(clinic === undefined ? approval.value : { ...approval.value, receipt: pending?.receipt });
   });
 }
