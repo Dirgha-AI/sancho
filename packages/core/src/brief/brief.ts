@@ -2,21 +2,37 @@ import { z } from "zod";
 import { CoreValidationError } from "../errors.js";
 import { CaseRecord } from "../case/schemas.js";
 import { AI_DRAFT_LABEL, FactSource, NonEmpty, UuidV4, isForbiddenFactKey } from "../case/primitives.js";
+import { PackReviewState } from "../language/packs.js";
 import { RedFlagEvidence, RedFlagState } from "../redflags/types.js";
 
 const DraftLabel = z.literal(AI_DRAFT_LABEL);
 
-/** A fact the model or a caregiver reported. It is always an AI-drafted item. */
-export const BriefReportedFact = z.strictObject({
-  id: UuidV4,
-  key: NonEmpty.refine((key) => !isForbiddenFactKey(key), "fact key names clinical judgement"),
-  value: z.string(),
-  source: FactSource,
-  confirmed: z.boolean(),
-  language: NonEmpty,
-  originalText: NonEmpty.optional(),
-  draftLabel: DraftLabel,
-});
+/** A fact the model or a caregiver reported. It is always an AI-drafted item, except for a tap answer. */
+export const BriefReportedFact = z
+  .strictObject({
+    id: UuidV4,
+    key: NonEmpty.refine((key) => !isForbiddenFactKey(key), "fact key names clinical judgement"),
+    value: z.string(),
+    source: FactSource,
+    confirmed: z.boolean(),
+    language: NonEmpty,
+    originalText: NonEmpty.optional(),
+    draftLabel: DraftLabel.optional(),
+    /**
+     * The pack that produced the fact, or an explicit null. The key is always present so a brief says "no pack"
+     * instead of saying nothing, which a reader could mistake for a reviewed fact.
+     */
+    packId: NonEmpty.nullable(),
+    packReviewState: PackReviewState.nullable(),
+  })
+  .superRefine((fact, context) => {
+    if (fact.source === "tap" && fact.draftLabel !== undefined) {
+      context.addIssue({ code: "custom", message: "a tap answer is not model output", path: ["draftLabel"] });
+    }
+    if (fact.source !== "tap" && fact.draftLabel === undefined) {
+      context.addIssue({ code: "custom", message: "reported facts carry the AI-drafted label", path: ["draftLabel"] });
+    }
+  });
 export type BriefReportedFact = z.infer<typeof BriefReportedFact>;
 
 /** A fact a clinician entered. It is not model output, so it carries no draft label. */
@@ -95,7 +111,9 @@ export function compileBrief(caseRecord: CaseRecord, requiredKeys: readonly stri
         confirmed: fact.confirmed,
         language: fact.language,
         ...(fact.originalText === undefined ? {} : { originalText: fact.originalText }),
-        draftLabel: AI_DRAFT_LABEL,
+        ...(fact.source === "tap" ? {} : { draftLabel: AI_DRAFT_LABEL }),
+        packId: fact.packId,
+        packReviewState: fact.packReviewState,
       });
     }
   }

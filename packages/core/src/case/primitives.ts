@@ -8,8 +8,11 @@ export const UuidV4 = z.uuid({ version: "v4" });
 
 export const IsoInstant = z.iso.datetime();
 
-/** Where a fact came from. Model output is always a draft that keeps one of these sources. */
-export const FactSource = z.enum(["patient_audio", "patient_text", "caregiver", "ocr_candidate", "clinician"]);
+/**
+ * Where a fact came from. `tap` is a button answer: no model and no language pack produced it, which is why it is
+ * the only source that must carry a null pack id. Model output is always a draft that keeps one of the others.
+ */
+export const FactSource = z.enum(["patient_audio", "patient_text", "caregiver", "ocr_candidate", "clinician", "tap"]);
 export type FactSource = z.infer<typeof FactSource>;
 
 /** Sources whose facts must keep the original-language text beside any translation. */

@@ -62,6 +62,8 @@ function makeRecord(): CaseRecord {
         confirmed: false,
         language: "hi",
         originalText: "सीने में दर्द",
+        packId: "hi-Deva",
+        packReviewState: "machine_draft",
         evidenceRef: {
           answerId: createUuidV4(),
           span: { start: 0, end: ORIGINAL.indexOf(" है"), text: "सीने में दर्द" },

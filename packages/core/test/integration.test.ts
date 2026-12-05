@@ -78,6 +78,8 @@ describe("core integration", () => {
       confirmed: false,
       language: "hi",
       originalText: "सीने में दर्द",
+      packId: "hi-Deva",
+      packReviewState: "machine_draft" as const,
       evidenceRef: { answerId: createUuidV4() },
     };
     const record = CaseRecord.parse({

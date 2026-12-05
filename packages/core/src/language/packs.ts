@@ -116,6 +116,18 @@ export function packForLanguage(
   return packs.find((pack) => pack.languageTag === tag);
 }
 
+/**
+ * The pack identity to stamp on a fact derived from `language`, or null when no bundled pack covers that language.
+ * Null is returned rather than a manufactured id: a fact with no pack must say so.
+ */
+export function packContextForLanguage(
+  language: string,
+  packs: readonly LanguagePackManifest[] = bundledLanguagePacks,
+): { readonly packId: string; readonly packReviewState: PackReviewState } | null {
+  const pack = packForLanguage(packs, language);
+  return pack === undefined ? null : { packId: pack.packId, packReviewState: pack.reviewState };
+}
+
 function phrasesOf(pack: LanguagePackManifest): string[] {
   return PACK_CATEGORIES.flatMap((category) => pack.phrasesByCategory[category]);
 }

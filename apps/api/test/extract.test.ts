@@ -99,12 +99,28 @@ describe("toReportedFacts", () => {
         "key",
         "language",
         "originalText",
+        "packId",
+        "packReviewState",
         "reviewStatus",
         "source",
         "value",
       ].sort(),
     );
     expect(JSON.stringify(result)).not.toContain("SYNTHETIC-DIAGNOSIS");
+  });
+
+  it("F1: names the language pack that produced the fact, and null when no pack covers the language", () => {
+    const covered = toReportedFacts({
+      transcript,
+      language: "hi-Latn",
+      candidates: [candidate()],
+      newId: createUuidV4,
+      answerId,
+    });
+    expect(covered.facts[0]).toMatchObject({ packId: "hi-Latn", packReviewState: "machine_draft" });
+
+    const uncovered = toReportedFacts({ transcript, language: "en", candidates: [candidate()], newId: createUuidV4, answerId });
+    expect(uncovered.facts[0]).toMatchObject({ packId: null, packReviewState: null });
   });
 
   it("drops a candidate whose key names a red flag, diagnosis, triage or urgency in any letter case", () => {

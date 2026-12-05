@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compileBrief, BriefSchema } from "../src/brief/brief.js";
 import { createUuidV4 } from "../src/case/ids.js";
 import { CaseRecord, type ReportedFact } from "../src/case/schemas.js";
+import { bundledLanguagePacks, packForLanguage } from "../src/language/packs.js";
 import { CoreValidationError } from "../src/errors.js";
 
 const SEED = 20241118;
@@ -11,10 +12,12 @@ const FORBIDDEN_KEYS = ["assessment", "diagnosis", "plan", "diagnoses", "assessm
 const SECTIONS = ["reportedFacts", "clinicianObservations", "evidence", "unknowns", "redFlags"];
 
 const uuid = fc.uuid({ version: 4 });
-const sources = ["patient_audio", "patient_text", "caregiver", "ocr_candidate", "clinician"] as const;
+const sources = ["patient_audio", "patient_text", "caregiver", "ocr_candidate", "clinician", "tap"] as const;
 // Numbers, strengths, medicine names and mixed-script text, all synthetic.
 const values = ["500 mg", "Synthetic Medicine A", "2 tablets", "7 days", "सीने में दर्द", "தமிழ் 1/2"];
 const keys = ["symptom", "dose", "medicine_name", "strength", "duration"];
+// Only hi-Deva and hi-Latn are bundled, so an English or Tamil fact has no pack and must say so.
+const packIdFor: Readonly<Record<string, string | null>> = { en: null, hi: "hi-Deva", ta: null };
 
 // Facts follow the amendment rules: speech sources carry evidence, and `confirmed` matches `reviewStatus`.
 const fact = fc
@@ -30,6 +33,7 @@ const fact = fc
   })
   .map((value) => {
     const spoken = value.source === "patient_audio" || value.source === "patient_text";
+    const packId = value.source === "tap" ? null : (packIdFor[value.language] ?? null);
     return {
       id: value.id,
       key: value.key,
@@ -39,6 +43,8 @@ const fact = fc
       confirmed: value.reviewStatus === "confirmed" || value.reviewStatus === "edited",
       language: value.language,
       originalText: value.originalText,
+      packId,
+      packReviewState: packId === null ? null : "machine_draft",
       ...(value.reviewStatus === "edited" ? { clinicianValue: value.value } : {}),
       ...(spoken ? { evidenceRef: { answerId: value.answerId } } : {}),
     };
@@ -93,6 +99,8 @@ describe("brief compiler", () => {
       confirmed: true,
       reviewStatus: "confirmed" as const,
       language: "en",
+      packId: null,
+      packReviewState: null,
     };
     const patientFact = {
       id: createUuidV4(),
@@ -103,6 +111,8 @@ describe("brief compiler", () => {
       reviewStatus: "drafted" as const,
       language: "hi",
       originalText: "सीने में दर्द",
+      packId: "hi-Deva",
+      packReviewState: "machine_draft" as const,
       evidenceRef: { answerId: createUuidV4() },
     };
     const brief = compileBrief(caseWith([clinicianFact, patientFact]), []);
@@ -119,6 +129,8 @@ describe("brief compiler", () => {
         language: "hi",
         originalText: "सीने में दर्द",
         draftLabel: "AI-drafted",
+        packId: "hi-Deva",
+        packReviewState: "machine_draft",
       },
     ]);
   });
@@ -132,6 +144,8 @@ describe("brief compiler", () => {
       confirmed: true,
       reviewStatus: "confirmed" as const,
       language: "en",
+      packId: null,
+      packReviewState: null,
     };
     const brief = compileBrief(caseWith([known]), ["dose", "duration", "medicine_name"]);
     expect(brief.unknowns).toEqual(["duration", "medicine_name"]);
@@ -146,6 +160,8 @@ describe("brief compiler", () => {
       confirmed: true,
       reviewStatus: "confirmed" as const,
       language: "en",
+      packId: null,
+      packReviewState: null,
     };
     const brief = compileBrief(caseWith([blank]), ["dose"]);
     expect(brief.unknowns).toEqual(["dose"]);
@@ -188,6 +204,74 @@ describe("brief compiler", () => {
   });
 });
 
+describe("F1: language-pack identity on every fact", () => {
+  function bundled(language: string) {
+    const pack = packForLanguage(bundledLanguagePacks, language);
+    if (pack === undefined) throw new Error(`the bundled ${language} pack is missing`);
+    return pack;
+  }
+  const latn = bundled("hi-Latn");
+
+  function spokenFact(key: string, value: string) {
+    return {
+      id: createUuidV4(),
+      key,
+      value,
+      source: "patient_audio" as const,
+      confirmed: false,
+      reviewStatus: "drafted" as const,
+      language: "hi-Latn",
+      originalText: value,
+      packId: latn.packId,
+      packReviewState: latn.reviewState,
+      evidenceRef: { answerId: createUuidV4() },
+    };
+  }
+
+  function tapFact(key: string, value: string) {
+    return {
+      id: createUuidV4(),
+      key,
+      value,
+      source: "tap" as const,
+      confirmed: false,
+      reviewStatus: "drafted" as const,
+      language: "hi-Latn",
+      packId: null,
+      packReviewState: null,
+    };
+  }
+
+  it("names the pack and its machine-draft review state per fact on a Hinglish brief", () => {
+    const brief = compileBrief(caseWith([spokenFact("fever_duration", "3 days")]), []);
+    expect(latn.reviewState).toBe("machine_draft");
+    expect(brief.reportedFacts).toHaveLength(1);
+    expect(brief.reportedFacts[0]).toMatchObject({
+      source: "patient_audio",
+      packId: "hi-Latn",
+      packReviewState: "machine_draft",
+      draftLabel: "AI-drafted",
+    });
+  });
+
+  it("gives a tap-derived fact an explicit null pack and the tap source, never a pack", () => {
+    const brief = compileBrief(caseWith([tapFact("q_chest_pain", "yes")]), []);
+    const [fact] = brief.reportedFacts;
+    expect(fact).toMatchObject({ source: "tap", packId: null, packReviewState: null });
+    expect(fact?.draftLabel).toBeUndefined();
+    expect(Object.keys(fact ?? {})).toContain("packId");
+    expect(BriefSchema.safeParse(brief).success).toBe(true);
+  });
+
+  it("shows a spoken fact and a tap fact correctly in one brief", () => {
+    const brief = compileBrief(caseWith([spokenFact("fever_duration", "3 days"), tapFact("q_chest_pain", "no")]), []);
+    const bySource = new Map(brief.reportedFacts.map((fact) => [fact.source, fact]));
+    expect(bySource.get("patient_audio")).toMatchObject({ packId: "hi-Latn", packReviewState: "machine_draft" });
+    expect(bySource.get("tap")).toMatchObject({ packId: null, packReviewState: null });
+    expect(BriefSchema.safeParse(brief).success).toBe(true);
+  });
+});
+
 describe("brief properties", () => {
   it("F6: a fact keyed as diagnosis, assessment or plan is rejected by the case schema and by the brief", () => {
     const base = caseWith([]);
@@ -200,6 +284,8 @@ describe("brief properties", () => {
         confirmed: true,
         reviewStatus: "confirmed",
         language: "en",
+        packId: null,
+        packReviewState: null,
       };
       const raw = { ...base, facts: [badFact] };
       expect(CaseRecord.safeParse(raw).success).toBe(false);
@@ -223,6 +309,8 @@ describe("brief properties", () => {
             confirmed: true,
             reviewStatus: "confirmed",
             language: "en",
+            packId: null,
+            packReviewState: null,
           };
           expect(CaseRecord.safeParse({ ...caseWith([]), facts: [badFact] }).success).toBe(false);
         },
@@ -241,7 +329,12 @@ describe("brief properties", () => {
           expect(keys).not.toContain(forbidden);
         }
         for (const item of brief.reportedFacts) {
-          expect(item.draftLabel).toBe("AI-drafted");
+          // A tap answer is not model output, so it is the one source that carries no draft label.
+          if (item.source === "tap") {
+            expect(item.draftLabel).toBeUndefined();
+          } else {
+            expect(item.draftLabel).toBe("AI-drafted");
+          }
         }
         if (brief.evidence.transcript?.english !== undefined) {
           expect(brief.evidence.transcript.english.draftLabel).toBe("AI-drafted");
@@ -282,6 +375,8 @@ describe("brief properties", () => {
             confirmed: false,
             reviewStatus: "drafted" as const,
             language: "en",
+            packId: null,
+            packReviewState: null,
             originalText: value,
             evidenceRef: { answerId: createUuidV4() },
           },

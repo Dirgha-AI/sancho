@@ -1,4 +1,4 @@
-import { ReportedFact } from "@sancho/core";
+import { ReportedFact, packContextForLanguage } from "@sancho/core";
 import type { RawCandidate } from "./providers/types.js";
 
 /** Sources a model may name. A model cannot create a clinician-entered fact. */
@@ -56,6 +56,10 @@ function toFact(input: ExtractInput, candidate: RawCandidate): ReportedFact | un
         }
       : undefined;
 
+  // The pack that covers the spoken language, or null when no pack does. The fact says which pack produced it, so a
+  // brief can print "no pack" instead of leaving a reader to assume review.
+  const packContext = packContextForLanguage(input.language);
+
   // Only the named fields are copied, so any other property on the raw candidate never reaches the case.
   const parsed = ReportedFact.safeParse({
     id: input.newId(),
@@ -66,6 +70,8 @@ function toFact(input: ExtractInput, candidate: RawCandidate): ReportedFact | un
     language: input.language,
     originalText: candidate.span,
     draftLabel: "AI-drafted",
+    packId: packContext?.packId ?? null,
+    packReviewState: packContext?.packReviewState ?? null,
     ...(evidenceRef === undefined ? {} : { evidenceRef }),
   });
   return parsed.success ? parsed.data : undefined;

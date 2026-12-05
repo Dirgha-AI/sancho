@@ -34,6 +34,8 @@ const record = {
       language: "hi",
       originalText: TRANSCRIPT,
       reviewStatus: "drafted",
+      packId: "hi-Deva",
+      packReviewState: "machine_draft",
       evidenceRef: {
         answerId: "10000000-0000-4000-8000-0000000000f3",
         span: { start: 0, end: TRANSCRIPT.length, text: TRANSCRIPT },

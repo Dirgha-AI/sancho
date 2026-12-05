@@ -22,7 +22,7 @@ const uuid = fc.uuid({ version: 4 });
 const instant = fc
   .date({ min: new Date("2020-01-01T00:00:00Z"), max: new Date("2030-01-01T00:00:00Z"), noInvalidDate: true })
   .map((date) => date.toISOString());
-const sources = ["patient_audio", "patient_text", "caregiver", "ocr_candidate", "clinician"] as const;
+const sources = ["patient_audio", "patient_text", "caregiver", "ocr_candidate", "clinician", "tap"] as const;
 const reviewStatuses = ["drafted", "confirmed", "edited", "rejected"] as const;
 
 const rawFact = fc.record({
@@ -36,11 +36,14 @@ const rawFact = fc.record({
   clinicianValue: text,
   answerId: uuid,
   audioBlobId: fc.option(uuid, { nil: undefined }),
+  packId: fc.option(fc.constantFrom("hi-Deva", "hi-Latn"), { nil: null }),
 });
 
 /** A fact that satisfies every amendment rule: consistent `confirmed`, evidence for speech, and an edited value. */
 const fact = rawFact.map((value) => {
   const spoken = value.source === "patient_audio" || value.source === "patient_text";
+  // A tap answer has no model pack; every other source keeps the pack id and state it was given.
+  const packId = value.source === "tap" ? null : value.packId;
   return {
     id: value.id,
     key: value.key,
@@ -50,6 +53,8 @@ const fact = rawFact.map((value) => {
     originalText: value.originalText,
     reviewStatus: value.reviewStatus,
     confirmed: value.reviewStatus === "confirmed" || value.reviewStatus === "edited",
+    packId,
+    packReviewState: packId === null ? null : "machine_draft",
     ...(value.reviewStatus === "edited" ? { clinicianValue: value.clinicianValue } : {}),
     ...(spoken
       ? {
@@ -142,7 +147,7 @@ describe("case schemas", () => {
   });
 
   it("requires original text for patient, caregiver and OCR sources but not for clinician facts", () => {
-    const base = { id: createUuidV4(), key: "dose_note", value: "1", confirmed: false, language: "en" };
+    const base = { id: createUuidV4(), key: "dose_note", value: "1", confirmed: false, language: "en", packId: null, packReviewState: null };
     for (const source of ["patient_audio", "patient_text", "caregiver", "ocr_candidate"] as const) {
       const evidence = source.startsWith("patient_") ? { evidenceRef: { answerId: createUuidV4() } } : {};
       expect(ReportedFact.safeParse({ ...base, source, ...evidence }).success).toBe(false);
@@ -151,8 +156,35 @@ describe("case schemas", () => {
     expect(ReportedFact.safeParse({ ...base, source: "clinician" }).success).toBe(true);
   });
 
+  it("F1: a fact states its language pack, or an explicit null that no pack produced it", () => {
+    const spoken = {
+      id: createUuidV4(),
+      key: "fever_duration",
+      value: "3 days",
+      source: "patient_audio" as const,
+      confirmed: false,
+      language: "hi-Latn",
+      originalText: "teen din",
+      evidenceRef: { answerId: createUuidV4() },
+    };
+    // The pack id and its review state travel together: one without the other is refused.
+    expect(ReportedFact.safeParse({ ...spoken, packId: "hi-Latn", packReviewState: null }).success).toBe(false);
+    expect(ReportedFact.safeParse({ ...spoken, packId: null, packReviewState: "machine_draft" }).success).toBe(false);
+    const parsed = ReportedFact.parse({ ...spoken, packId: "hi-Latn", packReviewState: "machine_draft" });
+    expect(parsed.packId).toBe("hi-Latn");
+    expect(parsed.packReviewState).toBe("machine_draft");
+
+    // A tap answer is a button press, not a pack: it may not claim one, and null is written explicitly.
+    const tap = { id: createUuidV4(), key: "q_chest_pain", value: "yes", source: "tap" as const, confirmed: false, language: "hi-Latn" };
+    expect(ReportedFact.safeParse({ ...tap, packId: "hi-Latn", packReviewState: "machine_draft" }).success).toBe(false);
+    expect(ReportedFact.parse({ ...tap, packId: null, packReviewState: null }).packId).toBeNull();
+
+    // Omitting the field is a schema failure, never a silent null that reads like review.
+    expect(ReportedFact.safeParse({ id: createUuidV4(), key: "dose_note", value: "1", source: "clinician", confirmed: false, language: "en" }).success).toBe(false);
+  });
+
   it("requires v4 UUID IDs and rejects blank strings", () => {
-    const fact = { id: "6f1c1f7e-7b1a-1c3e-9d2a-0b1c2d3e4f5a", key: "k", value: "v", source: "clinician", confirmed: false, language: "en" };
+    const fact = { id: "6f1c1f7e-7b1a-1c3e-9d2a-0b1c2d3e4f5a", key: "k", value: "v", source: "clinician", confirmed: false, language: "en", packId: null, packReviewState: null };
     expect(ReportedFact.safeParse(fact).success).toBe(false);
     expect(ReportedFact.safeParse({ ...fact, id: createUuidV4(), key: "   " }).success).toBe(false);
   });

@@ -60,6 +60,8 @@ describe("A1: clinician review of facts", () => {
           originalText,
           reviewStatus: "edited",
           clinicianValue,
+          packId: null,
+          packReviewState: null,
           evidenceRef: { answerId: createUuidV4() },
         });
         expect(parsed.value).toBe(value);
@@ -80,6 +82,8 @@ describe("A1: clinician review of facts", () => {
           confirmed: true,
           language: "en",
           reviewStatus: "edited",
+          packId: null,
+          packReviewState: null,
         });
         expect(result.success).toBe(false);
       }),
@@ -90,7 +94,7 @@ describe("A1: clinician review of facts", () => {
   it("P-A1: a new fact is drafted, and confirmed must match the review status", () => {
     fc.assert(
       fc.property(text, uuid, fc.constantFrom("drafted", "confirmed", "edited", "rejected"), (value, id, status) => {
-        const base = { id, key: "dose", value, source: "clinician", language: "en" };
+        const base = { id, key: "dose", value, source: "clinician", language: "en", packId: null, packReviewState: null };
         const defaulted = ReportedFact.parse({ ...base, confirmed: false });
         expect(defaulted.reviewStatus).toBe("drafted");
 
@@ -119,7 +123,7 @@ describe("A2: evidence for patient facts", () => {
   it("P-A2: a patient audio or text fact without evidence is rejected", () => {
     fc.assert(
       fc.property(text, uuid, fc.constantFrom("patient_audio", "patient_text"), (originalText, id, source) => {
-        const fact = { id, key: "symptom", value: "x", source, confirmed: false, language: "en", originalText };
+        const fact = { id, key: "symptom", value: "x", source, confirmed: false, language: "en", originalText, packId: null, packReviewState: null };
         expect(ReportedFact.safeParse(fact).success).toBe(false);
         expect(ReportedFact.safeParse({ ...fact, evidenceRef: { answerId: createUuidV4() } }).success).toBe(true);
       }),
@@ -138,6 +142,8 @@ describe("A2: evidence for patient facts", () => {
           confirmed: false,
           language: "en",
           originalText: sample.transcript,
+          packId: null,
+          packReviewState: null,
           evidenceRef: {
             answerId: createUuidV4(),
             audioBlobId: createUuidV4(),
@@ -162,6 +168,8 @@ describe("A2: evidence for patient facts", () => {
       confirmed: false,
       language: "en",
       originalText: "text",
+      packId: null,
+      packReviewState: null,
       evidenceRef: { answerId: createUuidV4(), span: { start: 3, end: 1, text: "" } },
     };
     expect(ReportedFact.safeParse(fact).success).toBe(false);

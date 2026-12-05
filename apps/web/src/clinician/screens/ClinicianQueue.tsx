@@ -24,6 +24,8 @@ export const DEMO_CASE: CaseRecord = {
       language: "en",
       originalText: "Cough",
       reviewStatus: "drafted",
+      packId: null,
+      packReviewState: null,
       evidenceRef: { answerId: "30000000-0000-4000-8000-000000000001", span: { start: 0, end: 5, text: "Cough" } },
     },
   ],

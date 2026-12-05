@@ -1,7 +1,7 @@
 import { compileBrief, FactSource, type AuditEvent, type CaseRecord, type OcrCandidate, type ReportedFact } from "@sancho/core";
 import { z } from "zod";
 
-export type FactChip = "audio" | "transcript" | "photo" | "caregiver" | "clinician";
+export type FactChip = "audio" | "transcript" | "photo" | "caregiver" | "clinician" | "tap";
 export function chipFor(source: z.infer<typeof FactSource>): FactChip {
   switch (source) {
     case "patient_audio": return "audio";
@@ -9,6 +9,7 @@ export function chipFor(source: z.infer<typeof FactSource>): FactChip {
     case "ocr_candidate": return "photo";
     case "caregiver": return "caregiver";
     case "clinician": return "clinician";
+    case "tap": return "tap";
   }
 }
 

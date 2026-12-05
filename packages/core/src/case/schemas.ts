@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CapabilityTier, ReviewStatus } from "../language/registry.js";
+import { PackReviewState } from "../language/packs.js";
 import { RedFlagAnswer, RedFlagEvidence, RedFlagState } from "../redflags/types.js";
 import {
   AI_DRAFT_LABEL,
@@ -93,8 +94,26 @@ export const ReportedFact = z
     /** The clinician's corrected value. Required when `reviewStatus` is `edited`. */
     clinicianValue: NonEmpty.optional(),
     evidenceRef: EvidenceRef.optional(),
+    /**
+     * The language pack that produced this fact, or an explicit null when no pack produced it. The field is
+     * required so a missing pack can never be read as a reviewed one; null is a statement, not an omission.
+     */
+    packId: NonEmpty.nullable(),
+    /** The review state of that pack at capture time. It travels with `packId` or is null beside a null pack id. */
+    packReviewState: PackReviewState.nullable(),
   })
   .superRefine((fact, context) => {
+    if ((fact.packId === null) !== (fact.packReviewState === null)) {
+      context.addIssue({
+        code: "custom",
+        message: "pack id and pack review state must be given together",
+        path: ["packReviewState"],
+      });
+    }
+    // A button answer is not model output, so it can never claim a language pack.
+    if (fact.source === "tap" && fact.packId !== null) {
+      context.addIssue({ code: "custom", message: "a tap answer has no language pack", path: ["packId"] });
+    }
     if (isForbiddenFactKey(fact.key)) {
       context.addIssue({ code: "custom", message: "fact key names clinical judgement", path: ["key"] });
     }

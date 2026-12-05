@@ -54,6 +54,8 @@ function hindiSpokenRecord(overrides: Record<string, unknown> = {}): CaseRecord 
         language: "hi",
         originalText: SYMPTOM_TEXT,
         reviewStatus: "drafted",
+        packId: "hi-Deva",
+        packReviewState: "machine_draft",
         evidenceRef: {
           answerId: ANSWER_1,
           span: { start: 0, end: SYMPTOM_TEXT.length, text: SYMPTOM_TEXT },
@@ -68,6 +70,8 @@ function hindiSpokenRecord(overrides: Record<string, unknown> = {}): CaseRecord 
         language: "hi",
         originalText: "ek ghanta se",
         reviewStatus: "confirmed",
+        packId: "hi-Deva",
+        packReviewState: "machine_draft",
         evidenceRef: { answerId: ANSWER_2 },
       },
     ],
