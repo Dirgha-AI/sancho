@@ -1,6 +1,6 @@
 # Licence decision
 
-Status: **proposed**, 5 December 2026. The captain recommends; Salik decides. Until a decision is recorded here with a name and date, the repository stays Apache-2.0 as it is today.
+Status: **accepted for the core, with the certification mark deferred**, 5 December 2026. Salik approved the Apache-2.0 core on the wire the same day: "Apache is fine, we'll make certification mark filing and so on when funding comes." The repository therefore stays Apache-2.0; the certification mark and its filing wait for funding, and the criteria below remain the plan.
 
 ## Decision
 
