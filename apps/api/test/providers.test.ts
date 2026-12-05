@@ -200,7 +200,7 @@ describe("Whisper HTTP adapter", () => {
     const seen: { url: string; init: RequestInit }[] = [];
     const fakeFetch = (async (url: string | URL | Request, init?: RequestInit) => {
       seen.push({ url: String(url), init: init ?? {} });
-      return new Response(JSON.stringify({ transcript: "Synthetic transcript" }), {
+      return new Response(JSON.stringify({ text: "Synthetic transcript" }), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
@@ -230,6 +230,25 @@ describe("Whisper HTTP adapter", () => {
     }
   });
 
+  it("still accepts the legacy transcript field from older endpoints", async () => {
+    const provider = createWhisperAsrProvider({
+      apiKey,
+      apiUrl,
+      fetch: (async () =>
+        new Response(JSON.stringify({ transcript: "Legacy transcript" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })) as typeof fetch,
+    });
+    const reply = await provider.transcribe({
+      languageTag: "ta",
+      consentId,
+      signal: new AbortController().signal,
+      audio: new Uint8Array([9]),
+    });
+    expect(reply).toEqual({ provider: "whisper", model: "whisper-1", transcript: "Legacy transcript" });
+  });
+
   it("maps HTTP 429 and malformed responses to provider errors", async () => {
     const limited = createWhisperAsrProvider({
       apiKey,
@@ -245,7 +264,7 @@ describe("Whisper HTTP adapter", () => {
     const malformed = createWhisperAsrProvider({
       apiKey,
       apiUrl,
-      fetch: (async () => new Response(JSON.stringify({ text: "wrong field" }), { status: 200 })) as typeof fetch,
+      fetch: (async () => new Response(JSON.stringify({ wrongField: "x" }), { status: 200 })) as typeof fetch,
     });
     await expect(
       withTimeout((signal) =>

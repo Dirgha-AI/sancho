@@ -205,7 +205,7 @@ Silence is refusal. An unknown tool, an unparseable approval, or a missing key y
 
 | Component | State on `sancho/main` | Evidence |
 | :--- | :--- | :--- |
-| PWA intake, 5 languages, offline queue | built | `apps/web/src/intake`, `i18n/strings/{en,hi,ta,ar}.json` |
+| PWA intake (string catalogs `en,hi,ta,ar`; pathway questions English/Hindi only; clinical packs unreviewed — see `docs/LANGUAGE-AUDIT.md`), offline queue | built, language packs uncertified | `apps/web/src/intake`, `i18n/strings/{en,hi,ta,ar}.json` |
 | deterministic red flags | built | `packages/core/src/redflags`, 12-case parity suite |
 | evidence-linked brief, unconfirmed OCR | built | `packages/core/src/brief`, `apps/api/src/extract.ts` |
 | server-side approval gate | built | `packages/governance/src/policy.ts`, `apps/api/src/governance/approval-signature.ts` |

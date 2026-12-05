@@ -34,8 +34,10 @@ export function createWhisperAsrProvider(options: WhisperOptions): AsrProvider {
         throw new ProviderHttpError(502);
       }
       const reply = expectRecord(json);
-      if (typeof reply.transcript !== "string") throw new ProviderHttpError(502);
-      return { provider: "whisper", model: WHISPER_MODEL, transcript: reply.transcript };
+      // OpenAI-compatible Whisper and the local faster-whisper sidecar both return `text`.
+      const text = typeof reply.text === "string" ? reply.text : reply.transcript;
+      if (typeof text !== "string") throw new ProviderHttpError(502);
+      return { provider: "whisper", model: WHISPER_MODEL, transcript: text };
     },
   };
 }

@@ -2,7 +2,7 @@
 
 **Voice-first clinical intake for patients who cannot read or type — keeping urgent safety in deterministic rules and every doctor approval cryptographically verifiable offline.**
 
-Over 287 million adults in India cannot read a standard clinic intake form, while overcrowded outpatient doctors get under two minutes per patient. Sancho replaces paper triage with a calm spoken conversation in Hindi, Hinglish, English, Tamil, or Arabic, hands the clinician a 15-second evidence-linked brief, and never diagnoses, prescribes, or schedules medicine without a human doctor's signed approval.
+Over 287 million adults in India cannot read a standard clinic intake form, while overcrowded outpatient doctors get under two minutes per patient. Sancho replaces paper triage with a calm spoken conversation in the patient's language — today English and Hindi (with Hinglish voice capture); Tamil and Arabic interfaces exist only as unreviewed drafts and are not clinically certified for spoken intake (see `docs/LANGUAGE-AUDIT.md`) — hands the clinician a 15-second evidence-linked brief, and never diagnoses, prescribes, or schedules medicine without a human doctor's signed approval.
 
 ---
 
