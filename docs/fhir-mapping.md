@@ -15,7 +15,10 @@ milestone — the port has an in-memory implementation for tests and the
 offline demo, and an HTTP client skeleton
 (`apps/api/src/providers/fhir-store.ts`) that is constructed only with
 explicit base-URL config and is never exercised against a live server
-here. Contract tests run against a local fake HTTP handler. The server
+here. The clinic box selects that port's SQLite adapter at boot (M9) and
+serves it over the clinician-only `/v1/fhir` routes, so the box's records
+survive a restart and a restore; that is an adapter behind the port, not a
+FHIR server. Contract tests run against a local fake HTTP handler. The server
 choice is drafted, not executed: see `docs/fhir-store-decision.md`.
 
 ## Mapping table
@@ -25,7 +28,7 @@ choice is drafted, not executed: see `docs/fhir-store-decision.md`.
 | Case record | `Patient` | Deterministic id = case id. Identifiers: pseudonymous-case system (the case id) and the ABHA-number system, whose value is empty until M7 identity work links an ABHA number — the field is present, no linkage is invented. |
 | Case record | `Encounter` | Status follows clinician status (`draft→planned`, `needs_review→in-progress`, `approved→finished`); class AMB from the standard HL7 v3-ActCode system; period starts at intake time. |
 | Transcript (original language) | `DocumentReference` (source quote) | Carries the original-language transcript as base64 text content. Every spoken fact's Observation points back to it via `derivedFrom`. Absent when there is no transcript. |
-| Each reported fact | `Observation` | Code from the in-tree `urn:sancho:reported-fact` system (code = fact key). Status `final` only when the fact is clinician-confirmed or edited, else `preliminary`. `valueString` is the clinician value when edited, else the drafted value. `derivedFrom` → source quote; the note keeps the original text, its language, and the evidence span `start:end`. Spoken facts carry the pack `review_state` in `meta.tag`. |
+| Each reported fact | `Observation` | Code from the in-tree `urn:sancho:reported-fact` system (code = fact key). Status `final` only when the fact is clinician-confirmed or edited, else `preliminary`. `valueString` is the clinician value when edited, else the drafted value. `derivedFrom` → source quote; the note keeps the original text, its language, and the evidence span `start:end`. Spoken facts carry the pack id and `review_state` in `meta.tag`. |
 | Red-flag routing `triggered` or `unclear` | `Flag` + `Communication` | Flag code display is marked system `pending-licence` (no fabricated SNOMED/LOINC code). Communication payload records the deterministic routing action (`emergency` or `clinician_review_unclear`). No Flag/Communication when the screen is explicitly negative or not run. |
 | Consent artefact reference (id + digest) | `Consent` | Scope `patient-privacy` (standard HL7 consentscope). The artefact is referenced by id + digest in extensions only — never embedded, never re-signed (see `docs/ABDM-CORRECTION.md`). |
 | Clinician sign-off + receipt reference (id + digest) | `Provenance` + `Binary` | Provenance agent includes the signing clinician; targets every mapped resource. The Binary carries receipt id + digest in extensions and deliberately has **no `data`** — the receipt artefact stays in the receipt store, bound by digest. |

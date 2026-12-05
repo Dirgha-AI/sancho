@@ -22,10 +22,10 @@ No new npm dependency was added in M6, so there is no `docs/licences.md`
 row to add. If/when a server SDK is adopted, it gets a pinned version and
 a licence row in the same commit (POLICY.md enforcement).
 
-## What M8 added, and what is still open (2026-12-05)
+## What M8 added, and what M9 wired (2026-12-05)
 
-`sancho-M8-rehearsal-fixes` (rehearsal finding F3) makes the box durable
-**without** executing this decision:
+`sancho-M9-persistence-completeness` gives this store its first caller and puts it in the archive;
+it still does not execute the hosting decision:
 
 - `apps/api/src/providers/sqlite-fhir-store.ts` implements the existing
   `FhirStore` port on `node:sqlite` — Node's bundled SQLite, which already
@@ -50,13 +50,13 @@ Exactly what remains before the hosted decision is executed:
 3. **SDK swap behind the port.** Replace the fetch skeleton with the
    chosen SDK at a pinned version, with its licence row and NOTICE entry in
    the same commit. The port and the mapping do not change.
-4. **Wire the selected store into the runtime.** No API route reads the
-   FHIR port yet; the selection function exists and is tested, but nothing
-   calls it in the server. That wiring needs the hosting choice first.
-5. **Back up the FHIR database.** The clinic backup bundles `sancho.db`
-   only; `data/fhir.db` is not in the archive and its restore is untested.
-   Until that changes, a restore rebuilds cases and receipts but not the
-   longitudinal FHIR records.
+4. **Wire the selected store into the runtime. — closed by M9.** `cba4156` opens
+   `<box>/data/fhir.db` at boot through `createFhirStoreFromEnv`, gates the boot on its
+   `integrity_check`, and serves it over the clinician-only `/v1/fhir` routes. This does not choose a
+   hosted server; it gives the box's own store its first caller.
+5. **Back up the FHIR database. — closed by M9.** `3d41d21` puts `fhir.db` in the archive with a
+   `VACUUM INTO` snapshot, named tamper refusals and a restore that the rehearsal proves searchable
+   (`restored_search=8 records, 2 versions`).
 6. **Validate the mapping.** Point `FHIR_VALIDATOR_URL` at the approved
    validator (blocker 5 below) and record the result; validation is still
    structural-only.

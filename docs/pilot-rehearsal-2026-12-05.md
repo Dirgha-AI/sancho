@@ -162,17 +162,15 @@ Harness limitations, named so they are not counted as layer failures:
 
 ### Code (ours to fix before a pilot)
 
-1. **Pack provenance in the record (F1).** The dead `FhirWriteContext.packId` is fixed (M8, F2):
-   stored FHIR resources now carry `urn:sancho:pack-id`. What is still missing is the same identity
-   on the case and the brief. Add the pack id and review state to the case (or a sidecar referenced
-   by the case) and surface it in the brief; until then a case read from the case store can show the
-   source quote but not which pack produced it.
+1. **Pack provenance in the record (F1) — closed by M9.** `5ecb1bf` puts `packId` and
+   `packReviewState` on every fact (explicit null when no pack produced it, `tap` for a button
+   answer) and through the brief, so a case read from the store answers "which pack produced this?".
 2. **Durable FHIR records (F3) — closed for the box; the hosted decision is still open (human).**
-   M8 adds a SQLite-backed `FhirStore` at `<box>/data/fhir.db`, proven across a store close/reopen
-   in a separate process. What remains is the hosting decision (item 1 under Human): Medplum or
-   HAPI on the box, replacement of the fetch skeleton with the chosen SDK, backup coverage of
-   `fhir.db` (the current backup bundles `sancho.db` only), and wiring the selected store into the
-   API runtime — no route uses the FHIR port yet.
+   `211021b` added the SQLite store; `3d41d21` puts `fhir.db` in the archive with named tamper
+   refusals and a tested restore; `cba4156` opens it on the boot path and serves it over the API, and
+   the rehearsal now kills and restarts the API process. What remains is the hosting decision
+   (item 1 under Human): Medplum or HAPI, replacement of the fetch skeleton with the chosen SDK, and
+   a live-server round trip.
 3. **Machine-readable refusal in the backup CLI (F4) — closed.** Refusals print
    `<code>: <message>` and `--json` emits the same refusal structurally; runbook wording is now
    literally true.
@@ -226,13 +224,70 @@ cache. Every command below ran there; none ran on the laptop.
 M7 baseline was 775 tests + 51 e2e; M8 adds 8 unit tests (3 core pack-id, 4 SQLite store, 1 spawned
 CLI) and no e2e change. The rehearsal rerun above is the ninth-step evidence for the same tree.
 
+## Findings closed in M9 (2026-12-05)
+
+`sancho-M9-persistence-completeness` closes the three code findings M8 left open. It does not move a
+human blocker: the sign-off, Tamil pack, terminology licences (R3), hosting choice and live-server
+decision are unchanged and are carried forward verbatim in "Remaining pilot blockers" below.
+
+| Finding | Fix | Test evidence (run on `dirgha-server`) |
+| :--- | :--- | :--- |
+| F1 — a case and its brief carry no language-pack identity or review state | `5ecb1bf` — `ReportedFact` and `BriefReportedFact` carry `packId` and `packReviewState` as required nullable fields, so omitting them is a schema failure; `FactSource` gains `tap`, which may never claim a pack and is not labelled as model output; extraction names the pack that covers the spoken language and an explicit null when none does; the brief row renders both | `packages/core/test/case-schemas.test.ts` (pack id + state travel together, tap refusal, omission refused); `packages/core/test/brief.test.ts` (Hinglish brief hi-Latn/machine_draft, tap fact null + source tap, mixed brief); `apps/api/test/extract.test.ts`; day step 2b: `pack_in_brief=hi-Latn/machine_draft,hi-Latn/machine_draft`, `tap_fact=null_pack source=tap draft_label=none` |
+| FHIR store missing from the clinic archive | `3d41d21` — archive format 2 stores both `sancho.db` and `fhir.db`, each through SQLite `VACUUM INTO` (never a raw copy of a live WAL); a tampered FHIR file refuses as `clinic_backup_fhir_database_tampered`, a corrupt one as `clinic_backup_fhir_database_corrupt`, and a version-1 archive as `clinic_backup_version_unsupported`; restore rewrites `fhir.db` and its sidecars; doctor prints its integrity and logical record count | `apps/api/test/clinic-backup.test.ts`; day step 6: `fhir_in_backup=10 records`, `tampered_fhir_code=clinic_backup_fhir_database_tampered`, `restored_search=8 records, 2 versions` |
+| F3 — no API-process restart was ever proven, because the boot path never opened the FHIR store (`createFhirStoreFromEnv` had no caller) | `cba4156` — `server.ts` opens `<box>/data/fhir.db` through the one selection function and passes it to preflight and the app; `routes/fhir.ts` is a clinician-only surface over the existing port (create, update, read, history, patient/date search), not a FHIR server | `apps/api/test/fhir-routes.test.ts`; day step 4: `write=api restart=kill+start`, `persistence=8 records, 2 versions`, `doctor=fhir records: 10` |
+
+Integrate-first note (POLICY.md): M9 added no dependency and no new component. It wires the M3 pack
+registry and review-state machine into the fact record, points the existing `VACUUM INTO` backup path
+at the file M8 added, and gives the existing `FhirStore` port its first caller. Medplum and HAPI FHIR
+(Apache-2.0) remain the hosted-server candidates; the lockfile and NOTICE are unchanged.
+
+### The M9 rehearsal rerun
+
+Same runner, same command, fresh air-gapped container: **9/9 steps PASS in 5.329 s**, the container
+peaked at **1381.3 MiB** against the 4 GiB/no-swap cap. Step timings (seconds): 1 → 0.819, 2a →
+0.017, 2b → 0.026, 2c → 0.002, 3 → 0.436, 4 → 1.328, 5 → 0.051, 6 → 2.099, 7 → 0.539.
+
+Three assertions are new or stronger than M8:
+
+- **Step 2b** checks the stored case and the compiled brief fact by fact: each spoken fact names
+  `hi-Latn` and `machine_draft`, and a tap fact in the same brief carries an explicit null pack, the
+  `tap` source and no AI-drafted label. A missing pack is present as a null, never as an omission.
+- **Step 4** writes the mapped resources **through the running API**, makes a second `Encounter`
+  version over HTTP, then **kills the API process and starts a new one** against the same box
+  volume. Search still finds 8 patient-linked records, the `Encounter` still has 2 versions, the
+  pack tag survived, and `doctor` (with the API stopped) reports `fhir database integrity: ok` and
+  `fhir records: 10` — 10 stored resources, of which 8 are linked to the patient.
+- **Step 6** proves the FHIR store is inside the archive (`fhir_in_backup=10 records`), that a
+  tampered `fhir.db` is refused by name with the live file byte-identical afterwards, and that a
+  good restore brings records back **searchable through the API** (`restored_search=8 records, 2
+  versions`).
+
+The full transcript is written by the runner to `<work>/out/clinic-day.tsv` and
+`<work>/out/clinic-day.json`.
+
+## Gates on the M9 final tree
+
+Run on `dirgha-server` from a clone of the milestone commits, `npm ci` from the primed cache. Every
+command below ran there; none ran on the laptop.
+
+| Gate | Result |
+| :--- | :--- |
+| `npm run typecheck` | pass |
+| `npm run lint` | 0 errors, 7 pre-existing warnings |
+| `npm test` | 115 files, 794 tests pass (core 231, governance 31, cloud-adapters 13, api 253, web 206, root 60) |
+| `npm run gates` | typecheck, lint, test, build, size, licences, notices, security-audit, e2e all pass |
+| `npm run e2e` | 51 Playwright tests pass |
+| clinic-day rehearsal | 9/9 steps PASS, 5.329 s, peak 1381.3 MiB |
+
+M8 baseline was 783 tests + 51 e2e. M9 adds 11 unit tests (5 for F1, 3 for the FHIR store in the
+archive, 3 for the FHIR route/restart) and no e2e change.
+
 ## What this does not prove
 
 - It does not prove clinical safety, diagnostic accuracy or that any language is supported for
   spoken intake. Packs are `machine_draft`.
-- It does not prove an **API-process** restart keeps FHIR records: step 4 closes the store and
-  reopens the same file from a second `node` process, which is a store restart. The API does not
-  serve the FHIR port yet, and no route writes to it, so an end-to-end server restart is not
-  exercised. Nor does it prove a real FHIR server accepts the adapter's requests.
+- It does not prove a real FHIR server accepts the adapter's requests. The box serves its own SQLite
+  store behind the port (M9); the hosted Medplum/HAPI decision is still open, and the HTTP adapter
+  is still exercised only against a local fake handler.
 - It does not prove the 4 GB claim on real hardware.
 - It does not replace the human signature, the LOI or the legal review.

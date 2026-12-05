@@ -117,9 +117,14 @@ A refusal is machine-readable (M8): the CLI prints `<code>: <message>` — for e
 non-zero. Add `--json` to `backup`, `verify` or `restore` and the same refusal arrives on stdout as
 `{"ok":false,"error":{"code","message"}}`. Success output is unchanged.
 
-The archive covers `<box>/data/sancho.db` only. The durable FHIR store at `<box>/data/fhir.db`
-added in M8 is not in the bundle yet, so a restore does not bring back longitudinal FHIR records
-(see `docs/fhir-store-decision.md`, "What M8 added").
+The archive (format 2) covers both stores: `<box>/data/sancho.db` and the durable FHIR store at
+`<box>/data/fhir.db` added in M8. Each is snapshotted with SQLite's own `VACUUM INTO`, so a live WAL
+file is never copied by hand, and the FHIR snapshot is integrity-checked and record-counted before
+the archive is written. A tampered `fhir.db` inside an archive refuses as
+`clinic_backup_fhir_database_tampered`, a corrupt one as `clinic_backup_fhir_database_corrupt`, and
+a version-1 archive (which predates the FHIR store) as `clinic_backup_version_unsupported` — a
+restore never rewrites a box short of its FHIR records. `doctor` prints
+`fhir database integrity: <verdict>` and `fhir records: <count>` for the same file.
 
 The archive contains private keys. Keep it on an encrypted drive and take a second copy off the box.
 
