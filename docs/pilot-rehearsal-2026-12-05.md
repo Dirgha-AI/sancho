@@ -1,0 +1,168 @@
+# Pilot rehearsal — one clinic day, in a container, 2026-12-05
+
+Milestone: `sancho-M7-pilot-rehearsal`. Workdir `sancho-captain-M1`, branch `sancho/main`.
+
+This is the first run of a whole clinic day across every layer that already shipped: clinic-box
+install and boot (M2/M2b), language packs and the deterministic screen (M3), telemedicine ports
+(M4), the pilot pack (M5) and the FHIR store port (M6). The brief said the pilot LOI promises a
+day; this document is what the day actually did, timed and asserted, including where it does not
+hold.
+
+Nothing here is clinical evidence. All patients, utterances, fingerprints and keys are synthetic.
+No live ASR, SFU or model provider was called; the call provider is the in-core fake and the FHIR
+store is the in-core in-memory implementation.
+
+## How the run was made
+
+- Merge `sancho/clinic-box` into `sancho/main` first (commit `c7581a4`, separate from this work).
+  Conflicts were semantic in `apps/api/src/{app,server}.ts` and `apps/api/src/routes/cases.ts`:
+  the Ed25519 signature gate (`trustedClinicianKeys`) and the clinic runtime now coexist. Both
+  paths are kept: clinic mode selects the local clinician key, then the same approval gate and
+  receipt commit apply. No logic was dropped to make the merge apply.
+- `scripts/clinic-day-rehearsal.sh` is the committed runner. It is the deep replacement for the
+  shallow health-only smoke at `scripts/clinic-box-container-smoke.sh:25`, and it uses the M2b
+  method for the offline npm cache and the low-disk boot refusal.
+- `scripts/clinic-day-rehearsal.mjs` drives the day and asserts each step. It writes
+  `clinic-day.json`, `clinic-day.tsv` and `day.log` to the work output directory. Any failed
+  assertion stops the day and exits non-zero.
+- Run command on `dirgha-server` (clean container, no gateway, 4 GiB cap, no swap):
+
+  ```bash
+  CLINIC_REHEARSAL_WORK=/root/sancho-m7/container \
+  CLINIC_REHEARSAL_NPM_CACHE=/root/.npm \
+    bash scripts/clinic-day-rehearsal.sh
+  ```
+
+  The container is `node:24-bookworm-slim`, `--network sancho-rehearsal-internal` (a Docker
+  `--internal` network: an interface, a private address, no gateway and no external route) and
+  `--memory=4g --memory-swap=4g`. `npm ci --offline` runs from the primed npm cache; nothing is
+  fetched after the container starts.
+
+## Step table
+
+Recorded run `2026-12-05T08:44:49Z`, day total 3.437 s after install and build.
+
+| Step | Result | Seconds | Evidence line |
+| :--- | :--- | ---: | :--- |
+| 1 boot: install, doctor, LAN URL + QR, health | PASS | 0.946 | `airGapped=true \| integrity=ok \| store=sqlite \| receipts=0 \| lanInterface=present \| address=http://10.0.9.2:4077 \| qr=printed` |
+| 2a Hindi chest pain escalates before any brief | PASS | 0.031 | `source=fixture-asr hi (pack hi-Deva machine_draft) + tap q_chest_pain=yes \| state=triggered \| action=emergency \| brief=not_compiled` |
+| 2b Hinglish fever brief, source quotes, pack state | PASS | 0.064 | `facts=2 \| quotes="teen din se bukhaar hai"; "sar dard" \| pack=hi-Latn \| review_state=machine_draft \| unknowns=temperature \| pack_in_brief_schema=no (recorded gap)` |
+| 2c Tamil fails closed, tap fallback offered | PASS | 0.004 | `state=unclear \| action=clinician_review_unclear \| tap_fallback=offered (ta question text present) \| tap_yes=emergency \| brief=not_compiled` |
+| 3 clinician signature, separate-process verification | PASS | 0.506 | `clinician=dr-rehearsal \| receipt=dr-rehearsal \| separate_process=valid \| tampered=refused (receipt signature does not verify) \| case_status=approved` |
+| 4 FHIR search, derivedFrom, consent, pack state | PASS | 0.008 | `search=Communication,Consent,DocumentReference,Encounter,Flag,Observation,Patient \| observations=2 \| derivedFrom=resolved \| consent=id+digest only \| pack_state_tag=machine_draft \| versions=1` |
+| 5 call consent gate and call-path screening | PASS | 0.039 | `with_consent=recording \| provider_recording_starts=1 \| without_consent=not_recorded \| provider_starts_without_consent=0 \| production_pack=clinician_review_unclear \| harness_reviewed_pack=emergency \| call_chain=valid` |
+| 6 backup, tamper, restore, doctor, low disk | PASS | 1.249 | `verify=valid \| tampered_verify=the backup database does not match its SHA-256 \| tampered_restore=refused, wrote nothing \| restore=ok \| doctor=receipts: 1 (valid signatures: 1) \| low_disk_method=threshold \| low_disk=clinic_low_disk` |
+| 7 network audit and memory footprint | PASS | 0.561 | `interfaces=lo,eth0 \| raw_egress=unreachable \| guard=air_gap_blocked example.com \| airGapped=true \| network=air-gapped \| peak=1437.0MiB limit=4096MiB \| egress_attempts=0` |
+
+What each step proves, in one line:
+
+1. The box installs from the repository with no network, prints its LAN address and QR, refuses
+   nothing at doctor time, and `/v1/health` reports `airGapped:true`, `databaseIntegrity:ok` and a
+   SQLite store.
+2. The three fixture patients follow the states the layers define. Hindi chest pain with an
+   explicit tap answer reaches `emergency` through the deterministic screen and the code returns
+   before any brief is compiled. The Hinglish fever case compiles a brief whose facts keep their
+   source quotes and `AI-drafted` label, and its unanswered required key appears in `unknowns`.
+   Tamil has no reviewed pack, so it fails closed to `clinician_review_unclear`; the bundled pack
+   does carry Tamil question text, so the tap fallback is offered and a tap `yes` still escalates.
+3. Approval requires the local clinician session and the account's own Ed25519 key, writes a
+   receipt, and a separate `node` invocation verifies it. A one-byte signature change is refused
+   with `receipt signature does not verify`.
+4. The M6 port maps the approved case to FHIR resources: search by patient returns the Encounter,
+   both Observations, the source-quote DocumentReference and the Consent; each Observation's
+   `derivedFrom` resolves to the DocumentReference and its content decodes to the original
+   transcript; the Consent carries the artefact id and digest as extensions and no artefact
+   content; a machine-draft pack leaves `urn:sancho:pack-review-state` = `machine_draft` on every
+   spoken-intake Observation; the receipt is a Binary of id + digest with no `data` element.
+5. With a consent artefact bound, the provider is asked to record exactly once; without one, the
+   session stays `not_recorded`, the refusal event is visible, and the provider is never asked.
+   The production pack still returns `clinician_review_unclear` for the call segment; a
+   harness-only reviewed pack (synthetic reviewer, never persisted, bundled packs untouched) makes
+   the same segment escalate, proving the pipe. The call event chain verifies.
+6. Backup verifies. A tampered database byte is refused at verify and at restore, and the box is
+   byte-identical afterwards (database SHA-256 and receipt count unchanged, no `.pre-restore`
+   files). A good restore succeeds and doctor reports one valid signature.
+7. The container has no external route, a raw socket to `1.1.1.1:443` is unreachable, and the
+   in-app guard refuses `https://example.com` by name (`air_gap_blocked`). The whole day ran in a
+   container capped at 4 GiB with no swap, with a cgroup peak of 1437 MiB.
+
+## Failures found in the layers
+
+| # | Finding | Where | Class |
+| :-- | :--- | :--- | :--- |
+| F1 | A case and its brief carry no language-pack identity or review state. The rehearsal can show them only from the in-process manifest; a stored case cannot answer "which pack produced this?". | `packages/core/src/case/schemas.ts:248-269` (CaseRecord has `languageDetected`/`languagesSpoken`, no pack id), `packages/core/src/brief/brief.ts:50-63` (BriefSchema has no pack field) | code |
+| F2 | `FhirWriteContext.packId` is accepted but never written. `stampWriteContext` stamps only the session id and the pack review state, and `metaTags` writes only the mapping version and the review state, so the FHIR store keeps `machine_draft` but not the pack it came from. | `packages/core/src/fhir/port.ts:36-44` (field), `packages/core/src/fhir/port.ts:167-198` (never read), `packages/core/src/fhir/mapping.ts:92-99` | code |
+| F3 | The FHIR store is durable only in memory. The port's in-memory implementation is what the day used; the HTTP adapter has an injected transport and no live server, and the M6 deployment decision is still unexecuted. The day proves mapping, search and provenance, not records across a box restart. | `packages/core/src/fhir/memory-store.ts:26`, `apps/api/src/providers/fhir-store.ts:14-28`, `docs/fhir-store-decision.md` | code / decision |
+| F4 | A tampered backup is refused with prose, not its machine code. `runCli` prints `error.message`, so the operator sees "the backup database does not match its SHA-256" and not `clinic_backup_database_tampered`. The refusal itself is correct and wrote nothing. | `apps/api/src/clinic/cli.ts:210-216`, `apps/api/src/clinic/backup.ts:127-143` (`clinic_backup_database_tampered`) | code (low) |
+| F5 | Spoken Hindi cannot escalate on its own. The bundled Hindi pack is `machine_draft`, so the phrase alone yields `unclear`; the day's Hindi emergency came from the explicit tap answer. This is the M3 design, not a new defect, but it is the reason a spoken-only patient cannot reach the emergency screen in Hindi today. | `packages/core/src/redflags/evaluate.ts:62-71`, `packages/core/src/language/packs.ts:330-348` | human (sign-off), already tracked as H2 |
+
+Harness limitations, named so they are not counted as layer failures:
+
+- The M2b tmpfs low-disk method could not run inside the container: `mount -t tmpfs` is denied
+  without `CAP_SYS_ADMIN`. The run used the same preflight path with
+  `CLINIC_MIN_FREE_BYTES=9007199254740991`, which refuses with `clinic_low_disk`
+  (`apps/api/src/clinic/preflight.ts:29-38`). The host-mode iteration on `dirgha-server` mounted a
+  4 MiB tmpfs and produced the same refusal.
+- With `--network none` the container has only `lo`, so the printed address was `127.0.0.1` and
+  no LAN interface existed. The recorded run uses a Docker `--internal` network (no gateway, no
+  external route) so the LAN/QR path is exercised and prints `http://10.0.9.2:4077`. A real box
+  prints its host LAN address.
+- The rehearsal's harness-only reviewed pack is created in memory by `reviewPack` with a synthetic
+  reviewer. It is labelled as such in the transcript; `bundledLanguagePacks` is asserted to stay
+  `machine_draft`.
+
+## Remaining pilot blockers
+
+### Code (ours to fix before a pilot)
+
+1. **Pack provenance in the record (F1, F2).** Add the pack id and review state to the case (or a
+   sidecar referenced by the case), surface it in the brief, and stamp the pack id in FHIR meta.
+   Until then the clinician view can show the source quote but not which pack/version produced it,
+   and `FhirWriteContext.packId` is a dead field.
+2. **Durable FHIR records (F3).** Execute the Medplum/HAPI decision or add a SQLite-backed
+   `FhirStore` implementation for the box, so "briefs land in the FHIR store" survives the evening
+   restart and the next visit's search. Today it is in-memory only.
+3. **Machine-readable refusal in the backup CLI (F4).** Print the error code next to the message
+   (one line) so the runbook's "refused by name" instruction is literally true.
+4. **Wire the day into a repeatable gate.** The script is committed, but it is not part of
+   `npm run gates` because it needs Docker and a primed npm cache. Decide whether CI runs it
+   nightly on `dirgha-server` or by hand before a pilot, and record the decision.
+
+### Human (Salik / clinician / legal)
+
+1. **Hindi and Hinglish pack sign-off (M3 H2).** Without a named clinician review, spoken
+   phrases fail closed and only taps escalate. The recall harness and consent rules already pass;
+   what is missing is the signature.
+2. **Tamil pack.** There is no Tamil language pack, only Tamil question text for the tap fallback.
+   Spoken Tamil is honestly unsupported.
+3. **4 GB hardware claim.** The container fit is now measured (peak 1437 MiB with install, build
+   and the whole day under a 4 GiB/no-swap cap), but a real 4 GB laptop also runs the OS, a
+   browser and the clinician's device. The physical-box test is still owed; it is not claimed
+   here.
+4. **Pilot day itself.** LOI/SOW (M5), the observing clinician, and the decision on what the
+   clinician is allowed to do with an unreviewed instruction remain human gates.
+5. **ABHA/ABDM identity.** The FHIR Patient carries an empty ABHA identifier by design; linking a
+   real ABHA number is outside this milestone and remains a legal/identity decision.
+
+## Gates on the final tree
+
+Run on `dirgha-server` from a fresh clone of the milestone commit, `npm ci` from the primed cache:
+
+| Gate | Result |
+| :--- | :--- |
+| `npm run typecheck` | pass |
+| `npm test` | 112 files, 775 tests pass (core 224, governance 31, cloud-adapters 13, api 241, web 206, root 60) |
+| `npm run gates` | typecheck, lint, test, build, size, licences, notices, security-audit pass |
+| `npm run e2e` | 51 Playwright tests pass |
+
+M6 baseline was 755 tests + 51 e2e; the difference is the clinic-box suites brought in by the
+merge (M2/M2b), not a change in the rehearsal.
+
+## What this does not prove
+
+- It does not prove clinical safety, diagnostic accuracy or that any language is supported for
+  spoken intake. Packs are `machine_draft`.
+- It does not prove records survive a restart (F3), nor that a real FHIR server accepts the
+  adapter's requests.
+- It does not prove the 4 GB claim on real hardware.
+- It does not replace the human signature, the LOI or the legal review.
