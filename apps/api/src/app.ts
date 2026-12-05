@@ -42,6 +42,8 @@ export interface AppDeps {
   readonly fetch?: typeof fetch;
   readonly whisperApiKey?: string;
   readonly whisperApiUrl?: string;
+  readonly wisprflowKey?: string;
+  readonly wisprflowApiUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
   readonly now?: () => number;
@@ -73,6 +75,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     smallestKey: deps.smallestKey,
     whisperApiKey: deps.whisperApiKey,
     whisperApiUrl: deps.whisperApiUrl,
+    wisprflowKey: deps.wisprflowKey,
+    wisprflowApiUrl: deps.wisprflowApiUrl,
     heyGenKey: deps.heyGenKey,
     openrouterKey: deps.openrouterKey,
     fetch: deps.fetch,

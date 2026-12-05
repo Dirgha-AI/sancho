@@ -168,7 +168,7 @@ export function ChatIntake(): React.JSX.Element {
         transcriptOriginal: KAMLA_DEVI_DEMO.answersByQuestionId[q.id],
         transcriptStatus: KAMLA_DEVI_DEMO.answersByQuestionId[q.id] ? "done" : "none",
       })),
-      redFlag: { state: "negative_by_explicit_answer", evidence: [] },
+      redFlag: { state: "unclear", evidence: [] },
       triggered: false,
       micAvailable: true,
       consent: { microphone: true, camera: true, cloud: true },

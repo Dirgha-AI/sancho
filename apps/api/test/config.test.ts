@@ -13,6 +13,7 @@ describe("loadConfig", () => {
       sqlitePath: "./data/sancho.db",
       providerMode: "demo",
       whisperKeyPresent: false,
+      wisprflowKeyPresent: false,
       authJwtSecretPresent: false,
       authJwtIssuer: "sancho",
     });
@@ -84,6 +85,10 @@ describe("loadConfig", () => {
     expect(JSON.stringify(config)).not.toContain(whisperKey);
     expect(loadConfig({ PROVIDER_MODE: "sarvam" }).providerMode).toBe("sarvam");
     expect(() => loadConfig({ PROVIDER_MODE: "other" })).toThrow(/PROVIDER_MODE/);
+    expect(
+      loadConfig({ PROVIDER_MODE: "wisprflow", WISPRFLOW_API_KEY: "synthetic-wispr-key" }),
+    ).toMatchObject({ providerMode: "wisprflow", wisprflowKeyPresent: true });
+    expect(() => loadConfig({ WISPRFLOW_API_URL: "file:///tmp/audio" })).toThrow(/WISPRFLOW_API_URL/);
     expect(() => loadConfig({ WHISPER_API_URL: "file:///tmp/audio" })).toThrow(/WHISPER_API_URL/);
     expect(() => loadConfig({ WHISPER_API_URL: "https://user:pass@example.test/asr" })).toThrow(/WHISPER_API_URL/);
     expect(() => loadConfig({ WHISPER_API_URL: "https://example.test/asr?key=synthetic" })).toThrow(/WHISPER_API_URL/);

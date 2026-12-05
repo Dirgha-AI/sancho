@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export type CaseStoreKind = "json" | "file" | "memory" | "sqlite";
-export type ProviderMode = "demo" | "sarvam" | "whisper";
+export type ProviderMode = "demo" | "sarvam" | "whisper" | "wisprflow";
 
 export interface ApiConfig {
   readonly demoMode: boolean;
@@ -17,6 +17,7 @@ export interface ApiConfig {
   readonly sqlitePath: string;
   readonly providerMode: ProviderMode;
   readonly whisperKeyPresent: boolean;
+  readonly wisprflowKeyPresent: boolean;
   readonly authJwtSecretPresent: boolean;
   readonly authJwtIssuer: string;
 }
@@ -71,13 +72,18 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   if (sqlitePath.trim().length === 0) throw new ConfigError("SQLITE_PATH must not be blank");
 
   const providerMode = env.PROVIDER_MODE ?? (demoMode ? "demo" : "sarvam");
-  if (providerMode !== "demo" && providerMode !== "sarvam" && providerMode !== "whisper") {
-    throw new ConfigError("PROVIDER_MODE must be demo, sarvam or whisper");
+  if (providerMode !== "demo" && providerMode !== "sarvam" && providerMode !== "whisper" && providerMode !== "wisprflow") {
+    throw new ConfigError("PROVIDER_MODE must be demo, sarvam, whisper or wisprflow");
   }
 
   const whisperApiUrl = env.WHISPER_API_URL ?? "";
   if (whisperApiUrl.trim().length > 0 && !isHttpEndpoint(whisperApiUrl)) {
     throw new ConfigError("WHISPER_API_URL must be an absolute HTTP(S) endpoint without credentials, query or fragment");
+  }
+
+  const wisprflowApiUrl = env.WISPRFLOW_API_URL ?? "";
+  if (wisprflowApiUrl.trim().length > 0 && !isHttpEndpoint(wisprflowApiUrl)) {
+    throw new ConfigError("WISPRFLOW_API_URL must be an absolute HTTP(S) endpoint without credentials, query or fragment");
   }
 
   const authJwtSecret = env.AUTH_JWT_SECRET ?? "";
@@ -98,6 +104,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     sqlitePath,
     providerMode,
     whisperKeyPresent: (env.WHISPER_API_KEY ?? "").trim().length > 0,
+    wisprflowKeyPresent: (env.WISPRFLOW_API_KEY ?? "").trim().length > 0,
     authJwtSecretPresent,
     authJwtIssuer,
   };

@@ -46,7 +46,7 @@ export const HealthResponseSchema = z.strictObject({
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
-export const ProviderModeSchema = z.enum(["demo", "sarvam", "whisper"]);
+export const ProviderModeSchema = z.enum(["demo", "sarvam", "whisper", "wisprflow"]);
 export type ProviderMode = z.infer<typeof ProviderModeSchema>;
 
 export const ProviderRouteSchema = z.enum(["asr", "translate", "tts", "ocr", "extract", "lid"]);

@@ -7,12 +7,14 @@ import { createHeyGenProviderSet } from "./heygen.js";
 import { createOpenRouterProviderSet } from "./openrouter.js";
 import type { ProviderSetOptions } from "./types.js";
 import { createWhisperAsrProvider } from "./whisper-http.js";
+import { createWisprFlowAsrProvider } from "./wisprflow.js";
 
 /** The fixture folder at the repository root. This file sits at the same depth in src and dist. */
 export const DEFAULT_FIXTURE_ROOT = new URL("../../../../fixtures/api/", import.meta.url);
 
 const ALL_ROUTES: readonly Route[] = ["asr", "translate", "tts", "ocr", "extract", "lid"];
 const WHISPER_ROUTES: readonly Route[] = ["asr"];
+const WISPRFLOW_ROUTES: readonly Route[] = ["asr"];
 
 export interface ProviderFactoryInput {
   readonly demoMode: boolean;
@@ -21,6 +23,8 @@ export interface ProviderFactoryInput {
   readonly smallestKey?: string;
   readonly whisperApiKey?: string;
   readonly whisperApiUrl?: string;
+  readonly wisprflowKey?: string;
+  readonly wisprflowApiUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
   readonly fetch?: typeof fetch;
@@ -66,6 +70,19 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
     );
     return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
+  }
+  if (mode === "wisprflow") {
+    const key = (input.wisprflowKey ?? "").trim();
+    if (key.length === 0) {
+      return { providers: undefined, configured: false, mode, supportedRoutes: WISPRFLOW_ROUTES };
+    }
+    const providers = mergeProviders(
+      { asr: createWisprFlowAsrProvider({ apiKey: key, apiUrl: input.wisprflowApiUrl, fetch }) },
+      createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+    );
+    return { providers, configured: providers !== undefined, mode, supportedRoutes: WISPRFLOW_ROUTES };
   }
   if (mode === "whisper") {
     const key = (input.whisperApiKey ?? "").trim();

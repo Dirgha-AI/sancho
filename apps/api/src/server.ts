@@ -66,6 +66,8 @@ const app = createApp(
     smallestKey: process.env.SMALLEST_API_KEY,
     whisperApiKey: process.env.WHISPER_API_KEY,
     whisperApiUrl: process.env.WHISPER_API_URL,
+    wisprflowKey: process.env.WISPRFLOW_API_KEY,
+    wisprflowApiUrl: process.env.WISPRFLOW_API_URL,
     openrouterKey: process.env.OPENROUTER_API_KEY,
     store,
     logSink: (line) => console.log(line),

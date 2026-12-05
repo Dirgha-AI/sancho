@@ -29,6 +29,7 @@
     "eval:metrics": "node evaluation/metrics.mjs",
     "governance:parity": "node scripts/make-governance-parity.mjs",
     "dev": "node scripts/dev.mjs",
+    "demo:offline": "npm run build --silent && node scripts/demo-offline.mjs",
     "e2e": "node scripts/e2e.mjs"
   },
   "devDependencies": {

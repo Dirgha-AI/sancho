@@ -38,7 +38,12 @@ const PATHWAY_STORAGE_KEY = "sancho.pathway";
 const DEMO_PRESET_STORAGE_KEY = "sancho.demoPreset";
 
 function online(): boolean {
-  return typeof navigator === "undefined" || navigator.onLine;
+  if (typeof navigator === "undefined") return true;
+  if (navigator.onLine) return true;
+  // The finale gateway runs on this laptop. Losing venue wifi must not stop
+  // intake, so a loopback host counts as reachable even when the browser is offline.
+  const host = typeof location === "undefined" ? "" : location.hostname;
+  return host === "127.0.0.1" || host === "localhost";
 }
 
 export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Element {
@@ -96,7 +101,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
               transcriptOriginal: KAMLA_DEVI_DEMO.answersByQuestionId[q.id],
               transcriptStatus: KAMLA_DEVI_DEMO.answersByQuestionId[q.id] ? "done" : "none",
             })),
-            redFlag: { state: "negative_by_explicit_answer", evidence: [] },
+            redFlag: { state: "unclear", evidence: [] },
             triggered: false,
             micAvailable: true,
             consent: { microphone: true, camera: true, cloud: true },

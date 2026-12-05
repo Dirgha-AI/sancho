@@ -29,8 +29,12 @@ const PATHWAY_STORAGE_KEY = "sancho.pathway";
 const DEMO_PRESET_STORAGE_KEY = "sancho.demoPreset";
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
+function forcedOffline(): boolean {
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("offline") === "1";
+}
+
 function readOnline(): boolean {
-  return typeof navigator === "undefined" || navigator.onLine;
+  return forcedOffline() ? false : typeof navigator === "undefined" || navigator.onLine;
 }
 
 function ActionTile({
