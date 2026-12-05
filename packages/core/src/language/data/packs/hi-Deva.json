@@ -1,0 +1,29 @@
+{
+  "packId": "hi-Deva",
+  "languageTag": "hi",
+  "script": "Deva",
+  "version": "0.1.0-draft",
+  "reviewState": "machine_draft",
+  "reviewer": null,
+  "recallThreshold": 0.95,
+  "asr": {
+    "provider": "sarvam",
+    "model": "saaras:v4",
+    "liveVerification": "pending: Salik key (H1)"
+  },
+  "lexiconHints": ["सीने में दर्द", "सांस नहीं आ रही", "बहुत खून बह रहा है", "बेहोश हो गया"],
+  "tts": {
+    "provider": "piper-sidecar",
+    "voiceId": "hi_IN-pratham-medium"
+  },
+  "consentScript": "आपकी आवाज़ तभी रिकॉर्ड होगी जब आप अनुमति देंगे। आप माइक्रोफ़ोन बंद करके बड़े बटन से जवाब दे सकते हैं। आपके जवाब इस फ़ोन पर रहेंगे जब तक आप भेजने को न कहें। डॉक्टर को विवरण तभी जाएगा जब आप अनुमति देंगे। आप कैमरा और भेजने की अनुमति अलग-अलग दे सकते हैं।",
+  "uiStrings": {
+    "catalog": "apps/web/src/i18n/strings/hi.json"
+  },
+  "phrasesByCategory": {
+    "chest_pain": ["सीने में दर्द", "छाती में दर्द", "सीने में तेज़ दर्द", "छाती में तेज़ दर्द"],
+    "breathing_trouble": ["सांस नहीं आ रही", "सांस लेने में तकलीफ", "सांस फूल रही है", "दम घुट रहा है"],
+    "fainting": ["बेहोश हो गया", "बेहोश हो गई", "चक्कर आकर गिर गया", "होश नहीं रहा"],
+    "heavy_bleeding": ["बहुत खून बह रहा है", "खून रुक नहीं रहा", "तेज़ खून बह रहा है", "खून बह रहा है"]
+  }
+}

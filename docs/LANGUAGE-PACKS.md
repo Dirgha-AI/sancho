@@ -2,6 +2,8 @@
 
 Status: 5 December 2026. Normative companion to `docs/LANGUAGE-ARCHITECTURE.md`. Everything in §3 (thresholds) and §5 (weeks) is a **proposal** until a clinical owner signs it; everything in §2 is the proposed contract shape. Unmeasured values are `unknown` — deliberately, in a document about evidence.
 
+**M3 implementation note (2026-12-05, `sancho-M3-language-packs-v1`).** The pipeline from §2 now exists in `packages/core/src/language/packs.ts`: versioned pack manifests (`hi-Deva`, `hi-Latn` in `src/language/data/packs/`), a fixture recall harness (`npm run packs:harness`; suites hi / hi-Latn / code-switch, categories chest pain, breathing trouble, fainting, heavy bleeding), and a code-enforced review gate — `reviewPack` refuses `clinician_reviewed` unless a named reviewer is supplied, every category meets the pack threshold (bundled packs state 0.95 on fixtures), and the consent script passes the plain-language rule (2–8 sentences, ≤20 words in any sentence, ≤15 words on average; implemented as `assessConsentScript`). Production packs remain `machine_draft` with no reviewer: the harness measures the matcher pipe on synthetic fixtures, which is not clinical evidence, and **no language is "supported"** until its pack is clinician-reviewed and harness-passing — the supported count remains **0 of 23** (§6). Sarvam ASR/TTS shapes were verified against the public REST docs fetched 2026-12-05 (adapter corrected: `mode`, `text`, `hi-IN` codes, `bulbul:v4-flash`); live verification remains `pending: Salik key (H1)`. The brief's `docs/finale-pack.md` does not exist in this repository (searched 2026-12-05), so no correction note could be applied there; this note is the correction of record.
+
 ---
 
 ## 1. Why packs, not languages

@@ -19,9 +19,9 @@ export interface RawCandidate {
 }
 
 export interface AsrProvider {
-  transcribe(call: ProviderCall & { readonly audio: Uint8Array; readonly fixtureId?: string }): Promise<
-    ProviderMeta & { readonly transcript: string }
-  >;
+  transcribe(
+    call: ProviderCall & { readonly audio: Uint8Array; readonly fixtureId?: string; readonly keyterms?: readonly string[] },
+  ): Promise<ProviderMeta & { readonly transcript: string }>;
 }
 
 export interface TranslateProvider {

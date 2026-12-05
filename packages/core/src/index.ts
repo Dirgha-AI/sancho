@@ -11,6 +11,29 @@ export {
   recordOnlyEntry,
 } from "./language/registry.js";
 export { normaliseLanguageTag } from "./language/tags.js";
+export {
+  CONSENT_RULES,
+  LanguagePackManifest,
+  PACK_CATEGORIES,
+  PackCategory,
+  PackFixture,
+  PackReviewState,
+  PackReviewer,
+  activeRedFlagPack,
+  assessConsentScript,
+  bundledLanguagePacks,
+  candidatePackForHarness,
+  evaluatePackRecall,
+  isLanguageSupported,
+  loadLanguagePack,
+  loadPackFixtures,
+  packForLanguage,
+  reviewPack,
+  type CategoryRecall,
+  type ConsentAssessment,
+  type PackRecallResult,
+  type ReviewPackResult,
+} from "./language/packs.js";
 export { createAuditId, createCaseId, createConsentId, createUuidV4 } from "./case/ids.js";
 export {
   ApprovedInstruction,

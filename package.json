@@ -27,6 +27,7 @@
     "gates": "node scripts/gates.mjs",
     "report": "node scripts/report.mjs",
     "eval:metrics": "node evaluation/metrics.mjs",
+    "packs:harness": "node scripts/language-pack-harness.mjs",
     "governance:parity": "node scripts/make-governance-parity.mjs",
     "dev": "node scripts/dev.mjs",
     "e2e": "node scripts/e2e.mjs"

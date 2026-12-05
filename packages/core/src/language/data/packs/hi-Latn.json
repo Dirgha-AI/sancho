@@ -1,0 +1,29 @@
+{
+  "packId": "hi-Latn",
+  "languageTag": "hi-Latn",
+  "script": "Latn",
+  "version": "0.1.0-draft",
+  "reviewState": "machine_draft",
+  "reviewer": null,
+  "recallThreshold": 0.95,
+  "asr": {
+    "provider": "faster-whisper",
+    "model": "small (hi)",
+    "liveVerification": "not measured on clinic audio"
+  },
+  "lexiconHints": ["seene mein dard", "saans nahi aa rahi", "bahut khoon beh raha hai", "behosh ho gaya"],
+  "tts": {
+    "provider": "browser-hi-IN-fallback",
+    "voiceId": "hi-IN"
+  },
+  "consentScript": "Aapki awaaz tabhi record hogi jab aap anumati denge. Aap microphone band karke bade button se jawab de sakte hain. Aapke jawab is phone par rahenge jab tak aap bhejne ko na kahein. Doctor ko vivaran tabhi jayega jab aap anumati denge. Aap camera aur bhejne ki anumati alag-alag de sakte hain.",
+  "uiStrings": {
+    "catalog": "apps/web/src/i18n/strings/hi.json (shared Hindi catalog)"
+  },
+  "phrasesByCategory": {
+    "chest_pain": ["seene mein dard", "chest mein dard", "seene mein tez dard", "chest mein tez dard"],
+    "breathing_trouble": ["saans nahi aa rahi", "saans lene mein takleef", "saans phool rahi hai", "saans nahi aa raha"],
+    "fainting": ["behosh ho gaya", "behosh ho gayi", "chakkar aakar gir gaya", "hosh nahi raha"],
+    "heavy_bleeding": ["bahut khoon beh raha hai", "khoon ruk nahi raha", "tez khoon beh raha hai", "khoon beh raha hai"]
+  }
+}

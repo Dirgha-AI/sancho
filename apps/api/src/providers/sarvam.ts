@@ -2,18 +2,22 @@ import { ProviderHttpError } from "./timeout.js";
 import type { ProviderSet, RawCandidate } from "./types.js";
 
 /**
- * UNVERIFIED. These paths, model names and response field names come from the design document. They were not checked
- * against Sarvam's API reference, which this environment cannot reach. Check every entry before the first live call,
- * and record any change in the report.
+ * ASR/TTS shapes verified against Sarvam's public REST docs (docs.sarvam.ai speech-to-text and
+ * text-to-speech REST pages, fetched 2026-12-05): POST /speech-to-text multipart with model and mode,
+ * reply `transcript`; POST /text-to-speech with `text`, reply `audios`. Translate, vision and extract
+ * entries below remain unverified. No live call has been made: live verification is pending a real key.
  */
+export const SARVAM_LIVE_VERIFICATION = "pending: Salik key (H1)";
+
 export const SARVAM_ENDPOINTS = {
   baseUrl: "https://api.sarvam.ai",
   asrPath: "/speech-to-text",
   asrModel: "saaras:v4",
+  asrMode: "transcribe",
   translatePath: "/translate",
   translateModel: "saaras:v4",
   ttsPath: "/text-to-speech",
-  ttsModel: "bulbul:v4",
+  ttsModel: "bulbul:v4-flash",
   visionPath: "/vision",
   visionModel: "sarvam-vision",
   extractPath: "/v1/chat/completions",
@@ -24,6 +28,16 @@ export interface SarvamOptions {
   readonly apiKey: string;
   readonly fetch: typeof fetch;
   readonly baseUrl?: string;
+  /** Bulbul voice for the configured model. Sent only when set; the API default depends on the model. */
+  readonly speaker?: string;
+}
+
+/** Sarvam language codes carry an IN region for the documented Indic languages and English. */
+const SARVAM_IN_CODES = new Set(["hi", "bn", "ta", "te", "gu", "kn", "ml", "mr", "od", "pa", "en"]);
+
+function sarvamLanguageCode(languageTag: string): string {
+  const base = languageTag.split("-")[0] ?? languageTag;
+  return SARVAM_IN_CODES.has(base) ? `${base}-IN` : languageTag;
 }
 
 const SARVAM_PROVIDER = "sarvam";
@@ -77,14 +91,16 @@ export function createSarvamProviders(options: SarvamOptions): ProviderSet {
   return {
     asr: {
       async transcribe(call) {
-        const reply = expectRecord(
-          await postFile(
-            SARVAM_ENDPOINTS.asrPath,
-            { model: SARVAM_ENDPOINTS.asrModel, language_code: call.languageTag },
-            call.audio,
-            call.signal,
-          ),
-        );
+        const fields: Record<string, string> = {
+          model: SARVAM_ENDPOINTS.asrModel,
+          mode: SARVAM_ENDPOINTS.asrMode,
+          language_code: sarvamLanguageCode(call.languageTag),
+        };
+        // Pack lexicon hints bias recognition as Saaras keyterms (max 50 per the REST docs).
+        if (call.keyterms !== undefined && call.keyterms.length > 0) {
+          fields.keyterms = JSON.stringify(call.keyterms.slice(0, 50));
+        }
+        const reply = expectRecord(await postFile(SARVAM_ENDPOINTS.asrPath, fields, call.audio, call.signal));
         return {
           provider: SARVAM_PROVIDER,
           model: SARVAM_ENDPOINTS.asrModel,
@@ -118,7 +134,12 @@ export function createSarvamProviders(options: SarvamOptions): ProviderSet {
         const reply = expectRecord(
           await postJson(
             SARVAM_ENDPOINTS.ttsPath,
-            { inputs: [call.text], target_language_code: call.languageTag, model: SARVAM_ENDPOINTS.ttsModel },
+            {
+              text: call.text,
+              language_code: sarvamLanguageCode(call.languageTag),
+              model: SARVAM_ENDPOINTS.ttsModel,
+              ...(options.speaker === undefined ? {} : { speaker: options.speaker }),
+            },
             call.signal,
           ),
         );
