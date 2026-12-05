@@ -92,6 +92,6 @@ This decision costs us the ability to stop a competitor from copying the code, a
 
 Record the decision here when taken:
 
-- Decided by: _pending_
-- Date: _pending_
-- Scope: _pending_
+- Decided by: Salik Shah (founder)
+- Date: 2026-12-05
+- Scope: Apache-2.0 core confirmed. Certification-mark filing (application, conformance-suite publication and audit process) is deferred until funding is secured; until then no deployment may be marketed as "Sancho Certified", and no certification claim of any kind may be made. Inbound contributions under DCO, inbound = outbound, per the recommendation above.
