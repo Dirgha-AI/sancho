@@ -1,10 +1,13 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Sancho: Voice-first clinical intake, deterministic urgent-safety checks">
+</p>
+
 # Sancho
 
 **Voice-first clinical intake for patients who cannot read or type — urgent safety checks run in deterministic rules before any AI model, and a clinician approval can be checked with an offline Ed25519 receipt.**
 
 Many patients cannot read a standard clinic intake form, and busy outpatient doctors have very little time per patient. Sancho turns intake into a spoken or large-tap conversation — demonstrated in Hindi, Hinglish and English, with Tamil and Arabic present in the language registry/fixtures at lower, unreviewed tiers — and hands the clinician a short, evidence-linked brief. It never diagnoses or prescribes, and it never names a medicine or dose on its own: a patient-facing instruction needs a human clinician's approval.
 
-**In 30 seconds:** who it is for (patients who cannot read or type, and the clinician who receives them) · problem (paper forms assume literacy, connectivity and staff time) · how it works in 3 steps (1. patient speaks or taps in their language with per-permission consent; 2. deterministic red-flag rules run first — chest pain or breathing trouble goes straight to a `tel:112` emergency screen, and anything unclear goes to a clinician, never to "safe"; 3. the clinician reviews a brief that keeps the patient's own words beside every fact, and only a signed approval can issue an instruction, verifiable offline) · value (a usable intake where a form fails, with evidence the clinician can check) · technology (see table below) · what is novel (the gate *before* the model, fail-closed "unclear" for an unreviewed phrase pack, verbatim source quotes on every drafted fact, and offline-verifiable signed receipts).
 
 > **Honest scope up front:** Sancho is an engineering prototype using synthetic demo data only. The live voice lane is disabled in the shipped server (`livekit: null`, `apps/api/src/server.ts`) until the spoken red-flag pack has qualified clinician review (`REVIEWED_PACK = False`, `infra/voice/agent/sancho_voice/gate.py`). Live Gemini voice is roadmap, not wired — see "Technology used, and where".
 
@@ -79,7 +82,7 @@ node scripts/validate-fhir.mjs
 
 | Path | Role |
 | :--- | :--- |
-| `apps/web` | React 19 offline-first PWA (182.63 KiB initial gzip measured 6 Dec 2026, budget < 185 KiB), `/receipt` browser verifier, Android Capacitor shell |
+| `apps/web` | React 19 offline-first PWA (bundle budget tracked in [`SUBMISSION_STATUS.md`](SUBMISSION_STATUS.md)), `/receipt` browser verifier, Android Capacitor shell |
 | `apps/api` | Hono HTTP service for intake, encrypted sync, clinician queue, audit trail, and signature verification |
 | `services/dirgha-crew` | Four Google ADK Python agent definitions (`frontline_voice`, `safety_supervisor`, `privacy_redaction`, `clinical_brief`) behind a Rule 14 gate, plus a model-free offline runner; sequential live orchestration is not wired (`root_agent` is the brief agent) |
 | `packages/core` | Domain schemas, multi-language clinical catalogs, deterministic red-flag rules, FHIR R4 Bundle builder |
@@ -102,8 +105,22 @@ node scripts/validate-fhir.mjs
 
 ---
 
+## How it fits the Dirgha suite
+
+Sancho is the vertical-application layer in the Dirgha spine (Open → Verifiable → Payable → Deployable): a voice-first clinical intake prototype whose deterministic urgent-safety checks run before any AI model, with offline-verifiable clinician approvals. Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
+
 ## Verification & changelog
 
 Detailed test matrices, bundle budgets, security audits, and submission status live in [`SUBMISSION_STATUS.md`](SUBMISSION_STATUS.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 Licensed under **Apache-2.0**. Third-party attributions are tracked in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+---
+
+<div align=\"center\">
+
+[Website](https://dirgha.ai) · [GitHub](https://github.com/Dirgha-AI) · [X](https://x.com/salik) · [Sponsor](https://github.com/sponsors/Dirgha-AI) · [Contact](mailto:hello@dirgha.ai)
+
+<sub>Dirgha builds open runtime, security, and payment infrastructure for enterprise agents and robots.</sub>
+
+</div>
