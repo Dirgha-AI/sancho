@@ -11,6 +11,7 @@ import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
+import { registerCrewRoutes } from "./routes/crew.js";
 import { registerProviderRoutes } from "./routes/providers.js";
 import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
 import { CmekManager, type CmekEnvelope, type KmsKeyProvider } from "./crypto/cmek-manager.js";
@@ -30,6 +31,8 @@ export interface AppOptions {
   readonly openrouterKey?: string;
   readonly geminiKey?: string;
   readonly geminiModel?: string;
+  /** Base URL of the optional dirgha-crew sidecar. Without it `POST /v1/crew/run` reports `provider_unconfigured`. */
+  readonly dirghaCrewUrl?: string;
   /** LiveKit credentials. Without them the voice route reports `unconfigured` and the app runs in tap mode. */
   readonly livekit?: LiveKitOptions | null;
   /**
@@ -75,6 +78,8 @@ export interface AppDeps {
   readonly openrouterKey?: string;
   readonly geminiKey?: string;
   readonly geminiModel?: string;
+  /** Base URL of the optional dirgha-crew sidecar used by `POST /v1/crew/run`. */
+  readonly dirghaCrewUrl?: string;
   readonly now?: () => number;
   /** Replaces the demo fixtures. The default is the synthetic set in `fixtures/api`. */
   readonly fixtures?: DemoFixtures;
@@ -206,6 +211,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/ocr",
     "/v1/extract",
     "/v1/chat",
+    "/v1/crew/run",
     "/v1/voice/status",
     "/v1/voice/session",
     "/v1/scim/v2",
@@ -247,15 +253,29 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     options.receiptSigningKeyPair ?? generateSigningKeyPair(),
   );
   registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
+  const rateLimit = createRateLimiter();
+  const logger = createLogger(deps.logSink ?? (() => undefined));
   registerProviderRoutes(app, {
     store,
     providers,
     registry: bundledRegistry,
-    rateLimit: createRateLimiter(),
-    logger: createLogger(deps.logSink ?? (() => undefined)),
+    rateLimit,
+    logger,
     demoMode: mode === "demo",
     tenantDemoMode: options.demoMode,
     auth,
+  });
+  registerCrewRoutes(app, {
+    store,
+    crewUrl: deps.dirghaCrewUrl ?? options.dirghaCrewUrl,
+    dirghaCrewUrl: deps.dirghaCrewUrl ?? options.dirghaCrewUrl,
+    registry: bundledRegistry,
+    rateLimit,
+    logger,
+    demoMode: options.demoMode,
+    tenantDemoMode: options.demoMode,
+    auth,
+    fetch: deps.fetch,
   });
 
   app.onError((error, c) => {

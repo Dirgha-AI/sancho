@@ -100,6 +100,7 @@ const app = createApp(
     openrouterKey: process.env.OPENROUTER_API_KEY,
     geminiKey: process.env.GEMINI_API_KEY,
     geminiModel: config.geminiModel,
+    dirghaCrewUrl: config.dirghaCrewUrl,
     // The voice lane remains unavailable until the red-flag pack and prompts
     // have qualified clinical review. It cannot be enabled by environment config.
     livekit: null,
@@ -116,6 +117,7 @@ const app = createApp(
     openrouterKey: process.env.OPENROUTER_API_KEY,
     geminiKey: process.env.GEMINI_API_KEY,
     geminiModel: config.geminiModel,
+    dirghaCrewUrl: config.dirghaCrewUrl,
     store,
     logSink: (line) => console.log(line),
   },

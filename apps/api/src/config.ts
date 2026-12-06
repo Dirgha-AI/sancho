@@ -28,6 +28,10 @@ export interface ApiConfig {
   readonly databaseUrlPresent: boolean;
   /** True only when SANCHO_CMEK_ENABLED is exactly "true". A switch, never a secret. */
   readonly cmekEnabled: boolean;
+  /** Base URL of the optional dirgha-crew sidecar, e.g. http://127.0.0.1:8100. Undefined when unset. */
+  readonly dirghaCrewUrl?: string;
+  /** True when DIRGHA_CREW_URL is set to a non-blank value. The URL itself carries no credentials. */
+  readonly dirghaCrewUrlPresent: boolean;
 }
 
 export class ConfigError extends Error {}
@@ -50,7 +54,8 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * CASE_STORE is `json` (default), `file`, `memory`, `sqlite` or `postgres`. DATA_DIR overrides the JSON folder and
  * SQLITE_PATH overrides the SQLite database. `postgres` requires a valid DATABASE_URL (SANCHO_DATABASE_URL is
  * accepted as a fallback alias) and fails closed without one. SANCHO_CMEK_ENABLED must be "true" or "false" when
- * set. Live mode requires AUTH_JWT_SECRET.
+ * set. Live mode requires AUTH_JWT_SECRET. DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
+ * endpoint without credentials, query or fragment.
  */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
   const demoMode = (env.DEMO_MODE ?? "true").trim().toLowerCase() !== "false";
@@ -130,6 +135,11 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   const authJwtIssuer = env.AUTH_JWT_ISSUER ?? DEFAULT_JWT_ISSUER;
   if (authJwtIssuer.trim().length === 0) throw new ConfigError("AUTH_JWT_ISSUER must not be blank");
 
+  const dirghaCrewUrl = (env.DIRGHA_CREW_URL ?? "").trim();
+  if (dirghaCrewUrl.length > 0 && !isHttpEndpoint(dirghaCrewUrl)) {
+    throw new ConfigError("DIRGHA_CREW_URL must be an absolute HTTP(S) endpoint without credentials, query or fragment");
+  }
+
   const rawCmekEnabled = (env.SANCHO_CMEK_ENABLED ?? "").trim().toLowerCase();
   if (rawCmekEnabled !== "" && rawCmekEnabled !== "true" && rawCmekEnabled !== "false") {
     throw new ConfigError("SANCHO_CMEK_ENABLED must be true or false");
@@ -153,6 +163,8 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     authJwtIssuer,
     databaseUrlPresent,
     cmekEnabled,
+    dirghaCrewUrl: dirghaCrewUrl.length > 0 ? dirghaCrewUrl : undefined,
+    dirghaCrewUrlPresent: dirghaCrewUrl.length > 0,
   };
 }
 
@@ -164,7 +176,8 @@ function isBareOrigin(value: string): boolean {
   }
 }
 
-function isHttpEndpoint(value: string): boolean {
+/** Absolute HTTP(S) endpoint with no credentials, query or fragment. */
+export function isHttpEndpoint(value: string): boolean {
   try {
     const url = new URL(value);
     return (

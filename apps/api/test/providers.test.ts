@@ -328,6 +328,55 @@ describe("createProviders", () => {
     expect(result.configured).toBe(true);
     expect(result.providers?.tts).toBeDefined();
   });
+
+  it("keeps Sarvam primary for its routes when geminiKey is also configured in sarvam mode", async () => {
+    const requestedUrls: string[] = [];
+    const fetchStub: typeof fetch = async (url) => {
+      requestedUrls.push(String(url));
+      const u = String(url);
+      if (u.includes("generativelanguage.googleapis.com")) {
+        return new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: "When did fever start?" }] } }] }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  facts: [{ key: "symptom", value: "fever", span: "bukhar", source: "patient" }],
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+    const result = createProviders({
+      demoMode: false,
+      providerMode: "sarvam",
+      sarvamKey: "synthetic-sarvam-0123456789",
+      geminiKey: "synthetic-gemini-0123456789",
+      fetch: fetchStub,
+    });
+    expect(result.configured).toBe(true);
+    const extractOut = await result.providers?.extract?.extract({
+      languageTag: "hi-Latn",
+      consentId,
+      signal: signal(),
+      transcript: "bukhar",
+    });
+    expect(extractOut?.provider).toBe("sarvam");
+    const chatOut = await result.providers?.chat?.chat({
+      messages: [{ role: "user", content: "bukhar hai" }],
+      signal: signal(),
+    });
+    expect(chatOut?.provider).toBe("gemini");
+    expect(requestedUrls.some((u) => u.includes("generativelanguage.googleapis.com"))).toBe(true);
+  });
 });
 
 describe("Smallest.ai Lightning TTS adapter", () => {

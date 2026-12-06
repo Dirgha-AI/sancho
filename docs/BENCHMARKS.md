@@ -1,6 +1,6 @@
 # Sancho benchmarks
 
-Generated: 2026-12-06T14:44:02.090Z by `npm run bench` (`scripts/bench.mjs`).
+Generated: 2026-12-06T15:43:11.471Z by `npm run bench` (`scripts/bench.mjs`).
 
 These are live in-process system measurements from the host that ran the
 bench. They are not clinical accuracy claims. Real-patient accuracy and
@@ -29,8 +29,8 @@ also `not_collected_in_prototype`.
 
 | Operation | ops/sec (median of rounds) | p50 ms | p95 ms | p99 ms | Samples |
 |---|---|---|---|---|---|
-| Sign (createReceipt) | 2219.5 | 0.430 | 0.690 | 0.977 | 1800 |
-| Verify (verifyReceipt) | 2318.3 | 0.412 | 0.563 | 0.784 | 1800 |
+| Sign (createReceipt) | 1766.3 | 0.445 | 0.920 | 1.164 | 1800 |
+| Verify (verifyReceipt) | 2303.4 | 0.408 | 0.508 | 0.754 | 1800 |
 
 Ephemeral in-process keypair per run, discarded afterwards; no key material is recorded.
 
@@ -38,7 +38,7 @@ Ephemeral in-process keypair per run, discarded afterwards; no key material is r
 
 | ops/sec (median) | p50 ms | p95 ms | p99 ms | Samples | Cases cycled |
 |---|---|---|---|---|---|
-| 4068.3 | 0.194 | 0.459 | 0.745 | 9000 | 14 |
+| 4367.8 | 0.190 | 0.397 | 0.593 | 9000 | 14 |
 
 Uses the evaluation harness's synthetic reviewed copy of the bundled pack to exercise the deterministic logic; the production bundled pack remains machine_draft.
 
@@ -46,7 +46,7 @@ Uses the evaluation harness's synthetic reviewed copy of the bundled pack to exe
 
 | ops/sec (median) | chars/sec | p50 ms | p95 ms | p99 ms | Samples |
 |---|---|---|---|---|---|
-| 54031.0 | 24205905.8 | 0.016 | 0.028 | 0.043 | 30000 |
+| 55534.3 | 24879351.8 | 0.016 | 0.020 | 0.031 | 30000 |
 
 Corpus: 448 chars with 10 planted structured identifiers. Pack review: machine_draft (structured identifiers only).
 
@@ -54,9 +54,18 @@ Corpus: 448 chars with 10 planted structured identifiers. Pack review: machine_d
 
 | ops/sec (median) | p50 ms | p95 ms | p99 ms | Samples | HTTP 200 |
 |---|---|---|---|---|---|
-| 8612.4 | 0.108 | 0.314 | 0.473 | 3000 | 3000/3000 |
+| 8056.3 | 0.110 | 0.269 | 0.485 | 3000 | 3000/3000 |
 
 `GET /v1/health` via `app.request` on the real `createApp({ demoMode: true })`; no socket is opened.
+
+### LOKAHI WASM Rule 14 & red-flag gate (@sancho/governance)
+
+| Operation | ops/sec (median) | p50 ms | p95 ms | p99 ms | Samples |
+|---|---|---|---|---|---|
+| Rule 14 classify (classifyToolWithWasm) | 283560.0 | 0.002 | 0.005 | 0.011 | 30000 |
+| Red-flag gate (screenRedFlagWithWasm) | 1454122.4 | 0.000 | 0.001 | 0.001 | 30000 |
+
+Executed in-process on compiled Rust `wasm32-unknown-unknown` (`packages/governance/wasm/lokahi_gate.wasm`).
 
 ## Honest scope
 

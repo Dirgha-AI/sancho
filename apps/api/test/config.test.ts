@@ -20,6 +20,8 @@ describe("loadConfig", () => {
       authJwtIssuer: "sancho",
       databaseUrlPresent: false,
       cmekEnabled: false,
+      dirghaCrewUrl: undefined,
+      dirghaCrewUrlPresent: false,
     });
   });
 
@@ -153,6 +155,29 @@ describe("loadConfig", () => {
     expect(loadConfig({ PROVIDER_MODE: "gemini", GEMINI_MODEL: "gemini-2.5-pro" }).geminiModel).toBe(
       "gemini-2.5-pro",
     );
+  });
+
+  it("accepts an optional DIRGHA_CREW_URL and rejects credentials, query, fragment or non-HTTP values", () => {
+    expect(loadConfig({ DIRGHA_CREW_URL: "http://127.0.0.1:8100" })).toMatchObject({
+      dirghaCrewUrl: "http://127.0.0.1:8100",
+      dirghaCrewUrlPresent: true,
+    });
+    expect(loadConfig({ DIRGHA_CREW_URL: "  https://crew.example.test  " }).dirghaCrewUrl).toBe(
+      "https://crew.example.test",
+    );
+    expect(loadConfig({ DIRGHA_CREW_URL: "   " })).toMatchObject({
+      dirghaCrewUrl: undefined,
+      dirghaCrewUrlPresent: false,
+    });
+    for (const value of [
+      "file:///tmp/crew",
+      "https://user:pass@crew.example.test/run",
+      "http://crew.example.test/run?key=synthetic",
+      "http://crew.example.test/run#fragment",
+      "not a url",
+    ]) {
+      expect(() => loadConfig({ DIRGHA_CREW_URL: value })).toThrow(/DIRGHA_CREW_URL/);
+    }
   });
 
   it("requires a JWT secret outside demo mode and never returns its value", () => {

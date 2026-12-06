@@ -133,11 +133,14 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: ALL_ROUTES };
   }
+  // Gemini comes first so Sarvam stays primary for the routes it serves
+  // (mergeProviders lets later slices win); Gemini only fills gaps such as
+  // `chat`, which the Sarvam set leaves undefined.
   const providers = mergeProviders(
+    geminiProviders,
     createSarvamProviders({ apiKey: key, fetch }),
     createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
     createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-    geminiProviders,
   );
   return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
 }

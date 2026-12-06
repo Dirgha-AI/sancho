@@ -7,6 +7,8 @@
 //   - DPDP structured-identifier redaction throughput (@sancho/governance)
 //   - Hono API throughput: GET /v1/health through the real apps/api
 //     createApp, invoked in-process via app.request (no socket, no network)
+//   - LOKAHI WASM gate: classifyToolWithWasm (Rule 14) and
+//     screenRedFlagWithWasm (red-flag precedence) from @sancho/governance
 //
 // Each section runs several rounds after a warmup; ops/sec is the median of
 // the per-round ops/sec values and latency percentiles are pooled over all
@@ -25,9 +27,11 @@ import { cpus, totalmem } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  classifyToolWithWasm,
   createReceipt,
   generateSigningKeyPair,
   redactText,
+  screenRedFlagWithWasm,
   verifyReceipt,
 } from "@sancho/governance";
 import { evaluateRedFlags, routeRedFlags } from "@sancho/core";
@@ -41,6 +45,7 @@ const VERIFY_ITERATIONS_PER_ROUND = 600;
 const RED_FLAG_ITERATIONS_PER_ROUND = 3000;
 const REDACTION_ITERATIONS_PER_ROUND = 10000;
 const API_ITERATIONS_PER_ROUND = 1000;
+const LOKAHI_WASM_ITERATIONS_PER_ROUND = 10000;
 const WARMUP_ITERATIONS = 50;
 
 /** Nearest-rank percentile of `values` at `p` (0-100). Input is not mutated. */
@@ -251,6 +256,38 @@ async function benchmarkApi() {
   };
 }
 
+function benchmarkLokahiWasm() {
+  const toolInputs = ["_read_transcript", "_fhir_export", "_red_flag_route", "_prescribe_medication"];
+  const flagInputs = [
+    { chestPainYes: true, breathingYes: false, allExplicitNo: false, packReviewed: true },
+    { chestPainYes: false, breathingYes: false, allExplicitNo: true, packReviewed: true },
+    { chestPainYes: false, breathingYes: false, allExplicitNo: true, packReviewed: false },
+    { chestPainYes: false, breathingYes: false, allExplicitNo: false, packReviewed: true },
+  ];
+  for (let i = 0; i < WARMUP_ITERATIONS; i += 1) {
+    classifyToolWithWasm(toolInputs[i % toolInputs.length]);
+    screenRedFlagWithWasm(flagInputs[i % flagInputs.length]);
+  }
+  let toolCounter = 0;
+  const classifyTool = measureSyncRounds(() => {
+    const toolName = toolInputs[toolCounter % toolInputs.length];
+    toolCounter += 1;
+    classifyToolWithWasm(toolName);
+  }, LOKAHI_WASM_ITERATIONS_PER_ROUND);
+  let flagCounter = 0;
+  const screenRedFlag = measureSyncRounds(() => {
+    const input = flagInputs[flagCounter % flagInputs.length];
+    flagCounter += 1;
+    screenRedFlagWithWasm(input);
+  }, LOKAHI_WASM_ITERATIONS_PER_ROUND);
+  return {
+    runtime: "WebAssembly (wasm32-unknown-unknown, packages/governance/wasm/lokahi_gate.wasm)",
+    operation: "classifyToolWithWasm (Rule 14) and screenRedFlagWithWasm (red-flag fail-closed gate)",
+    classifyTool,
+    screenRedFlag,
+  };
+}
+
 function fmtMs(value) {
   return value.toFixed(3);
 }
@@ -322,6 +359,15 @@ export function formatBenchmarkMarkdown(report) {
     "",
     "`GET /v1/health` via `app.request` on the real `createApp({ demoMode: true })`; no socket is opened.",
     "",
+    "### LOKAHI WASM Rule 14 & red-flag gate (@sancho/governance)",
+    "",
+    "| Operation | ops/sec (median) | p50 ms | p95 ms | p99 ms | Samples |",
+    "|---|---|---|---|---|---|",
+    `| Rule 14 classify (classifyToolWithWasm) | ${fmtOps(report.lokahiWasm.classifyTool.opsPerSec)} | ${fmtMs(report.lokahiWasm.classifyTool.latencyMs.p50Ms)} | ${fmtMs(report.lokahiWasm.classifyTool.latencyMs.p95Ms)} | ${fmtMs(report.lokahiWasm.classifyTool.latencyMs.p99Ms)} | ${report.lokahiWasm.classifyTool.latencyMs.samples} |`,
+    `| Red-flag gate (screenRedFlagWithWasm) | ${fmtOps(report.lokahiWasm.screenRedFlag.opsPerSec)} | ${fmtMs(report.lokahiWasm.screenRedFlag.latencyMs.p50Ms)} | ${fmtMs(report.lokahiWasm.screenRedFlag.latencyMs.p95Ms)} | ${fmtMs(report.lokahiWasm.screenRedFlag.latencyMs.p99Ms)} | ${report.lokahiWasm.screenRedFlag.latencyMs.samples} |`,
+    "",
+    "Executed in-process on compiled Rust `wasm32-unknown-unknown` (`packages/governance/wasm/lokahi_gate.wasm`).",
+    "",
     "## Honest scope",
     "",
     "- Synthetic fixtures and in-process host measurements only; numbers move between machines and runs. Treat `evaluation/benchmarks.json` as the record of the run that produced this file.",
@@ -357,6 +403,7 @@ export async function runBenchmarks() {
     redFlags: benchmarkRedFlags(),
     dpdpRedaction: benchmarkRedaction(),
     honoApi: await benchmarkApi(),
+    lokahiWasm: benchmarkLokahiWasm(),
   };
   return report;
 }

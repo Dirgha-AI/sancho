@@ -50,6 +50,7 @@ describe("generated benchmark report (npm run bench)", () => {
       redFlags: Section & { cases: number };
       dpdpRedaction: Section & { charsPerSec: number; plantedIdentifiersInCorpus: number };
       honoApi: Section & { route: string; successful: number; successfulRate: number };
+      lokahiWasm: { classifyTool: Section; screenRedFlag: Section };
     };
     type Section = {
       opsPerSec: number;
@@ -70,6 +71,8 @@ describe("generated benchmark report (npm run bench)", () => {
       ["redFlags", report.redFlags],
       ["dpdpRedaction", report.dpdpRedaction],
       ["honoApi", report.honoApi],
+      ["lokahiWasm.classifyTool", report.lokahiWasm.classifyTool],
+      ["lokahiWasm.screenRedFlag", report.lokahiWasm.screenRedFlag],
     ];
     for (const [name, section] of sections) {
       expect(section.opsPerSec, name).toBeGreaterThan(0);
@@ -98,6 +101,7 @@ describe("generated benchmark report (npm run bench)", () => {
     expect(markdown).toContain("not clinical");
     expect(markdown).toContain("Ed25519");
     expect(markdown).toContain("/v1/health");
+    expect(markdown).toContain("LOKAHI WASM");
     expect(markdown).not.toContain("BEGIN PRIVATE KEY");
     // The committed markdown must be exactly what the formatter renders from
     // the committed JSON (modulo the generated-at line it derives from it).
