@@ -1,6 +1,6 @@
 # Sancho × Dirgha — Technical Summary
 
-**Build with Google Gemini — Problem Statement 03: Multilingual Healthcare Intake**
+**Multilingual Healthcare Intake — Offline-First Clinical Safety & Cryptographic Governance**
 
 **Voice-first, offline-capable clinical intake with deterministic red-flag triage before any AI, LOKAHI Rust/WASM Rule 14 governance, Arniko DPDP redaction, a direct Gemini adapter plus a governed Google ADK crew bridged over MCP/HTTP, quote-anchored briefs, and offline-verifiable BLAKE3 + Ed25519 approval receipts with HL7 FHIR R4 export.**
 

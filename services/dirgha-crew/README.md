@@ -1,7 +1,6 @@
 # dirgha-crew
 
-Part of **Sancho × Dirgha** (Build with Google Gemini — Problem Statement 03:
-Multilingual Healthcare Intake). The governed four-agent workflow on
+Part of **Sancho × Dirgha** (Multilingual Healthcare Intake). The governed four-agent workflow on
 **Google ADK for Python**, plus the offline, model-free runner the eval suite
 uses, an MCP stdio tool server, an HTTP bridge for the Node gateway, and a
 container image for Docker / Cloud Run deployment.

@@ -2,7 +2,7 @@
 
 <h1 align="center">Sancho × Dirgha</h1>
 
-<p align="center"><strong>Build with Google Gemini — Problem Statement 03: Multilingual Healthcare Intake</strong></p>
+<p align="center"><strong>Multilingual Healthcare Intake · Fail-Closed Clinical Safety &amp; Cryptographic Governance</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
@@ -17,7 +17,7 @@
 
 <p align="center">
   Built for outpatient clinics where patients may not read forms and Wi-Fi cannot be trusted.<br/>
-  Compatible with <strong>Gemini</strong> · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
+  Compatible with <strong>Wispr Flow / Sarvam / Gemini</strong> · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
 </p>
 
 ---

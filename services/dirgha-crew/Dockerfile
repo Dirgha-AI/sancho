@@ -1,4 +1,4 @@
-# dirgha-crew — Python ADK sidecar for Sancho (Build with Google Gemini stack).
+# dirgha-crew — Python ADK sidecar for Sancho × Dirgha.
 #
 # Build from the repository root so the COPY paths below resolve:
 #   docker build -f services/dirgha-crew/Dockerfile -t sancho-dirgha-crew .

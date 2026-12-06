@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Record the shipped Sancho UI for the Build with Google Gemini (PS 03) flows.
+ * Record the shipped Sancho × Dirgha UI across core clinical intake and receipt flows.
  *
  * Captures crisp stills (1280x720 viewport at deviceScaleFactor 1.5, i.e.
  * 1920x1080 pixels) and one continuous walkthrough WebM of the real UI:
  *
- *   01-home.png                /            patient landing view
- *   02-intake-consent.png      /intake       language choice, then consent toggles
- *   03-clinician-queue.png     /clinician    prioritized queue
- *   04-clinician-brief.png     case page     source evidence expanded, photo evidence
- *   05-clinician-approve.png   case page     two-step approval dialog
- *   06-receipt-verified.png    /receipt      verified Ed25519 receipt
- *   07-receipt-tampered.png    /receipt      tampered receipt fails verification
- *   ps03-walkthrough.webm      continuous recording of the whole walkthrough
+ *   01-home.png                   /            patient landing view
+ *   02-intake-consent.png         /intake       language choice, then consent toggles
+ *   03-clinician-queue.png        /clinician    prioritized queue
+ *   04-clinician-brief.png        case page     source evidence expanded, photo evidence
+ *   05-clinician-approve.png      case page     two-step approval dialog
+ *   06-receipt-verified.png       /receipt      verified Ed25519 receipt
+ *   07-receipt-tampered.png       /receipt      tampered receipt fails verification
+ *   sancho-ui-walkthrough.webm    continuous recording of the whole walkthrough
  *
  * Usage:
- *   node scripts/record-ps03-clips.mjs [--url <baseUrl>] [--out <outputDir>]
+ *   node scripts/record-ui-clips.mjs [--url <baseUrl>] [--out <outputDir>]
  *
  * The server must already be running at --url (this script never starts one).
  * All locators below were verified against the shipped source under apps/web/src.
@@ -24,7 +24,7 @@ import { readdir, mkdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
 const DEFAULT_URL = "http://127.0.0.1:4173";
-const DEFAULT_OUT = "D:\\Programs\\Capy\\workspace\\video\\sancho\\ps03-live-clips";
+const DEFAULT_OUT = "D:\\Programs\\Capy\\workspace\\video\\sancho\\live-ui-clips";
 const CASE_ID = "10000000-0000-4000-8000-000000000001";
 const TRANSITION_MS = 700;
 
@@ -33,9 +33,9 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     if (flag === "--help" || flag === "-h") {
-      console.log("Usage: node scripts/record-ps03-clips.mjs [--url <baseUrl>] [--out <outputDir>]");
+      console.log("Usage: node scripts/record-ui-clips.mjs [--url <baseUrl>] [--out <outputDir>]");
       console.log(`  --url  Base URL of the running Sancho web app (default ${DEFAULT_URL})`);
-      console.log(`  --out  Directory for PNGs and ps03-walkthrough.webm (default ${DEFAULT_OUT})`);
+      console.log(`  --out  Directory for PNGs and sancho-ui-walkthrough.webm (default ${DEFAULT_OUT})`);
       process.exit(0);
     }
     const value = flag.startsWith("--") && flag.includes("=")
@@ -171,7 +171,7 @@ try {
     recordedPath = webms.length ? path.join(outPath, webms.sort().at(-1)) : undefined;
   }
   if (!recordedPath) throw new Error(`No recorded WebM found in ${outPath}`);
-  const walkthroughPath = path.join(outPath, "ps03-walkthrough.webm");
+  const walkthroughPath = path.join(outPath, "sancho-ui-walkthrough.webm");
   if (path.resolve(recordedPath) !== walkthroughPath) {
     await rm(walkthroughPath, { force: true });
     await rename(recordedPath, walkthroughPath);
@@ -184,5 +184,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 
-console.log(`ps03 walkthrough complete: ${saved.length} files in ${outPath}`);
+console.log(`ui walkthrough complete: ${saved.length} files in ${outPath}`);
 for (const filePath of saved) console.log(filePath);

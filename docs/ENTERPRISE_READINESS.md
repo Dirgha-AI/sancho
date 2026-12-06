@@ -1,6 +1,6 @@
 # Enterprise Readiness & Security Controls
 
-**Sancho × Dirgha — Build with Google Gemini, Problem Statement 03 (Multilingual Healthcare Intake)**
+**Sancho × Dirgha — Multilingual Healthcare Intake Architecture & Security Controls**
 
 Sancho × Dirgha separates core safety, identity provisioning, data encryption at rest, tenant isolation, and tamper-evident auditability behind explicit fail-closed boundaries. This document distinguishes controls verified directly in code/CI from customer deployment configuration. Repository fixtures are synthetic (`synthetic: true`, zero real PHI); live model/ASR credentials, reviewed phrase packs, and external FHIR/clinical validation remain deployment prerequisites (see Scope Disclosures in `SUBMISSION.md`).
 
