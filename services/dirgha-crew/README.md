@@ -1,7 +1,10 @@
 # dirgha-crew
 
-The governed four-agent workflow on **Google ADK for Python**, plus the offline,
-model-free runner the eval suite uses.
+Part of **Sancho × Dirgha** (Build with Google Gemini — Problem Statement 03:
+Multilingual Healthcare Intake). The governed four-agent workflow on
+**Google ADK for Python**, plus the offline, model-free runner the eval suite
+uses, an MCP stdio tool server, an HTTP bridge for the Node gateway, and a
+container image for Docker / Cloud Run deployment.
 
 Graph: `frontline_voice` → `safety_supervisor` → `privacy_redaction` → `clinical_brief`,
 run in that order by a Google ADK `SequentialAgent` exposed as `root_agent`
@@ -29,7 +32,10 @@ shared JSON parity corpora. See `docs/decisions/0001-governance-boundary.md`.
 | `dirgha_crew/tools.py` | Governed tool dispatch; every call goes through the gate |
 | `dirgha_crew/agents.py` | The four ADK agents, the `governance_gate` callback, and the `SequentialAgent` root |
 | `dirgha_crew/runner.py` | Offline runner: screen first, emergency short-circuit, same tools, no model, no key, no network |
-| `tests/` | Parity, tool-boundary, runner, safety, FHIR, and eval tests |
+| `dirgha_crew/mcp_server.py` | MCP tool server (JSON-RPC 2.0 over stdin/stdout, stdlib only); every `tools/call` routes through `tools.call_tool`, so Rule 14 gating still applies and approval-required actions without a verified clinician approval fail closed |
+| `dirgha_crew/http_server.py` | HTTP bridge (stdlib only): `GET /health`, `POST /v1/crew/run` (offline crew run as JSON), `POST /v1/tools/call` (same Rule 14 gate); approval/trust anchors are server configuration only, never accepted from the payload |
+| `Dockerfile` | Sidecar container image (`python:3.12-slim`, unprivileged `dirgha` user, port `8100`, runs `dirgha_crew.http_server`); no credentials baked in — deploy alongside the gateway on Cloud Run (`deploy/cloudrun-sancho.yaml`) or Docker/Kubernetes |
+| `tests/` | Parity, tool-boundary, runner, safety, FHIR, MCP/HTTP server, and eval tests |
 | `../../evals/adk/` | Refusal, privacy, red-flag, FHIR, injection, and DPDP eval datasets |
 
 ## Running it
@@ -50,6 +56,36 @@ Regenerate the parity corpora after changing the TypeScript side:
 ```powershell
 npm run governance:parity
 ```
+
+## MCP and HTTP bridges
+
+`mcp_server.py` speaks MCP JSON-RPC 2.0 over newline-delimited stdin/stdout
+(`python -m dirgha_crew.mcp_server`). It advertises only the read-only governed
+tools — `read_case`, `read_transcript`, `lokahi_screen`, `arniko_redact`,
+`dirgha_brief`, and `fhir_export` — and routes every `tools/call` through
+`tools.call_tool`, so the Rule 14 gate holds here too: prohibited actions and
+approval-required actions without a verified clinician approval are refused
+fail-closed, never executed. The CLI process pins no extra keys and carries no
+clinician approval, so approval-required actions fail closed unless a caller
+wires `handle_mcp_message` with verified trust anchors itself.
+
+`http_server.py` exposes the same governed crew for the Node gateway
+(`python -m dirgha_crew.http_server`, default port `8100` via
+`DIRGHA_CREW_PORT`): `GET /health` (liveness + the four agent names + Rule 14
+on), `POST /v1/crew/run` (`runner.run_offline(...)` as structured JSON), and
+`POST /v1/tools/call` (`tools.call_tool(...)` behind the same gate). Nothing
+bypasses `tools.call_tool`, and trust anchors are server configuration only —
+never accepted from the request payload. The gateway calls this sidecar via
+`POST /v1/crew/run` (`apps/api/src/routes/crew.ts`) only when `DIRGHA_CREW_URL`
+is configured, behind rate limiting, tenant auth, and `requireCloudConsent`;
+when unset it fails closed with `provider_unconfigured` and calls nothing.
+
+The `Dockerfile` packages this HTTP sidecar as an unprivileged container on
+port `8100` (build from the repository root:
+`docker build -f services/dirgha-crew/Dockerfile -t sancho-dirgha-crew .`).
+Deploy it as a second Cloud Run service alongside the gateway
+(`deploy/cloudrun-sancho.yaml`) or in the same Docker/Kubernetes network; no
+credentials are baked into the image.
 
 ## Offline first
 
@@ -72,7 +108,7 @@ TypeScript core. Reviewed packs are supplied explicitly by callers/tests.
 
 ## Not done yet
 
-- The `adk eval` trajectory suite against a live model (needs a key).
-- Live verification of the SequentialAgent chain against a model (the wiring and gate are tested offline; no key in CI).
-- The MCP tool server exposing `dirgha`, `lokahi`, `arniko`, `fhir_export`.
+- The `adk eval` trajectory suite against a live model (needs a live `GEMINI_API_KEY`; CI runs offline on synthetic fixtures, `synthetic: true`).
+- Live verification of the SequentialAgent chain against a deployed model (the wiring and gate are tested offline; no key in CI).
+- Clinical validation on real clinic populations and native-speaker review to promote the bundled `machine_draft` packs (including `ta`/`ar` drafts) beyond fail-closed `unclear`.
 - Live voice binding: the voice lane is disabled pending clinical review.

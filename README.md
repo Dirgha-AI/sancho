@@ -1,6 +1,8 @@
 <!-- Hero banner slot: add your generated 16:9 banner image here, e.g. <p align="center"><img src="assets/sancho-banner.png" alt="Sancho — Voice-First Clinical Intake" width="100%" /></p> -->
 
-<h1 align="center">Sancho</h1>
+<h1 align="center">Sancho × Dirgha</h1>
+
+<p align="center"><strong>Build with Google Gemini — Problem Statement 03: Multilingual Healthcare Intake</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
@@ -10,24 +12,27 @@
 </p>
 
 <p align="center">
-  <strong>Voice-first clinical intake that screens emergency red flags before any AI model runs, ties every translated summary to the patient's exact words, and seals clinician approvals in offline-verifiable Ed25519 receipts.</strong>
+  <strong>Sancho × Dirgha is a voice-first, offline-capable multilingual healthcare intake platform that screens emergency red flags deterministically before any AI model runs, governs every AI/tool step with the LOKAHI Rule 14 policy gate and Arniko DPDP redaction, ties every translated summary to the patient's exact words, and seals clinician approvals in offline-verifiable BLAKE3 + Ed25519 receipts.</strong>
 </p>
 
 <p align="center">
   Built for outpatient clinics where patients may not read forms and Wi-Fi cannot be trusted.<br/>
-  Compatible with <strong>Google ADK</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker</strong>
+  Compatible with <strong>Gemini</strong> · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
 </p>
 
 ---
 
-## Why Sancho?
+## Why Sancho × Dirgha?
 
-Hospital portals and paper intake forms assume literacy, fast connectivity, and spare nursing staff at the front desk. Language models bolted onto clinical chat create the opposite risk: hallucinated diagnoses, silent emergency misses, and unverified records. Sancho replaces open-ended AI chat with four strict boundaries:
+Hospital portals and paper intake forms assume literacy, fast connectivity, and spare nursing staff at the front desk. Language models bolted onto clinical chat create the opposite risk: hallucinated diagnoses, silent emergency misses, and unverified records. Sancho × Dirgha replaces open-ended AI chat with strict, fail-closed boundaries:
 
-1. **Deterministic emergency triage first.** Chest-pain and breathing red flags execute in pure synchronous code (`@sancho/core`) before any AI call—routing urgent cases straight to `112` with zero network dependencies. Unreviewed phrase packs fail closed as `unclear`, never `safe`.
-2. **Quote-anchored clinician briefs (no diagnosis).** Every drafted item stays labelled *AI-drafted*, displays the original spoken transcript beside any translation, keeps unconfirmed items flagged, and rejects `diagnosis`, `assessment`, `plan`, `triage`, and `urgency` at schema validation.
-3. **Human sign-off with cryptographic proof.** `POST /v1/cases/:id/approve` verifies the clinician's signature against pinned `trustedPublicKeys` (`403 approval_signature_invalid` otherwise), automatically seals a seven-field BLAKE3 + Ed25519 receipt across Memory/JSON/SQLite/Postgres stores, and lets any browser verify or detect a 1-byte tamper offline via WebCrypto at `/receipt`.
-4. **Enterprise-ready tenancy & interoperability.** Includes SCIM 2.0 user provisioning (`/v1/scim/v2/Users`), Envelope KMS/CMEK abstractions with fail-closed startup guards, PostgreSQL row-level security (`PostgresRlsCaseStore`), and HL7 FHIR R4 document Bundle export.
+1. **Deterministic emergency triage before any AI.** Chest-pain and breathing red flags execute in pure, zero-I/O synchronous code (`@sancho/core` and the Python twin `dirgha_crew/safety.py`) before any model call—routing urgent cases straight to `tel:112`. Unreviewed phrase packs (`ta`/`ar` drafts) fail closed as `unclear`, never `safe`.
+2. **LOKAHI Rust/WASM Rule 14 policy gate.** The compiled `packages/governance/wasm/lokahi_gate.wasm` (`wasm32-unknown-unknown`, 16,581 bytes ≈ 16.6 KB) is loaded browser/Node-safely via `@sancho/governance/lokahi-wasm` and mirrored in Python in the ADK crew's `before_tool_callback` `governance_gate`. Post-W8 measured Rule 14 classify: `283,560.0 ops/s`, p50 `0.002 ms` (see Benchmarks below).
+3. **Arniko structured DPDP redaction.** `packages/governance/src/redact.ts` and Python `redact.py` scrub Aadhaar, PAN, phone, and e-mail before cloud dispatch or logging.
+4. **Quote-anchored clinician briefs (no diagnosis).** Every drafted item stays labelled *AI-drafted*, displays the original spoken transcript beside any translation, keeps unconfirmed items flagged (including medicine-strip OCR candidates), and rejects `diagnosis`, `assessment`, `plan`, `triage`, and `urgency` at schema validation.
+5. **Human sign-off with cryptographic proof.** `POST /v1/cases/:id/approve` verifies the clinician's signature against pinned `trustedPublicKeys` (`403` fail-closed otherwise), automatically seals a seven-field BLAKE3 + Ed25519 receipt across Memory/JSON/SQLite/Postgres stores, and lets any browser verify or detect a 1-byte tamper offline via WebCrypto at `/receipt`.
+6. **Governed Gemini + Google ADK + MCP/HTTP bridge.** A direct Gemini adapter (`apps/api/src/providers/gemini.ts`, `PROVIDER_MODE=gemini`, `GEMINI_API_KEY` via the `x-goog-api-key` header only, `gemini-2.5-flash` extract/OCR/chat) sits alongside the four-agent ADK crew; the Node gateway bridges to the crew sidecar via `POST /v1/crew/run` behind `DIRGHA_CREW_URL`, rate limiting, tenant auth, and `requireCloudConsent`.
+7. **Enterprise-ready tenancy & interoperability.** Includes SCIM 2.0 user provisioning (`/v1/scim/v2/Users`), Envelope KMS/CMEK abstractions with fail-closed startup guards, PostgreSQL row-level security (`PostgresRlsCaseStore`), HL7 FHIR R4 document Bundle export (with `MedicationRequest` gated on clinician approval), and Docker / Cloud Run deployment config.
 
 ---
 
@@ -35,14 +40,16 @@ Hospital portals and paper intake forms assume literacy, fast connectivity, and 
 
 | Surface | Status in Repository | Package / Entrypoint |
 | :--- | :--- | :--- |
-| **Offline-first PWA Intake** | Voice/tap intake UI (`hi`, `hi-Latn`, `en`; `ta`/`ar` draft packs), service worker precache (`182.67 KiB` gzip route budget), on-device queue | `apps/web/` |
-| **Deterministic Red-Flag Engine** | Zero-I/O rule engine + Spanish/Hindi/Hinglish/English/Tamil/Arabic fixture gates | `packages/core/src/redflags/` |
-| **Hono API + Approval Receipts** | Tenant RBAC, Ed25519 approval gate, automatic 7-field receipt issuance, `GET /v1/cases/:id/receipt`, Memory/JSON/SQLite/Postgres RLS stores | `apps/api/` & `packages/governance/` |
-| **Google ADK Four-Agent Crew** | `SequentialAgent` `root_agent` (`frontline_voice -> safety_supervisor -> privacy_redaction -> clinical_brief`), Rule 14 `governance_gate`, emergency short-circuit, Python FHIR R4 | `services/dirgha-crew/` & `evals/adk/` |
-| **Enterprise Provisioning & Security** | SCIM 2.0 (`org_admin` bearer routes), CMEK envelope helper, Postgres RLS DDL & fail-closed startup guards | [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) |
+| **Voice + Tap PWA & Android Native Shell** | Offline-first React PWA (`apps/web/`, initial route gzip budget `< 200 KiB`; `hi`, `hi-Latn`, `en` reviewed, `ta`/`ar` draft packs), service-worker precache, on-device queue, separate mic/camera/cloud consent toggles, visual card fallback; Capacitor 8 Android shell (`@capacitor/android 8.6.2`, Kotlin `SanchoAlarms`, `SanchoAudio`, `SanchoVault`) | `apps/web/` |
+| **Deterministic Red-Flag Triage Before Any AI** | Pure zero-I/O code in TypeScript and Python; chest-pain/breathing flags route straight to `tel:112`; unreviewed `ta`/`ar` phrase packs fail closed to `unclear` | `packages/core/src/redflags/`, `dirgha_crew/safety.py` |
+| **LOKAHI Rust/WASM Rule 14 Gate** | Compiled `lokahi_gate.wasm` (`wasm32-unknown-unknown`, 16,581 bytes) via `@sancho/governance/lokahi-wasm`; mirrored by the Python `before_tool_callback` gate | `packages/governance/src/lokahi-wasm.ts`, `crates/lokahi-wasm/` |
+| **Arniko Structured DPDP Redaction** | Aadhaar, PAN, phone, and e-mail scrubbing before cloud dispatch/logs | `packages/governance/src/redact.ts`, `dirgha_crew/redact.py` |
+| **Gemini Adapter + Google ADK Crew + MCP/HTTP Bridge** | Direct Gemini adapter (`PROVIDER_MODE=gemini`, `x-goog-api-key` header, `gemini-2.5-flash`); 4-agent `SequentialAgent` (`frontline_voice -> safety_supervisor -> privacy_redaction -> clinical_brief`); MCP stdio server and HTTP sidecar (`GET /health`, `POST /v1/crew/run`, `POST /v1/tools/call`) bridged from the gateway behind `DIRGHA_CREW_URL` + rate limit + tenant auth + `requireCloudConsent` | `apps/api/src/providers/gemini.ts`, `apps/api/src/routes/crew.ts`, `services/dirgha-crew/` |
+| **Hono API + Approval Receipts + HL7 FHIR R4** | Tenant RBAC, pinned-key Ed25519 approval gate (`403` fail-closed), automatic 7-field BLAKE3 + Ed25519 receipt issuance, offline browser `/receipt` verifier, FHIR R4 Bundle with `MedicationRequest` gated on approval, Memory/JSON/SQLite/Postgres RLS stores | `apps/api/`, `packages/governance/`, `packages/core/src/fhir.ts` |
+| **Enterprise, Container & Cloud Run** | SCIM 2.0 (`org_admin`), CMEK envelope helper, Postgres RLS, fail-closed startup guards; `docker-compose.yml`, `services/dirgha-crew/Dockerfile`, `deploy/cloudrun-sancho.yaml` | [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) |
 | **ASR & Live LLM Providers** | Pluggable `AsrProvider` + model configuration; tests and demos default to deterministic offline fixtures (`DEMO_MODE=true`) | `packages/cloud-adapters/`, `apps/api/src/providers/` |
 
-> **Honest scope:** Repository fixtures, speaker audio stubs, and demo keys are **synthetic** (`synthetic: true`, zero real patient data). Clinical sensitivity/specificity on real clinic populations, real-world ASR WER/CER, and third-party HAPI FHIR server validation require clinical pilot deployment with reviewed phrase packs and configured provider credentials.
+> **Honest scope:** Repository fixtures, speaker audio stubs, and demo keys are **synthetic** (`synthetic: true`, zero real patient data); CI demos run offline on fixtures. Live Gemini/ASR calls require configured `GEMINI_API_KEY`/ASR credentials (server-secret only). Clinical sensitivity/specificity on real clinic populations, real-world ASR WER/CER, native-speaker review of unreviewed `ta`/`ar` draft packs, live voice clinical validation, and third-party HAPI FHIR server validation require clinical pilot deployment with reviewed phrase packs and configured provider credentials. Container/Cloud Run manifests are ready config in-repo — not a claim of a live public deployment.
 
 ---
 
@@ -75,6 +82,15 @@ python -m pytest services/dirgha-crew/tests -q
 python evals/adk/run.py
 ```
 
+### Option D — Dirgha crew HTTP/MCP bridge (Python 3.12+)
+
+```bash
+python -m dirgha_crew.http_server   # GET /health · POST /v1/crew/run · POST /v1/tools/call (port 8100 by default)
+python -m dirgha_crew.mcp_server    # MCP JSON-RPC 2.0 over stdio (tools/call routed through the Rule 14 gate)
+```
+
+The Node gateway reaches the HTTP sidecar via `POST /v1/crew/run` when `DIRGHA_CREW_URL` is configured (rate-limited, tenant-authenticated, consent-checked; fails closed with `provider_unconfigured` when unset). The crew also ships as a container (`services/dirgha-crew/Dockerfile`, exposed port `8100`) deployable alongside the gateway on Cloud Run (`deploy/cloudrun-sancho.yaml`) or Docker/Kubernetes with no topology change.
+
 ---
 
 ## Technical Architecture & Diagrams
@@ -82,13 +98,13 @@ python evals/adk/run.py
 ### End-to-End Intake, Governance & Receipt Pipeline
 
 <p align="center">
-  <img src="docs/assets/sancho-architecture.svg" alt="Sancho safety architecture from spoken intake to offline Ed25519 receipt" width="100%" />
+  <img src="docs/assets/sancho-architecture.svg" alt="Sancho × Dirgha safety architecture from voice intake through LOKAHI WASM, Gemini + Google ADK + MCP, to offline BLAKE3 + Ed25519 receipt and HL7 FHIR R4" width="100%" />
 </p>
 
 ### Hard Safety & Privacy Boundaries
 
 <p align="center">
-  <img src="docs/assets/sancho-boundaries.svg" alt="Patient consent, deterministic core safety, and hospital IT boundaries" width="100%" />
+  <img src="docs/assets/sancho-boundaries.svg" alt="Sancho × Dirgha boundaries: patient consent and Capacitor 8 device, LOKAHI WASM deterministic core safety, and governed Gemini/ADK/MCP plus Cloud Run / Docker hospital IT" width="100%" />
 </p>
 
 <details>
@@ -96,13 +112,14 @@ python evals/adk/run.py
 
 ```mermaid
 flowchart LR
-    P["Patient (Voice / Tap UI)"] --> UI["React PWA<br/>Offline Queue &amp; Consent"]
-    UI --> RF["Deterministic Red Flags<br/>@sancho/core (0 I/O)"]
+    P["Patient (Voice / Tap UI)<br/>Capacitor 8 Android shell"] --> UI["React PWA<br/>Offline queue · separate mic/camera/cloud consent"]
+    UI --> RF["Deterministic Red Flags<br/>@sancho/core + safety.py (0 I/O)"]
     RF -->|"Chest pain / breathing flag"| E["Emergency Route<br/>tel:112 · Short-circuit"]
-    RF -->|"Clear / unclear -> queue"| GW["Hono API Gateway<br/>RBAC · SCIM · RLS"]
-    GW --> ADK["Google ADK SequentialAgent<br/>voice -> safety -> redact -> brief"]
-    ADK -->|"before_tool_callback"| R14["Rule 14 Gate + DPDP Redact<br/>@sancho/governance"]
-    R14 --> BR["Clinician Brief + FHIR R4<br/>Quote-anchored · No diagnosis keys"]
+    RF -->|"Clear / unclear -> queue"| GW["Hono API Gateway<br/>RBAC · SCIM · RLS · POST /v1/crew/run bridge"]
+    GW --> GEM["Gemini Adapter<br/>gemini-2.5-flash · x-goog-api-key"]
+    GW --> ADK["Google ADK SequentialAgent<br/>voice -> safety -> redact -> brief<br/>MCP / HTTP sidecar"]
+    ADK -->|"before_tool_callback"| R14["LOKAHI WASM Rule 14 Gate + Arniko DPDP<br/>@sancho/governance/lokahi-wasm"]
+    R14 --> BR["Clinician Brief + HL7 FHIR R4<br/>Quote-anchored · No diagnosis keys"]
     BR --> CL["Clinician Sign-off<br/>Pinned trustedPublicKeys"]
     CL -->|"403 if unsigned/untrusted"| GW
     CL -->|"200 Valid signature"| RC["7-Field SignedReceipt<br/>BLAKE3 + Ed25519"]
@@ -128,15 +145,19 @@ stateDiagram-v2
 
 ## Measured Benchmarks & Quality Gates
 
-System latency and throughput measured in-process (`npm run bench`, recorded in [`evaluation/benchmarks.json`](evaluation/benchmarks.json) and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md), `0` network calls, synthetic fixtures):
+System latency and throughput measured in-process (`npm run bench`, generated `2026-12-06T15:43:11.471Z` on win32/x64, Node `v24.12.0`; recorded in [`evaluation/benchmarks.json`](evaluation/benchmarks.json) and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md), `0` network calls, `synthetic: true` fixtures). These are host system measurements, not clinical accuracy claims:
 
 | Subsystem | Throughput (median) | p50 Latency | p95 Latency | Samples |
 | :--- | :--- | :--- | :--- | :--- |
-| **Ed25519 Receipt Sign (`@sancho/governance`)** | `2,219.5 ops/s` | `0.430 ms` | `0.690 ms` | `1,800` |
-| **Ed25519 Receipt Verify (`@sancho/governance`)** | `2,318.3 ops/s` | `0.412 ms` | `0.563 ms` | `1,800` |
-| **Deterministic Red-Flag Screen (`@sancho/core`)** | `4,068.3 ops/s` | `0.194 ms` | `0.459 ms` | `9,000` |
-| **Structured DPDP Redaction (`@sancho/governance`)** | `54,031.0 ops/s` (`24.2M chars/s`) | `0.016 ms` | `0.028 ms` | `30,000` |
-| **API Health Endpoint (`@sancho/api`)** | `8,612.4 ops/s` | `0.108 ms` | `0.314 ms` | `3,000` |
+| **Ed25519 Receipt Sign (`@sancho/governance`)** | `1,766.3 ops/s` | `0.445 ms` | `0.920 ms` | `1,800` |
+| **Ed25519 Receipt Verify (`@sancho/governance`)** | `2,303.4 ops/s` | `0.408 ms` | `0.508 ms` | `1,800` |
+| **Deterministic Red-Flag Screen (`@sancho/core`)** | `4,367.8 ops/s` | `0.190 ms` | `0.397 ms` | `9,000` |
+| **Structured DPDP Redaction (`@sancho/governance`)** | `55,534.3 ops/s` (`24,879,351.8 chars/s`) | `0.016 ms` | `0.020 ms` | `30,000` |
+| **API Health Endpoint (`@sancho/api`)** | `8,056.3 ops/s` | `0.110 ms` | `0.269 ms` | `3,000` |
+| **LOKAHI WASM Rule 14 Classify (`classifyToolWithWasm`)** | `283,560.0 ops/s` | `0.002 ms` | `0.005 ms` | `30,000` |
+| **LOKAHI WASM Red-Flag Gate (`screenRedFlagWithWasm`)** | `1,454,122.4 ops/s` | `0.000 ms` | `0.001 ms` | `30,000` |
+
+LOKAHI numbers above are the exact `lokahiWasm` section from `evaluation/benchmarks.json` / [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) (compiled Rust `wasm32-unknown-unknown`, `packages/governance/wasm/lokahi_gate.wasm`). Real-patient accuracy, ASR WER/CER, and on-device latency/RAM remain `not_collected_in_prototype`.
 
 ### Verification Commands
 
