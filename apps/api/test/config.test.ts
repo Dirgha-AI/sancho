@@ -14,6 +14,8 @@ describe("loadConfig", () => {
       providerMode: "demo",
       whisperKeyPresent: false,
       wisprflowKeyPresent: false,
+      geminiKeyPresent: false,
+      geminiModel: "gemini-2.5-flash",
       authJwtSecretPresent: false,
       authJwtIssuer: "sancho",
       databaseUrlPresent: false,
@@ -132,6 +134,25 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ WHISPER_API_URL: "file:///tmp/audio" })).toThrow(/WHISPER_API_URL/);
     expect(() => loadConfig({ WHISPER_API_URL: "https://user:pass@example.test/asr" })).toThrow(/WHISPER_API_URL/);
     expect(() => loadConfig({ WHISPER_API_URL: "https://example.test/asr?key=synthetic" })).toThrow(/WHISPER_API_URL/);
+  });
+
+  it("accepts PROVIDER_MODE=gemini, reports the key only as present, and defaults the model", () => {
+    const geminiKey = "synthetic-gemini-key-0123456789";
+    const config = loadConfig({
+      DEMO_MODE: "false",
+      AUTH_JWT_SECRET: "synthetic-jwt-secret-0123456789abcdef",
+      PROVIDER_MODE: "gemini",
+      GEMINI_API_KEY: geminiKey,
+    });
+    expect(config.providerMode).toBe("gemini");
+    expect(config.geminiKeyPresent).toBe(true);
+    expect(config.geminiModel).toBe("gemini-2.5-flash");
+    expect(JSON.stringify(config)).not.toContain(geminiKey);
+    expect(loadConfig({ PROVIDER_MODE: "gemini", GEMINI_API_KEY: "   " }).geminiKeyPresent).toBe(false);
+    expect(loadConfig({ PROVIDER_MODE: "gemini", GEMINI_MODEL: "  " }).geminiModel).toBe("gemini-2.5-flash");
+    expect(loadConfig({ PROVIDER_MODE: "gemini", GEMINI_MODEL: "gemini-2.5-pro" }).geminiModel).toBe(
+      "gemini-2.5-pro",
+    );
   });
 
   it("requires a JWT secret outside demo mode and never returns its value", () => {

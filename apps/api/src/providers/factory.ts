@@ -1,6 +1,7 @@
 import type { ProviderMode } from "../config.js";
 import { createDemoProviders, createDemoChatProvider, loadFixtures, type DemoFixtures } from "./demo.js";
 import type { Route } from "./router.js";
+import { createGeminiProviderSet } from "./gemini.js";
 import { createSarvamProviders } from "./sarvam.js";
 import { createSmallestProviderSet } from "./smallest.js";
 import { createHeyGenProviderSet } from "./heygen.js";
@@ -13,6 +14,7 @@ import { createWisprFlowAsrProvider } from "./wisprflow.js";
 export const DEFAULT_FIXTURE_ROOT = new URL("../../../../fixtures/api/", import.meta.url);
 
 const ALL_ROUTES: readonly Route[] = ["asr", "translate", "tts", "ocr", "extract", "lid"];
+const GEMINI_ROUTES: readonly Route[] = ["ocr", "extract"];
 const WHISPER_ROUTES: readonly Route[] = ["asr"];
 const WISPRFLOW_ROUTES: readonly Route[] = ["asr"];
 
@@ -27,6 +29,8 @@ export interface ProviderFactoryInput {
   readonly wisprflowApiUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  readonly geminiKey?: string;
+  readonly geminiModel?: string;
   readonly fetch?: typeof fetch;
   readonly fixtures?: DemoFixtures;
 }
@@ -60,7 +64,14 @@ function mergeProviders(...slices: Array<ProviderSetOptions | undefined>): Provi
 export function createProviders(input: ProviderFactoryInput): ProviderFactoryResult {
   const mode: ProviderMode = input.demoMode ? "demo" : (input.providerMode ?? "sarvam");
   const fetch = input.fetch ?? globalThis.fetch;
+  const geminiProviders = createGeminiProviderSet({
+    apiKey: input.geminiKey ?? "",
+    model: input.geminiModel,
+    fetch,
+  });
 
+  // Demo mode stays purely fixture-first: Gemini is not merged here, so demo
+  // extract/ocr/chat keep returning the synthetic fixtures.
   if (mode === "demo") {
     const fixtures = input.fixtures ?? loadFixtures(DEFAULT_FIXTURE_ROOT);
     const providers = mergeProviders(
@@ -70,6 +81,18 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
     );
     return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
+  }
+  if (mode === "gemini") {
+    if ((input.geminiKey ?? "").trim().length === 0) {
+      return { providers: undefined, configured: false, mode, supportedRoutes: GEMINI_ROUTES };
+    }
+    const providers = mergeProviders(
+      createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      geminiProviders,
+    );
+    return { providers, configured: providers !== undefined, mode, supportedRoutes: GEMINI_ROUTES };
   }
   if (mode === "wisprflow") {
     const key = (input.wisprflowKey ?? "").trim();
@@ -81,6 +104,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      geminiProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: WISPRFLOW_ROUTES };
   }
@@ -95,6 +119,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      geminiProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: WHISPER_ROUTES };
   }
@@ -104,6 +129,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      geminiProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: ALL_ROUTES };
   }
@@ -111,6 +137,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     createSarvamProviders({ apiKey: key, fetch }),
     createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
     createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+    geminiProviders,
   );
   return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
 }

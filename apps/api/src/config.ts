@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export type CaseStoreKind = "json" | "file" | "memory" | "sqlite" | "postgres";
-export type ProviderMode = "demo" | "sarvam" | "whisper" | "wisprflow";
+export type ProviderMode = "demo" | "gemini" | "sarvam" | "whisper" | "wisprflow";
 
 export interface ApiConfig {
   readonly demoMode: boolean;
@@ -18,6 +18,10 @@ export interface ApiConfig {
   readonly providerMode: ProviderMode;
   readonly whisperKeyPresent: boolean;
   readonly wisprflowKeyPresent: boolean;
+  /** True when GEMINI_API_KEY is set to a non-blank value. The key itself is never stored. */
+  readonly geminiKeyPresent: boolean;
+  /** The Gemini model name. Defaults to "gemini-2.5-flash" when GEMINI_MODEL is unset or blank. */
+  readonly geminiModel: string;
   readonly authJwtSecretPresent: boolean;
   readonly authJwtIssuer: string;
   /** True when DATABASE_URL (or SANCHO_DATABASE_URL) is set to a non-blank value. The URL itself is never stored. */
@@ -96,9 +100,17 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   if (sqlitePath.trim().length === 0) throw new ConfigError("SQLITE_PATH must not be blank");
 
   const providerMode = env.PROVIDER_MODE ?? (demoMode ? "demo" : "sarvam");
-  if (providerMode !== "demo" && providerMode !== "sarvam" && providerMode !== "whisper" && providerMode !== "wisprflow") {
-    throw new ConfigError("PROVIDER_MODE must be demo, sarvam, whisper or wisprflow");
+  if (
+    providerMode !== "demo" &&
+    providerMode !== "gemini" &&
+    providerMode !== "sarvam" &&
+    providerMode !== "whisper" &&
+    providerMode !== "wisprflow"
+  ) {
+    throw new ConfigError("PROVIDER_MODE must be demo, gemini, sarvam, whisper or wisprflow");
   }
+
+  const geminiModel = (env.GEMINI_MODEL ?? "").trim() || "gemini-2.5-flash";
 
   const whisperApiUrl = env.WHISPER_API_URL ?? "";
   if (whisperApiUrl.trim().length > 0 && !isHttpEndpoint(whisperApiUrl)) {
@@ -135,6 +147,8 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     providerMode,
     whisperKeyPresent: (env.WHISPER_API_KEY ?? "").trim().length > 0,
     wisprflowKeyPresent: (env.WISPRFLOW_API_KEY ?? "").trim().length > 0,
+    geminiKeyPresent: (env.GEMINI_API_KEY ?? "").trim().length > 0,
+    geminiModel,
     authJwtSecretPresent,
     authJwtIssuer,
     databaseUrlPresent,

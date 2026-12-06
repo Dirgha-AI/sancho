@@ -98,6 +98,8 @@ const app = createApp(
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,
     openrouterKey: process.env.OPENROUTER_API_KEY,
+    geminiKey: process.env.GEMINI_API_KEY,
+    geminiModel: config.geminiModel,
     // The voice lane remains unavailable until the red-flag pack and prompts
     // have qualified clinical review. It cannot be enabled by environment config.
     livekit: null,
@@ -112,6 +114,8 @@ const app = createApp(
     wisprflowKey: process.env.WISPRFLOW_API_KEY,
     wisprflowApiUrl: process.env.WISPRFLOW_API_URL,
     openrouterKey: process.env.OPENROUTER_API_KEY,
+    geminiKey: process.env.GEMINI_API_KEY,
+    geminiModel: config.geminiModel,
     store,
     logSink: (line) => console.log(line),
   },

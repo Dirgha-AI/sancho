@@ -28,6 +28,8 @@ export interface AppOptions {
   readonly providerMode?: ProviderMode;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  readonly geminiKey?: string;
+  readonly geminiModel?: string;
   /** LiveKit credentials. Without them the voice route reports `unconfigured` and the app runs in tap mode. */
   readonly livekit?: LiveKitOptions | null;
   /**
@@ -71,6 +73,8 @@ export interface AppDeps {
   readonly wisprflowApiUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  readonly geminiKey?: string;
+  readonly geminiModel?: string;
   readonly now?: () => number;
   /** Replaces the demo fixtures. The default is the synthetic set in `fixtures/api`. */
   readonly fixtures?: DemoFixtures;
@@ -175,6 +179,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     wisprflowApiUrl: deps.wisprflowApiUrl,
     heyGenKey: deps.heyGenKey,
     openrouterKey: deps.openrouterKey,
+    geminiKey: deps.geminiKey ?? options.geminiKey,
+    geminiModel: deps.geminiModel ?? options.geminiModel,
     fetch: deps.fetch,
     fixtures: deps.fixtures,
   });
