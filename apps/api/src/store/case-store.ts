@@ -4,7 +4,9 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CaseRecord, OrganizationId, type AuditEvent, type CaseStatus, type Prescription } from "@sancho/core";
+import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
+import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 
 export interface CaseListFilter {
@@ -31,8 +33,14 @@ export interface CaseStore {
   upsert(record: CaseRecord, organizationId?: string): Promise<{ readonly created: boolean }>;
   organizationFor(id: string): Promise<string | undefined>;
   appendAudit(id: string, event: AuditEvent): Promise<void>;
-  /** Stores an approved prescription and its audit event in one step. */
-  approve(id: string, prescription: Prescription, event: AuditEvent): Promise<void>;
+  /**
+   * Stores an approved prescription and its audit event in one step. When a receipt is given it is stored in the
+   * same step and must validate against exactly this prescription; an approval without one leaves any stored
+   * receipt unchanged.
+   */
+  approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void>;
+  /** The receipt from the latest approval that carried one, or undefined when no approval issued a receipt. */
+  receiptFor(id: string): Promise<SignedReceiptType | undefined>;
   appendProvenance(id: string, entry: Provenance): Promise<void>;
   provenanceFor(id: string): Promise<readonly Provenance[]>;
   /** Removes the case and its provenance. Throws `not_found` when the case is unknown. */
@@ -53,6 +61,7 @@ interface StoredCase {
   readonly record: CaseRecord;
   readonly provenance: readonly Provenance[];
   readonly organizationId?: string;
+  readonly receipt?: SignedReceiptType;
 }
 
 type CaseMap = Map<string, StoredCase>;
@@ -194,6 +203,7 @@ abstract class BaseCaseStore implements CaseStore {
         record: merged,
         provenance: existing?.provenance ?? [],
         organizationId: organizationId ?? existing?.organizationId,
+        ...(existing?.receipt === undefined ? {} : { receipt: existing.receipt }),
       });
       return { created: existing === undefined };
     });
@@ -207,15 +217,36 @@ abstract class BaseCaseStore implements CaseStore {
     return this.mutate((draft) => {
       const existing = draft.get(id);
       const record = appendApprovalToRecord(existing?.record, undefined, copy(event));
-      draft.set(id, { record, provenance: existing?.provenance ?? [], organizationId: existing?.organizationId });
+      draft.set(id, {
+        record,
+        provenance: existing?.provenance ?? [],
+        organizationId: existing?.organizationId,
+        ...(existing?.receipt === undefined ? {} : { receipt: existing.receipt }),
+      });
     });
   }
 
-  approve(id: string, prescription: Prescription, event: AuditEvent): Promise<void> {
+  approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void> {
     return this.mutate((draft) => {
+      if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription)) {
+        throw new ApiError("conflict", ["receipt"]);
+      }
       const existing = draft.get(id);
       const record = appendApprovalToRecord(existing?.record, copy(prescription), copy(event));
-      draft.set(id, { record, provenance: existing?.provenance ?? [], organizationId: existing?.organizationId });
+      const storedReceipt = receipt === undefined ? existing?.receipt : copy(receipt);
+      draft.set(id, {
+        record,
+        provenance: existing?.provenance ?? [],
+        organizationId: existing?.organizationId,
+        ...(storedReceipt === undefined ? {} : { receipt: storedReceipt }),
+      });
+    });
+  }
+
+  receiptFor(id: string): Promise<SignedReceiptType | undefined> {
+    return this.read((state) => {
+      const receipt = state.get(id)?.receipt;
+      return receipt === undefined ? undefined : copy(receipt);
     });
   }
 
@@ -229,6 +260,7 @@ abstract class BaseCaseStore implements CaseStore {
         record: existing.record,
         provenance: [...existing.provenance, { ...entry }],
         organizationId: existing.organizationId,
+        ...(existing.receipt === undefined ? {} : { receipt: existing.receipt }),
       });
     });
   }
@@ -281,7 +313,12 @@ export class MemoryCaseStore extends BaseCaseStore {
 
 interface StoredFile {
   readonly version: 1;
-  readonly cases: readonly { readonly record: unknown; readonly provenance: unknown; readonly organizationId?: unknown }[];
+  readonly cases: readonly {
+    readonly record: unknown;
+    readonly provenance: unknown;
+    readonly organizationId?: unknown;
+    readonly receipt?: unknown;
+  }[];
 }
 
 function loadState(file: URL): CaseMap {
@@ -310,10 +347,22 @@ function loadState(file: URL): CaseMap {
     ) {
       throw unreadable();
     }
+    let receipt: SignedReceiptType | undefined;
+    if (entry.receipt !== undefined) {
+      const parsed = SignedReceipt.safeParse(entry.receipt);
+      if (
+        !parsed.success ||
+        !record.data.prescriptions.some((item) => approvalReceiptValidFor(parsed.data, record.data.id, item))
+      ) {
+        throw unreadable();
+      }
+      receipt = parsed.data;
+    }
     state.set(record.data.id, {
       record: record.data,
       provenance: entry.provenance as Provenance[],
       organizationId: entry.organizationId as string | undefined,
+      ...(receipt === undefined ? {} : { receipt }),
     });
   }
   return state;

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bundledRegistry } from "@sancho/core";
+import { generateSigningKeyPair, type SigningKeyPair } from "@sancho/governance";
 import { ApiError, errorBody, statusFor } from "./errors.js";
 import { ConfigError, type ProviderMode } from "./config.js";
 import { createLogger } from "./logger.js";
@@ -30,6 +31,12 @@ export interface AppOptions {
    * approval must carry a valid signature over the exact payload, or it is refused.
    */
   readonly trustedClinicianKeys?: readonly string[];
+  /**
+   * Ed25519 key pair that signs approval receipts. When unset, an ephemeral pair is generated for this
+   * app instance: issued receipts still verify from their embedded public key, but the signing identity
+   * does not survive a restart. Production deployments pin a key through the server configuration.
+   */
+  readonly receiptSigningKeyPair?: SigningKeyPair;
 }
 
 export interface AppDeps {
@@ -131,7 +138,14 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     }),
   );
 
-  registerCaseRoutes(app, store, options.demoMode, auth, options.trustedClinicianKeys ?? []);
+  registerCaseRoutes(
+    app,
+    store,
+    options.demoMode,
+    auth,
+    options.trustedClinicianKeys ?? [],
+    options.receiptSigningKeyPair ?? generateSigningKeyPair(),
+  );
   registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
   registerProviderRoutes(app, {
     store,

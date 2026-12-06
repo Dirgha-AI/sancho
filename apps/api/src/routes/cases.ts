@@ -5,11 +5,14 @@ import {
   createApprovedInstruction,
   createAuditId,
   toFhirR4Bundle,
+  type AuditEvent,
 } from "@sancho/core";
+import { generateSigningKeyPair, type SigningKeyPair } from "@sancho/governance";
 import type { Hono } from "hono";
 import type { Context } from "hono";
 import { ApiError, issuePaths } from "../errors.js";
 import { approvalSignatureValid } from "../governance/approval-signature.js";
+import { issueApprovalReceipt } from "../governance/receipt-issuance.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
 import type { CaseStore } from "../store/case-store.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
@@ -39,6 +42,7 @@ export function registerCaseRoutes(
   demoMode: boolean,
   auth: TenantAuthOptions,
   trustedClinicianKeys: readonly string[] = [],
+  receiptSigningKeys: SigningKeyPair = generateSigningKeyPair(),
 ): void {
   function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
@@ -95,6 +99,16 @@ export function registerCaseRoutes(
       throw new ApiError("not_found");
     }
     return c.json(record);
+  });
+
+  app.get("/v1/cases/:id/receipt", async (c) => {
+    const id = requireUuid(c.req.param("id"), "id");
+    await requireCase(c, id, "case_read");
+    const receipt = await store.receiptFor(id);
+    if (receipt === undefined) {
+      throw new ApiError("not_found");
+    }
+    return c.json(receipt);
   });
 
   app.get("/v1/cases/:id/fhir", async (c) => {
@@ -183,14 +197,22 @@ export function registerCaseRoutes(
       throw new ApiError("incomplete_approval", ["prescription"]);
     }
 
-    await store.approve(id, prescription.data, {
+    const event: AuditEvent = {
       id: createAuditId(),
       atISO: prescription.data.approvedAtISO,
       actorType: "clinician",
       actorId: approval.value.clinicianId,
       action: "approve_instruction",
       caseId: id,
+    };
+    // Signed before the store write, so a signing failure stores no approval and no receipt.
+    const receipt = issueApprovalReceipt({
+      receiptId: event.id,
+      caseId: id,
+      prescription: prescription.data,
+      keys: receiptSigningKeys,
     });
-    return c.json(approval.value);
+    await store.approve(id, prescription.data, event, receipt);
+    return c.json({ ...approval.value, receipt });
   });
 }

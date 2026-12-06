@@ -7,8 +7,10 @@ import {
   type CaseRecord,
   type Prescription,
 } from "@sancho/core";
+import { generateSigningKeyPair } from "@sancho/governance";
 import { PostgresRlsCaseStore, type PostgresClient, type PostgresPool, type PostgresQueryResult } from "../src/store/postgres-rls-store.js";
 import { ApiError } from "../src/errors.js";
+import { issueApprovalReceipt } from "../src/governance/receipt-issuance.js";
 
 const at = (minute: number): string => new Date(Date.UTC(2026, 10, 18, 10, minute)).toISOString();
 
@@ -51,6 +53,12 @@ function makePrescription(): Prescription {
   };
 }
 
+const RECEIPT_KEYS = generateSigningKeyPair();
+
+function receiptForApproval(caseId: string, prescription: Prescription, receiptId: string) {
+  return issueApprovalReceipt({ receiptId, caseId, prescription, keys: RECEIPT_KEYS });
+}
+
 function makeAudit(caseId: string): AuditEvent {
   return {
     id: createAuditId(),
@@ -69,6 +77,7 @@ class MockPostgresPool implements PostgresPool {
   readonly auditEvents = new Map<string, { case_id: string; id: string; record_json: string }>();
   readonly provenance = new Map<number, { case_id: string; record_json: string }>();
   readonly consents = new Map<string, { case_id: string; id: string; kind: string; granted: boolean; record_json: string }>();
+  readonly receipts = new Map<string, { case_id: string; record_json: string }>();
 
   async connect(): Promise<PostgresClient> {
     const pool = this;
@@ -144,6 +153,25 @@ class MockPostgresPool implements PostgresPool {
           return { rows: [], rowCount: 1 };
         }
 
+        // Receipts INSERT (upsert)
+        if (trimmed.startsWith("INSERT INTO receipts")) {
+          const [caseId, json] = params as [string, string];
+          pool.receipts.set(caseId, { case_id: caseId, record_json: json });
+          return { rows: [], rowCount: 1 };
+        }
+
+        // Receipts SELECT by case
+        if (trimmed.startsWith("SELECT record_json FROM receipts WHERE case_id = $1")) {
+          const caseId = params[0] as string;
+          const found = pool.receipts.get(caseId);
+          if (!found) return { rows: [], rowCount: 0 };
+          const owner = pool.cases.get(caseId);
+          if (pool.currentTenant && owner && owner.organization_id !== pool.currentTenant) {
+            return { rows: [], rowCount: 0 };
+          }
+          return { rows: [found as unknown as R], rowCount: 1 };
+        }
+
         // Cases DELETE
         if (trimmed.startsWith("DELETE FROM cases WHERE id = $1")) {
           const id = params[0] as string;
@@ -207,5 +235,42 @@ describe("PostgresRlsCaseStore", () => {
     expect(updated?.clinicianStatus).toBe("approved");
     expect(updated?.prescriptions).toHaveLength(1);
     expect(updated?.auditEvents).toHaveLength(1);
+    expect(await store.receiptFor(syntheticCase.id)).toBeUndefined();
+  });
+
+  it("persists the approval receipt and returns it for the owning tenant", async () => {
+    const syntheticCase = makeCase();
+    const pool = new MockPostgresPool();
+    const store = new PostgresRlsCaseStore(pool);
+    await store.upsert(syntheticCase, "org-alpha");
+
+    const audit = makeAudit(syntheticCase.id);
+    const prescription = makePrescription();
+    const receipt = receiptForApproval(syntheticCase.id, prescription, audit.id);
+    await store.approve(syntheticCase.id, prescription, audit, receipt);
+
+    expect(await store.receiptFor(syntheticCase.id)).toEqual(receipt);
+  });
+
+  it("refuses a receipt that does not verify and stores no approval", async () => {
+    const syntheticCase = makeCase();
+    const pool = new MockPostgresPool();
+    const store = new PostgresRlsCaseStore(pool);
+    await store.upsert(syntheticCase, "org-alpha");
+
+    const audit = makeAudit(syntheticCase.id);
+    const prescription = makePrescription();
+    const valid = receiptForApproval(syntheticCase.id, prescription, audit.id);
+    const flipped = valid.signature.startsWith("00") ? "01" : "00";
+    const tampered = { ...valid, signature: `${flipped}${valid.signature.slice(2)}` };
+
+    await expect(store.approve(syntheticCase.id, prescription, audit, tampered)).rejects.toMatchObject({
+      code: "conflict",
+      fields: ["receipt"],
+    });
+    const updated = await store.get(syntheticCase.id, "org-alpha");
+    expect(updated?.clinicianStatus).toBe("needs_review");
+    expect(updated?.prescriptions).toEqual([]);
+    expect(await store.receiptFor(syntheticCase.id)).toBeUndefined();
   });
 });

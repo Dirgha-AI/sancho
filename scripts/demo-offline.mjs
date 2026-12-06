@@ -25,12 +25,11 @@ import {
   evaluateRedFlags,
   routeRedFlags,
 } from "../packages/core/dist/index.js";
+import { canonicalise, verifyReceipt, verifyReceiptBinding } from "../packages/governance/dist/index.js";
 import {
-  createReceipt,
-  generateSigningKeyPair,
-  verifyReceipt,
-  verifyReceiptBinding,
-} from "../packages/governance/dist/index.js";
+  APPROVAL_RECEIPT_POLICY,
+  approvalReceiptPayload,
+} from "../apps/api/dist/governance/receipt-issuance.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const audio = readFileSync(new URL("../fixtures/synthetic/audio/case-01.wav", import.meta.url));
@@ -256,27 +255,17 @@ line(`      clinician: ${prescription.clinicianId}`);
 line(`      approvedAt: ${prescription.approvedAtISO}`);
 line(`      case status: ${approved.clinicianStatus}`);
 
-const keys = generateSigningKeyPair();
-const payload = {
-  caseRef: routineCase.id,
-  prescriptionId: prescription.prescriptionId,
-  medicineName: prescription.medicineName,
-  strength: prescription.strength,
-  schedule: prescription.schedule,
-};
-const policy = { name: "lokahi", version: 1, rule: "14" };
-const signed = createReceipt(
-  {
-    receiptId: prescription.prescriptionId,
-    timestamp: prescription.approvedAtISO,
-    actor: { type: "clinician", id: prescription.clinicianId },
-    action: "approve_instruction",
-    payload,
-    policy,
-    verdict: "ALLOW",
-  },
-  keys,
-);
+// The receipt is issued by the approval endpoint and persisted with the case:
+// the copy returned by approve and the copy served by GET /receipt must be the same.
+const signed = prescription.receipt;
+const served = await read(`/v1/cases/${routineCase.id}/receipt`);
+line(`      receipt served from GET /receipt matches approve: ${canonicalise(signed) === canonicalise(served)}`);
+const storedPrescription = approved.prescriptions[0];
+if (storedPrescription === undefined) {
+  throw new Error("offline demo: the approved case stores no prescription");
+}
+const payload = approvalReceiptPayload(routineCase.id, storedPrescription);
+const policy = APPROVAL_RECEIPT_POLICY;
 line(`      receipt verified offline: ${verifyReceipt(signed)}`);
 line(`      receipt binds payload and policy: ${verifyReceiptBinding(signed, payload, policy)}`);
 const tampered = {
@@ -284,7 +273,12 @@ const tampered = {
   receipt: { ...signed.receipt, actor: { ...signed.receipt.actor, id: `${signed.receipt.actor.id}x` } },
 };
 line(`      one byte changed, receipt verified: ${verifyReceipt(tampered)}`);
-if (!verifyReceipt(signed) || !verifyReceiptBinding(signed, payload, policy) || verifyReceipt(tampered)) {
+if (
+  canonicalise(signed) !== canonicalise(served) ||
+  !verifyReceipt(signed) ||
+  !verifyReceiptBinding(signed, payload, policy) ||
+  verifyReceipt(tampered)
+) {
   throw new Error("offline demo: receipt verification did not behave as expected");
 }
 

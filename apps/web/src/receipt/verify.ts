@@ -111,8 +111,93 @@ export function payloadMatches(signed: SignedReceipt, payload: unknown): boolean
   return signed.receipt.payloadHash === blake3Hex(canonicalise(payload));
 }
 
+const HEX_DIGEST = /^[0-9a-f]{64}$/;
+const ED25519_SIGNATURE_HEX = /^[0-9a-f]{128}$/;
+const ACTOR_TYPES: ReadonlySet<string> = new Set(["clinician", "agent", "system"]);
+const VERDICTS: ReadonlySet<string> = new Set(["ALLOW", "DENY", "REQUIRE_ED25519_APPROVAL"]);
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+  const actual = Object.keys(value).sort();
+  const expected = [...keys].sort();
+  return actual.length === expected.length && actual.every((key, index) => key === expected[index]);
+}
+
+/**
+ * Validates an untrusted envelope field by field and returns a fresh object holding only the seven
+ * signed fields, the signature and the public key. Anything else — extra keys included — is rejected,
+ * so a pasted or fetched receipt cannot smuggle unsigned fields past verification.
+ */
+export function parseSignedReceipt(value: unknown): SignedReceipt | undefined {
+  if (!isPlainObject(value) || !hasExactKeys(value, ["receipt", "signature", "publicKey"])) {
+    return undefined;
+  }
+  const receipt = value.receipt;
+  if (
+    !isPlainObject(receipt) ||
+    !hasExactKeys(receipt, ["receiptId", "timestamp", "actor", "action", "policyDigest", "payloadHash", "verdict"])
+  ) {
+    return undefined;
+  }
+  const actor = receipt.actor;
+  if (!isPlainObject(actor) || !hasExactKeys(actor, ["type", "id"])) {
+    return undefined;
+  }
+  if (
+    !isNonEmptyString(receipt.receiptId) ||
+    !isNonEmptyString(receipt.timestamp) ||
+    !isNonEmptyString(receipt.action) ||
+    typeof receipt.policyDigest !== "string" ||
+    !HEX_DIGEST.test(receipt.policyDigest) ||
+    typeof receipt.payloadHash !== "string" ||
+    !HEX_DIGEST.test(receipt.payloadHash) ||
+    typeof receipt.verdict !== "string" ||
+    !VERDICTS.has(receipt.verdict) ||
+    typeof actor.type !== "string" ||
+    !ACTOR_TYPES.has(actor.type) ||
+    !isNonEmptyString(actor.id) ||
+    typeof value.signature !== "string" ||
+    !ED25519_SIGNATURE_HEX.test(value.signature) ||
+    !isNonEmptyString(value.publicKey) ||
+    !value.publicKey.includes("-----BEGIN PUBLIC KEY-----") ||
+    !value.publicKey.includes("-----END PUBLIC KEY-----")
+  ) {
+    return undefined;
+  }
+  return {
+    receipt: {
+      receiptId: receipt.receiptId,
+      timestamp: receipt.timestamp,
+      actor: { type: actor.type as ReceiptActor["type"], id: actor.id },
+      action: receipt.action,
+      policyDigest: receipt.policyDigest,
+      payloadHash: receipt.payloadHash,
+      verdict: receipt.verdict as Receipt["verdict"],
+    },
+    signature: value.signature,
+    publicKey: value.publicKey,
+  };
+}
+
+/** Parses pasted JSON into a validated `SignedReceipt`, or undefined when the text is not exactly one. */
+export function parseSignedReceiptJson(text: string): SignedReceipt | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+  return parseSignedReceipt(parsed);
+}
+
 /** Verifies the signature with WebCrypto. Fails closed on any malformed input. */
 export async function verifySignedReceipt(signed: SignedReceipt): Promise<VerifyResult> {
+  if (parseSignedReceipt(signed) === undefined) {
+    return { valid: false, reason: "invalid_receipt" };
+  }
   if (typeof crypto === "undefined" || crypto.subtle === undefined) {
     return { valid: false, reason: "no_webcrypto" };
   }

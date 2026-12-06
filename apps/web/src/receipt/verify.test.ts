@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import demoReceipt from "./demo-receipt.json";
-import { blake3Hex, canonicalise, payloadMatches, verifySignedReceipt, type SignedReceipt } from "./verify";
+import {
+  blake3Hex,
+  canonicalise,
+  parseSignedReceipt,
+  parseSignedReceiptJson,
+  payloadMatches,
+  verifySignedReceipt,
+  type SignedReceipt,
+} from "./verify";
 
 const signed = demoReceipt as SignedReceipt;
 
@@ -40,6 +48,66 @@ describe("verifySignedReceipt", () => {
   it("fails closed on a malformed envelope", async () => {
     const result = await verifySignedReceipt({ receipt: signed.receipt, signature: "zz", publicKey: "not-a-pem" });
     expect(result.valid).toBe(false);
+  });
+});
+
+describe("parseSignedReceipt", () => {
+  function mutated(mutate: (draft: Record<string, unknown>) => void): unknown {
+    const draft = JSON.parse(JSON.stringify(signed)) as Record<string, unknown>;
+    mutate(draft);
+    return draft;
+  }
+
+  function receiptOf(draft: Record<string, unknown>): Record<string, unknown> {
+    return draft.receipt as Record<string, unknown>;
+  }
+
+  it("accepts the demo receipt as an object and as pasted JSON", () => {
+    expect(parseSignedReceipt(signed)).toEqual(signed);
+    expect(parseSignedReceiptJson(JSON.stringify(signed))).toEqual(signed);
+    expect(parseSignedReceiptJson(`  ${JSON.stringify(signed)}\n`)).toEqual(signed);
+  });
+
+  it("rejects pasted text that is not a SignedReceipt", () => {
+    expect(parseSignedReceiptJson("")).toBeUndefined();
+    expect(parseSignedReceiptJson("not json")).toBeUndefined();
+    expect(parseSignedReceiptJson('{"receipt": {}}')).toBeUndefined();
+    expect(parseSignedReceiptJson("null")).toBeUndefined();
+    expect(parseSignedReceiptJson("[]")).toBeUndefined();
+  });
+
+  it("rejects any envelope that is not exactly the seven signed fields plus signature and key", () => {
+    const cases: readonly [string, (draft: Record<string, unknown>) => void][] = [
+      ["extra top-level key", (draft) => { draft.extra = 1; }],
+      ["missing signature", (draft) => { delete draft.signature; }],
+      ["extra receipt field", (draft) => { receiptOf(draft).extra = 1; }],
+      ["missing receipt field", (draft) => { delete receiptOf(draft).verdict; }],
+      ["missing actor id", (draft) => { delete (receiptOf(draft).actor as Record<string, unknown>).id; }],
+      ["unknown actor type", (draft) => { (receiptOf(draft).actor as Record<string, unknown>).type = "robot"; }],
+      ["blank receiptId", (draft) => { receiptOf(draft).receiptId = "  "; }],
+      ["uppercase payloadHash", (draft) => { receiptOf(draft).payloadHash = (receiptOf(draft).payloadHash as string).toUpperCase(); }],
+      ["short policyDigest", (draft) => { receiptOf(draft).policyDigest = "ab12"; }],
+      ["unknown verdict", (draft) => { receiptOf(draft).verdict = "MAYBE"; }],
+      ["short signature", (draft) => { draft.signature = "ab12"; }],
+      ["non-hex signature", (draft) => { draft.signature = "z".repeat(128); }],
+      ["public key that is not a PEM", (draft) => { draft.publicKey = "not-a-pem"; }],
+    ];
+    for (const [name, mutate] of cases) {
+      expect(parseSignedReceipt(mutated(mutate)), name).toBeUndefined();
+      expect(parseSignedReceiptJson(JSON.stringify(mutated(mutate))), name).toBeUndefined();
+    }
+  });
+
+  it("verifies a pasted receipt and fails closed when a pasted field is tampered with", async () => {
+    const pasted = parseSignedReceiptJson(JSON.stringify(signed));
+    if (pasted === undefined) throw new Error("demo receipt did not parse");
+    expect(await verifySignedReceipt(pasted)).toEqual({ valid: true, reason: "signature_valid" });
+
+    const tampered = parseSignedReceiptJson(
+      JSON.stringify(mutated((draft) => { receiptOf(draft).payloadHash = "0".repeat(64); })),
+    );
+    if (tampered === undefined) throw new Error("tampered receipt did not parse");
+    expect((await verifySignedReceipt(tampered)).valid).toBe(false);
   });
 });
 
