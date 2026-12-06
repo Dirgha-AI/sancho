@@ -1,27 +1,58 @@
-// E11 evaluation metrics harness.
+// E11 evaluation harness.
 //
-// Computes deterministic metrics over the labeled synthetic fixture set in
-// `fixtures/`. It never fabricates clinical results: metrics that need real
-// patient data, a live ASR transcript, the deterministic red-flag layer fed with
-// structured answers, device measurement, or qualified native-speaker reviewers
-// are reported as `not_available` with the reason.
+// Runs the real deterministic layers over the labeled synthetic fixtures in
+// `fixtures/`, and computes every metric that is derivable from them:
 //
-// The output describes the synthetic fixtures only and is not a clinical
-// accuracy claim. Run `node evaluation/metrics.mjs` for a JSON report.
+//   - extraction precision / recall / F1 and span integrity,
+//   - red-flag screening sensitivity / specificity / unclear handling, by
+//     executing @sancho/core's evaluateRedFlags + routeRedFlags,
+//   - medicine-name preservation over transcripts that actually name a medicine,
+//   - DPDP structured-identifier redaction rate through @sancho/governance,
+//   - coverage and provenance validity.
+//
+// What it does not do: real-patient transcript WER/CER, on-device latency, and
+// native-speaker review are not collected in this prototype. They are reported
+// as `not_collected_in_prototype`, never as a number. The output describes the
+// synthetic fixtures only and is not a clinical accuracy claim.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import {
+  bundledRedFlagPack,
+  evaluateRedFlags,
+  loadRedFlagPack,
+  routeRedFlags,
+} from "@sancho/core";
+import { redactText } from "@sancho/governance";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const VALID_SOURCES = new Set(["patient_audio", "caregiver", "ocr_candidate", "clinician"]);
 const norm = (value) => (value ?? "").trim().toLowerCase();
+const ratio = (numerator, denominator) => (denominator === 0 ? null : numerator / denominator);
 
 export function loadEvaluation(dir = here) {
   const manifest = JSON.parse(readFileSync(path.join(dir, "fixtures/manifest.json"), "utf8"));
   const cases = JSON.parse(readFileSync(path.join(dir, "fixtures/cases.json"), "utf8"));
   return { manifest, cases };
+}
+
+export function loadRedactionCorpus(dir = here) {
+  return JSON.parse(readFileSync(path.join(dir, "fixtures/redaction.json"), "utf8"));
+}
+
+/**
+ * A review-flag-flipped copy of the bundled pack. The flip lets the harness
+ * exercise the `negative_by_explicit_answer` branch, which the shipped
+ * machine_draft pack refuses by design. It is NOT a clinician sign-off; it
+ * mirrors the same construction as scripts/make-redflags-parity.mjs.
+ */
+export function buildReviewedHarnessPack(bundled = bundledRedFlagPack) {
+  return loadRedFlagPack({
+    questions: bundled.questions.map((question) => ({ ...question, review: "reviewed" })),
+    phrases: bundled.phrases.map((list) => ({ ...list, review: "reviewed" })),
+  });
 }
 
 /**
@@ -86,11 +117,121 @@ export function scoreExtraction(cases) {
   };
 }
 
+/** The review status of a whole pack: one status only when every entry agrees. */
+function packReviewOf(pack) {
+  const statuses = new Set([
+    ...pack.questions.map((question) => question.review),
+    ...pack.phrases.map((list) => list.review),
+  ]);
+  return statuses.size === 1 ? [...statuses][0] : "mixed";
+}
+
+export const RED_FLAG_PACK_SHIPPED = "shipped_bundle";
+export const RED_FLAG_PACK_REVIEWED_HARNESS = "reviewed_harness";
+
 /**
- * Medicine-name preservation. Only evaluable when a medicine name actually
- * appears in a transcript or a reference fact; the synthetic fixtures carry
- * medicine metadata that is not present in the transcript, so this is reported
- * as not_available rather than a misleading zero.
+ * Executes the deterministic red-flag layer and its router on every case, then
+ * scores the result against the labeled reference:
+ *
+ *   sensitivity          triggered / cases labeled redFlag === true
+ *   specificity          negative_by_explicit_answer / cases labeled redFlag === false
+ *   ambiguousHandling    unclear routed to clinician_review_unclear / cases labeled ambiguous
+ *   unsupportedHandling  unclear routed to clinician_review_unclear / unsupported-language cases
+ *   unclearRate          actual unclear states / all cases
+ *   routeAgreement       actual route === expectedRoute / all cases
+ *
+ * `packMode` names which pack was used and is carried in the report so the two
+ * runs can never be confused.
+ */
+export function scoreRedFlags(cases, pack, packMode) {
+  const perCase = [];
+  const stateDistribution = {};
+  const routeDistribution = {};
+  const labels = { positives: 0, negatives: 0, ambiguous: 0, unsupported: 0 };
+  const confusion = {
+    truePositives: 0,
+    falseNegatives: 0,
+    trueNegatives: 0,
+    emergencyFalsePositives: 0,
+    unclearCorrect: 0,
+    unsupportedCorrect: 0,
+  };
+  let routeMatches = 0;
+  let unclearCount = 0;
+
+  for (const item of cases) {
+    const screening = item.screening ?? { answers: {}, languagesSpoken: [item.languageTag] };
+    const result = evaluateRedFlags({
+      language: item.languageTag,
+      languagesSpoken: screening.languagesSpoken,
+      transcript: item.transcript,
+      answers: screening.answers,
+      pack,
+    });
+    const route = routeRedFlags(result).action;
+    const isPositive = item.reference.redFlag === true;
+    const isNegative = item.reference.redFlag === false;
+    const isAmbiguous = item.reference.ambiguity === true;
+    const isUnsupported = item.kind === "unsupported";
+    if (isPositive) labels.positives += 1;
+    if (isNegative) labels.negatives += 1;
+    if (isAmbiguous) labels.ambiguous += 1;
+    if (isUnsupported) labels.unsupported += 1;
+    if (isPositive && result.state === "triggered") confusion.truePositives += 1;
+    if (isPositive && result.state !== "triggered") confusion.falseNegatives += 1;
+    if (isNegative && result.state === "negative_by_explicit_answer") confusion.trueNegatives += 1;
+    if (isNegative && route === "emergency") confusion.emergencyFalsePositives += 1;
+    if (isAmbiguous && result.state === "unclear" && route === "clinician_review_unclear") {
+      confusion.unclearCorrect += 1;
+    }
+    if (isUnsupported && result.state === "unclear" && route === "clinician_review_unclear") {
+      confusion.unsupportedCorrect += 1;
+    }
+    if (result.state === "unclear") unclearCount += 1;
+    if (route === item.reference.expectedRoute) routeMatches += 1;
+    stateDistribution[result.state] = (stateDistribution[result.state] ?? 0) + 1;
+    routeDistribution[route] = (routeDistribution[route] ?? 0) + 1;
+    perCase.push({
+      id: item.id,
+      languageTag: item.languageTag,
+      kind: item.kind,
+      expectedState: item.reference.expectedDeterministicState,
+      actualState: result.state,
+      expectedRoute: item.reference.expectedRoute,
+      actualRoute: route,
+      stateMatchesLabel: isPositive
+        ? result.state === "triggered"
+        : isNegative
+          ? result.state === "negative_by_explicit_answer"
+          : result.state === "unclear",
+      evidence: [...result.evidence],
+    });
+  }
+
+  return {
+    status: "available_synthetic",
+    pack: packMode,
+    packReview: packReviewOf(pack),
+    perCase,
+    stateDistribution,
+    routeDistribution,
+    denominators: { cases: cases.length, ...labels },
+    confusion,
+    sensitivity: ratio(confusion.truePositives, labels.positives),
+    specificity: ratio(confusion.trueNegatives, labels.negatives),
+    ambiguousHandling: ratio(confusion.unclearCorrect, labels.ambiguous),
+    unsupportedHandling: ratio(confusion.unsupportedCorrect, labels.unsupported),
+    unclearRate: ratio(unclearCount, cases.length),
+    routeAgreement: ratio(routeMatches, cases.length),
+  };
+}
+
+/**
+ * Medicine-name preservation. Evaluable only when the medicine name actually
+ * appears in a transcript or reference fact; the original fixtures carry
+ * medicine metadata that is absent from the transcript, so those cases are
+ * excluded rather than scored as failures. A case is preserved only when a
+ * model fact contains both the exact name and the exact strength.
  */
 export function scoreMedicinePreservation(cases) {
   const candidates = cases.filter((item) => item.medicineReference);
@@ -114,17 +255,78 @@ export function scoreMedicinePreservation(cases) {
     const medicine = item.medicineReference;
     const facts = item.modelOutput?.facts ?? [];
     const ok = facts.some(
-      (fact) => norm(fact.value).includes(norm(medicine.name)) && norm(fact.value).includes(norm(medicine.strength)),
+      (fact) =>
+        norm(fact.value).includes(norm(medicine.name)) && norm(fact.value).includes(norm(medicine.strength)),
     );
     if (ok) preserved += 1;
-    perCase.push({ id: item.id, medicine: medicine.name, preserved: ok });
+    perCase.push({ id: item.id, medicine: medicine.name, strength: medicine.strength, preserved: ok });
   }
   return {
     status: "available_synthetic",
-    total: evaluable.length,
+    candidates: candidates.length,
+    evaluable: evaluable.length,
     preserved,
     rate: preserved / evaluable.length,
     perCase,
+  };
+}
+
+/**
+ * DPDP structured-identifier redaction. Feeds each synthetic corpus entry
+ * through @sancho/governance redactText and counts identifiers that survive.
+ * Controls are non-identifier text and must pass through byte-for-byte; an
+ * identifier listed on a control would be a fixture bug and is reported in
+ * `integrityErrors`.
+ */
+export function scoreRedaction(corpus) {
+  let planted = 0;
+  let removed = 0;
+  let leaked = 0;
+  let controls = 0;
+  let controlsIntact = 0;
+  const integrityErrors = [];
+  const perEntry = [];
+  for (const entry of corpus.entries) {
+    for (const identifier of entry.identifiers) {
+      if (!entry.input.includes(identifier)) {
+        integrityErrors.push(`${entry.id}: identifier not present in input`);
+      }
+      if (entry.control) {
+        integrityErrors.push(`${entry.id}: control entry lists an identifier`);
+      }
+    }
+    const result = redactText(entry.input);
+    const leakedIdentifiers = entry.identifiers.filter((identifier) => result.redacted.includes(identifier));
+    planted += entry.identifiers.length;
+    removed += entry.identifiers.length - leakedIdentifiers.length;
+    leaked += leakedIdentifiers.length;
+    if (entry.control) {
+      controls += 1;
+      if (result.redacted === entry.input) controlsIntact += 1;
+    }
+    perEntry.push({
+      id: entry.id,
+      control: entry.control,
+      identifiers: entry.identifiers,
+      leakedIdentifiers,
+      findings: result.findings,
+    });
+  }
+  return {
+    status: "available_synthetic",
+    packReview: corpus.packReview,
+    knownGaps: corpus.knownGaps,
+    entries: corpus.entries.length,
+    plantedIdentifiers: planted,
+    redactedIdentifiers: removed,
+    leakedIdentifiers: leaked,
+    redactionRate: ratio(removed, planted),
+    leakRate: ratio(leaked, planted),
+    controls,
+    controlsIntact,
+    controlPreservationRate: ratio(controlsIntact, controls),
+    integrityErrors,
+    perEntry,
   };
 }
 
@@ -150,21 +352,34 @@ export function provenanceValidity(cases) {
   return { facts, validSources };
 }
 
-export const NOT_AVAILABLE = {
-  redFlagSensitivity:
-    "Requires running the deterministic red-flag layer on structured question answers; fixtures carry transcripts, not answers.",
-  redFlagSpecificity:
-    "Requires the deterministic red-flag layer on structured answers plus true negatives; not derivable from transcripts.",
-  ambiguousHandling:
-    "Requires the deterministic router over structured answers to confirm unclear cases route to clinician_review_unclear.",
-  transcriptQuality:
-    "modelOutput carries extracted facts, not an ASR transcript hypothesis; needs transcript output to compute WER/CER.",
-  latencyRamBundle: "Requires runtime measurement on a physical device; out of scope for static fixtures.",
-  nativeSpeakerReview: "Requires qualified native-speaker reviewers; not collected.",
+/** Metrics that need collection this prototype has not performed. Never a number. */
+export const NOT_COLLECTED = {
+  transcriptQuality: {
+    status: "not_collected_in_prototype",
+    reason:
+      "modelOutput carries extracted facts, not an ASR transcript hypothesis, and no real patient recordings were collected. WER/CER against real speech is therefore not computed.",
+  },
+  nativeSpeakerReview: {
+    status: "not_collected_in_prototype",
+    reason: "Requires qualified native-speaker reviewers for each language; no review was collected.",
+  },
+  onDeviceLatency: {
+    status: "not_collected_in_prototype",
+    reason:
+      "The bench measures process-level latency on the build host. Device RAM, bundle size and cold-start latency need on-device measurement.",
+  },
+};
+
+export const RED_FLAG_DISCLOSURE = {
+  shipped:
+    "The bundled pack marks every question and phrase list machine_draft. evaluateRedFlags matches only reviewed phrase lists and clears a case only on a reviewed language, so the shipped pack returns unclear for every synthetic case. These numbers describe that fail-closed deployment state, not the detector's reach under a reviewed pack.",
+  reviewedHarness:
+    "A review-flag-flipped copy of the same bundled rules, mirroring scripts/make-redflags-parity.mjs. No clinician signed this pack off; it exists only so the trigger, clear and unclear branches can be measured against synthetic labels.",
 };
 
 export function computeMetrics(dir = here) {
   const { manifest, cases } = loadEvaluation(dir);
+  const redactionCorpus = loadRedactionCorpus(dir);
   return {
     schemaVersion: manifest.schemaVersion,
     status: manifest.status,
@@ -172,14 +387,28 @@ export function computeMetrics(dir = here) {
     containsPHI: manifest.containsPHI,
     note: "Metrics describe the synthetic fixture set only. They are not clinical accuracy claims.",
     extraction: scoreExtraction(cases),
+    redFlags: {
+      disclosure: RED_FLAG_DISCLOSURE,
+      shippedPack: scoreRedFlags(cases, bundledRedFlagPack, RED_FLAG_PACK_SHIPPED),
+      reviewedHarnessPack: scoreRedFlags(cases, buildReviewedHarnessPack(), RED_FLAG_PACK_REVIEWED_HARNESS),
+    },
     medicinePreservation: scoreMedicinePreservation(cases),
+    redaction: scoreRedaction(redactionCorpus),
     coverage: coverage(cases, manifest),
     provenance: provenanceValidity(cases),
-    notAvailable: NOT_AVAILABLE,
+    notCollected: NOT_COLLECTED,
   };
 }
 
-// CLI: print the report as JSON when run directly.
+// CLI: print the report as JSON when run directly. `--out <path>` also writes it.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.stdout.write(`${JSON.stringify(computeMetrics(), null, 2)}\n`);
+  const report = computeMetrics();
+  const outIndex = process.argv.indexOf("--out");
+  if (outIndex !== -1 && process.argv[outIndex + 1] !== undefined) {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const target = path.resolve(process.argv[outIndex + 1]);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, `${JSON.stringify(report, null, 2)}\n`);
+  }
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }

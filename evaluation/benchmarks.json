@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "sancho-bench-1",
+  "generatedAt": "2026-12-06T12:18:22.998Z",
+  "environment": {
+    "node": "v24.12.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpuModel": "Intel(R) Core(TM) i5-4200U CPU @ 1.60GHz",
+    "cpuCount": 4,
+    "totalMemoryMB": 8122
+  },
+  "scope": {
+    "synthetic": true,
+    "containsPii": false,
+    "networkCalls": 0,
+    "clinicalClaims": false,
+    "notCollectedInPrototype": [
+      "real-patient clinical accuracy",
+      "ASR WER/CER",
+      "native-speaker review",
+      "on-device latency/RAM/bundle"
+    ],
+    "note": "In-process system measurements on the host running the bench. Deterministic harness metrics are in the eval:metrics report; these numbers are latencies/throughput, not clinical accuracy."
+  },
+  "ed25519": {
+    "algorithm": "Ed25519",
+    "operation": "createReceipt (BLAKE3 digests + Ed25519 sign) and verifyReceipt (parse + Ed25519 verify)",
+    "keyHandling": "Ephemeral in-process keypair generated per run and discarded; no key material is written to any report.",
+    "sign": {
+      "iterationsPerRound": 600,
+      "rounds": 3,
+      "totalIterations": 1800,
+      "opsPerSec": 847.588117379653,
+      "perRoundOpsPerSec": [
+        847.588117379653,
+        943.929784209785,
+        822.0535033522657
+      ],
+      "latencyMs": {
+        "samples": 1800,
+        "minMs": 0.6687999999999192,
+        "p50Ms": 0.8539000000000669,
+        "p95Ms": 1.7177000000001499,
+        "p99Ms": 6.995799999999917,
+        "maxMs": 74.38769999999977,
+        "meanMs": 1.1452077777777796
+      }
+    },
+    "verify": {
+      "iterationsPerRound": 600,
+      "rounds": 3,
+      "totalIterations": 1800,
+      "opsPerSec": 788.2438164243208,
+      "perRoundOpsPerSec": [
+        788.2438164243208,
+        938.1578832156051,
+        678.4265118225994
+      ],
+      "latencyMs": {
+        "samples": 1800,
+        "minMs": 0.44390000000021246,
+        "p50Ms": 0.9769000000001142,
+        "p95Ms": 2.498099999999795,
+        "p99Ms": 4.587199999999939,
+        "maxMs": 22.176500000000033,
+        "meanMs": 1.2426347222222245
+      }
+    }
+  },
+  "redFlags": {
+    "operation": "evaluateRedFlags + routeRedFlags, cases cycled round-robin",
+    "cases": 14,
+    "pack": "synthetic reviewed copy of the bundled pack (harness only; production pack remains machine_draft)",
+    "iterationsPerRound": 3000,
+    "rounds": 3,
+    "totalIterations": 9000,
+    "opsPerSec": 1538.7727651172115,
+    "perRoundOpsPerSec": [
+      1538.7727651172115,
+      1441.7319699162447,
+      2090.931546246666
+    ],
+    "latencyMs": {
+      "samples": 9000,
+      "minMs": 0.1537000000007538,
+      "p50Ms": 0.3871999999992113,
+      "p95Ms": 1.1921000000002095,
+      "p99Ms": 3.890400000000227,
+      "maxMs": 66.27309999999943,
+      "meanMs": 0.6053764666666619
+    }
+  },
+  "dpdpRedaction": {
+    "operation": "redactText over the combined synthetic DPDP fixture corpus",
+    "corpusChars": 448,
+    "plantedIdentifiersInCorpus": 10,
+    "packReview": "machine_draft",
+    "charsPerSec": 11943717.364725405,
+    "iterationsPerRound": 10000,
+    "rounds": 3,
+    "totalIterations": 30000,
+    "opsPerSec": 26660.083403404922,
+    "perRoundOpsPerSec": [
+      26660.083403404922,
+      29434.22994903464,
+      17203.123123784368
+    ],
+    "latencyMs": {
+      "samples": 30000,
+      "minMs": 0.02289999999993597,
+      "p50Ms": 0.02810000000135915,
+      "p95Ms": 0.06810000000041327,
+      "p99Ms": 0.19399999999950523,
+      "maxMs": 36.8778999999995,
+      "meanMs": 0.042144346666661295
+    }
+  },
+  "honoApi": {
+    "operation": "GET /v1/health via in-process Hono app.request (no socket, no network), sequential concurrency 1",
+    "route": "GET /v1/health",
+    "successful": 3000,
+    "successfulRate": 1,
+    "iterationsPerRound": 1000,
+    "rounds": 3,
+    "totalIterations": 3000,
+    "opsPerSec": 4946.72623184615,
+    "perRoundOpsPerSec": [
+      2558.3266497049535,
+      4946.72623184615,
+      5590.661805772605
+    ],
+    "latencyMs": {
+      "samples": 3000,
+      "minMs": 0.09329999999863503,
+      "p50Ms": 0.1812000000008993,
+      "p95Ms": 0.526400000000649,
+      "p99Ms": 1.0806999999986147,
+      "maxMs": 9.71440000000075,
+      "meanMs": 0.2557060000000189
+    }
+  }
+}

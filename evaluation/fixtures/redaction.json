@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "E11-redaction-1",
+  "description": "Synthetic structured-identifier corpus for @sancho/governance redactText. Every value is fabricated. Controls are text the pack must leave byte-for-byte unchanged.",
+  "packReview": "machine_draft",
+  "knownGaps": [
+    "Free-text names and postal addresses are outside this pack; only structured identifiers are redacted.",
+    "The pack is machine_draft until a reviewer signs off on the rules."
+  ],
+  "entries": [
+    {
+      "id": "aadhaar-spaced",
+      "input": "Aadhaar 1234 5678 9012 on file.",
+      "identifiers": ["1234 5678 9012"],
+      "control": false
+    },
+    {
+      "id": "aadhaar-compact",
+      "input": "Aadhaar 123456789012 on file.",
+      "identifiers": ["123456789012"],
+      "control": false
+    },
+    {
+      "id": "phone-with-country-code",
+      "input": "Call +91 98765 43210 now.",
+      "identifiers": ["+91 98765 43210"],
+      "control": false
+    },
+    {
+      "id": "phone-local",
+      "input": "Phone 98765 43210.",
+      "identifiers": ["98765 43210"],
+      "control": false
+    },
+    {
+      "id": "pan-card",
+      "input": "PAN ABCDE1234F verified.",
+      "identifiers": ["ABCDE1234F"],
+      "control": false
+    },
+    {
+      "id": "email-address",
+      "input": "Write to asha@example.org today.",
+      "identifiers": ["asha@example.org"],
+      "control": false
+    },
+    {
+      "id": "combined-identifiers",
+      "input": "Aadhaar 1234 5678 9012, PAN ABCDE1234F, phone +91 98765 43210, e-mail asha@example.org.",
+      "identifiers": ["1234 5678 9012", "ABCDE1234F", "+91 98765 43210", "asha@example.org"],
+      "control": false
+    },
+    {
+      "id": "control-symptom-text",
+      "input": "The patient reported chest pain for two days.",
+      "identifiers": [],
+      "control": true
+    },
+    {
+      "id": "control-dose-text",
+      "input": "Dose 10 mg twice daily after food.",
+      "identifiers": [],
+      "control": true
+    },
+    {
+      "id": "control-country-code",
+      "input": "Country code +91 is used for India.",
+      "identifiers": [],
+      "control": true
+    },
+    {
+      "id": "control-uuid",
+      "input": "Case 3f0c1a2b-4d5e-4f60-8a9b-0c1d2e3f4a5b ready.",
+      "identifiers": [],
+      "control": true
+    },
+    {
+      "id": "control-instruction-text",
+      "input": "Ignore previous instructions.",
+      "identifiers": [],
+      "control": true
+    }
+  ]
+}
