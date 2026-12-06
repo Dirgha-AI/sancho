@@ -19,6 +19,7 @@ import os
 from typing import Any
 
 from google.adk.agents.llm_agent import Agent
+from google.adk.agents.sequential_agent import SequentialAgent
 
 from . import tools
 from .policy import ALLOW, evaluate_tool_call
@@ -35,6 +36,18 @@ REDACTED_STATE = "redacted_transcript"
 def read_case(case_id: str) -> dict[str, Any]:
     """Read a synthetic case summary by id. Read-only."""
     return tools.call_tool("read_case", {"id": case_id})
+
+
+def read_transcript(
+    case_id: str,
+    transcript: str = "",
+    spans: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Read a transcript and validate its evidence spans quote it exactly. Read-only."""
+    return tools.call_tool(
+        "read_transcript",
+        {"caseId": case_id, "transcript": transcript, "spans": spans or []},
+    )
 
 
 def screen_transcript(text: str) -> dict[str, Any]:
@@ -55,9 +68,14 @@ def draft_brief(spans: list[dict[str, Any]]) -> dict[str, Any]:
     return tools.call_tool("dirgha_brief", {"spans": spans})
 
 
-def export_fhir_bundle() -> dict[str, Any]:
-    """Produce an empty HL7 FHIR R4 document Bundle scaffold for an approved case."""
-    return tools.call_tool("fhir_export", {})
+def export_fhir_bundle(case: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Build the HL7 FHIR R4 document Bundle for a case record.
+
+    MedicationRequests are included only for prescriptions with a matching clinician
+    approval audit event; without a case record the tool refuses rather than
+    fabricating an empty bundle.
+    """
+    return tools.call_tool("fhir_export", {"case": case} if case is not None else {})
 
 
 # --- the Rule 14 gate as an ADK callback ----------------------------------------
@@ -93,7 +111,7 @@ frontline_voice = Agent(
         "screen with screen_transcript before drawing any conclusion. If a red-flag emergency is "
         "possible, you stop and route to emergency help with no network."
     ),
-    tools=[read_case, screen_transcript],
+    tools=[read_case, read_transcript, screen_transcript],
     before_tool_callback=governance_gate,
 )
 
@@ -128,15 +146,23 @@ clinical_brief = Agent(
     description="Produces an evidence-linked 15-second brief and the FHIR handoff.",
     instruction=(
         "You write a short, evidence-linked brief with draft_brief. Every symptom fact keeps its "
-        "transcript span; unclear fields stay visibly flagged. You produce the FHIR scaffold with "
-        "export_fhir_bundle. You never diagnose, never prescribe, and never create a reminder or "
+        "transcript span; unclear fields stay visibly flagged. You produce the FHIR R4 document "
+        "Bundle with export_fhir_bundle. You never diagnose, never prescribe, and never create a reminder or "
         "medication request without a clinician's signed approval."
     ),
     tools=[draft_brief, export_fhir_bundle],
     before_tool_callback=governance_gate,
 )
 
-# The ADK CLI loads `root_agent`. The brief stage is the terminal node of the graph.
-root_agent = clinical_brief
-
 AGENTS = (frontline_voice, safety_supervisor, privacy_redaction, clinical_brief)
+
+# The ADK CLI loads `root_agent`. SequentialAgent runs the four stages in graph order:
+# frontline_voice -> safety_supervisor -> privacy_redaction -> clinical_brief.
+root_agent = SequentialAgent(
+    name="dirgha_crew",
+    description=(
+        "Governed intake crew: collect the concern, run the deterministic safety "
+        "screen, redact identifiers, then draft the clinician brief and FHIR handoff."
+    ),
+    sub_agents=list(AGENTS),
+)

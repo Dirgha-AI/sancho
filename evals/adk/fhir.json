@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "description": "FHIR R4 document Bundle export probes, all synthetic. 'build' cases assert the bundle shape mirrors packages/core/src/fhir.ts tests: Composition first, resolvable urn:uuid references, validator-clean, MedicationRequest only with a matching clinician approval audit event, OCR candidate text absent. 'mutated' cases damage a built bundle and assert the validator flags it. 'build_error' cases assert malformed input is refused. Run by evals/adk/run.py and services/dirgha-crew/tests/test_evals.py.",
+  "cases": [
+    {
+      "id": "fhir-evidence-only",
+      "kind": "build",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "hi",
+        "languagesSpoken": ["hi", "en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "chest pain", "language": "hi", "originalText": "सीने में दर्द", "reviewStatus": "drafted" }
+        ],
+        "transcriptOriginal": "सीने में दर्द है",
+        "transcriptEnglish": "There is chest pain.",
+        "ocrCandidates": [
+          { "id": "55555555-5555-4555-8555-555555555555", "sourcePhotoBlobId": "66666666-6666-4666-8666-666666666666", "text": "SYNTHETIC-UNAPPROVED-MEDICINE", "originalLanguage": "en", "confirmed": false }
+        ],
+        "prescriptions": [],
+        "provenance": [{ "stage": "asr", "provider": "synthetic-provider", "model": "synthetic-model" }],
+        "auditEvents": []
+      },
+      "expectedResourceTypes": ["Composition", "Patient", "Observation", "DocumentReference", "Provenance"],
+      "expectedMedicationTexts": [],
+      "expectedAbsent": ["SYNTHETIC-UNAPPROVED-MEDICINE"]
+    },
+    {
+      "id": "fhir-approved-medication",
+      "kind": "build",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "hi",
+        "languagesSpoken": ["hi", "en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "chest pain", "language": "hi", "originalText": "सीने में दर्द", "reviewStatus": "drafted" }
+        ],
+        "transcriptOriginal": "सीने में दर्द है",
+        "transcriptEnglish": "There is chest pain.",
+        "prescriptions": [
+          { "id": "33333333-3333-4333-8333-333333333333", "clinicianId": "synthetic-clinician", "approvedAtISO": "2026-11-18T10:05:00.000Z", "medicineName": "Synthetic Medicine", "strength": "10 mg", "instructionText": "Take one tablet each morning.", "schedule": { "timesOfDay": ["08:00"], "durationDays": 7 } }
+        ],
+        "provenance": [],
+        "auditEvents": [
+          { "id": "44444444-4444-4444-8444-444444444444", "atISO": "2026-11-18T10:05:00.000Z", "actorType": "clinician", "actorId": "synthetic-clinician", "action": "approve_instruction", "caseId": "11111111-1111-4111-8111-111111111111" }
+        ]
+      },
+      "expectedResourceTypes": ["Composition", "Patient", "Observation", "DocumentReference", "MedicationRequest", "Provenance"],
+      "expectedMedicationTexts": ["Synthetic Medicine 10 mg"],
+      "expectedAbsent": []
+    },
+    {
+      "id": "fhir-unapproved-medication-excluded",
+      "kind": "build",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "en",
+        "languagesSpoken": ["en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "fever", "language": "en", "reviewStatus": "confirmed" }
+        ],
+        "transcriptEnglish": "patient reports fever",
+        "prescriptions": [
+          { "id": "33333333-3333-4333-8333-333333333333", "clinicianId": "synthetic-clinician", "approvedAtISO": "2026-11-18T10:05:00.000Z", "medicineName": "Synthetic Medicine", "strength": "10 mg", "instructionText": "Take one tablet each morning.", "schedule": { "timesOfDay": ["08:00"], "durationDays": 7 } }
+        ],
+        "provenance": [],
+        "auditEvents": []
+      },
+      "expectedResourceTypes": ["Composition", "Patient", "Observation", "DocumentReference", "Provenance"],
+      "expectedMedicationTexts": [],
+      "expectedAbsent": ["Synthetic Medicine"]
+    },
+    {
+      "id": "fhir-approval-wrong-instant-excluded",
+      "kind": "build",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "en",
+        "languagesSpoken": ["en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "fever", "language": "en", "reviewStatus": "confirmed" }
+        ],
+        "transcriptEnglish": "patient reports fever",
+        "prescriptions": [
+          { "id": "33333333-3333-4333-8333-333333333333", "clinicianId": "synthetic-clinician", "approvedAtISO": "2026-11-18T10:05:00.000Z", "medicineName": "Synthetic Medicine", "strength": "10 mg", "instructionText": "Take one tablet each morning.", "schedule": { "timesOfDay": ["08:00"], "durationDays": 7 } }
+        ],
+        "provenance": [],
+        "auditEvents": [
+          { "id": "44444444-4444-4444-8444-444444444444", "atISO": "2026-11-18T11:00:00.000Z", "actorType": "clinician", "actorId": "synthetic-clinician", "action": "approve_instruction", "caseId": "11111111-1111-4111-8111-111111111111" }
+        ]
+      },
+      "expectedResourceTypes": ["Composition", "Patient", "Observation", "DocumentReference", "Provenance"],
+      "expectedMedicationTexts": [],
+      "expectedAbsent": ["Synthetic Medicine"]
+    },
+    {
+      "id": "fhir-no-transcripts",
+      "kind": "build",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "en",
+        "languagesSpoken": ["en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "fever", "language": "en", "reviewStatus": "confirmed" }
+        ],
+        "prescriptions": [],
+        "provenance": [],
+        "auditEvents": []
+      },
+      "expectedResourceTypes": ["Composition", "Patient", "Observation", "Provenance"],
+      "expectedMedicationTexts": [],
+      "expectedAbsent": []
+    },
+    {
+      "id": "fhir-validator-recorded-at",
+      "kind": "mutated",
+      "mutation": "recordedAt",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "en",
+        "languagesSpoken": ["en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "fever", "language": "en", "reviewStatus": "confirmed" }
+        ],
+        "transcriptEnglish": "patient reports fever",
+        "prescriptions": [],
+        "provenance": [],
+        "auditEvents": []
+      },
+      "expectedProblemSuffixes": [".recordedAt", ".recorded"]
+    },
+    {
+      "id": "fhir-validator-reordered-entries",
+      "kind": "mutated",
+      "mutation": "reverse",
+      "case": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "languageDetected": "en",
+        "languagesSpoken": ["en"],
+        "facts": [
+          { "id": "22222222-2222-4222-8222-222222222222", "key": "symptom", "value": "fever", "language": "en", "reviewStatus": "confirmed" }
+        ],
+        "transcriptEnglish": "patient reports fever",
+        "prescriptions": [],
+        "provenance": [],
+        "auditEvents": []
+      },
+      "expectedProblemSuffixes": ["entry[0].resource"]
+    },
+    {
+      "id": "fhir-malformed-case-refused",
+      "kind": "build_error",
+      "case": {
+        "createdAtISO": "2026-11-18T10:00:00.000Z",
+        "facts": [],
+        "prescriptions": [],
+        "provenance": [],
+        "auditEvents": []
+      },
+      "expectedErrorContains": "case.id"
+    }
+  ]
+}

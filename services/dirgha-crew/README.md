@@ -3,7 +3,9 @@
 The governed four-agent workflow on **Google ADK for Python**, plus the offline,
 model-free runner the eval suite uses.
 
-Graph: `frontline_voice` → `safety_supervisor` → `privacy_redaction` → `clinical_brief`.
+Graph: `frontline_voice` → `safety_supervisor` → `privacy_redaction` → `clinical_brief`,
+run in that order by a Google ADK `SequentialAgent` exposed as `root_agent`
+(`dirgha_crew` in `agents.py`).
 Every tool call passes `governance_gate`, a `before_tool_callback` that applies
 **Rule 14** before the tool runs. The tool functions also route through
 `tools.call_tool`, so the gate holds even if an agent is ever wired without the
@@ -23,11 +25,13 @@ corpora. See `docs/decisions/0001-governance-boundary.md`.
 | :--- | :--- |
 | `dirgha_crew/policy.py` | Rule 14 evaluator — Python twin of `packages/governance/src/policy.ts` |
 | `dirgha_crew/redact.py` | Arniko redaction — Python twin of `packages/governance/src/redact.ts` |
+| `dirgha_crew/safety.py` | Deterministic red-flag screen — Python twin of `packages/core/src/redflags` |
+| `dirgha_crew/fhir.py` | FHIR R4 document Bundle builder/validator — Python twin of `packages/core/src/fhir.ts` |
 | `dirgha_crew/tools.py` | Governed tool dispatch; every call goes through the gate |
-| `dirgha_crew/agents.py` | The four ADK agents and the `governance_gate` callback |
-| `dirgha_crew/runner.py` | Offline runner: same tools, no model, no key, no network |
-| `tests/` | Parity, tool-boundary, runner, and eval tests |
-| `../../evals/adk/` | Refusal-probe dataset |
+| `dirgha_crew/agents.py` | The four ADK agents, the `governance_gate` callback, and the `SequentialAgent` root |
+| `dirgha_crew/runner.py` | Offline runner: screen first, emergency short-circuit, same tools, no model, no key, no network |
+| `tests/` | Parity, tool-boundary, runner, safety, FHIR, and eval tests |
+| `../../evals/adk/` | Refusal, privacy, red-flag, FHIR, injection, and DPDP eval datasets |
 
 ## Running it
 
@@ -50,14 +54,26 @@ npm run governance:parity
 
 ## Offline first
 
-`runner.run_offline(...)` exercises the privacy → brief stages and adjudicates each
+`runner.run_offline(...)` runs the deterministic screen first; on an emergency route
+it short-circuits (no brief, no adjudicated actions, `tel:112` routing only — it never
+dials). Otherwise it exercises the privacy → brief stages and adjudicates each
 proposed action against the gate, with no model and no key. A live Gemini model is a
 configuration change (`GEMINI_TEXT_MODEL`), not a separate code path.
+
+FHIR export (`tools._fhir_export` → `fhir.build_fhir_r4_bundle`) builds a real
+document Bundle from a supplied case record. A `MedicationRequest` is included only
+with a matching clinician approval audit event, exactly as in
+`packages/core/src/fhir.ts`; unapproved prescriptions and OCR candidates are excluded.
+`read_transcript` validates that evidence spans quote the supplied transcript exactly
+and flags anything else `unclear` instead of repairing it.
+
+The bundled red-flag pack is `machine_draft`, so with it phrase matches stay
+`unclear` (clinician review) and only explicit answers trigger — mirroring the
+TypeScript core. Reviewed packs are supplied explicitly by callers/tests.
 
 ## Not done yet
 
 - The `adk eval` trajectory suite against a live model (needs a key).
-- Sequential live orchestration of the four agents: `root_agent` is currently the terminal brief agent (`agents.py`), so the four-agent graph is definitions + gate + offline tools, not a wired live chain.
-- The red-flag, privacy/injection and OCR eval datasets beyond the refusal probes.
+- Live verification of the SequentialAgent chain against a model (the wiring and gate are tested offline; no key in CI).
 - The MCP tool server exposing `dirgha`, `lokahi`, `arniko`, `fhir_export`.
 - Live voice binding: the voice lane is disabled pending clinical review.

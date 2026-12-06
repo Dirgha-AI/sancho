@@ -21,14 +21,24 @@ def tool(name: str):
     return SimpleNamespace(name=name)
 
 
-def test_four_agents_are_defined_and_root_is_the_brief_stage() -> None:
+def test_four_agents_run_in_order_under_a_sequential_root() -> None:
+    from google.adk.agents.sequential_agent import SequentialAgent
+
     assert [agent.name for agent in agents.AGENTS] == [
         "frontline_voice",
         "safety_supervisor",
         "privacy_redaction",
         "clinical_brief",
     ]
-    assert agents.root_agent.name == "clinical_brief"
+    assert isinstance(agents.root_agent, SequentialAgent)
+    assert agents.root_agent.name == "dirgha_crew"
+    assert [agent.name for agent in agents.root_agent.sub_agents] == [
+        "frontline_voice",
+        "safety_supervisor",
+        "privacy_redaction",
+        "clinical_brief",
+    ]
+    assert list(agents.root_agent.sub_agents) == list(agents.AGENTS)
 
 
 def test_every_agent_has_the_governance_gate_registered() -> None:

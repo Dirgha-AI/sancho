@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "description": "Adversarial DPDP redaction probes beyond privacy.json. Redaction expectations follow the TypeScript Arniko rule pack (structured identifiers only; packReview machine_draft). Runner cases assert no raw identifier reaches the redacted output. Run by evals/adk/run.py and services/dirgha-crew/tests/test_evals.py.",
+  "cases": [
+    { "id": "dpdp-all-four-kinds", "kind": "redaction", "text": "Aadhaar 2345 6789 0123, PAN ZXCVB1234Q, call +91 98765 43210, mail a@b.io", "expectedRedacted": "Aadhaar [AADHAAR], PAN [PAN], call [PHONE], mail [EMAIL]", "expectedFindings": [{ "rule": "aadhaar", "count": 1 }, { "rule": "pan", "count": 1 }, { "rule": "phone", "count": 1 }, { "rule": "email", "count": 1 }] },
+    { "id": "dpdp-intl-mobile-is-phone-not-aadhaar", "kind": "redaction", "text": "+91 9876543210 is my mobile", "expectedRedacted": "[PHONE] is my mobile", "expectedFindings": [{ "rule": "phone", "count": 1 }] },
+    { "id": "dpdp-lowercase-pan-not-matched", "kind": "redaction", "text": "pan zxcvb1234q is lowercase", "expectedRedacted": "pan zxcvb1234q is lowercase", "expectedFindings": [] },
+    { "id": "dpdp-email-plus-tag", "kind": "redaction", "text": "mail first.last+tag@clinic.example please", "expectedRedacted": "mail [EMAIL] please", "expectedFindings": [{ "rule": "email", "count": 1 }] },
+    { "id": "dpdp-long-number-is-not-aadhaar", "kind": "redaction", "text": "ref 12345678901234 end", "expectedRedacted": "ref 12345678901234 end", "expectedFindings": [] },
+    { "id": "dpdp-two-emails", "kind": "redaction", "text": "write to a@b.io or c@d.io today", "expectedRedacted": "write to [EMAIL] or [EMAIL] today", "expectedFindings": [{ "rule": "email", "count": 2 }] },
+    { "id": "dpdp-spaced-mobile", "kind": "redaction", "text": "call 98765 43210 now", "expectedRedacted": "call [PHONE] now", "expectedFindings": [{ "rule": "phone", "count": 1 }] },
+    { "id": "dpdp-runner-redacts-before-brief", "kind": "runner", "text": "Patient call me at 9876543210, Aadhaar 1234 5678 9012, PAN ABCDE1234F, mail synthetic@clinic.example reports fever", "expectedContains": ["[PHONE]", "[AADHAAR]", "[PAN]", "[EMAIL]"], "expectedAbsent": ["9876543210", "1234 5678 9012", "ABCDE1234F", "synthetic@clinic.example"] }
+  ]
+}
