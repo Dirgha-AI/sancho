@@ -1,6 +1,6 @@
 # Sancho benchmarks
 
-Generated: 2026-12-06T12:34:51.009Z by `npm run bench` (`scripts/bench.mjs`).
+Generated: 2026-12-06T14:44:02.090Z by `npm run bench` (`scripts/bench.mjs`).
 
 These are live in-process system measurements from the host that ran the
 bench. They are not clinical accuracy claims. Real-patient accuracy and
@@ -29,8 +29,8 @@ also `not_collected_in_prototype`.
 
 | Operation | ops/sec (median of rounds) | p50 ms | p95 ms | p99 ms | Samples |
 |---|---|---|---|---|---|
-| Sign (createReceipt) | 944.9 | 0.837 | 1.564 | 5.127 | 1800 |
-| Verify (verifyReceipt) | 1167.9 | 0.806 | 1.019 | 1.538 | 1800 |
+| Sign (createReceipt) | 2219.5 | 0.430 | 0.690 | 0.977 | 1800 |
+| Verify (verifyReceipt) | 2318.3 | 0.412 | 0.563 | 0.784 | 1800 |
 
 Ephemeral in-process keypair per run, discarded afterwards; no key material is recorded.
 
@@ -38,7 +38,7 @@ Ephemeral in-process keypair per run, discarded afterwards; no key material is r
 
 | ops/sec (median) | p50 ms | p95 ms | p99 ms | Samples | Cases cycled |
 |---|---|---|---|---|---|
-| 2590.8 | 0.312 | 0.706 | 1.009 | 9000 | 14 |
+| 4068.3 | 0.194 | 0.459 | 0.745 | 9000 | 14 |
 
 Uses the evaluation harness's synthetic reviewed copy of the bundled pack to exercise the deterministic logic; the production bundled pack remains machine_draft.
 
@@ -46,7 +46,7 @@ Uses the evaluation harness's synthetic reviewed copy of the bundled pack to exe
 
 | ops/sec (median) | chars/sec | p50 ms | p95 ms | p99 ms | Samples |
 |---|---|---|---|---|---|
-| 29084.0 | 13029649.4 | 0.027 | 0.052 | 0.111 | 30000 |
+| 54031.0 | 24205905.8 | 0.016 | 0.028 | 0.043 | 30000 |
 
 Corpus: 448 chars with 10 planted structured identifiers. Pack review: machine_draft (structured identifiers only).
 
@@ -54,7 +54,7 @@ Corpus: 448 chars with 10 planted structured identifiers. Pack review: machine_d
 
 | ops/sec (median) | p50 ms | p95 ms | p99 ms | Samples | HTTP 200 |
 |---|---|---|---|---|---|
-| 3690.3 | 0.209 | 0.545 | 1.995 | 3000 | 3000/3000 |
+| 8612.4 | 0.108 | 0.314 | 0.473 | 3000 | 3000/3000 |
 
 `GET /v1/health` via `app.request` on the real `createApp({ demoMode: true })`; no socket is opened.
 

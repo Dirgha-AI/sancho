@@ -1,41 +1,42 @@
 # 0001 — Governance boundary and the approval trust anchor
 
-Date: 1 December 2026
 Status: accepted
 
 ## Context
 
-T1.1–T1.3 call for `packages/governance` (receipts, the Rule 14 evaluator, Arniko
-redaction) while `hackathon-win-plan.md` and `FINDINGS.md` fix the crew as **Python
-ADK on Gemini Enterprise Agent Runtime**. The two documents disagree on the crew's
-language, and the task brief (`AGENT_TASK_sancho_enterprise.md`) still says
-"TypeScript end to end".
+Sancho spans two runtimes: a TypeScript web/API monorepo (`packages/core`,
+`packages/governance`, `apps/api`, `apps/web`) and a Python agent workflow
+(`services/dirgha-crew` using Google ADK). Both runtimes enforce clinical red-flag
+triage, structured identifier redaction, and approval verification. Splitting the
+rules arbitrarily across languages risks safety drift.
 
 ## Decision
 
-- **The crew is Python ADK.** `hackathon-win-plan.md` closes the question ("Closed:
-  Python ADK on Agent Runtime") and `FINDINGS.md` gives the rationale: `adk deploy`
-  and `adk eval` are Python-only in documented form, and Agent Engine is Python-only.
-- **Governance is TypeScript**, in `packages/governance`, per T1.1/T1.2. The Python
-  crew reaches it through the MCP tool server (`lokahi`, `arniko`) rather than by
-  importing it, so the safety-critical rules stay in one place and one language.
-- **Nothing in `packages/governance` performs I/O or reads a key.** It is pure and
-  synchronous so it can run before any model, network call, or cloud credential.
+1. **Governance source of truth stays in TypeScript (`packages/governance`)** and
+   **core clinical rules stay in TypeScript (`packages/core`)**. Both modules are
+   pure and synchronous: they perform no network I/O and read no environment secrets,
+   allowing execution before any language model or network call.
+2. **Python ADK (`services/dirgha-crew`) enforces twin evaluators** (`safety.py`,
+   `fhir.py`, `policy.py`, `redact.py`) kept bit-consistent with the TypeScript
+   implementations through generated parity corpora (`npm run governance:parity`)
+   and verified by `pytest` in CI.
+3. **Every ADK tool invocation passes `governance_gate`**, a `before_tool_callback`
+   enforcing Rule 14 plus a direct call-through wrapper inside `tools.py`.
 
-## The trust anchor (a real finding)
+## The trust anchor
 
-A first version trusted the Ed25519 key embedded in an approval envelope. A test in
-`packages/governance/test/policy.test.ts` showed that this accepts a **self-signed**
-approval: anyone can mint an envelope with their own key and it verifies. Rule 14 is
-therefore enforced against an explicit `trustedPublicKeys` list. An approval with no
-trusted key, or a key not on the list, is refused. This is the difference between
-"this envelope is internally consistent" and "a clinician produced it".
+Early receipt prototypes embedded an Ed25519 public key inside the approval
+envelope and verified the envelope against its own key. That accepted self-signed
+approvals. Rule 14 and the approval API therefore validate clinician signatures
+against an explicit `trustedPublicKeys` registry configured outside the request
+payload (`CLINICIAN_TRUSTED_KEYS`). Any unknown key, missing key, or unpinned
+signature fails closed with HTTP `403`.
 
-## Honest scope
+## Scope and boundaries
 
-- Arniko redaction covers **structured identifiers only** (Aadhaar, PAN, phone,
-  e-mail). Free-text names and addresses need the Arniko gazetteer and are not
-  attempted. The pack reports `machine_draft` and must not be presented as reviewed.
-- The receipt envelope carries its public key for convenient offline verification.
-  A real deployment pins the key and checks the embedded one against the pin, which
-  is exactly what `trustedPublicKeys` does at authorisation time.
+- Identifier redaction covers structured identifiers (Aadhaar, PAN, phone,
+  e-mail). Free-text person names and street addresses remain out of scope for the
+  structured regex pack and are labelled `machine_draft`.
+- Signed approval receipts embed the public key for self-contained offline
+  verification via WebCrypto, while production server verification pins keys
+  through `trustedPublicKeys`.

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Sancho clinical safety architecture from voice intake to offline Ed25519 receipt">
+  <rect width="960" height="360" rx="8" fill="#f4efe4"/>
+  <rect x="0.5" y="0.5" width="959" height="359" rx="8" fill="none" stroke="#d8cdbc"/>
+
+  <!-- Top editorial bar -->
+  <circle cx="28" cy="26" r="4.5" fill="#963d2b"/>
+  <text x="42" y="30" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8" fill="#433c34">SANCHO · SAFETY ARCHITECTURE</text>
+  <text x="932" y="30" text-anchor="end" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" letter-spacing="0.8" fill="#665c4f">DETERMINISTIC TRIAGE · CRYPTOGRAPHIC RECEIPT</text>
+  <line x1="24" y1="46" x2="936" y2="46" stroke="#d8cdbc" stroke-width="1"/>
+
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#433c34"/>
+    </marker>
+    <marker id="arr-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#963d2b"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c89d54"/>
+    </marker>
+  </defs>
+
+  <!-- Node 1: Intake -->
+  <rect x="24" y="84" width="186" height="120" rx="6" fill="#fbf9f4" stroke="#d8cdbc" stroke-width="1.2"/>
+  <text x="40" y="109" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#665c4f">01 / INTAKE</text>
+  <text x="40" y="136" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#191612">Speak or tap</text>
+  <text x="40" y="162" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">Separate voice, camera</text>
+  <text x="40" y="180" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">&amp; cloud consent switches</text>
+
+  <line x1="210" y1="144" x2="242" y2="144" stroke="#433c34" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+
+  <!-- Node 2: Pre-model safety core (Obsidian Hero) -->
+  <rect x="248" y="74" width="212" height="140" rx="6" fill="#191612"/>
+  <rect x="252" y="74.5" width="204" height="3" rx="1.5" fill="#c89d54"/>
+  <text x="266" y="103" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#c89d54">02 / PRE-MODEL RULES</text>
+  <text x="266" y="132" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#f4efe4">Deterministic screen</text>
+  <text x="266" y="158" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#c9bfaf">Runs before any AI model.</text>
+  <text x="266" y="176" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#c9bfaf">Unreviewed packs stay unclear.</text>
+  <text x="266" y="198" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10" fill="#c89d54">0 network · 0 API keys</text>
+
+  <!-- Emergency bypass curve down from Node 2 -->
+  <path d="M 354 214 C 354 252, 354 252, 392 264" fill="none" stroke="#963d2b" stroke-width="1.6" marker-end="url(#arr-rust)"/>
+  <rect x="400" y="242" width="292" height="52" rx="5" fill="#f7ebe8" stroke="#963d2b" stroke-width="1.3"/>
+  <text x="416" y="264" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#963d2b">RED FLAG TRIGGERED · SHORT-CIRCUIT</text>
+  <text x="416" y="283" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#191612">Skip brief · Immediate call 112 notice</text>
+
+  <!-- Arrow Node 2 -> Node 3 -->
+  <line x1="460" y1="144" x2="494" y2="144" stroke="#c89d54" stroke-width="1.6" marker-end="url(#arr-gold)"/>
+
+  <!-- Node 3: Brief + ADK Crew -->
+  <rect x="500" y="84" width="204" height="120" rx="6" fill="#fbf9f4" stroke="#d8cdbc" stroke-width="1.2"/>
+  <text x="516" y="109" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#665c4f">03 / BRIEF &amp; ADK CREW</text>
+  <text x="516" y="136" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#191612">Quote-linked summary</text>
+  <text x="516" y="162" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">Keeps exact spoken transcript</text>
+  <text x="516" y="180" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">Rule 14 redaction · No diagnosis</text>
+
+  <line x1="704" y1="144" x2="736" y2="144" stroke="#433c34" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+
+  <!-- Node 4: Human sign-off + Receipt -->
+  <rect x="742" y="84" width="194" height="120" rx="6" fill="#ebe3d4" stroke="#c89d54" stroke-width="1.4"/>
+  <text x="758" y="109" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#7c5617">04 / CLINICIAN GATE</text>
+  <text x="758" y="136" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#191612">Signed receipt</text>
+  <text x="758" y="162" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">Pinned key check (403 if unsigned)</text>
+  <text x="758" y="180" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">Ed25519 verify offline · FHIR R4</text>
+
+  <!-- Quiet bottom caption -->
+  <line x1="24" y1="316" x2="936" y2="316" stroke="#d8cdbc" stroke-width="1"/>
+  <text x="24" y="338" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12" fill="#665c4f">Every AI-drafted claim links back to source transcript words; only pinned clinician sign-off seals an approval receipt.</text>
+</svg>

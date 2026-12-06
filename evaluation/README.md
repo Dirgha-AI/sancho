@@ -1,4 +1,4 @@
-# E11 Clinical Evaluation (synthetic harness)
+# Clinical Evaluation Harness (synthetic fixtures)
 
 This directory holds the **synthetic** evaluation set and the deterministic
 metrics harness. The harness executes the real deterministic code in

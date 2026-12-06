@@ -66,8 +66,8 @@ jobs:
           path: tests/results/
           if-no-files-found: ignore
 
-  # The browser gate. It needs Chromium on the host; the host-mode runner is root, so
-  # the install step works. One test is marked `fixme` (see research/PREP_STATUS.md).
+  # The browser gate. It needs Chromium on the host. One offline-reconnect browser
+  # test is marked `fixme`.
   e2e:
     name: e2e (Playwright)
     runs-on: ubuntu-latest

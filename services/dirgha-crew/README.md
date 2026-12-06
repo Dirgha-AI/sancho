@@ -13,11 +13,10 @@ callback.
 
 ## Why Python
 
-`hackathon-win-plan.md` and `FINDINGS.md` close the crew as Python ADK on Gemini
-Enterprise Agent Runtime, because `adk deploy`/`adk eval` are Python-only in
-documented form and Agent Engine is Python-only. Governance stays TypeScript
-(`packages/governance`); the crew holds Python twins of it, checked by shared parity
-corpora. See `docs/decisions/0001-governance-boundary.md`.
+The ADK agent runtime targets Python (`adk deploy`, `adk eval`, and Vertex Agent
+Engine use Python SDK surfaces). Deterministic governance lives in TypeScript
+(`packages/governance`); `dirgha_crew` maintains Python twins validated against
+shared JSON parity corpora. See `docs/decisions/0001-governance-boundary.md`.
 
 ## Layout
 

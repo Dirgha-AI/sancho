@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Sancho patient privacy, clinical determinism, and hospital deployment boundaries">
+  <rect width="960" height="320" rx="8" fill="#f4efe4"/>
+  <rect x="0.5" y="0.5" width="959" height="319" rx="8" fill="none" stroke="#d8cdbc"/>
+
+  <circle cx="28" cy="26" r="4.5" fill="#963d2b"/>
+  <text x="42" y="30" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8" fill="#433c34">SANCHO · HARD SAFETY &amp; PRIVACY BOUNDARIES</text>
+  <text x="932" y="30" text-anchor="end" font-family="'IBM Plex Mono', Consolas, monospace" font-size="11" letter-spacing="0.8" fill="#665c4f">FAIL-CLOSED BY DESIGN</text>
+  <line x1="24" y1="46" x2="936" y2="46" stroke="#d8cdbc" stroke-width="1"/>
+
+  <!-- Column 1 -->
+  <rect x="24" y="66" width="290" height="202" rx="6" fill="#fbf9f4" stroke="#d8cdbc" stroke-width="1.2"/>
+  <text x="44" y="94" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#665c4f">BOUNDARY 01 · PATIENT</text>
+  <text x="44" y="122" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#191612">Consent &amp; Redaction</text>
+  <text x="44" y="152" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Separate mic, camera &amp; cloud</text>
+  <text x="44" y="174" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Aadhaar, PAN &amp; phone scrubbed</text>
+  <text x="44" y="196" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Encrypted on-device offline queue</text>
+  <rect x="44" y="218" width="250" height="32" rx="4" fill="#ebe3d4" stroke="#d8cdbc"/>
+  <text x="169" y="238" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" fill="#191612">LOCAL CAPTURE NEEDS 0 CLOUD KEYS</text>
+
+  <!-- Column 2 (Primary enforcement) -->
+  <rect x="335" y="66" width="290" height="202" rx="6" fill="#ebe3d4" stroke="#963d2b" stroke-width="1.4"/>
+  <rect x="339" y="66.5" width="282" height="3" rx="1.5" fill="#963d2b"/>
+  <text x="355" y="94" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#963d2b">BOUNDARY 02 · CORE SAFETY</text>
+  <text x="355" y="122" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#191612">Rules Before Models</text>
+  <text x="355" y="152" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Chest pain / breathing routes 112</text>
+  <text x="355" y="174" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Draft packs fail closed as unclear</text>
+  <text x="355" y="196" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Diagnosis &amp; Rx schema-rejected</text>
+  <rect x="355" y="218" width="250" height="32" rx="4" fill="#191612"/>
+  <text x="480" y="238" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" fill="#f4efe4">ONLY A HUMAN APPROVES ORDERS</text>
+
+  <!-- Column 3 -->
+  <rect x="646" y="66" width="290" height="202" rx="6" fill="#fbf9f4" stroke="#d8cdbc" stroke-width="1.2"/>
+  <text x="666" y="94" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#665c4f">BOUNDARY 03 · HOSPITAL IT</text>
+  <text x="666" y="122" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#191612">Enterprise Isolation</text>
+  <text x="666" y="152" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· SCIM 2.0 org-admin provisioning</text>
+  <text x="666" y="174" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Postgres RLS &amp; CMEK key helpers</text>
+  <text x="666" y="196" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· HL7 FHIR R4 Bundle export</text>
+  <rect x="666" y="218" width="250" height="32" rx="4" fill="#ebe3d4" stroke="#c89d54"/>
+  <text x="791" y="238" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" fill="#191612">ED25519 VERIFIABLE WITHOUT SERVER</text>
+
+  <text x="24" y="298" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12" fill="#665c4f">Prototype implementation on synthetic fixtures; clinical validation, native phrase sign-off, and hospital IdP setup remain pre-deployment steps.</text>
+</svg>

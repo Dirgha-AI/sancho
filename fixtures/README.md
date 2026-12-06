@@ -1,6 +1,6 @@
 # Synthetic fixtures
 
-These fixtures are deterministic, synthetic records for WP11 quality gates. They contain no real patient data, provider keys, audio speech, or medication instructions from a person.
+These fixtures are deterministic, synthetic records for automated quality gates. They contain no real patient data, provider keys, audio speech, or medication instructions from a person.
 
 - `synthetic/manifest.json` records the language and expected routing action for every red-flag case.
 - `synthetic/redflag/*.json` contains short, invented transcripts. Positive, negative, and ambiguous cases are balanced across Hindi/Hinglish (`hi-Latn`), Tamil (`ta`), English (`en`), and Arabic (`ar`). The `und-Xxxx` entry represents an unsupported language.
