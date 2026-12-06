@@ -35,7 +35,7 @@ Updated **6 December 2026 (Post-Sprint S1–S4 Integration)**. Branch `sprint/sa
 | Approval refusal & receipt match | `node scripts/demo-approval-refusal.mjs` against API with `CLINICIAN_TRUSTED_KEYS` | **PASS** — unsigned approval returns `403 approval_signature_invalid`; signed approval returns `200` + matching receipt at `GET /v1/cases/:id/receipt` |
 | ADK evals | `python evals/adk/run.py` (venv Python 3.12.6) | **125/125 pass** across 9 suites |
 | Crew tests | `python -m pytest services/dirgha-crew/tests -q` | **58 passed** |
-| Docker | `docker compose build` | Pending Linux verification on `dirgha-server` (docker CLI absent on Windows host) |
+| Docker | `docker build` + container boot (`/v1/health`, `/receipt`) | **PASS** on Linux `dirgha-server` (`node:24-bookworm-slim` non-root runtime, `/v1/health` 200 `configured:true`, `/receipt` HTTP 200) |
 
 ## Honest scope (what is wired vs roadmap)
 
