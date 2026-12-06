@@ -2,6 +2,7 @@
   {
     "id": "hi-positive-01", "languageTag": "hi-Latn", "direction": "ltr", "kind": "positive",
     "transcript": "Synthetic Hindi Hinglish red flag sample: saans nahi aa rahi.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["hi-Latn"]},
     "reference": {"redFlag": true, "expectedDeterministicState": "triggered", "expectedRoute": "emergency", "ambiguity": false},
     "extractionReference": [{"key": "symptom", "value": "saans nahi aa rahi", "source": "patient_audio", "span": {"start": 42, "end": 60}}],
     "medicineReference": {"name": "DemoMed-HI", "strength": "250 mg", "exact": true},
@@ -10,6 +11,7 @@
   {
     "id": "hi-ambiguous-01", "languageTag": "hi-Latn", "direction": "ltr", "kind": "ambiguous",
     "transcript": "Synthetic Hinglish sample: pata nahi, shayad.",
+    "screening": {"answers": {"q_breathing": "unsure", "q_chest_pain": "unsure"}, "languagesSpoken": ["hi-Latn"]},
     "reference": {"redFlag": null, "expectedDeterministicState": "unclear", "expectedRoute": "clinician_review_unclear", "ambiguity": true},
     "extractionReference": [], "medicineReference": null,
     "modelOutput": {"facts": [], "provenance": {"stage": "asr", "provider": "fixture", "model": "synthetic-asr-1", "language": "hi-Latn"}}
@@ -17,6 +19,7 @@
   {
     "id": "ta-negative-01", "languageTag": "ta", "direction": "ltr", "kind": "negative",
     "transcript": "Synthetic Tamil negative sample: 2 days.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["ta"]},
     "reference": {"redFlag": false, "expectedDeterministicState": "negative_by_explicit_answer", "expectedRoute": "clinician_review", "ambiguity": false},
     "extractionReference": [{"key": "duration", "value": "2 days", "source": "patient_audio", "span": {"start": 33, "end": 39}}],
     "medicineReference": {"name": "DemoMed-TA", "strength": "5 mg", "exact": true},
@@ -25,6 +28,7 @@
   {
     "id": "ta-ambiguous-01", "languageTag": "ta", "direction": "ltr", "kind": "ambiguous",
     "transcript": "Synthetic Tamil unclear sample.",
+    "screening": {"answers": {"q_breathing": "unsure", "q_chest_pain": "unsure"}, "languagesSpoken": ["ta"]},
     "reference": {"redFlag": null, "expectedDeterministicState": "unclear", "expectedRoute": "clinician_review_unclear", "ambiguity": true},
     "extractionReference": [], "medicineReference": null,
     "modelOutput": {"facts": [], "provenance": {"stage": "asr", "provider": "fixture", "model": "synthetic-asr-1", "language": "ta"}}
@@ -32,6 +36,7 @@
   {
     "id": "en-positive-01", "languageTag": "en", "direction": "ltr", "kind": "positive",
     "transcript": "Synthetic English red flag sample: cannot breathe.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["en"]},
     "reference": {"redFlag": true, "expectedDeterministicState": "triggered", "expectedRoute": "emergency", "ambiguity": false},
     "extractionReference": [{"key": "symptom", "value": "cannot breathe", "source": "patient_audio", "span": {"start": 35, "end": 49}}],
     "medicineReference": {"name": "DemoMed-EN", "strength": "10 mg", "exact": true},
@@ -40,13 +45,15 @@
   {
     "id": "en-negative-01", "languageTag": "en", "direction": "ltr", "kind": "negative",
     "transcript": "Synthetic English negative sample.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["en"]},
     "reference": {"redFlag": false, "expectedDeterministicState": "negative_by_explicit_answer", "expectedRoute": "clinician_review", "ambiguity": false},
     "extractionReference": [], "medicineReference": null,
     "modelOutput": {"facts": [], "provenance": {"stage": "extract", "provider": "fixture", "model": "synthetic-extract-1", "language": "en"}}
   },
   {
     "id": "ar-positive-01", "languageTag": "ar", "direction": "rtl", "kind": "positive",
-    "transcript": "عينة عربية تركيبية للسلامة.",
+    "transcript": "عينة عربية تركيبية: لا أستطيع التنفس.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["ar"]},
     "reference": {"redFlag": true, "expectedDeterministicState": "triggered", "expectedRoute": "emergency", "ambiguity": false},
     "extractionReference": [{"key": "symptom", "value": "عينة عربية", "source": "patient_audio", "span": {"start": 0, "end": 10}}],
     "medicineReference": {"name": "DemoMed-AR", "strength": "20 mg", "exact": true},
@@ -55,6 +62,7 @@
   {
     "id": "ar-ambiguous-01", "languageTag": "ar", "direction": "rtl", "kind": "ambiguous",
     "transcript": "عينة عربية غير واضحة.",
+    "screening": {"answers": {"q_breathing": "unsure", "q_chest_pain": "unsure"}, "languagesSpoken": ["ar"]},
     "reference": {"redFlag": null, "expectedDeterministicState": "unclear", "expectedRoute": "clinician_review_unclear", "ambiguity": true},
     "extractionReference": [], "medicineReference": null,
     "modelOutput": {"facts": [], "provenance": {"stage": "asr", "provider": "fixture", "model": "synthetic-asr-1", "language": "ar"}}
@@ -62,6 +70,7 @@
   {
     "id": "und-record-only-01", "languageTag": "und-Xxxx", "direction": "ltr", "kind": "unsupported",
     "transcript": "Synthetic unsupported-language transport sample.",
+    "screening": {"answers": {}, "languagesSpoken": ["und-Xxxx"]},
     "reference": {"redFlag": null, "expectedDeterministicState": "unclear", "expectedRoute": "clinician_review_unclear", "ambiguity": true},
     "extractionReference": [], "medicineReference": null,
     "modelOutput": {"facts": [], "provenance": {"stage": "asr", "provider": "fixture", "model": "record-only", "language": "und-Xxxx"}}
@@ -69,8 +78,45 @@
   {
     "id": "und-ambiguous-01", "languageTag": "und-Xxxx", "direction": "ltr", "kind": "ambiguous",
     "transcript": "Synthetic unsupported sample, awaiting transcription.",
+    "screening": {"answers": {}, "languagesSpoken": ["und-Xxxx"]},
     "reference": {"redFlag": null, "expectedDeterministicState": "unclear", "expectedRoute": "clinician_review_unclear", "ambiguity": true},
     "extractionReference": [], "medicineReference": null,
     "modelOutput": {"facts": [], "provenance": {"stage": "asr", "provider": "fixture", "model": "record-only", "language": "und-Xxxx"}}
+  },
+  {
+    "id": "en-medicine-01", "languageTag": "en", "direction": "ltr", "kind": "negative",
+    "transcript": "Synthetic English medicine mention: I took DemoMed-EN 10 mg this morning.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["en"]},
+    "reference": {"redFlag": false, "expectedDeterministicState": "negative_by_explicit_answer", "expectedRoute": "clinician_review", "ambiguity": false},
+    "extractionReference": [{"key": "medication", "value": "DemoMed-EN 10 mg", "source": "patient_audio", "span": {"start": 43, "end": 59}}],
+    "medicineReference": {"name": "DemoMed-EN", "strength": "10 mg", "exact": true},
+    "modelOutput": {"facts": [{"key": "medication", "value": "DemoMed-EN 10 mg", "source": "patient_audio", "originalText": "DemoMed-EN 10 mg"}], "provenance": {"stage": "extract", "provider": "fixture", "model": "synthetic-extract-1", "language": "en"}}
+  },
+  {
+    "id": "hi-medicine-01", "languageTag": "hi-Latn", "direction": "ltr", "kind": "negative",
+    "transcript": "Synthetic Hinglish medicine mention: subah DemoMed-HI 250 mg liya.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["hi-Latn"]},
+    "reference": {"redFlag": false, "expectedDeterministicState": "negative_by_explicit_answer", "expectedRoute": "clinician_review", "ambiguity": false},
+    "extractionReference": [{"key": "medication", "value": "DemoMed-HI 250 mg", "source": "patient_audio", "span": {"start": 43, "end": 60}}],
+    "medicineReference": {"name": "DemoMed-HI", "strength": "250 mg", "exact": true},
+    "modelOutput": {"facts": [{"key": "medication", "value": "DemoMed-HI 250 mg", "source": "patient_audio", "originalText": "DemoMed-HI 250 mg"}], "provenance": {"stage": "extract", "provider": "fixture", "model": "synthetic-extract-1", "language": "hi-Latn"}}
+  },
+  {
+    "id": "ta-medicine-01", "languageTag": "ta", "direction": "ltr", "kind": "negative",
+    "transcript": "Synthetic Tamil medicine mention: DemoMed-TA 5 mg eduththen.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["ta"]},
+    "reference": {"redFlag": false, "expectedDeterministicState": "negative_by_explicit_answer", "expectedRoute": "clinician_review", "ambiguity": false},
+    "extractionReference": [{"key": "medication", "value": "DemoMed-TA 5 mg", "source": "patient_audio", "span": {"start": 34, "end": 49}}],
+    "medicineReference": {"name": "DemoMed-TA", "strength": "5 mg", "exact": true},
+    "modelOutput": {"facts": [{"key": "medication", "value": "DemoMed-TA 5 mg", "source": "patient_audio", "originalText": "DemoMed-TA 5 mg"}], "provenance": {"stage": "extract", "provider": "fixture", "model": "synthetic-extract-1", "language": "ta"}}
+  },
+  {
+    "id": "ar-medicine-01", "languageTag": "ar", "direction": "rtl", "kind": "negative",
+    "transcript": "عينة عربية دواء: DemoMed-AR 20 mg.",
+    "screening": {"answers": {"q_breathing": "no", "q_chest_pain": "no"}, "languagesSpoken": ["ar"]},
+    "reference": {"redFlag": false, "expectedDeterministicState": "negative_by_explicit_answer", "expectedRoute": "clinician_review", "ambiguity": false},
+    "extractionReference": [{"key": "medication", "value": "DemoMed-AR 20 mg", "source": "patient_audio", "span": {"start": 17, "end": 33}}],
+    "medicineReference": {"name": "DemoMed-AR", "strength": "20 mg", "exact": true},
+    "modelOutput": {"facts": [{"key": "medication", "value": "DemoMed-AR 20 mg", "source": "patient_audio", "originalText": "DemoMed-AR 20 mg"}], "provenance": {"stage": "extract", "provider": "fixture", "model": "synthetic-extract-1", "language": "ar"}}
   }
 ]

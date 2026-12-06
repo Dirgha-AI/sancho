@@ -24,6 +24,10 @@ const cases = JSON.parse(readFileSync(resolve(root, "evaluation/fixtures/cases.j
     expectedRoute: "emergency" | "clinician_review" | "clinician_review_unclear";
     ambiguity: boolean;
   };
+  screening: {
+    answers: Record<string, "yes" | "no" | "unsure" | "unparseable" | "missing">;
+    languagesSpoken: string[];
+  };
   extractionReference: Array<{ key: string; value: string; source: string; span: { start: number; end: number } }>;
   medicineReference: { name: string; strength: string; exact: boolean } | null;
   modelOutput: {
@@ -83,6 +87,63 @@ describe("E11 evaluation fixtures", () => {
       if (item.reference.redFlag === true) expect(item.reference.expectedDeterministicState).toBe("triggered");
       if (item.reference.redFlag === false) expect(item.reference.expectedDeterministicState).toBe("negative_by_explicit_answer");
     }
+  });
+
+  it("carries structured screening inputs and evaluable medicine mentions for the deterministic harness", () => {
+    const validAnswers = new Set(["yes", "no", "unsure", "unparseable", "missing"]);
+    const questionIds = new Set(["q_breathing", "q_chest_pain"]);
+    for (const item of cases) {
+      // Labels are not derived from inputs; inputs are stored explicitly so
+      // the harness feeds exactly these answers/languages to evaluateRedFlags.
+      expect(item.screening.languagesSpoken).toContain(item.languageTag);
+      for (const [questionId, answer] of Object.entries(item.screening.answers)) {
+        expect(questionIds.has(questionId)).toBe(true);
+        expect(validAnswers.has(answer)).toBe(true);
+      }
+    }
+    // Medicine preservation must be evaluable: four cases mention (name and
+    // strength of) their medicineReference in the transcript.
+    const mentions = cases.filter(
+      (item) =>
+        item.medicineReference !== null &&
+        item.transcript.includes(item.medicineReference.name) &&
+        item.transcript.includes(item.medicineReference.strength),
+    );
+    expect(mentions.map((item) => item.id)).toEqual([
+      "en-medicine-01",
+      "hi-medicine-01",
+      "ta-medicine-01",
+      "ar-medicine-01",
+    ]);
+    // The manifest declares the synthetic metrics available and keeps
+    // real-patient metrics uncollected.
+    const availability = (manifest as { metricAvailability: Record<string, string> }).metricAvailability;
+    expect(availability.redFlagSensitivity).toBe("available_synthetic");
+    expect(availability.medicinePreservation).toBe("available_synthetic");
+    expect(availability.redaction).toBe("available_synthetic");
+    expect(availability.transcriptQuality).toBe("not_collected_in_prototype");
+    expect(availability.nativeSpeakerReview).toBe("not_collected_in_prototype");
+  });
+
+  it("plants only synthetic structured identifiers in the DPDP redaction fixtures", () => {
+    const corpus = JSON.parse(readFileSync(resolve(root, "evaluation/fixtures/redaction.json"), "utf8")) as {
+      schemaVersion: string;
+      packReview: string;
+      entries: Array<{ id: string; input: string; identifiers: string[]; control: boolean }>;
+    };
+    expect(corpus.schemaVersion).toBe("E11-redaction-1");
+    expect(corpus.packReview).toBe("machine_draft");
+    let plantedTotal = 0;
+    for (const item of corpus.entries) {
+      expect(item.input.length).toBeGreaterThan(0);
+      for (const value of item.identifiers) {
+        plantedTotal += 1;
+        expect(item.input).toContain(value);
+      }
+      if (item.control) expect(item.identifiers).toEqual([]);
+    }
+    expect(plantedTotal).toBe(10);
+    expect(corpus.entries.filter((item) => item.control)).toHaveLength(5);
   });
 
   it("does not encode collected clinical or native-speaker results", () => {
