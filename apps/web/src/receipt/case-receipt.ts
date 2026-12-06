@@ -15,14 +15,28 @@ export function caseIdFromSearch(search: string): string | undefined {
   return value === null || value === "" ? undefined : value;
 }
 
-export async function fetchCaseReceipt(fetchFn: typeof fetch, caseId: string): Promise<SignedReceipt> {
+export interface FetchCaseReceiptOptions {
+  readonly accessToken?: string;
+  readonly origin?: string;
+}
+
+export async function fetchCaseReceipt(
+  fetchFn: typeof fetch,
+  caseId: string,
+  options: FetchCaseReceiptOptions = {},
+): Promise<SignedReceipt> {
   let path: string;
   try {
     path = apiPath("/v1/cases/:id/receipt", { id: caseId });
   } catch {
     throw new Error("invalid_case_id");
   }
-  const response = await fetchFn(path, { headers: { accept: "application/json" } });
+  const headers: Record<string, string> = { accept: "application/json" };
+  const token = options.accessToken?.trim();
+  if (token) {
+    headers.authorization = `Bearer ${token}`;
+  }
+  const response = await fetchFn(`${options.origin ?? ""}${path}`, { headers });
   if (!response.ok) {
     throw new Error("receipt_unavailable");
   }

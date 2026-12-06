@@ -25,8 +25,8 @@ flowchart LR
 - **Patient intake without literacy or connectivity:** Five large tap choices or voice capture (demonstrated in Hindi, Hinglish and English), with separate explicit toggles for microphone, camera, and doctor sharing. With cloud sharing off, nothing leaves the device. Tamil (`full_voice` registry tier) and Arabic (`transcribe_only` tier) exist in the bundled registry and fixtures with machine-draft, unreviewed packs — they are not claimed as live spoken clinical languages.
 - **Urgent safety before any AI model:** Explicit chest pain, breathing trouble, fainting, or heavy bleeding escalates directly to an emergency screen and `tel:112` — even in airplane mode. When the phrase pack is unreviewed, a transcript with no explicit danger answer returns *unclear* and goes to a clinician; it is never converted into "safe".
 - **Evidence-first clinician workspace:** Every extracted fact links back to the patient's original words and is labelled AI-drafted, unknown fields stay visible, and medicine-strip photos remain tagged as unconfirmed candidates until a clinician reviews them.
-- **Signed approvals, checked two ways:** When trusted clinician public keys are configured (`CLINICIAN_TRUSTED_KEYS`), the API refuses an unsigned or invalidly signed approval with `403 approval_signature_invalid` before storing anything (the zero-key demo build accepts unsigned approvals — see `scripts/demo-approval-refusal.mjs`). Approvals can be sealed into a seven-field BLAKE3 + Ed25519 receipt with the governance library — `npm run demo:offline` creates and verifies one end to end, and the browser `/receipt` page verifies a bundled synthetic receipt with no server; altering a signed field fails verification. Automatic receipt issuance on every API approval is not wired.
-- **Four ADK agent definitions + FHIR R4 export:** `services/dirgha-crew` defines four Google ADK agents (voice intake, safety supervision, privacy redaction, clinical brief) behind a Rule 14 tool gate, plus an offline runner that exercises the same governed tools with no model. The TypeScript core exports HL7 FHIR R4 document bundles from approved cases (`GET /v1/cases/:id/fhir`); the ADK crew's `fhir_export` tool is still an empty scaffold.
+- **Signed approvals, checked two ways:** When trusted clinician public keys are configured (`CLINICIAN_TRUSTED_KEYS`), the API refuses an unsigned or invalidly signed approval with `403 approval_signature_invalid` before storing anything (the zero-key demo build accepts unsigned approvals — see `scripts/demo-approval-refusal.mjs`). `POST /v1/cases/:id/approve` automatically seals the stored approval into a seven-field BLAKE3 + Ed25519 receipt (signing key pinned via `RECEIPT_SIGNING_PRIVATE_KEY_PEM` or ephemeral per process), persists it alongside the approval across Memory, JSON, SQLite, and Postgres stores, and serves it at `GET /v1/cases/:id/receipt`. The browser `/receipt` page loads live case receipts via `?caseId=` / case-ID input (with optional Bearer token for `DEMO_MODE=false`) or verifies pasted `SignedReceipt` JSON offline; altering any field fails verification.
+- **Four-agent ADK `SequentialAgent` + FHIR R4 export + enterprise isolation:** `services/dirgha-crew` wires `google-adk` `SequentialAgent` as `root_agent` (`frontline_voice` → `safety_supervisor` → `privacy_redaction` → `clinical_brief`) behind a Rule 14 tool gate, plus a deterministic offline runner with emergency short-circuiting, `_read_transcript` span validation, and real HL7 FHIR R4 document bundle export mirroring `packages/core/src/fhir.ts`. The API additionally wires SCIM 2.0 user provisioning (`/v1/scim/v2/Users` under `org_admin` RBAC), CMEK AES-256-GCM envelope encryption helpers, and Postgres RLS store/schema guards (failing CLI startup closed unless an embedder pool/KMS provider is supplied — see [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md)).
 
 ### Technology used, and where
 
@@ -34,11 +34,12 @@ flowchart LR
 | :--- | :--- | :--- |
 | Deterministic red-flag rules (TypeScript, no I/O) | **Live** — the shipped demo path | `packages/core/src/redflags/` |
 | React 19 PWA + Hono API | **Live** | `apps/web`, `apps/api` |
-| Google ADK (Python) | **Agent definitions + Rule 14 gate**; offline runner calls no model. `root_agent` is the brief agent — sequential live orchestration of the four agents is not wired | `services/dirgha-crew/dirgha_crew/agents.py`, `runner.py` |
-| Gemini model | Model name is configurable (`GEMINI_TEXT_MODEL`, default `gemini-flash-latest`) but the demo calls **no live Gemini model** | `services/dirgha-crew/dirgha_crew/agents.py:26` |
+| Google ADK (Python) | **Live `SequentialAgent` `root_agent`** over all 4 agents + Rule 14 gate + emergency short-circuit; offline runner calls no live model | `services/dirgha-crew/dirgha_crew/agents.py`, `runner.py` |
+| Gemini model | Model name is configurable (`GEMINI_TEXT_MODEL`, default `gemini-flash-latest`) but the demo calls **no live Gemini model** | `services/dirgha-crew/dirgha_crew/agents.py` |
 | Gemini Live / Vertex Agent Engine | **Roadmap only** — not implemented in the voice agent (`infra/voice/.env.example`: "Gemini Live is not implemented in this voice agent") | Phase 3 below |
-| Ed25519 + BLAKE3 receipts | **Live** in `packages/governance` and the browser verifier | `packages/governance`, `apps/web/src/receipt/` |
-| HL7 FHIR R4 | **Live** TypeScript bundle builder; repo validation is the offline structural check (external HAPI validator not run) | `packages/core/src/fhir.ts`, `scripts/validate-fhir.mjs` |
+| Ed25519 + BLAKE3 receipts | **Live end-to-end** — auto-issued on `POST /v1/cases/:id/approve`, persisted in stores, served on `GET /v1/cases/:id/receipt`, verified in `/receipt` | `apps/api/src/governance/receipt-issuance.ts`, `packages/governance`, `apps/web/src/receipt/` |
+| Enterprise tenancy (SCIM, CMEK, Postgres RLS) | **Wired into `createApp(options, deps)` + fail-closed CLI guards** (requires embedder `postgresPool`/`kms` or fails startup closed) | `apps/api/src/routes/scim.ts`, `crypto/cmek-manager.ts`, `store/postgres-rls-store.ts`, `docs/ENTERPRISE_READINESS.md` |
+| HL7 FHIR R4 | **Live** TypeScript + Python (`dirgha_crew`) document bundle builders; repo validation is the offline structural check (external HAPI validator not run) | `packages/core/src/fhir.ts`, `services/dirgha-crew/dirgha_crew/fhir.py`, `scripts/validate-fhir.mjs` |
 | Wispr Flow ASR adapter | **Real adapter code, not exercised live** — tests use a stub transport; the bundled path is the fixture transcriber | `apps/api/src/providers/wisprflow.ts`, `docs/finale-pack.md` |
 | LiveKit voice lane | Transport code present but disabled in the shipped server pending clinician review | `apps/api/src/server.ts` (`livekit: null`) |
 
@@ -79,9 +80,9 @@ node scripts/validate-fhir.mjs
 
 | Path | Role |
 | :--- | :--- |
-| `apps/web` | React 19 offline-first PWA (182.63 KiB initial gzip measured 6 Dec 2026, budget < 185 KiB), `/receipt` browser verifier, Android Capacitor shell |
-| `apps/api` | Hono HTTP service for intake, encrypted sync, clinician queue, audit trail, and signature verification |
-| `services/dirgha-crew` | Four Google ADK Python agent definitions (`frontline_voice`, `safety_supervisor`, `privacy_redaction`, `clinical_brief`) behind a Rule 14 gate, plus a model-free offline runner; sequential live orchestration is not wired (`root_agent` is the brief agent) |
+| `apps/web` | React 19 offline-first PWA (182.67 KiB initial gzip measured 6 Dec 2026, budget < 185 KiB), live/offline `/receipt` browser verifier, Android Capacitor shell |
+| `apps/api` | Hono HTTP service for intake, encrypted sync, clinician queue, approval signatures, Ed25519 receipt issuance, SCIM 2.0, CMEK helpers, and Postgres RLS adapter |
+| `services/dirgha-crew` | Google ADK `SequentialAgent` (`root_agent`) chaining `frontline_voice` → `safety_supervisor` → `privacy_redaction` → `clinical_brief` with Rule 14 gate, deterministic emergency short-circuit runner, and real FHIR R4 builder |
 | `packages/core` | Domain schemas, multi-language clinical catalogs, deterministic red-flag rules, FHIR R4 Bundle builder |
 | `packages/governance` | Canonical JSON, BLAKE3 + Ed25519 approval receipts, tool-call policy gate, PII redaction |
 | `packages/cloud-adapters` | Swappable local / cloud provider interfaces for ASR, voice, OCR, and storage |
@@ -104,6 +105,6 @@ node scripts/validate-fhir.mjs
 
 ## Verification & changelog
 
-Detailed test matrices, bundle budgets, security audits, and submission status live in [`SUBMISSION_STATUS.md`](SUBMISSION_STATUS.md) and [`CHANGELOG.md`](CHANGELOG.md).
+Detailed test matrices, bundle budgets, security audits, and submission status live in [`SUBMISSION_STATUS.md`](SUBMISSION_STATUS.md), [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md), [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md), and [`CHANGELOG.md`](CHANGELOG.md).
 
 Licensed under **Apache-2.0**. Third-party attributions are tracked in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -31,25 +31,34 @@ export function ReceiptVerifier({
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [phase, setPhase] = useState<Phase>("checking");
   const [pasteText, setPasteText] = useState("");
+  const [accessToken, setAccessToken] = useState("");
   const [caseIdInput, setCaseIdInput] = useState<string>(() =>
     typeof window === "undefined" ? "" : (caseIdFromSearch(window.location.search) ?? ""),
   );
   const [fetchedReceipt, setFetchedReceipt] = useState<SignedReceipt | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | undefined>(undefined);
 
-  const loadCase = useCallback(async (caseId: string): Promise<void> => {
-    setLoadError(undefined);
-    try {
-      const receipt = await fetchCaseReceipt(fetch, caseId);
-      setFetchedReceipt(receipt);
-    } catch (error) {
-      setFetchedReceipt(undefined);
-      const known = ["invalid_case_id", "receipt_unavailable", "invalid_receipt"];
-      setLoadError(
-        error instanceof Error && known.includes(error.message) ? error.message : "receipt_unavailable",
-      );
-    }
-  }, []);
+  const loadCase = useCallback(
+    async (caseId: string): Promise<void> => {
+      setLoadError(undefined);
+      try {
+        const token = accessToken.trim();
+        const receipt = await fetchCaseReceipt(
+          fetch,
+          caseId,
+          token === "" ? undefined : { accessToken: token },
+        );
+        setFetchedReceipt(receipt);
+      } catch (error) {
+        setFetchedReceipt(undefined);
+        const known = ["invalid_case_id", "receipt_unavailable", "invalid_receipt"];
+        setLoadError(
+          error instanceof Error && known.includes(error.message) ? error.message : "receipt_unavailable",
+        );
+      }
+    },
+    [accessToken],
+  );
 
   useEffect(() => {
     const caseId = typeof window === "undefined" ? undefined : caseIdFromSearch(window.location.search);
@@ -174,6 +183,18 @@ export function ReceiptVerifier({
               value={caseIdInput}
               onChange={(event) => setCaseIdInput(event.target.value)}
               placeholder="UUID of an approved case"
+              autoComplete="off"
+            />
+          </label>
+          <label className="grid min-w-44 flex-1 gap-1 text-sm font-medium text-ink" htmlFor="receipt-bearer-token">
+            Bearer token (live mode, optional)
+            <input
+              id="receipt-bearer-token"
+              type="password"
+              className="min-h-11 rounded-xl border border-border/40 bg-surface px-3 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              value={accessToken}
+              onChange={(event) => setAccessToken(event.target.value)}
+              placeholder="Optional JWT for DEMO_MODE=false"
               autoComplete="off"
             />
           </label>

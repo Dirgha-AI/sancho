@@ -32,6 +32,24 @@ describe("fetchCaseReceipt", () => {
     const [url, init] = fetchFn.mock.calls[0] ?? [];
     expect(url).toBe(`/v1/cases/${CASE_ID}/receipt`);
     expect(new Headers(init?.headers).get("accept")).toBe("application/json");
+    expect(new Headers(init?.headers).get("authorization")).toBeNull();
+  });
+
+  it("sends a bearer Authorization header when an access token is supplied for live mode", async () => {
+    const fetchFn = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(signed));
+
+    await expect(
+      fetchCaseReceipt(fetchFn as unknown as typeof fetch, CASE_ID, {
+        accessToken: "jwt-token-value",
+        origin: "https://clinic.example.test",
+      }),
+    ).resolves.toEqual(signed);
+
+    const [url, init] = fetchFn.mock.calls[0] ?? [];
+    expect(url).toBe(`https://clinic.example.test/v1/cases/${CASE_ID}/receipt`);
+    const headers = new Headers(init?.headers);
+    expect(headers.get("accept")).toBe("application/json");
+    expect(headers.get("authorization")).toBe("Bearer jwt-token-value");
   });
 
   it("names an unavailable receipt when the server has none to serve", async () => {
