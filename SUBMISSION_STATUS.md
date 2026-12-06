@@ -1,59 +1,88 @@
 # Submission Status — Sancho (Build with Google Gemini · PS 03)
 
-Updated **4 December 2026**. Branch `feat/import-voice-lane` (base `1f37e77` + UI/Docker/doc updates).
+Updated **6 December 2026**. Branch `feat/import-voice-lane`. Prototype window:
+7–13 December 2026 (closes 13 Dec 23:59 IST).
 
 ---
 
-## Live platform state (verified 4 Dec 2026 via Chrome)
+## Repository state (verified 6 Dec 2026)
 
-- **Hack2Skill (`buildwithgemini`):** Team **Dirgha AI** (`salik.shah@gmail.com`).
-  - **Idea Submission Phase (`6 Nov – 3 Dec`):** **`Submitted`**.
-  - **Idea Submission Evaluations (`10 Nov – 4 Dec 23:59 IST`):** Ongoing (closes tonight; shortlisted teams receive **$100 in Google Cloud credits**).
-  - **Prototype Submission Evaluations:** Opens **7 Dec 10:00 AM – 13 Dec 11:59 PM IST**.
-- **Google Cloud Billing (`console.cloud.google.com/billing`, `salik.shah@gmail.com`):** **0 active billing accounts** (`My Billing Account` and `My Billing Account 1` are inactive/closed; zero spend incurred).
+- `Dirgha-AI/sancho` is **public**; its `main` HEAD was verified as `cbc447a`
+  via `git ls-remote dirgha HEAD` on 6 Dec 2026. This branch's commits are
+  pushed to `dirgha` `main` and to the `salikshah/sancho-enterprise` mirror
+  (`origin/feat/import-voice-lane`) only after the gates below pass.
+- The previously unpushed commit `cd8858a` (Wispr Flow STT port, timed finale
+  script, offline demo — 5 Dec) was evaluated and tested locally on 6 Dec:
+  all gates below pass on that code, so it is included in the push.
 
----
+## Demo video (rebuilt from scratch, 6 Dec 2026)
 
-## Completed work
+- New demo file (kept in the team video folder; **not** uploaded by this
+  change):
+  `sancho-demo-rebuild-2026-12-06.mp4` — **176.37 s**, **7,674,895 bytes**,
+  `1920x1080` @ 30 fps H.264 + AAC 48 kHz stereo, with burned-in captions and
+  a sidecar `.srt` of the same name.
+- Concept-first rebuild: diagram slides explain the intake flow, the
+  deterministic 112 gate, the evidence brief, the 403 approval refusal, the
+  Ed25519 receipt, FHIR export and the ADK layer. The only live-UI footage is
+  one short evidence clip of the real `/receipt` page (verifies, then fails
+  after Tamper). Narration: `heygen/heygen-voice-1-turbo:free`, voice `bram`,
+  via OpenRouter. The earlier screenshot-montage video is superseded and kept
+  private/unpublished in the team folder.
 
-1. **GitHub Private Push (`Dirgha-AI/sancho` & `salikshah/sancho-enterprise`):**
-   - Created `https://github.com/Dirgha-AI/sancho` (`PRIVATE`, `main`) and pushed `f4a594f` (`feat/import-voice-lane`), plus updated `salikshah/sancho-enterprise` (`PRIVATE`). Ready to flip `PUBLIC` on submission day (`7–13 Dec`) or import `apps/web` into Google AI Studio (`dirgha-ai-v1` Free tier).
-2. **Final Demo Videos Rendered (`Sancho_Voice_Clinic_Demo_EN.mp4` + Google ADK / Receipt Extension via `heygen/heygen-voice-1-turbo:free` `bram`):**
-   - `D:\Programs\Capy\workspace\video\sancho\sancho-demo-final.mp4` — **181.27 s (`3:01`)**, **9,372,498 bytes**, `1920x1080` @ 30 fps H.264 + AAC `48 kHz` stereo (`sancho-demo-final.srt` alongside). Combines the updated `Dirgha-AI/sancho` title card (`0–3.5s`), all 9 live interactive Playwright walkthrough scenes (`3.5–148.9s`), and new animated scenes for the Ed25519 Offline Receipt / HTTP 403 Refusal (`14.32s`) + 4-Agent Google ADK Pipeline & Gemini Roadmap (`18.02s`).
-   - `D:\Programs\Capy\workspace\video\sancho\sancho-tamper-clip.mp4` — **20.00 s**, **286,671 bytes**, `1920x1080` @ 30 fps.
-   - Captured refreshed white-background screenshots (`shot-01-home.png` .. `shot-06-receipt-tampered.png`) from the live built server (`http://127.0.0.1:8799`).
-3. **Crisp White Dirgha.ai UI/UX Redesign (`apps/web`):**
-   - Added self-hosted `Literata` variable display font alongside `Instrument Sans` and `IBM Plex Mono` (`apps/web/src/ui/fonts/fonts.css`, `theme.css`).
-   - Redesigned `/` (`PatientDashboard.tsx`), `/receipt` (`ReceiptVerifier.tsx`), `/clinician` & `/clinician/cases/:id` (`ClinicianQueue.tsx`, `ClinicianScreens.tsx`), and `/emergency` (`EmergencyScreen.tsx`) onto pure-white editorial cards with plain-English safety pillars, unclipped full-width prescription `Instructions`, and a single-screen 4-step offline receipt verifier.
-4. **Docker Build Fix (`Dockerfile`):**
-   - Added missing `@sancho/governance` and `@sancho/cloud-adapters` workspace manifests, sources, build steps, and runtime artifacts so `docker compose up --build` compiles cleanly.
-5. **Documentation & Storyboard Alignment:**
-   - Simplified `README.md`, `SUBMISSION.md`, `research/ugc-posts.md`, and `D:\Programs\Capy\workspace\video\sancho\SCRIPT.md` to plain-English product value, Mermaid workflow diagrams, and **Scope & Roadmap** framing.
+## Verification log (run locally 6 Dec 2026, this machine)
 
----
-
-## Pending & blocked
-
-1. **Google AI Studio `apps/web` Import (`$0` Free Tier):** In `aistudio.google.com/app/apps`, import **`Dirgha-AI/sancho`** with root directory **`apps/web`** on Free-tier project **`dirgha-ai-v1`** (`gen-lang-client-0983913855`) if live static preview URL is desired.
-2. **Prototype upload & LinkedIn UGC (`7–13 Dec`):** Opens after tonight's shortlist evaluation; flip `Dirgha-AI/sancho` to `PUBLIC` on submission day (`12–13 Dec`), upload `sancho-demo-final.mp4`, and publish LinkedIn posts (`research/ugc-posts.md`).
-3. **Email confirmed:** `salik.shah@gmail.com` confirmed for Hack2Skill and AI Studio.
-4. **Roadmap gates (unchanged):**
-   - Clinician sign-off on spoken red-flag phrases (`REVIEWED_PACK = False` in `infra/voice/agent/sancho_voice/gate.py`).
-   - Live Gemini Live / Vertex Agent Engine deploy awaits `$100` hackathon credits or active billing + `GOOGLE_API_KEY`.
-
----
-
-## Verification log (4 Dec 2026)
-
-| Check | Scope | Result |
+| Check | Command | Result |
 | :--- | :--- | :--- |
-| `npm run typecheck` | 5 workspaces (`core`, `governance`, `cloud-adapters`, `api`, `web`) | **PASS (exit 0)** |
-| `npm run lint` | `oxlint .` | **PASS (0 errors)** |
-| `npm run test` | `181` core + `31` governance + `13` cloud-adapters + `202` api + `206` web + `60` root | **693 passed across 100 files (exit 0)** |
-| `npm run build && npm run size` | Production Vite PWA + API build | **182.58 KiB initial gzip (< 200 KiB, `size ok`)** |
-| `npm run licences && npm run security-audit` | 39 direct licences; 655 tracked files | **PASS (exit 0)** |
-| `npm run e2e` | Playwright Chromium (`axe`, 360x640 stretched EN/HI/TA/AR, 56px targets, focus, motion, offline `[R2.3]`) | **51 passed (exit 0)** |
-| `node scripts/validate-fhir.mjs` | FHIR R4 structural Bundle check | **`structural check: ok` (exit 0)** |
-| `node scripts/demo-approval-refusal.mjs` | Server unsigned approval refusal (`CLINICIAN_TRUSTED_KEYS` active) | **`201` case -> `403 approval_signature_invalid` (exit 0)** |
-| `python evals/adk/run.py` | 12 red-flag parity + 9 redaction parity + 20 refusal + 15 privacy/injection | **56/56 pass (exit 0)** |
-| `pytest services/dirgha-crew/tests -q` | Python ADK crew parity (Gitea Run 68) | **30 passed** |
+| Typecheck | `npm run typecheck` | **PASS (exit 0)**, 5 workspaces |
+| Lint | `npm run lint` | **PASS (exit 0)** — 5 warnings (unused imports), 0 errors |
+| Unit tests | `npm test` | **710 passed** (181 core + 31 governance + 13 cloud-adapters + 219 api + 206 web + 60 root), exit 0 |
+| Build | `npm run build` | **PASS (exit 0)** |
+| Bundle size | `npm run size` | **182.63 KiB initial gzip** (< 185 KiB budget), `size ok` |
+| Licences | `npm run licences` | **PASS** — 39 direct dependencies |
+| Security audit | `npm run security-audit` | **PASS (exit 0)** |
+| E2E | `npm run e2e` | **51 passed** (Playwright Chromium), exit 0 |
+| FHIR | `node scripts/validate-fhir.mjs` | **`structural check: ok`**; HAPI validator **skipped** (not run) |
+| Offline demo | `npm run demo:offline` | **PASS** — intake → 112 trigger → brief → approval → receipt; `network attempts: 0` |
+| Approval refusal | `node scripts/demo-approval-refusal.mjs` (server started with trusted clinician keys) | `create case: 201` → `403 approval_signature_invalid`, exit 0 |
+| ADK evals | `python evals/adk/run.py` (venv Python 3.12) | **56/56 pass** (12 red-flag + 9 redaction + 20 refusal + 15 privacy/injection) |
+| Crew tests | `python -m pytest services/dirgha-crew/tests -q` | **30 passed** |
+| Docker | `docker compose up --build` | **NOT RUN on this host** — `docker` CLI is not installed here. `Dockerfile`/`docker-compose.yml` were inspected only; treat container boot as unverified in this pass. |
+
+## Honest scope (what is wired vs roadmap)
+
+Wired and exercised above: deterministic red-flag rules (`packages/core`),
+React PWA + Hono API, fixture transcriber offline path, clinician brief with
+source quotes, server approval-signature gate (when trusted keys are
+configured), Ed25519/BLAKE3 receipts (governance library + browser verifier),
+FHIR R4 bundle export with structural validation, four Google ADK agent
+definitions with Rule 14 gate + model-free offline runner.
+
+Not wired / roadmap:
+
+- Live voice lane disabled in the shipped server (`livekit: null`,
+  `apps/api/src/server.ts`) pending clinician review;
+  `REVIEWED_PACK = False` (`infra/voice/agent/sancho_voice/gate.py`).
+- No live Gemini model is called in the demo; Gemini Live and Vertex/Agent
+  Runtime deployment are Phase 3 roadmap. Sequential live orchestration of
+  the four ADK agents is not wired (`root_agent` is the brief agent).
+- Unwired library modules (tested, but never constructed by the server):
+  `apps/api/src/store/postgres-rls-store.ts` (`CASE_STORE=postgres` is
+  rejected by config), `apps/api/src/crypto/cmek-manager.ts`
+  (`SANCHO_CMEK_ENABLED` is not read by the server), and
+  `apps/api/src/scim/scim-listener.ts` (no routes registered).
+- Receipts are not auto-issued by the API on approval; they are created via
+  the governance library (see `scripts/demo-offline.mjs`) and the web
+  `/receipt` page verifies a bundled synthetic receipt.
+- Wispr Flow adapter (`cd8858a`) is covered by stub-transport tests only; it
+  was not exercised against a live Wispr Flow key.
+- All language packs in the bundled registry are machine-draft/unreviewed.
+  Arabic is a `transcribe_only` tier, not a spoken demo language.
+
+## Pending (handled outside this change)
+
+1. Hack2Skill prototype submission and any video upload — done by the team
+   lead after review; nothing was submitted or uploaded by the 6 Dec audit.
+2. Clinician review of the spoken red-flag phrase pack (unblocks the live
+   voice lane).
+3. Cloud billing / credits for live Gemini Live and Agent Runtime deployment.

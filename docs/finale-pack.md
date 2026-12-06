@@ -1,5 +1,10 @@
 # Finale pack — Sancho
 
+> Context: this pack and the timed finale script were written for the WisprFlow
+> stage finale demo. For the Build with Google Gemini (PS 03) prototype
+> submission, start with `README.md` and `SUBMISSION.md`; the architecture and
+> safety claims below are shared, but the event framing differs.
+
 Scaler × WisprFlow · 13 December · team Dirgha AI
 
 ---

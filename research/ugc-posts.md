@@ -12,7 +12,7 @@ Keep every claim to something the repo can show. Do not say "clinically validate
 
 ## Post 1 — build in public (day one)
 
-> 287 million Indian adults cannot read. A form is not an intake for them.
+> Many patients cannot read a written intake form. A form is not an intake for them.
 >
 > We are building Sancho for the **Build with Google Gemini** hackathon (PS 03 — Customer
 > & Frontline Voice Agents): a voice-first clinic intake that runs on a cheap Android
@@ -47,8 +47,8 @@ Keep every claim to something the repo can show. Do not say "clinically validate
 >
 > What we built for **Build with Google Gemini** (PS 03):
 >
-> - Voice-first clinic intake for people who cannot read, in Hindi, Hinglish, Tamil and Arabic.
-> - A four-agent workflow on **Google ADK** handling intake, urgent triage, privacy redaction, and 15-second clinician briefs.
+> - Voice-first clinic intake for people who cannot read, demonstrated in Hindi, Hinglish and English (Tamil and Arabic are in the registry/fixtures at unreviewed tiers, not claimed as live spoken languages).
+> - A four-agent workflow defined on **Google ADK** (intake, urgent triage, privacy redaction, and 15-second clinician briefs) behind a tool-approval gate, exercised by a model-free offline runner in this build.
 > - Offline-verifiable cryptographic approval receipts and standard HL7 FHIR R4 export, packaged in one Docker command.
 >
 > Next on our roadmap: independent clinician review of the spoken emergency phrase packs

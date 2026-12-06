@@ -34,12 +34,13 @@ corpora. See `docs/decisions/0001-governance-boundary.md`.
 The project venv is outside the repo (it holds `google-adk`, which is large):
 
 ```powershell
-$py = "C:\Users\ABC\AppData\Roaming\uv\python\cpython-3.12.6-windows-x86_64-none\python.exe"
-& $py -m venv "D:\Programs\Capy\workspace\venvs\sancho-enterprise"
-$vpy = "D:\Programs\Capy\workspace\venvs\sancho-enterprise\Scripts\python.exe"
-& $vpy -m pip install -r services/dirgha-crew/requirements.txt
-& $vpy -m pytest services/dirgha-crew/tests -q
+python -m venv .venv
+# Windows: .\.venv\Scripts\Activate.ps1 ; POSIX: source .venv/bin/activate
+python -m pip install -r services/dirgha-crew/requirements.txt
+python -m pytest services/dirgha-crew/tests -q
 ```
+
+(Python 3.12 is the version this suite is exercised on; any local venv path works — nothing in the crew depends on a machine-specific location.)
 
 Regenerate the parity corpora after changing the TypeScript side:
 
@@ -56,6 +57,7 @@ configuration change (`GEMINI_TEXT_MODEL`), not a separate code path.
 ## Not done yet
 
 - The `adk eval` trajectory suite against a live model (needs a key).
+- Sequential live orchestration of the four agents: `root_agent` is currently the terminal brief agent (`agents.py`), so the four-agent graph is definitions + gate + offline tools, not a wired live chain.
 - The red-flag, privacy/injection and OCR eval datasets beyond the refusal probes.
 - The MCP tool server exposing `dirgha`, `lokahi`, `arniko`, `fhir_export`.
 - Live voice binding: the voice lane is disabled pending clinical review.
