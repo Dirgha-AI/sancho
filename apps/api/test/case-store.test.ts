@@ -11,8 +11,10 @@ import {
   type CaseRecord,
   type Prescription,
 } from "@sancho/core";
+import { generateSigningKeyPair } from "@sancho/governance";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "../src/errors.js";
+import { issueApprovalReceipt } from "../src/governance/receipt-issuance.js";
 import type { Provenance } from "../src/provenance.js";
 import { type CaseStore, JsonFileCaseStore, MemoryCaseStore } from "../src/store/case-store.js";
 import { SqliteCaseStore } from "../src/store/sqlite-case-store.js";
@@ -80,6 +82,12 @@ function makeAudit(caseId: string): AuditEvent {
     action: "approve_instruction",
     caseId,
   };
+}
+
+const RECEIPT_KEYS = generateSigningKeyPair();
+
+function receiptForApproval(caseId: string, prescription: Prescription, receiptId = createAuditId()) {
+  return issueApprovalReceipt({ receiptId, caseId, prescription, keys: RECEIPT_KEYS });
 }
 
 function makeProvenance(consentId: string): Provenance {
@@ -207,6 +215,80 @@ describe.each(harnesses)("%s case store", (_name, open) => {
     const stored = await harness.store.get(record.id);
     expect(stored?.prescriptions).toEqual([prescription]);
     expect(stored?.auditEvents).toHaveLength(2);
+  });
+
+  it("stores a receipt with the approval and returns a copy", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record);
+    const prescription = makePrescription();
+    const event = makeAudit(record.id);
+    const receipt = receiptForApproval(record.id, prescription, event.id);
+
+    await harness.store.approve(record.id, prescription, event, receipt);
+
+    const stored = await harness.store.receiptFor(record.id);
+    expect(stored).toEqual(receipt);
+    if (stored !== undefined) {
+      stored.receipt.verdict = "DENY";
+    }
+    expect(await harness.store.receiptFor(record.id)).toEqual(receipt);
+  });
+
+  it("returns no receipt when the approval carried none, and keeps a stored one when a later approval carries none", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record);
+    const prescription = makePrescription();
+    await harness.store.approve(record.id, prescription, makeAudit(record.id));
+    expect(await harness.store.receiptFor(record.id)).toBeUndefined();
+
+    const event = makeAudit(record.id);
+    const receipt = receiptForApproval(record.id, prescription, event.id);
+    await harness.store.approve(record.id, prescription, event, receipt);
+    await harness.store.approve(record.id, prescription, makeAudit(record.id));
+    expect(await harness.store.receiptFor(record.id)).toEqual(receipt);
+  });
+
+  it("refuses a receipt that does not verify and rolls back the approval", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record);
+    const prescription = makePrescription();
+    const event = makeAudit(record.id);
+    const valid = receiptForApproval(record.id, prescription, event.id);
+    const flipped = valid.signature.startsWith("00") ? "01" : "00";
+    const tampered = { ...valid, signature: `${flipped}${valid.signature.slice(2)}` };
+
+    await expect(harness.store.approve(record.id, prescription, event, tampered)).rejects.toMatchObject({
+      code: "conflict",
+      fields: ["receipt"],
+    });
+    expect((await harness.store.get(record.id))?.prescriptions).toEqual([]);
+    expect(await harness.store.receiptFor(record.id)).toBeUndefined();
+  });
+
+  it("refuses a receipt bound to a different prescription", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record);
+    const prescription = makePrescription();
+    const event = makeAudit(record.id);
+    const other = receiptForApproval(record.id, { ...prescription, clinicianId: "synthetic-other-clinician" }, event.id);
+
+    await expect(harness.store.approve(record.id, prescription, event, other)).rejects.toMatchObject({
+      code: "conflict",
+      fields: ["receipt"],
+    });
+    expect((await harness.store.get(record.id))?.prescriptions).toEqual([]);
+  });
+
+  it("removes the receipt with the case", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record);
+    const prescription = makePrescription();
+    const event = makeAudit(record.id);
+    await harness.store.approve(record.id, prescription, event, receiptForApproval(record.id, prescription, event.id));
+
+    await harness.store.delete(record.id);
+
+    expect(await harness.store.receiptFor(record.id)).toBeUndefined();
   });
 
   it("refuses to approve a case that does not exist", async () => {
@@ -349,6 +431,21 @@ describe("SqliteCaseStore persistence", () => {
     reopened.close();
   });
 
+  it("keeps the receipt across close and reopen", async () => {
+    const record = makeCase();
+    const prescription = makePrescription();
+    const event = makeAudit(record.id);
+    const receipt = receiptForApproval(record.id, prescription, event.id);
+    const first = new SqliteCaseStore(file);
+    await first.upsert(record, "org-a");
+    await first.approve(record.id, prescription, event, receipt);
+    first.close();
+
+    const reopened = new SqliteCaseStore(file);
+    expect(await reopened.receiptFor(record.id)).toEqual(receipt);
+    reopened.close();
+  });
+
   it("keeps a deletion after close and reopen", async () => {
     const record = makeCase({ consentId: createConsentId() });
     const first = new SqliteCaseStore(file);
@@ -383,6 +480,19 @@ describe("JsonFileCaseStore persistence", () => {
     await new JsonFileCaseStore(file).upsert(record);
 
     expect(await new JsonFileCaseStore(file).get(record.id)).toEqual(record);
+  });
+
+  it("reads back a stored receipt in a new instance", async () => {
+    const file = pathToFileURL(join(dir, "cases.json"));
+    const record = makeCase();
+    const prescription = makePrescription();
+    const event = makeAudit(record.id);
+    const receipt = receiptForApproval(record.id, prescription, event.id);
+    const first = new JsonFileCaseStore(file);
+    await first.upsert(record);
+    await first.approve(record.id, prescription, event, receipt);
+
+    expect(await new JsonFileCaseStore(file).receiptFor(record.id)).toEqual(receipt);
   });
 
   it("refuses an unreadable file with a message that holds no file contents", async () => {

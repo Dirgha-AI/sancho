@@ -2,7 +2,9 @@ import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { CaseRecord, type AuditEvent, type Prescription } from "@sancho/core";
+import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
+import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
@@ -50,6 +52,10 @@ const SCHEMA = `
     PRIMARY KEY (case_id, id)
   );
   CREATE INDEX IF NOT EXISTS consents_id_idx ON consents (id, kind, granted);
+  CREATE TABLE IF NOT EXISTS receipts (
+    case_id TEXT PRIMARY KEY REFERENCES cases (id) ON DELETE CASCADE,
+    record_json TEXT NOT NULL
+  );
 `;
 
 function invalidDatabase(): Error {
@@ -213,8 +219,11 @@ export class SqliteCaseStore implements CaseStore {
     });
   }
 
-  async approve(id: string, prescription: Prescription, event: AuditEvent): Promise<void> {
+  async approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void> {
     return this.transaction(() => {
+      if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription)) {
+        throw new ApiError("conflict", ["receipt"]);
+      }
       const existing = storedRecord(this.caseRow(id));
       const merged = appendApprovalToRecord(existing, prescription, event);
       try {
@@ -224,12 +233,41 @@ export class SqliteCaseStore implements CaseStore {
         this.db
           .prepare("INSERT INTO audit_events (case_id, id, record_json) VALUES (?, ?, ?)")
           .run(id, event.id, JSON.stringify(event));
+        if (receipt !== undefined) {
+          this.db
+            .prepare(
+              `INSERT INTO receipts (case_id, record_json) VALUES (?, ?)
+               ON CONFLICT (case_id) DO UPDATE SET record_json = excluded.record_json`,
+            )
+            .run(id, JSON.stringify(receipt));
+        }
       } catch (error) {
         if (isUniqueViolation(error)) throw new ApiError("conflict");
         throw error;
       }
       this.db.prepare("UPDATE cases SET record_json = ? WHERE id = ?").run(JSON.stringify(merged), id);
     });
+  }
+
+  async receiptFor(id: string): Promise<SignedReceiptType | undefined> {
+    const row = this.db.prepare("SELECT record_json FROM receipts WHERE case_id = ?").get(id);
+    if (row === undefined) return undefined;
+    const json = row.record_json;
+    if (typeof json !== "string") throw invalidDatabase();
+    let receipt: SignedReceiptType;
+    try {
+      receipt = SignedReceipt.parse(JSON.parse(json) as unknown);
+    } catch {
+      throw invalidDatabase();
+    }
+    const record = storedRecord(this.caseRow(id));
+    if (
+      record === undefined ||
+      !record.prescriptions.some((item) => approvalReceiptValidFor(receipt, id, item))
+    ) {
+      throw invalidDatabase();
+    }
+    return receipt;
   }
 
   async appendProvenance(id: string, entry: Provenance): Promise<void> {

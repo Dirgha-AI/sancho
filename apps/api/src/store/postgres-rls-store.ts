@@ -1,5 +1,7 @@
 import { CaseRecord, OrganizationId, type AuditEvent, type Prescription } from "@sancho/core";
+import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
+import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
@@ -71,12 +73,18 @@ export const POSTGRES_RLS_SCHEMA = `
 
   CREATE INDEX IF NOT EXISTS consents_lookup_idx ON consents (id, kind, granted);
 
+  CREATE TABLE IF NOT EXISTS receipts (
+    case_id UUID PRIMARY KEY REFERENCES cases (id) ON DELETE CASCADE,
+    record_json JSONB NOT NULL
+  );
+
   -- Row Level Security policies
   ALTER TABLE cases ENABLE ROW LEVEL SECURITY;
   ALTER TABLE prescriptions ENABLE ROW LEVEL SECURITY;
   ALTER TABLE audit_events ENABLE ROW LEVEL SECURITY;
   ALTER TABLE provenance ENABLE ROW LEVEL SECURITY;
   ALTER TABLE consents ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE receipts ENABLE ROW LEVEL SECURITY;
 `;
 
 export class PostgresRlsCaseStore implements CaseStore {
@@ -261,7 +269,10 @@ export class PostgresRlsCaseStore implements CaseStore {
     });
   }
 
-  async approve(id: string, prescription: Prescription, event: AuditEvent): Promise<void> {
+  async approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void> {
+    if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription)) {
+      throw new ApiError("conflict", ["receipt"]);
+    }
     const org = await this.organizationFor(id);
     await this.withTenant(org, async (client) => {
       const res = await client.query<{ record_json: string | object }>(
@@ -283,13 +294,49 @@ export class PostgresRlsCaseStore implements CaseStore {
         [JSON.stringify(updated), id],
       );
       await client.query(
-        "INSERT INTO prescriptions (case_id, id, record_json) VALUES ($1, $2, $3)",
+        `INSERT INTO prescriptions (case_id, id, record_json) VALUES ($1, $2, $3)
+         ON CONFLICT (case_id, id) DO NOTHING`,
         [id, prescription.id, JSON.stringify(prescription)],
       );
       await client.query(
         "INSERT INTO audit_events (case_id, id, record_json) VALUES ($1, $2, $3)",
         [id, event.id, JSON.stringify(event)],
       );
+      if (receipt !== undefined) {
+        await client.query(
+          `INSERT INTO receipts (case_id, record_json) VALUES ($1, $2)
+           ON CONFLICT (case_id) DO UPDATE SET record_json = EXCLUDED.record_json`,
+          [id, JSON.stringify(receipt)],
+        );
+      }
+    });
+  }
+
+  async receiptFor(id: string): Promise<SignedReceiptType | undefined> {
+    const org = await this.organizationFor(id);
+    if (org === undefined) return undefined;
+    return this.withTenant(org, async (client) => {
+      const res = await client.query<{ record_json: string | object }>(
+        "SELECT record_json FROM receipts WHERE case_id = $1",
+        [id],
+      );
+      if (res.rows.length === 0) return undefined;
+      const row = res.rows[0];
+      if (!row) return undefined;
+      const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+      const receipt = SignedReceipt.parse(raw);
+      const caseRes = await client.query<{ record_json: string | object }>(
+        "SELECT record_json, organization_id FROM cases WHERE id = $1",
+        [id],
+      );
+      const caseRow = caseRes.rows[0];
+      if (!caseRow) throw new Error("case store database is invalid");
+      const caseRaw = typeof caseRow.record_json === "string" ? JSON.parse(caseRow.record_json) : caseRow.record_json;
+      const record = CaseRecord.parse(caseRaw);
+      if (!record.prescriptions.some((item) => approvalReceiptValidFor(receipt, id, item))) {
+        throw new Error("case store database is invalid");
+      }
+      return receipt;
     });
   }
 

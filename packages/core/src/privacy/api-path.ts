@@ -25,6 +25,7 @@ export const ROUTE_TEMPLATES = {
   "/v1/cases": { pathParams: [], queryParams: ["status", "cursor"] },
   "/v1/cases/:id": { pathParams: ["id"], queryParams: [] },
   "/v1/cases/:id/approve": { pathParams: ["id"], queryParams: [] },
+  "/v1/cases/:id/receipt": { pathParams: ["id"], queryParams: [] },
   "/v1/cases/:id/fhir": { pathParams: ["id"], queryParams: [] },
   "/v1/cases/:id/consultation": { pathParams: ["id"], queryParams: [] },
   "/v1/capabilities": { pathParams: [], queryParams: [] },

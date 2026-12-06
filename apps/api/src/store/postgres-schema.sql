@@ -44,6 +44,11 @@ CREATE TABLE IF NOT EXISTS consents (
 
 CREATE INDEX IF NOT EXISTS consents_lookup_idx ON consents (id, kind, granted);
 
+CREATE TABLE IF NOT EXISTS receipts (
+  case_id UUID PRIMARY KEY REFERENCES cases (id) ON DELETE CASCADE,
+  record_json JSONB NOT NULL
+);
+
 CREATE OR REPLACE FUNCTION sancho_reject_append_only_update()
 RETURNS TRIGGER AS $$
 BEGIN

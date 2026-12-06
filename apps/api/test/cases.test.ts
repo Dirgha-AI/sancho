@@ -1,6 +1,15 @@
+import { generateKeyPairSync } from "node:crypto";
 import { createCaseId, createConsentId, createUuidV4, type CaseRecord } from "@sancho/core";
+import { generateSigningKeyPair, verifyReceipt, verifyReceiptBinding } from "@sancho/governance";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import {
+  APPROVAL_RECEIPT_POLICY,
+  approvalReceiptPayload,
+  issueApprovalReceipt,
+  signingKeyPairFromPrivateKeyPem,
+} from "../src/governance/receipt-issuance.js";
+import { signJwtForTests } from "../src/middleware/auth.js";
 import { MemoryCaseStore } from "../src/store/case-store.js";
 
 // Every value here is synthetic. No real patient data is used.
@@ -207,5 +216,161 @@ describe("POST /v1/cases/:id/approve", () => {
     await app.request("/v1/cases", post(record));
     const missing = await app.request(`/v1/cases/${record.id}/approve`, post({}));
     expect(missing.status).toBe(400);
+  });
+});
+
+describe("receipt signing key derivation", () => {
+  it("derives the matching public key from a private key, including the literal-newline form", () => {
+    const pair = generateSigningKeyPair();
+
+    const derived = signingKeyPairFromPrivateKeyPem(pair.privateKeyPem);
+    expect(derived.publicKeyPem).toBe(pair.publicKeyPem);
+
+    const escaped = signingKeyPairFromPrivateKeyPem(pair.privateKeyPem.replaceAll("\n", "\\n"));
+    expect(escaped.publicKeyPem).toBe(pair.publicKeyPem);
+
+    const prescription = {
+      id: createUuidV4(),
+      clinicianId: "synthetic-clinician",
+      approvedAtISO: at(5),
+      medicineName: "Synthetic Medicine",
+      strength: "10 mg",
+      dose: "1 tablet",
+      frequency: "once a day",
+      duration: "7 days",
+      schedule: { timesOfDay: ["08:00"], startDate: "2026-11-18", durationDays: 7 },
+      patientLanguage: "en",
+      instructionText: "Take one tablet each morning.",
+      instructionReview: "reviewed" as const,
+      acknowledgedUnreviewed: false,
+    };
+    const signed = issueApprovalReceipt({
+      receiptId: createUuidV4(),
+      caseId: createCaseId(),
+      prescription,
+      keys: derived,
+    });
+    expect(verifyReceipt(signed)).toBe(true);
+  });
+
+  it("refuses a non-Ed25519 key instead of issuing receipts that cannot verify", () => {
+    const { privateKey } = generateKeyPairSync("rsa", {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: "pkcs8", format: "pem" },
+      publicKeyEncoding: { type: "spki", format: "pem" },
+    });
+    expect(() => signingKeyPairFromPrivateKeyPem(privateKey)).toThrowError("receipt signing key must be Ed25519");
+  });
+});
+
+describe("approval receipts", () => {
+  it("returns a verifiable SignedReceipt on approve and serves the same receipt from GET", async () => {
+    const { app, store } = setup();
+    const record = makeCase();
+    await app.request("/v1/cases", post(record));
+
+    const response = await app.request(`/v1/cases/${record.id}/approve`, post({ prescription: prescriptionInput() }));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+
+    expect(Object.keys(body.receipt.receipt).sort()).toEqual(
+      ["action", "actor", "payloadHash", "policyDigest", "receiptId", "timestamp", "verdict"].sort(),
+    );
+    expect(body.receipt.receipt).toEqual(
+      expect.objectContaining({
+        action: "approve_instruction",
+        verdict: "ALLOW",
+        timestamp: body.approvedAtISO,
+        actor: { type: "clinician", id: "demo-synthetic-subject" },
+      }),
+    );
+    expect(verifyReceipt(body.receipt)).toBe(true);
+
+    const stored = await store.get(record.id);
+    expect(stored?.prescriptions).toHaveLength(1);
+    const prescription = stored?.prescriptions[0];
+    if (prescription === undefined) throw new Error("stored prescription is missing");
+    expect(body.receipt.receipt.receiptId).toBe(stored?.auditEvents[0]?.id);
+    expect(
+      verifyReceiptBinding(body.receipt, approvalReceiptPayload(record.id, prescription), APPROVAL_RECEIPT_POLICY),
+    ).toBe(true);
+    await expect(store.receiptFor(record.id)).resolves.toEqual(body.receipt);
+
+    const fetched = await app.request(`/v1/cases/${record.id}/receipt`);
+    expect(fetched.status).toBe(200);
+    expect(await fetched.json()).toEqual(body.receipt);
+  });
+
+  it("returns 404 before approval and for an unknown case, and 400 for a non-UUID id", async () => {
+    const { app } = setup();
+    const record = makeCase();
+    await app.request("/v1/cases", post(record));
+
+    const unapproved = await app.request(`/v1/cases/${record.id}/receipt`);
+    expect(unapproved.status).toBe(404);
+    expect(await unapproved.json()).toEqual(
+      expect.objectContaining({ error: expect.objectContaining({ code: "not_found" }) }),
+    );
+    expect((await app.request(`/v1/cases/${createCaseId()}/receipt`)).status).toBe(404);
+    expect((await app.request("/v1/cases/not-a-uuid/receipt")).status).toBe(400);
+  });
+
+  it("serves the receipt of the latest approval after a second approval", async () => {
+    const { app, store } = setup();
+    const record = makeCase();
+    await app.request("/v1/cases", post(record));
+    const input = prescriptionInput();
+
+    const first = await (await app.request(`/v1/cases/${record.id}/approve`, post({ prescription: input }))).json();
+    const second = await (await app.request(`/v1/cases/${record.id}/approve`, post({ prescription: input }))).json();
+
+    expect(second.receipt.receipt.receiptId).not.toBe(first.receipt.receipt.receiptId);
+    expect(second.receipt.receipt.receiptId).toBe((await store.get(record.id))?.auditEvents[1]?.id);
+    expect(verifyReceipt(second.receipt)).toBe(true);
+    expect(await (await app.request(`/v1/cases/${record.id}/receipt`)).json()).toEqual(second.receipt);
+  });
+
+  it("issues no receipt when the approval is incomplete", async () => {
+    const { app, store } = setup();
+    const record = makeCase();
+    await app.request("/v1/cases", post(record));
+    const input = prescriptionInput();
+    delete input.dose;
+
+    expect((await app.request(`/v1/cases/${record.id}/approve`, post({ prescription: input }))).status).toBe(422);
+    await expect(store.receiptFor(record.id)).resolves.toBeUndefined();
+    expect((await app.request(`/v1/cases/${record.id}/receipt`)).status).toBe(404);
+  });
+
+  it("isolates receipts by tenant in live mode", async () => {
+    const secret = "synthetic-jwt-secret-0123456789abcdef";
+    const token = (organizationId: string): string =>
+      signJwtForTests({ secret, organizationId, roles: ["clinician"] });
+    const headers = (organizationId: string): HeadersInit => ({
+      "content-type": "application/json",
+      authorization: `Bearer ${token(organizationId)}`,
+    });
+    const store = new MemoryCaseStore();
+    const app = createApp(
+      { demoMode: false, jwtSecret: secret },
+      { store, now: () => Date.parse("2026-11-30T12:00:00.000Z") },
+    );
+    const record = makeCase();
+    expect((await app.request("/v1/cases", { method: "POST", headers: headers("org-a"), body: JSON.stringify(record) })).status).toBe(201);
+    const approved = await app.request(`/v1/cases/${record.id}/approve`, {
+      method: "POST",
+      headers: headers("org-a"),
+      body: JSON.stringify({ prescription: prescriptionInput() }),
+    });
+    expect(approved.status).toBe(200);
+    const receipt = (await approved.json()).receipt;
+
+    const own = await app.request(`/v1/cases/${record.id}/receipt`, { headers: headers("org-a") });
+    expect(own.status).toBe(200);
+    expect(await own.json()).toEqual(receipt);
+
+    const cross = await app.request(`/v1/cases/${record.id}/receipt`, { headers: headers("org-b") });
+    expect(cross.status).toBe(403);
+    expect(await cross.text()).not.toContain(receipt.signature);
   });
 });

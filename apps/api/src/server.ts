@@ -3,8 +3,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
+import type { SigningKeyPair } from "@sancho/governance";
 import { createApp } from "./app.js";
 import { ConfigError, loadConfig, loadDotEnv } from "./config.js";
+import { signingKeyPairFromPrivateKeyPem } from "./governance/receipt-issuance.js";
 import { JsonFileCaseStore, MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
 
@@ -34,6 +36,28 @@ function trustedClinicianKeys(): string[] {
   }
 }
 
+/**
+ * Reads the receipt signing key from the environment. Unset means the app generates an ephemeral pair.
+ * An invalid value fails startup closed here, rather than failing the first approval request.
+ */
+function receiptSigningKeyPair(): SigningKeyPair | undefined {
+  const raw = process.env.RECEIPT_SIGNING_PRIVATE_KEY_PEM;
+  if (raw === undefined || raw.trim() === "") return undefined;
+  try {
+    return signingKeyPairFromPrivateKeyPem(raw);
+  } catch {
+    console.error("RECEIPT_SIGNING_PRIVATE_KEY_PEM must be a valid Ed25519 private key");
+    process.exit(1);
+  }
+}
+
+const receiptSigningKeys = receiptSigningKeyPair();
+if (receiptSigningKeys === undefined) {
+  console.log(
+    "Receipt signing uses an ephemeral key for this process; set RECEIPT_SIGNING_PRIVATE_KEY_PEM to pin it.",
+  );
+}
+
 let store: CaseStore;
 try {
   store =
@@ -60,6 +84,7 @@ const app = createApp(
     // have qualified clinical review. It cannot be enabled by environment config.
     livekit: null,
     trustedClinicianKeys: trustedClinicianKeys(),
+    receiptSigningKeyPair: receiptSigningKeys,
   },
   {
     sarvamKey: process.env.SARVAM_API_KEY,
