@@ -306,6 +306,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   app.post("/v1/chat", async (c) => {
     const started = Date.now();
     let status = 500;
+    const detail: { provider?: string; model?: string; language?: string; consentFlags?: Record<string, boolean> } = {};
 
     try {
       const raw = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
@@ -319,9 +320,29 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         throw new ApiError("rate_limited");
       }
 
-      readTenantContext(c, deps.tenantDemoMode, deps.auth);
+      const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
+      await requireCloudConsent(deps.store)(
+        body.consentId,
+        deps.tenantDemoMode ? undefined : context.organizationId,
+      );
+      detail.consentFlags = { cloud_processing: true };
 
       const language = selectLanguage(deps.registry, "chat", body.languageTag);
+      detail.language = language.bcp47;
+
+      if (body.caseId !== undefined) {
+        const owner = await deps.store.organizationFor(body.caseId);
+        if (owner === undefined) {
+          if (!deps.tenantDemoMode) throw new ApiError("not_found");
+          requireTenantAction(context, "case_write", context.organizationId);
+        } else {
+          requireTenantAction(context, "case_write", owner);
+        }
+        if ((await deps.store.get(body.caseId)) === undefined) throw new ApiError("not_found");
+      } else {
+        requireTenantAction(context, "case_write", context.organizationId);
+      }
+
       const liveChat = deps.providers?.chat ?? (deps.openrouterKey ? createNemotronChatProvider({ apiKey: deps.openrouterKey }) : undefined);
       const provider = liveChat ?? createDemoChatProvider();
       const isLiveChat = !deps.demoMode && (deps.providers?.chat !== undefined || Boolean(deps.openrouterKey));
@@ -332,6 +353,8 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
           signal,
         }),
       );
+      detail.provider = output.provider;
+      detail.model = output.model;
       const provenance: ProvenanceRecord = {
         provider: output.provider,
         model: output.model,
@@ -350,7 +373,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       status = error instanceof ApiError ? statusFor(error.code) : 500;
       throw error;
     } finally {
-      deps.logger.log({ route: "/v1/chat", status, durationMs: Date.now() - started });
+      deps.logger.log({ route: "/v1/chat", status, durationMs: Date.now() - started, ...detail });
     }
   });
 

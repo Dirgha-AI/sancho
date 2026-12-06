@@ -250,3 +250,66 @@ describe("log lines", () => {
     expect(JSON.parse(line)).toEqual(expect.objectContaining({ route: "/v1/extract", status: 200 }));
   });
 });
+
+describe("chat route consent and tenant isolation", () => {
+  it("refuses /v1/chat without stored cloud consent and calls no provider", async () => {
+    const fetchSpy = vi.fn<typeof fetch>();
+    const harness = await setup({ demoMode: false, sarvamKey: "synthetic-test-value", fetch: fetchSpy });
+
+    const response = await post(
+      harness.app,
+      "/v1/chat",
+      {
+        consentId: createConsentId(),
+        languageTag: "en",
+        messages: [{ role: "user", content: "I have mild fever" }],
+      },
+      AUTHORIZATION,
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: { code: "consent_required" } });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("refuses cross-tenant caseId on /v1/chat before running provider or appending provenance", async () => {
+    const store = new MemoryCaseStore();
+    const consentId = createConsentId();
+    const otherCase = caseWithConsent(consentId);
+    await store.upsert(otherCase, "org-other");
+    const app = createApp({ demoMode: false, jwtSecret: JWT_SECRET }, { store });
+
+    const response = await post(
+      app,
+      "/v1/chat",
+      {
+        consentId,
+        caseId: otherCase.id,
+        languageTag: "en",
+        messages: [{ role: "user", content: "Headache since morning" }],
+      },
+      AUTHORIZATION,
+    );
+
+    expect(response.status).toBe(403);
+    expect(await store.provenanceFor(otherCase.id)).toHaveLength(0);
+  });
+
+  it("allows /v1/chat with stored consent and records provenance + privacy-safe telemetry", async () => {
+    const harness = await setup({ demoMode: true });
+    const response = await post(harness.app, "/v1/chat", {
+      consentId: harness.consentId,
+      caseId: harness.caseId,
+      languageTag: "en",
+      messages: [{ role: "user", content: "Headache since morning" }],
+    });
+
+    expect(response.status).toBe(200);
+    expect(await harness.store.provenanceFor(harness.caseId)).toHaveLength(1);
+    const logObj = JSON.parse(harness.logs[0] ?? "{}") as Record<string, unknown>;
+    expect(logObj.route).toBe("/v1/chat");
+    expect(logObj.status).toBe(200);
+    expect(logObj.consentFlags).toEqual({ cloud_processing: true });
+    expect(harness.logs[0]).not.toContain("Headache");
+  });
+});

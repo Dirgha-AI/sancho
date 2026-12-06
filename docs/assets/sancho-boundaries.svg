@@ -26,7 +26,7 @@
   <text x="355" y="122" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#191612">Rules Before Models</text>
   <text x="355" y="152" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Chest / breathing routes tel:112</text>
   <text x="355" y="174" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Draft packs fail closed: unclear</text>
-  <text x="355" y="196" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· LOKAHI WASM (&lt;1ms) Rule 14</text>
+  <text x="355" y="196" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· LOKAHI WASM (p95 &lt;0.01ms) Rule 14</text>
   <text x="355" y="218" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Diagnosis keys schema-rejected</text>
   <text x="355" y="240" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· 0 network · 0 keys pre-model</text>
   <rect x="355" y="258" width="250" height="32" rx="4" fill="#191612"/>

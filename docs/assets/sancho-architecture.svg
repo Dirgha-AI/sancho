@@ -53,7 +53,7 @@
   <rect x="492" y="70" width="200" height="136" rx="6" fill="#fbf9f4" stroke="#d8cdbc" stroke-width="1.2"/>
   <text x="508" y="95" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#665c4f">03 / GOVERNED AI</text>
   <text x="508" y="121" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#191612">Gemini + Google ADK</text>
-  <text x="508" y="145" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">LOKAHI WASM (&lt;1ms)</text>
+  <text x="508" y="145" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">LOKAHI WASM (p95 &lt;0.01ms)</text>
   <text x="508" y="164" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">Arniko DPDP scrub first</text>
   <text x="508" y="183" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#433c34">MCP / HTTP crew bridge</text>
 
@@ -70,7 +70,7 @@
   <!-- Deployment / stack band -->
   <rect x="24" y="298" width="912" height="66" rx="6" fill="#fbf9f4" stroke="#d8cdbc" stroke-width="1.2"/>
   <text x="44" y="324" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#963d2b">SHIPPED STACK</text>
-  <text x="44" y="346" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">Capacitor 8 · LOKAHI WASM (&lt;1ms) · Arniko DPDP · Gemini + Google ADK + MCP · Cloud Run / Docker</text>
+  <text x="44" y="346" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">Capacitor 8 · LOKAHI WASM (p95 &lt;0.01ms) · Arniko DPDP · Gemini + Google ADK + MCP · Cloud Run / Docker</text>
 
   <!-- Quiet bottom caption -->
   <line x1="24" y1="384" x2="936" y2="384" stroke="#d8cdbc" stroke-width="1"/>
