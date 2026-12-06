@@ -16,6 +16,8 @@ describe("loadConfig", () => {
       wisprflowKeyPresent: false,
       authJwtSecretPresent: false,
       authJwtIssuer: "sancho",
+      databaseUrlPresent: false,
+      cmekEnabled: false,
     });
   });
 
@@ -67,8 +69,46 @@ describe("loadConfig", () => {
       caseStore: "sqlite",
       sqlitePath: "./data/custom.db",
     });
-    expect(() => loadConfig({ CASE_STORE: "postgres" })).toThrow(/CASE_STORE/);
     expect(() => loadConfig({ SQLITE_PATH: "  " })).toThrow(/SQLITE_PATH/);
+  });
+
+  it("fails closed when CASE_STORE=postgres has no DATABASE_URL", () => {
+    expect(() => loadConfig({ CASE_STORE: "postgres" })).toThrow(ConfigError);
+    expect(() => loadConfig({ CASE_STORE: "postgres" })).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ CASE_STORE: "postgres", DATABASE_URL: "" })).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ CASE_STORE: "postgres", DATABASE_URL: "   " })).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ CASE_STORE: "postgres", DATABASE_URL: "  ", SANCHO_DATABASE_URL: "\t" })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
+  it("accepts CASE_STORE=postgres with a valid DATABASE_URL without exposing it", () => {
+    const password = ["synthetic", "pg", "password"].join("-");
+    const url = `postgres://synthetic-user:${password}@db.example.test:5432/sancho`;
+    const config = loadConfig({ CASE_STORE: "postgres", DATABASE_URL: url });
+    expect(config.caseStore).toBe("postgres");
+    expect(config.databaseUrlPresent).toBe(true);
+    expect(JSON.stringify(config)).not.toContain(password);
+    expect(JSON.stringify(config)).not.toContain(url);
+
+    const viaAlias = loadConfig({ CASE_STORE: "postgres", SANCHO_DATABASE_URL: "postgresql://db.example.test/sancho" });
+    expect(viaAlias.caseStore).toBe("postgres");
+    expect(viaAlias.databaseUrlPresent).toBe(true);
+  });
+
+  it("rejects malformed DATABASE_URL values when CASE_STORE=postgres, naming only the variable", () => {
+    for (const value of ["not-a-url", "https://db.example.test/sancho", "postgres://db.example.test", "postgres:///sancho"]) {
+      expect(() => loadConfig({ CASE_STORE: "postgres", DATABASE_URL: value })).toThrow(/DATABASE_URL/);
+    }
+    expect(loadConfig({ DATABASE_URL: "postgres://db.example.test/sancho" }).databaseUrlPresent).toBe(true);
+  });
+
+  it("parses SANCHO_CMEK_ENABLED strictly", () => {
+    expect(loadConfig({}).cmekEnabled).toBe(false);
+    expect(loadConfig({ SANCHO_CMEK_ENABLED: "false" }).cmekEnabled).toBe(false);
+    expect(loadConfig({ SANCHO_CMEK_ENABLED: " TRUE " }).cmekEnabled).toBe(true);
+    expect(() => loadConfig({ SANCHO_CMEK_ENABLED: "yes" })).toThrow(/SANCHO_CMEK_ENABLED/);
+    expect(() => loadConfig({ SANCHO_CMEK_ENABLED: "1" })).toThrow(/SANCHO_CMEK_ENABLED/);
   });
 
   it("selects and validates provider modes without exposing provider keys", () => {

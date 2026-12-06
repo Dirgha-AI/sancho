@@ -13,7 +13,11 @@ import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
 import { registerProviderRoutes } from "./routes/providers.js";
 import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
+import { CmekManager, type CmekEnvelope, type KmsKeyProvider } from "./crypto/cmek-manager.js";
+import { registerScimRoutes } from "./routes/scim.js";
+import { ScimListener, type ScimUserDirectory } from "./scim/scim-listener.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
+import { PostgresRlsCaseStore, type PostgresPool } from "./store/postgres-rls-store.js";
 
 export interface AppOptions {
   readonly demoMode: boolean;
@@ -45,6 +49,20 @@ export interface AppDeps {
   readonly smallestKey?: string;
   /** The case store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
   readonly store?: CaseStore;
+  /** Postgres pool used to build a PostgresRlsCaseStore when no explicit store is supplied. Cannot combine with `store`. */
+  readonly postgresPool?: PostgresPool;
+  /** Directory backing SCIM provisioning. Without one (or a listener) the SCIM routes report `provider_unconfigured`. */
+  readonly scimDirectory?: ScimUserDirectory;
+  /** Pre-built SCIM listener. Cannot be combined with `scimDirectory` or `onUserDeactivated`. */
+  readonly scimListener?: ScimListener;
+  /** Called when SCIM provisioning deactivates or deletes a user. Only applies with `scimDirectory`. */
+  readonly onUserDeactivated?: (tenantId: string, userId: string) => Promise<void>;
+  /** KMS provider for the CMEK envelope helper. Requires `cmekKeyId` and cannot combine with `cmek`. */
+  readonly kms?: KmsKeyProvider;
+  /** Pre-built CMEK manager. Requires `cmekKeyId` and cannot combine with `kms`. */
+  readonly cmek?: CmekManager;
+  /** Default CMEK key ID used by the envelope helper. Requires `kms` or `cmek`. */
+  readonly cmekKeyId?: string;
   /** Replaces the HTTP client used by live provider adapters. */
   readonly fetch?: typeof fetch;
   readonly whisperApiKey?: string;
@@ -62,6 +80,72 @@ export interface AppDeps {
 
 const DEFAULT_WEB_ORIGIN = "http://127.0.0.1:5173";
 
+/** Envelope helper bound to one CMEK key. Every operation fails closed when the key is inactive. */
+export interface CmekEnvelopeHelper {
+  readonly keyId: string;
+  encrypt(plaintext: Buffer | string): Promise<CmekEnvelope>;
+  decrypt(envelope: CmekEnvelope): Promise<Buffer>;
+  rotate(envelope: CmekEnvelope, newKeyId: string): Promise<CmekEnvelope>;
+}
+
+const cmekHelpers = new WeakMap<object, CmekEnvelopeHelper>();
+
+/** Returns the CMEK helper wired into an app created by `createApp`, or undefined when CMEK is unconfigured. */
+export function getCmekHelper(app: Hono): CmekEnvelopeHelper | undefined {
+  return cmekHelpers.get(app);
+}
+
+export function resolveCaseStore(deps: Pick<AppDeps, "store" | "postgresPool">): CaseStore {
+  if (deps.store !== undefined && deps.postgresPool !== undefined) {
+    throw new ConfigError("Provide either a case store or a Postgres pool, not both");
+  }
+  if (deps.store !== undefined) return deps.store;
+  if (deps.postgresPool !== undefined) return new PostgresRlsCaseStore(deps.postgresPool);
+  return new MemoryCaseStore();
+}
+
+export function resolveScimListener(
+  deps: Pick<AppDeps, "scimDirectory" | "scimListener" | "onUserDeactivated">,
+): ScimListener | null {
+  if (deps.scimListener !== undefined && deps.scimDirectory !== undefined) {
+    throw new ConfigError("Provide either a SCIM listener or a SCIM directory, not both");
+  }
+  if (deps.scimListener !== undefined && deps.onUserDeactivated !== undefined) {
+    throw new ConfigError("onUserDeactivated requires a SCIM directory, not a pre-built listener");
+  }
+  if (deps.scimListener !== undefined) return deps.scimListener;
+  if (deps.scimDirectory !== undefined) {
+    return new ScimListener({ directory: deps.scimDirectory, onUserDeactivated: deps.onUserDeactivated });
+  }
+  return null;
+}
+
+export function resolveCmekHelper(
+  deps: Pick<AppDeps, "cmek" | "kms" | "cmekKeyId">,
+): CmekEnvelopeHelper | undefined {
+  if (deps.cmek !== undefined && deps.kms !== undefined) {
+    throw new ConfigError("Provide either a CMEK manager or a KMS provider, not both");
+  }
+  const keyId = deps.cmekKeyId?.trim() ?? "";
+  if (deps.cmekKeyId !== undefined && keyId.length === 0) {
+    throw new ConfigError("CMEK_KEY_ID must not be blank");
+  }
+  if (keyId.length === 0 && (deps.cmek !== undefined || deps.kms !== undefined)) {
+    throw new ConfigError("CMEK_KEY_ID is required when a CMEK manager or KMS provider is configured");
+  }
+  if (keyId.length > 0 && deps.cmek === undefined && deps.kms === undefined) {
+    throw new ConfigError("CMEK_KEY_ID requires a CMEK manager or KMS provider");
+  }
+  const manager = deps.cmek ?? (deps.kms !== undefined ? new CmekManager(deps.kms) : undefined);
+  if (manager === undefined) return undefined;
+  return {
+    keyId,
+    encrypt: (plaintext) => manager.encrypt(keyId, plaintext),
+    decrypt: (envelope) => manager.decrypt(envelope),
+    rotate: (envelope, newKeyId) => manager.rotate(envelope, newKeyId),
+  };
+}
+
 export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   const app = new Hono();
   const webOrigin = options.webOrigin ?? DEFAULT_WEB_ORIGIN;
@@ -74,7 +158,12 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     jwtIssuer: options.jwtIssuer ?? "sancho",
     now: deps.now,
   };
-  const store = deps.store ?? new MemoryCaseStore();
+  const store = resolveCaseStore(deps);
+  const scimListener = resolveScimListener(deps);
+  const cmekHelper = resolveCmekHelper(deps);
+  if (cmekHelper !== undefined) {
+    cmekHelpers.set(app, cmekHelper);
+  }
   const { providers, configured, mode, supportedRoutes } = createProviders({
     demoMode: options.demoMode,
     providerMode: options.providerMode,
@@ -95,7 +184,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/*",
     cors({
       origin: (origin) => (origin === webOrigin ? origin : null),
-      allowMethods: ["GET", "POST", "DELETE"],
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
       allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization"],
     }),
   );
@@ -113,6 +202,10 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/chat",
     "/v1/voice/status",
     "/v1/voice/session",
+    "/v1/scim/v2",
+    "/v1/scim/v2/*",
+    "/scim/v2",
+    "/scim/v2/*",
   ]) {
     app.use(path, requireTenant);
   }
@@ -138,6 +231,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     }),
   );
 
+  registerScimRoutes(app, scimListener, options.demoMode, auth);
   registerCaseRoutes(
     app,
     store,

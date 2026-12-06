@@ -60,6 +60,14 @@ if (receiptSigningKeys === undefined) {
 
 let store: CaseStore;
 try {
+  // DATABASE_URL was already validated in loadConfig. This build ships no PostgreSQL
+  // driver, so selecting postgres must fail closed here rather than silently fall
+  // back to a memory or file store. Embedders supply a pool through AppDeps instead.
+  if (config.caseStore === "postgres") {
+    throw new Error(
+      "CASE_STORE=postgres requires a PostgreSQL pool configured by the embedding application; this server build has no PostgreSQL driver",
+    );
+  }
   store =
     config.caseStore === "sqlite"
       ? new SqliteCaseStore(resolve(config.sqlitePath))
@@ -69,6 +77,16 @@ try {
 } catch (error) {
   // The store error names the problem only. It never includes the file contents.
   console.error(error instanceof Error ? error.message : "case store could not start");
+  process.exit(1);
+}
+
+// CMEK claims envelope protection, so enabling it without a KMS provider refuses
+// to start instead of silently storing payloads unencrypted. Embedders wire a
+// KMS provider or CmekManager through AppDeps (see createApp).
+if (config.cmekEnabled) {
+  console.error(
+    "SANCHO_CMEK_ENABLED requires a KMS provider; none is configured in this server build",
+  );
   process.exit(1);
 }
 

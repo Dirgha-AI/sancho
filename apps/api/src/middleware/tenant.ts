@@ -54,6 +54,21 @@ export function requireTenantAction(
   if (!decision.allowed) throw new ApiError("tenant_access_denied", ["tenant"]);
 }
 
+/**
+ * Tenant-admin gate for enterprise administration routes such as SCIM provisioning.
+ * Core's TenantAction has no SCIM action, so this checks the existing `org_admin` role
+ * directly and fails closed on any cross-tenant resource, without inventing a new action.
+ */
+export function requireTenantAdmin(
+  context: TenantContextType,
+  resourceOrganizationId: string = context.organizationId,
+): void {
+  const organization = OrganizationId.safeParse(resourceOrganizationId);
+  if (!organization.success) throw new ApiError("tenant_access_denied", ["tenant"]);
+  if (context.organizationId !== organization.data) throw new ApiError("tenant_access_denied", ["tenant"]);
+  if (!context.roles.includes("org_admin")) throw new ApiError("tenant_access_denied", ["tenant"]);
+}
+
 export function tenantCaseKey(organizationId: string, caseId: string): string {
   return `${organizationId}:${caseId}`;
 }
