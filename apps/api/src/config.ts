@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export type CaseStoreKind = "json" | "file" | "memory" | "sqlite";
+export type CaseStoreKind = "json" | "file" | "memory" | "sqlite" | "postgres";
 export type ProviderMode = "demo" | "sarvam" | "whisper" | "wisprflow";
 
 export interface ApiConfig {
@@ -20,6 +20,10 @@ export interface ApiConfig {
   readonly wisprflowKeyPresent: boolean;
   readonly authJwtSecretPresent: boolean;
   readonly authJwtIssuer: string;
+  /** True when DATABASE_URL (or SANCHO_DATABASE_URL) is set to a non-blank value. The URL itself is never stored. */
+  readonly databaseUrlPresent: boolean;
+  /** True only when SANCHO_CMEK_ENABLED is exactly "true". A switch, never a secret. */
+  readonly cmekEnabled: boolean;
 }
 
 export class ConfigError extends Error {}
@@ -39,8 +43,10 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * Any other value, including unset, means demo mode.
  * API_PORT unset gives 8787. Otherwise it must be a canonical decimal integer from 1 to 65535.
  * WEB_ORIGIN unset gives http://127.0.0.1:5173. Otherwise it must be a bare origin with no path.
- * CASE_STORE is `json` (default), `file`, `memory` or `sqlite`. DATA_DIR overrides the JSON folder and
- * SQLITE_PATH overrides the SQLite database. Live mode requires AUTH_JWT_SECRET.
+ * CASE_STORE is `json` (default), `file`, `memory`, `sqlite` or `postgres`. DATA_DIR overrides the JSON folder and
+ * SQLITE_PATH overrides the SQLite database. `postgres` requires a valid DATABASE_URL (SANCHO_DATABASE_URL is
+ * accepted as a fallback alias) and fails closed without one. SANCHO_CMEK_ENABLED must be "true" or "false" when
+ * set. Live mode requires AUTH_JWT_SECRET.
  */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
   const demoMode = (env.DEMO_MODE ?? "true").trim().toLowerCase() !== "false";
@@ -63,8 +69,26 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
 
   const caseStore = env.CASE_STORE ?? "json";
-  if (caseStore !== "json" && caseStore !== "file" && caseStore !== "memory" && caseStore !== "sqlite") {
-    throw new ConfigError("CASE_STORE must be json, file, memory or sqlite");
+  if (
+    caseStore !== "json" &&
+    caseStore !== "file" &&
+    caseStore !== "memory" &&
+    caseStore !== "sqlite" &&
+    caseStore !== "postgres"
+  ) {
+    throw new ConfigError("CASE_STORE must be json, file, memory, sqlite or postgres");
+  }
+
+  const databaseUrl =
+    [env.DATABASE_URL ?? "", env.SANCHO_DATABASE_URL ?? ""].find((value) => value.trim().length > 0) ?? "";
+  const databaseUrlPresent = databaseUrl.trim().length > 0;
+  if (caseStore === "postgres") {
+    if (!databaseUrlPresent) {
+      throw new ConfigError("DATABASE_URL is required when CASE_STORE=postgres");
+    }
+    if (!isPostgresUrl(databaseUrl.trim())) {
+      throw new ConfigError("DATABASE_URL must be a postgres:// or postgresql:// URL");
+    }
   }
 
   const dataDir = env.DATA_DIR ?? DEFAULT_DATA_DIR;
@@ -94,6 +118,12 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   const authJwtIssuer = env.AUTH_JWT_ISSUER ?? DEFAULT_JWT_ISSUER;
   if (authJwtIssuer.trim().length === 0) throw new ConfigError("AUTH_JWT_ISSUER must not be blank");
 
+  const rawCmekEnabled = (env.SANCHO_CMEK_ENABLED ?? "").trim().toLowerCase();
+  if (rawCmekEnabled !== "" && rawCmekEnabled !== "true" && rawCmekEnabled !== "false") {
+    throw new ConfigError("SANCHO_CMEK_ENABLED must be true or false");
+  }
+  const cmekEnabled = rawCmekEnabled === "true";
+
   return {
     demoMode,
     apiPort,
@@ -107,6 +137,8 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     wisprflowKeyPresent: (env.WISPRFLOW_API_KEY ?? "").trim().length > 0,
     authJwtSecretPresent,
     authJwtIssuer,
+    databaseUrlPresent,
+    cmekEnabled,
   };
 }
 
@@ -128,6 +160,15 @@ function isHttpEndpoint(value: string): boolean {
       url.search.length === 0 &&
       url.hash.length === 0
     );
+  } catch {
+    return false;
+  }
+}
+
+function isPostgresUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "postgres:" || url.protocol === "postgresql:") && url.hostname.length > 0 && url.pathname.length > 1;
   } catch {
     return false;
   }
