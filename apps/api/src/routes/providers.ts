@@ -2,7 +2,6 @@ import {
   AsrRequestSchema,
   AsrResponseSchema,
   ChatRequestSchema,
-  ChatResponseSchema,
   ExtractRequestSchema,
   ExtractResponseSchema,
   LidRequestSchema,
@@ -323,8 +322,9 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       readTenantContext(c, deps.tenantDemoMode, deps.auth);
 
       const language = selectLanguage(deps.registry, "chat", body.languageTag);
-      const live = deps.openrouterKey ? createNemotronChatProvider({ apiKey: deps.openrouterKey }) : undefined;
-      const provider = live ?? createDemoChatProvider();
+      const liveChat = deps.providers?.chat ?? (deps.openrouterKey ? createNemotronChatProvider({ apiKey: deps.openrouterKey }) : undefined);
+      const provider = liveChat ?? createDemoChatProvider();
+      const isLiveChat = !deps.demoMode && (deps.providers?.chat !== undefined || Boolean(deps.openrouterKey));
       const output = await withTimeout((signal) =>
         provider.chat({
           messages: body.messages,
@@ -338,7 +338,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         language: language.bcp47,
         consentId: body.consentId,
         timestamp: new Date().toISOString(),
-        retentionNote: live ? RETENTION_LIVE : RETENTION_DEMO,
+        retentionNote: isLiveChat ? RETENTION_LIVE : RETENTION_DEMO,
       };
       if (body.caseId !== undefined) {
         await deps.store.appendProvenance(body.caseId, provenance);

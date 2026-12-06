@@ -1,4 +1,3 @@
-import type * as React from "react";
 import { bundledRegistry, lookupLanguage, type AuditEvent, type CaseRecord, type ReportedFact } from "@sancho/core";
 import { useMemo, useState } from "react";
 import { Button } from "@/ui/button";
