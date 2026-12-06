@@ -1,5 +1,4 @@
 import { ProviderHttpError } from "./timeout.js";
-import type { ProviderCall } from "./types.js";
 
 /** UNVERIFIED. Endpoint, model name, and response shape come from OpenRouter's published docs.
  * Check the exact model slug and response format before the first live call with a key.

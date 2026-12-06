@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { type TenantRole } from "@sancho/core";
 import { ApiError } from "../errors.js";
 
