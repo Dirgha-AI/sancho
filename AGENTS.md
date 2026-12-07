@@ -93,3 +93,35 @@ docker compose up -d
 # Verify health and web UI on port 4000, then tear down:
 docker compose down
 ```
+
+---
+
+## Autonomous Build-and-Verify Discipline (non-negotiable)
+
+Agents build and prove work themselves. The founder is not a test runner,
+a browser, or a fallback for work that code and tools can do.
+
+1. **Synthetic/bot tests first, always.** Every behaviour change lands with
+   synthetic tests (unit, property, Robolectric, emulator connected tests,
+   offline demo, ADK evals) that fail before the fix and pass after it.
+   Fixtures are synthetic only — never real PHI, recordings, or secrets.
+2. **Verify with build tools, not opinions.** Run the gates above plus the
+   platform proofs that apply (Gitea CI, GitHub KVM emulator, artifact
+   hashes, `node scripts/finale-check.mjs`). A claim needs the command and
+   its output behind it. If a check could not run, say so plainly, name the
+   blocker, and name the next lever — never imply it passed.
+3. **Research online when blocked.** Check official docs and issue trackers
+   before inventing workarounds (e.g. sdkmanager proxy/TLS behaviour,
+   emulator KVM/TCG requirements). Prefer proven upstream paths over heroic
+   bypasses, and timebox exploratory detours: when a standard hosted path
+   exists (e.g. KVM runners), use it instead of rebuilding it by hand.
+4. **Do not escalate code-doable work to the founder.** Do not ask the
+   founder to run commands, click through flows, or test-manually what a
+   script, emulator, or CI job can do. The human loop is reserved for the
+   genuinely human-only: credentials and keystore custody, legal/license
+   acceptance, physical-device or live-voice presence, and
+   publishing/submission/merge approval.
+5. **Done means demo-ready without babysitting.** The offline path runs
+   end-to-end with zero network (`demo:offline`, finale gate green),
+   artifacts are hashed and verified, and all applicable CI tiers are
+   green. "Should work" is not done; evidence is done.
