@@ -2,9 +2,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FhirResource, FhirWriteContext } from "@sancho/core";
-import { createBackup, restoreBackup, verifyBackup } from "../src/clinic/backup.js";
+import { createBackup, openBackupPayload, restoreBackup, sealBackupPayload, verifyBackup } from "../src/clinic/backup.js";
 import { ClinicAccounts } from "../src/clinic/identity.js";
 import { SqliteFhirStore } from "../src/providers/sqlite-fhir-store.js";
 import { SqliteCaseStore } from "../src/store/sqlite-case-store.js";
@@ -39,6 +39,13 @@ function temporaryDirectory(): string {
   return mkdtempSync(join(tmpdir(), "sancho-restore-target-"));
 }
 
+/** Decrypts a v3 backup, mutates the inner bundle, re-seals it (F1 tamper path). */
+function tamperedBackup(file: string, mutate: (bundle: Record<string, unknown>) => void): Buffer {
+  const bundle = JSON.parse(gunzipSync(openBackupPayload(readFileSync(file))).toString("utf8")) as Record<string, unknown>;
+  mutate(bundle);
+  return sealBackupPayload(gzipSync(Buffer.from(JSON.stringify(bundle))));
+}
+
 async function approvedFixture(): Promise<{
   readonly fixture: ReturnType<typeof clinicFixture>;
   readonly caseId: string;
@@ -60,6 +67,13 @@ async function approvedFixture(): Promise<{
 }
 
 describe("clinic backup and restore", () => {
+  beforeAll(() => {
+    process.env.CLINIC_BACKUP_PASSPHRASE = "clinic-backup-test-passphrase";
+  });
+  afterAll(() => {
+    delete process.env.CLINIC_BACKUP_PASSPHRASE;
+  });
+
   it("round-trips the store, clinician keys and signed receipts", async () => {
     const { fixture, caseId } = await approvedFixture();
     const target = temporaryDirectory();
@@ -101,15 +115,14 @@ describe("clinic backup and restore", () => {
     const target = temporaryDirectory();
     try {
       const backup = createBackup({ clinicDir: fixture.dir });
-      const bundle = JSON.parse(gunzipSync(readFileSync(backup.file)).toString("utf8")) as {
-        receipts: Array<{ signature: string }>;
-      };
-      const receipt = bundle.receipts[0];
-      if (receipt === undefined) throw new Error("expected a receipt");
-      const last = receipt.signature.slice(-1);
-      receipt.signature = `${receipt.signature.slice(0, -1)}${last === "A" ? "B" : "A"}`;
       const tampered = join(target, "tampered.json.gz");
-      writeFileSync(tampered, gzipSync(Buffer.from(JSON.stringify(bundle))));
+      writeFileSync(tampered, tamperedBackup(backup.file, (bundle) => {
+        const receipts = bundle["receipts"] as Array<{ signature: string }>;
+        const receipt = receipts[0];
+        if (receipt === undefined) throw new Error("expected a receipt");
+        const last = receipt.signature.slice(-1);
+        receipt.signature = `${receipt.signature.slice(0, -1)}${last === "A" ? "B" : "A"}`;
+      }));
       writeFileSync(join(target, "sentinel.txt"), "keep me");
 
       expect(() => restoreBackup({ clinicDir: target, file: tampered })).toThrow(/invalid receipt/i);
@@ -126,13 +139,12 @@ describe("clinic backup and restore", () => {
     const target = temporaryDirectory();
     try {
       const backup = createBackup({ clinicDir: fixture.dir });
-      const bundle = JSON.parse(gunzipSync(readFileSync(backup.file)).toString("utf8")) as {
-        database: { base64: string };
-      };
-      const first = bundle.database.base64[0] === "A" ? "B" : "A";
-      bundle.database.base64 = `${first}${bundle.database.base64.slice(1)}`;
       const tampered = join(target, "database-tampered.json.gz");
-      writeFileSync(tampered, gzipSync(Buffer.from(JSON.stringify(bundle))));
+      writeFileSync(tampered, tamperedBackup(backup.file, (bundle) => {
+        const database = bundle["database"] as { base64: string };
+        const first = database.base64[0] === "A" ? "B" : "A";
+        database.base64 = `${first}${database.base64.slice(1)}`;
+      }));
 
       expect(() => restoreBackup({ clinicDir: target, file: tampered })).toThrow(/SHA-256/);
       expect(existsSync(join(target, "data", "sancho.db"))).toBe(false);
@@ -205,13 +217,12 @@ describe("clinic backup and restore", () => {
     const target = temporaryDirectory();
     try {
       const backup = createBackup({ clinicDir: fixture.dir });
-      const bundle = JSON.parse(gunzipSync(readFileSync(backup.file)).toString("utf8")) as {
-        fhirDatabase: { base64: string };
-      };
-      const first = bundle.fhirDatabase.base64[0] === "A" ? "B" : "A";
-      bundle.fhirDatabase.base64 = `${first}${bundle.fhirDatabase.base64.slice(1)}`;
       const tampered = join(target, "fhir-database-tampered.json.gz");
-      writeFileSync(tampered, gzipSync(Buffer.from(JSON.stringify(bundle))));
+      writeFileSync(tampered, tamperedBackup(backup.file, (bundle) => {
+        const fhirDatabase = bundle["fhirDatabase"] as { base64: string };
+        const first = fhirDatabase.base64[0] === "A" ? "B" : "A";
+        fhirDatabase.base64 = `${first}${fhirDatabase.base64.slice(1)}`;
+      }));
       writeFileSync(join(target, "sentinel.txt"), "keep me");
 
       expect(() => verifyBackup(tampered)).toThrowError(
@@ -242,6 +253,52 @@ describe("clinic backup and restore", () => {
       );
     } finally {
       rmSync(target, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a plaintext v2 bundle (F1): readable PHI/keys are no longer restorable", async () => {
+    const target = temporaryDirectory();
+    try {
+      const legacy = join(target, "plain-v2.json.gz");
+      writeFileSync(
+        legacy,
+        gzipSync(Buffer.from(JSON.stringify({ format: "sancho-clinic-backup", version: 2, createdAtISO: FHIR_AT }))),
+      );
+      expect(() => verifyBackup(legacy)).toThrowError(
+        expect.objectContaining({ code: "clinic_backup_encryption_required" }),
+      );
+    } finally {
+      rmSync(target, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses to create a backup with no encryption key configured (F1)", async () => {
+    const { fixture } = await approvedFixture();
+    const saved = process.env.CLINIC_BACKUP_PASSPHRASE;
+    delete process.env.CLINIC_BACKUP_PASSPHRASE;
+    delete process.env.CLINIC_BACKUP_RECIPIENT_PEM;
+    try {
+      expect(() => createBackup({ clinicDir: fixture.dir })).toThrowError(
+        expect.objectContaining({ code: "clinic_backup_key_required" }),
+      );
+    } finally {
+      process.env.CLINIC_BACKUP_PASSPHRASE = saved;
+      fixture.close();
+    }
+  });
+
+  it("writes only ciphertext to disk and fails decryption with a wrong passphrase (F1)", async () => {
+    const { fixture } = await approvedFixture();
+    try {
+      const backup = createBackup({ clinicDir: fixture.dir });
+      const raw = readFileSync(backup.file, "utf8");
+      expect(raw).not.toContain("PRIVATE KEY");
+      expect(raw).not.toContain("clinicians");
+      expect(() => verifyBackup(backup.file, { passphrase: "wrong-passphrase" })).toThrowError(
+        expect.objectContaining({ code: "clinic_backup_decrypt_failed" }),
+      );
+    } finally {
+      fixture.close();
     }
   });
 });

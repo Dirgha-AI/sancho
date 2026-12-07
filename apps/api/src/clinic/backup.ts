@@ -1,7 +1,17 @@
-import { randomBytes } from "node:crypto";
-import { createPrivateKey, createPublicKey } from "node:crypto";
+import {
+  constants,
+  createCipheriv,
+  createDecipheriv,
+  createPrivateKey,
+  createPublicKey,
+  privateDecrypt,
+  publicEncrypt,
+  randomBytes,
+  scryptSync,
+} from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -23,6 +33,198 @@ const GZIP_LIMIT = 1_073_741_824;
 const SHA256 = /^[a-f0-9]{64}$/;
 /** Format 2 adds the box's FHIR store. Format 1 archives predate it and are refused rather than restored short. */
 const BUNDLE_VERSION = 2;
+/**
+ * F1 (red-team): the v2 payload is never written or accepted in plaintext.
+ * Files are v3 encrypted envelopes around the gzipped v2 payload:
+ * AES-256-GCM under a fresh data key, data key wrapped by scrypt(passphrase)
+ * (primary, env CLINIC_BACKUP_PASSPHRASE) or RSA-OAEP-SHA256 to a recipient
+ * public key (env CLINIC_BACKUP_RECIPIENT_PEM). Passphrase wins when both
+ * are set. Signing-key PEMs exist only inside the encrypted payload.
+ */
+const ENVELOPE_VERSION = 3;
+const ENVELOPE_AAD = Buffer.from("sancho-clinic-backup:v3", "utf8");
+const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 } as const;
+
+export interface BackupKeyOptions {
+  readonly passphrase?: string;
+  readonly recipientPublicPem?: string;
+  readonly recipientPrivatePem?: string;
+}
+
+interface BackupEnvelope {
+  readonly format: "sancho-clinic-backup";
+  readonly version: typeof ENVELOPE_VERSION;
+  readonly encryption: {
+    readonly algorithm: "AES-256-GCM";
+    readonly kdf: "scrypt" | "rsa-oaep-sha256";
+    readonly salt?: string;
+    readonly wrappedKey: string;
+    readonly wrapIv?: string;
+    readonly wrapTag?: string;
+    readonly dataIv: string;
+    readonly dataTag: string;
+    readonly ciphertext: string;
+  };
+}
+
+function nonBlank(value: string | undefined): string | undefined {
+  return value !== undefined && value.trim().length > 0 ? value : undefined;
+}
+
+function backupKeysFromEnv(env: Readonly<Record<string, string | undefined>>): BackupKeyOptions {
+  return {
+    passphrase: nonBlank(env.CLINIC_BACKUP_PASSPHRASE),
+    recipientPublicPem: nonBlank(env.CLINIC_BACKUP_RECIPIENT_PEM),
+    recipientPrivatePem: nonBlank(env.CLINIC_BACKUP_RECIPIENT_PRIVATE_PEM),
+  };
+}
+
+function aesGcmEncrypt(key: Buffer, plaintext: Buffer): { iv: Buffer; tag: Buffer; ciphertext: Buffer } {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  cipher.setAAD(ENVELOPE_AAD);
+  const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+  return { iv, tag: cipher.getAuthTag(), ciphertext };
+}
+
+function aesGcmDecrypt(key: Buffer, iv: Buffer, tag: Buffer, ciphertext: Buffer): Buffer {
+  const decipher = createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAAD(ENVELOPE_AAD);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+}
+
+/** Seals a gzipped payload into a v3 envelope. Throws when no key is configured — there is no plaintext mode. */
+export function sealBackupPayload(gzippedPayload: Buffer, options: BackupKeyOptions = {}): Buffer {
+  const fromEnv = backupKeysFromEnv(process.env);
+  const passphrase = nonBlank(options.passphrase) ?? fromEnv.passphrase;
+  const recipientPublicPem = nonBlank(options.recipientPublicPem) ?? fromEnv.recipientPublicPem;
+  const dataKey = randomBytes(32);
+  const data = aesGcmEncrypt(dataKey, gzippedPayload);
+  let envelope: BackupEnvelope;
+  if (passphrase !== undefined) {
+    const salt = randomBytes(16);
+    const kek = scryptSync(passphrase, salt, 32, SCRYPT_PARAMS) as Buffer;
+    const wrapped = aesGcmEncrypt(kek, dataKey);
+    envelope = {
+      format: "sancho-clinic-backup",
+      version: ENVELOPE_VERSION,
+      encryption: {
+        algorithm: "AES-256-GCM",
+        kdf: "scrypt",
+        salt: salt.toString("base64"),
+        wrappedKey: wrapped.ciphertext.toString("base64"),
+        wrapIv: wrapped.iv.toString("base64"),
+        wrapTag: wrapped.tag.toString("base64"),
+        dataIv: data.iv.toString("base64"),
+        dataTag: data.tag.toString("base64"),
+        ciphertext: data.ciphertext.toString("base64"),
+      },
+    };
+  } else if (recipientPublicPem !== undefined) {
+    let wrappedKey: Buffer;
+    try {
+      wrappedKey = publicEncrypt(
+        { key: recipientPublicPem, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+        dataKey,
+      );
+    } catch {
+      throw new ClinicBackupError(
+        "clinic_backup_key_invalid",
+        "CLINIC_BACKUP_RECIPIENT_PEM is not a usable RSA public key; refusing to create clinic backup",
+      );
+    }
+    envelope = {
+      format: "sancho-clinic-backup",
+      version: ENVELOPE_VERSION,
+      encryption: {
+        algorithm: "AES-256-GCM",
+        kdf: "rsa-oaep-sha256",
+        wrappedKey: wrappedKey.toString("base64"),
+        dataIv: data.iv.toString("base64"),
+        dataTag: data.tag.toString("base64"),
+        ciphertext: data.ciphertext.toString("base64"),
+      },
+    };
+  } else {
+    throw new ClinicBackupError(
+      "clinic_backup_key_required",
+      "clinic backup encryption key required: set CLINIC_BACKUP_PASSPHRASE (preferred) or CLINIC_BACKUP_RECIPIENT_PEM; plaintext bundles are refused",
+    );
+  }
+  return Buffer.from(JSON.stringify(envelope), "utf8");
+}
+
+function unwrapBackupDataKey(envelope: BackupEnvelope, options: BackupKeyOptions): Buffer {
+  const fromEnv = backupKeysFromEnv(process.env);
+  const enc = envelope.encryption;
+  try {
+    if (enc.kdf === "scrypt") {
+      const passphrase = nonBlank(options.passphrase) ?? fromEnv.passphrase;
+      if (passphrase === undefined || enc.salt === undefined || enc.wrapIv === undefined || enc.wrapTag === undefined) {
+        throw new ClinicBackupError(
+          "clinic_backup_key_required",
+          "clinic backup passphrase required (CLINIC_BACKUP_PASSPHRASE) to restore this bundle",
+        );
+      }
+      const kek = scryptSync(passphrase, Buffer.from(enc.salt, "base64"), 32, SCRYPT_PARAMS) as Buffer;
+      return aesGcmDecrypt(kek, Buffer.from(enc.wrapIv, "base64"), Buffer.from(enc.wrapTag, "base64"), Buffer.from(enc.wrappedKey, "base64"));
+    }
+    if (enc.kdf === "rsa-oaep-sha256") {
+      const privatePem = nonBlank(options.recipientPrivatePem) ?? fromEnv.recipientPrivatePem;
+      if (privatePem === undefined) {
+        throw new ClinicBackupError(
+          "clinic_backup_key_required",
+          "clinic backup recipient private key required to restore this bundle",
+        );
+      }
+      return privateDecrypt(
+        { key: privatePem, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+        Buffer.from(enc.wrappedKey, "base64"),
+      );
+    }
+    throw new ClinicBackupError("clinic_backup_version_unsupported", `unsupported clinic backup kdf ${String(enc.kdf)}; refusing to restore`);
+  } catch (error) {
+    if (error instanceof ClinicBackupError) throw error;
+    throw new ClinicBackupError(
+      "clinic_backup_decrypt_failed",
+      "clinic backup decryption failed (wrong passphrase/key or tampered bundle); refusing to restore",
+    );
+  }
+}
+
+/** Opens a v3 envelope back to the gzipped payload bytes. */
+export function openBackupPayload(bytes: Buffer, options: BackupKeyOptions = {}): Buffer {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(bytes.toString("utf8"));
+  } catch {
+    throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not an encrypted v3 envelope; refusing to restore");
+  }
+  if (!isRecord(parsed) || parsed.format !== "sancho-clinic-backup" || parsed.version !== ENVELOPE_VERSION || !isRecord(parsed.encryption)) {
+    throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not an encrypted v3 envelope; refusing to restore");
+  }
+  const envelope = parsed as unknown as BackupEnvelope;
+  const enc = envelope.encryption;
+  if (
+    enc.algorithm !== "AES-256-GCM" ||
+    typeof enc.wrappedKey !== "string" ||
+    typeof enc.dataIv !== "string" ||
+    typeof enc.dataTag !== "string" ||
+    typeof enc.ciphertext !== "string"
+  ) {
+    throw new ClinicBackupError("clinic_backup_invalid", "clinic backup v3 envelope is malformed; refusing to restore");
+  }
+  const dataKey = unwrapBackupDataKey(envelope, options);
+  try {
+    return aesGcmDecrypt(dataKey, Buffer.from(enc.dataIv, "base64"), Buffer.from(enc.dataTag, "base64"), Buffer.from(enc.ciphertext, "base64"));
+  } catch {
+    throw new ClinicBackupError(
+      "clinic_backup_decrypt_failed",
+      "clinic backup decryption failed (wrong passphrase/key or tampered bundle); refusing to restore",
+    );
+  }
+}
 
 const EncodedDatabase = z.strictObject({
   sha256: z.string().regex(SHA256),
@@ -81,19 +283,57 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function parseBundle(file: string): BackupBundle {
+function parseBundle(file: string, options: BackupKeyOptions = {}): BackupBundle {
   if (!existsSync(file)) throw new ClinicBackupError("clinic_backup_missing", `backup file not found: ${file}`);
-  let text: string;
-  try {
-    text = gunzipSync(readFileSync(file), { maxOutputLength: GZIP_LIMIT }).toString("utf8");
-  } catch {
-    throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not a readable gzip archive");
-  }
+  const raw = readFileSync(file);
   let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not valid JSON");
+  if (raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b) {
+    // Legacy gzip plaintext bundle. v2 is readable PHI/keys (F1): refused.
+    // v1 keeps the pre-existing unsupported-version refusal.
+    let inner: unknown;
+    try {
+      inner = JSON.parse(gunzipSync(raw, { maxOutputLength: GZIP_LIMIT }).toString("utf8"));
+    } catch {
+      throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not a readable gzip archive");
+    }
+    if (isRecord(inner) && inner["format"] === "sancho-clinic-backup" && inner["version"] === BUNDLE_VERSION) {
+      throw new ClinicBackupError(
+        "clinic_backup_encryption_required",
+        "refusing plaintext v2 clinic backup bundle (F1): v2 gzip bundles are readable plaintext PHI/keys and are no longer restorable; " +
+          "migration: re-create an encrypted v3 bundle from the source clinic box with CLINIC_BACKUP_PASSPHRASE set, transfer it at mode 0600, and destroy the v2 file",
+      );
+    }
+    parsed = inner;
+  } else {
+    let envelopePresent = false;
+    try {
+      const candidate: unknown = JSON.parse(raw.toString("utf8"));
+      envelopePresent = isRecord(candidate) && candidate["format"] === "sancho-clinic-backup" && candidate["version"] === ENVELOPE_VERSION;
+    } catch {
+      envelopePresent = false;
+    }
+    if (envelopePresent) {
+      const gzipped = openBackupPayload(raw, options);
+      try {
+        parsed = JSON.parse(gunzipSync(gzipped, { maxOutputLength: GZIP_LIMIT }).toString("utf8"));
+      } catch {
+        throw new ClinicBackupError("clinic_backup_unreadable", "the decrypted backup payload is not valid JSON");
+      }
+    } else {
+      // Unencrypted JSON (or garbage): classify like the legacy path.
+      try {
+        parsed = JSON.parse(raw.toString("utf8"));
+      } catch {
+        throw new ClinicBackupError("clinic_backup_unreadable", "the backup is not valid JSON");
+      }
+      if (isRecord(parsed) && parsed["format"] === "sancho-clinic-backup" && parsed["version"] === BUNDLE_VERSION) {
+        throw new ClinicBackupError(
+          "clinic_backup_encryption_required",
+          "refusing plaintext v2 clinic backup bundle (F1): v2 bundles are readable plaintext PHI/keys and are no longer restorable; " +
+            "migration: re-create an encrypted v3 bundle from the source clinic box with CLINIC_BACKUP_PASSPHRASE set, transfer it at mode 0600, and destroy the v2 file",
+        );
+      }
+    }
   }
   if (isRecord(parsed) && parsed["format"] === "sancho-clinic-backup" && parsed["version"] !== BUNDLE_VERSION) {
     throw new ClinicBackupError(
@@ -285,6 +525,8 @@ export function createBackup(options: {
   readonly clinicDir: string;
   readonly outFile?: string;
   readonly now?: () => number;
+  readonly passphrase?: string;
+  readonly recipientPublicPem?: string;
 }): BackupReport {
   const database = join(options.clinicDir, "data", "sancho.db");
   const accountsFile = join(options.clinicDir, "accounts", "accounts.json");
@@ -352,7 +594,12 @@ export function createBackup(options: {
   if (options.outFile === undefined && existsSync(file)) {
     file = file.replace(/\.json\.gz$/, `-${randomBytes(3).toString("hex")}.json.gz`);
   }
-  writeFileSync(file, gzipSync(Buffer.from(JSON.stringify(bundle), "utf8"), { level: 9 }), { mode: 0o600 });
+  const sealed = sealBackupPayload(
+    gzipSync(Buffer.from(JSON.stringify(bundle), "utf8"), { level: 9 }),
+    { passphrase: options.passphrase, recipientPublicPem: options.recipientPublicPem },
+  );
+  writeFileSync(file, sealed, { mode: 0o600 });
+  chmodSync(file, 0o600);
   return {
     file,
     createdAtISO: bundle.createdAtISO,
@@ -364,8 +611,8 @@ export function createBackup(options: {
 }
 
 /** Validates an archive without writing anything. This is the restore gate. */
-export function verifyBackup(file: string): RestoreReport {
-  const bundle = parseBundle(file);
+export function verifyBackup(file: string, options: BackupKeyOptions = {}): RestoreReport {
+  const bundle = parseBundle(file, options);
   const bytes = databaseBytes(bundle);
   validateAccountKeys(bundle);
   const keys = accountKeys(bundle);
@@ -404,9 +651,15 @@ export function restoreBackup(options: {
   readonly clinicDir: string;
   readonly file: string;
   readonly now?: () => number;
+  readonly passphrase?: string;
+  readonly recipientPrivatePem?: string;
 }): RestoreReport {
-  const report = verifyBackup(options.file);
-  const bundle = parseBundle(options.file);
+  const keyOptions: BackupKeyOptions = {
+    passphrase: options.passphrase,
+    recipientPrivatePem: options.recipientPrivatePem,
+  };
+  const report = verifyBackup(options.file, keyOptions);
+  const bundle = parseBundle(options.file, keyOptions);
   const bytes = databaseBytes(bundle);
   const fhirBytes = fhirDatabaseBytes(bundle);
   const now = new Date((options.now ?? Date.now)());
