@@ -35,9 +35,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # No setup-android step: the emulator action installs the SDK packages
-      # itself (build-tools, platform, emulator, system image). Skipping the
-      # duplicate install lowers peak disk use on the constrained runner.
+      - name: Set up Android SDK command-line tools
+        # Required: the emulator action shells out to `sdkmanager`, which
+        # only exists after this installs the command-line tools (run 169
+        # failed with `sdkmanager: not found` without it). Keep the package
+        # list minimal (platform-tools only): the emulator action installs
+        # build-tools, platform, emulator, and the system image itself.
+        # Duplicating its packages here only raises peak disk use.
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
 
       - name: Install dependencies
         run: npm ci
