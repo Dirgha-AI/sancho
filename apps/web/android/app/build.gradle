@@ -5,8 +5,9 @@ apply plugin: 'org.jetbrains.kotlin.android'
 // keystore itself lives outside the repo). Without it, release builds stay
 // unsigned, exactly as before. Never commit key.properties or a keystore.
 def sanchoKeystorePropertiesFile = rootProject.file("key.properties")
+def sanchoHasReleaseSigning = sanchoKeystorePropertiesFile.exists()
 def sanchoKeystoreProperties = new Properties()
-if (sanchoKeystorePropertiesFile.exists()) {
+if (sanchoHasReleaseSigning) {
     sanchoKeystorePropertiesFile.withInputStream { stream -> sanchoKeystoreProperties.load(stream) }
 }
 
@@ -35,7 +36,7 @@ android {
     }
     signingConfigs {
         release {
-            if (sanchoKeystorePropertiesFile.exists()) {
+            if (sanchoHasReleaseSigning) {
                 keyAlias sanchoKeystoreProperties['keyAlias']
                 keyPassword sanchoKeystoreProperties['keyPassword']
                 storeFile file(sanchoKeystoreProperties['storeFile'])
@@ -45,7 +46,11 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            // Only assign the signing config when key.properties really exists;
+            // assigning an empty config makes packageRelease demand storeFile.
+            if (sanchoHasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
