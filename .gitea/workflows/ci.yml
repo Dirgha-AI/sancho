@@ -164,4 +164,6 @@ jobs:
 
       - name: Gradle test, lint and assemble
         working-directory: apps/web/android
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
