@@ -1,4 +1,5 @@
-import { apiPath, type CaseRecord } from "@sancho/core";
+import { type CaseRecord } from "@sancho/core";
+import { resolveApiUrl } from "../../net/api-url";
 
 export interface LocalCaseStore {
   list(filter?: { readonly status?: "needs_review" }): Promise<readonly CaseRecord[]>;
@@ -18,7 +19,7 @@ export function createGatewaySource(fetchFn: typeof fetch, origin = ""): CaseSou
       const all: CaseRecord[] = [];
       let cursor: string | undefined;
       do {
-        const response = await request(apiPath("/v1/cases", { status: "needs_review", cursor }));
+        const response = await request(resolveApiUrl("/v1/cases", { status: "needs_review", cursor }, origin || undefined));
         if (!response.ok) throw new Error("case list unavailable");
         const page = (await response.json()) as { items: CaseRecord[]; nextCursor?: string };
         all.push(...page.items);
@@ -27,11 +28,11 @@ export function createGatewaySource(fetchFn: typeof fetch, origin = ""): CaseSou
       return all;
     },
     async get(id) {
-      const response = await request(apiPath("/v1/cases/:id", { id }));
+      const response = await request(resolveApiUrl("/v1/cases/:id", { id }, origin || undefined));
       return response.status === 404 ? undefined : response.ok ? ((await response.json()) as CaseRecord) : Promise.reject(new Error("case unavailable"));
     },
     async save(record) {
-      const response = await request(apiPath("/v1/cases", {}), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(record) });
+      const response = await request(resolveApiUrl("/v1/cases", {}, origin || undefined), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(record) });
       if (!response.ok) throw new Error("case could not be saved");
     },
   };

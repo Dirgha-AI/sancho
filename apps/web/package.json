@@ -10,7 +10,9 @@
         "preview": "vite preview",
         "dev": "vite",
         "android:sync": "vite build && npx cap sync android",
-        "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug --no-daemon"
+        "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug --no-daemon",
+        "android:release": "npm run android:sync && cd android && ./gradlew assembleRelease --no-daemon",
+        "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease --no-daemon"
     },
     "dependencies": {
         "@base-ui/react": "1.9.0",

@@ -1,4 +1,5 @@
-import { apiPath, type CaseRecord } from "@sancho/core";
+import { type CaseRecord } from "@sancho/core";
+import { apiUrl } from "../net/api-url";
 import type { LocalStore } from "../store/local";
 export const BACKOFF_BASE_MS = 2000;
 export const BACKOFF_CAP_MS = 300000;
@@ -26,7 +27,7 @@ export function createQueue(deps: { store: LocalStore; post: (path: string, body
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 15000);
         let outcome: UploadOutcome;
-        try { outcome = classifyResponse((await deps.post(apiPath("/v1/cases", {}), payload, controller.signal, { "Idempotency-Key": upload.id })).status); }
+        try { outcome = classifyResponse((await deps.post(apiUrl("/v1/cases", {}), payload, controller.signal, { "Idempotency-Key": upload.id })).status); }
         catch (error) { outcome = error instanceof DOMException && error.name === "AbortError" ? "retry" : "retry"; }
         finally { clearTimeout(timer); }
         if (outcome === "sent") {

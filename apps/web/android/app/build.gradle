@@ -1,6 +1,15 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+// Release signing is opt-in via android/key.properties (git-ignored; the
+// keystore itself lives outside the repo). Without it, release builds stay
+// unsigned, exactly as before. Never commit key.properties or a keystore.
+def sanchoKeystorePropertiesFile = rootProject.file("key.properties")
+def sanchoKeystoreProperties = new Properties()
+if (sanchoKeystorePropertiesFile.exists()) {
+    sanchoKeystorePropertiesFile.withInputStream { stream -> sanchoKeystoreProperties.load(stream) }
+}
+
 android {
     namespace = "org.dirgha.sancho"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -24,11 +33,26 @@ android {
     kotlinOptions {
         jvmTarget = "21"
     }
+    signingConfigs {
+        release {
+            if (sanchoKeystorePropertiesFile.exists()) {
+                keyAlias sanchoKeystoreProperties['keyAlias']
+                keyPassword sanchoKeystoreProperties['keyPassword']
+                storeFile file(sanchoKeystoreProperties['storeFile'])
+                storePassword sanchoKeystoreProperties['storePassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
     }
 }
 

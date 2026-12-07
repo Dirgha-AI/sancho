@@ -1,4 +1,5 @@
-import { apiPath, bundledRegistry, createCaseId, type LanguageEntry } from "@sancho/core";
+import { bundledRegistry, createCaseId, type LanguageEntry } from "@sancho/core";
+import { apiUrl } from "../net/api-url";
 import { FirstAidKit, Heartbeat, Microphone, ShieldCheck, SpeakerHigh, WarningCircle } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
@@ -275,7 +276,7 @@ export function ChatIntake(): React.JSX.Element {
           return t ? { ...a, transcriptOriginal: t, transcriptStatus: "done" as const } : a;
         }),
       };
-      const res = await fetch(apiPath("/v1/cases", {}), {
+      const res = await fetch(apiUrl("/v1/cases", {}), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(withText),

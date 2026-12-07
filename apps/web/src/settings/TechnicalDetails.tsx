@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { apiPath, CapabilitiesResponseSchema, type CapabilitiesResponse } from "@sancho/core";
+import { CapabilitiesResponseSchema, type CapabilitiesResponse } from "@sancho/core";
+import { apiUrl } from "../net/api-url";
 import { browserStorage } from "../i18n/prefs";
 import { getModelPackState, MODEL_PACKS, removeModelPack, setModelPackState, type ModelPackState } from "../models/registry";
 import { SanchoAlarms, type NativeAlarmReadiness } from "../native/SanchoAlarms";
@@ -27,7 +28,7 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
     const controller = new AbortController();
     void requestPersistence().then(setPersist);
     void readDiagnostics().then(setDiagnostics);
-    void fetch(apiPath("/v1/capabilities", {}), { headers: { accept: "application/json" }, signal: controller.signal })
+    void fetch(apiUrl("/v1/capabilities", {}), { headers: { accept: "application/json" }, signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("capabilities_unavailable");
         const parsed = CapabilitiesResponseSchema.safeParse(await response.json());

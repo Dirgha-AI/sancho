@@ -119,3 +119,48 @@ jobs:
           . .venv/bin/activate
           python -m pytest services/dirgha-crew/tests -q
           python evals/adk/run.py
+
+  # The Capacitor Android shell. Proves the packaged app builds from a clean
+  # checkout (web build + cap sync + Gradle) and keeps lint/unit gates on the
+  # native side. Release signing stays opt-in via key.properties, so the
+  # release APK here is unsigned by design.
+  android:
+    name: android (Capacitor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: "36"
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build workspace packages and sync Android
+        run: |
+          npm run build -w packages/core -w packages/governance -w packages/cloud-adapters
+          npm --prefix apps/web run android:sync
+
+      - name: Gradle test, lint and assemble
+        working-directory: apps/web/android
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon

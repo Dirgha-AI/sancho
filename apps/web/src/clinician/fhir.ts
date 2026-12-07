@@ -1,4 +1,5 @@
-import { apiPath, toFhirR4Bundle, type CaseRecord, type FhirR4Bundle } from "@sancho/core";
+import { toFhirR4Bundle, type CaseRecord, type FhirR4Bundle } from "@sancho/core";
+import { resolveApiUrl } from "../net/api-url";
 
 export function exportCaseFhirJson(record: CaseRecord): string {
   return JSON.stringify(toFhirR4Bundle(record), null, 2);
@@ -18,7 +19,7 @@ export async function fetchCaseFhir(
   input: { readonly caseId: string; readonly accessToken: string; readonly origin?: string },
 ): Promise<FhirR4Bundle> {
   if (input.accessToken.trim() === "") throw new Error("authentication_required");
-  const response = await fetchFn(`${input.origin ?? ""}${apiPath("/v1/cases/:id/fhir", { id: input.caseId })}`, {
+  const response = await fetchFn(resolveApiUrl("/v1/cases/:id/fhir", { id: input.caseId }, input.origin), {
     headers: { authorization: `Bearer ${input.accessToken}`, accept: "application/fhir+json" },
   });
   if (!response.ok) throw new Error("fhir_export_unavailable");

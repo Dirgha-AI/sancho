@@ -1,0 +1,79 @@
+# Android build
+
+How to build the Sancho Android app (Capacitor shell in `apps/web/android`,
+`org.dirgha.sancho`) from a clean checkout. The same sequence runs in CI
+(`.gitea/workflows/ci.yml`, `android` job).
+
+## Toolchain (pinned)
+
+- Node 24 (CI) — repo engines require Node >= 22, npm >= 10.
+- JDK 21 (Gradle compile options target Java 21).
+- Android SDK platform 36 (`compileSdk`/`targetSdk` 36 in
+  `apps/web/android/variables.gradle`).
+
+## Build from a clean clone
+
+```bash
+npm ci
+npm run build -w packages/core -w packages/governance -w packages/cloud-adapters
+npm --prefix apps/web run android:sync   # vite build + cap sync android
+cd apps/web/android
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
+```
+
+Convenience scripts in `apps/web/package.json`: `android:build` (debug),
+`android:release` (release APK), `android:bundle` (release AAB) — each syncs
+the web build first. (`./gradlew` is the Unix wrapper; on Windows use
+`gradlew.bat`.)
+
+Generated directories (`capacitor-cordova-android-plugins/`,
+`app/src/main/assets/public/`) are produced by `cap sync` and are
+git-ignored; a clean checkout will not build Android until sync has run.
+
+## API server reachability
+
+The web app builds request paths origin-free via core `apiPath`, then
+`apps/web/src/net/api-url.ts` prepends an explicit base URL when one is
+configured. **Unset means relative paths**: correct for the hosted PWA (its
+own origin/proxy) and honest offline behaviour for a packaged app with no
+server, where calls fail into the UI's unavailable states.
+
+For a packaged build against a self-hosted server, set the base URL at
+web-build time (an `https://` origin, optionally with a path prefix; no
+credentials, query, or fragment — invalid values fail the build's runtime
+check with `invalid_api_base_url`):
+
+```bash
+VITE_API_BASE_URL=https://your-server.example npm --prefix apps/web run android:sync
+```
+
+Never bake provider API keys into the web bundle. Cloud provider keys live
+server-side; the app talks only to the Sancho API.
+
+## Release signing
+
+Unsigned by default. To sign release builds, create `android/key.properties`
+(git-ignored, as are `*.jks`/`*.keystore`) pointing at a keystore stored
+**outside** the repository:
+
+```properties
+storeFile=/path/outside/repo/sancho-release.jks
+storePassword=<redacted>
+keyAlias=<your-alias>
+keyPassword=<redacted>
+```
+
+`apps/web/android/app/build.gradle` wires `signingConfigs.release` from that
+file only when it exists. Losing the keystore loses the update identity for
+every install made with it — keep two offline custodian copies. For
+F-Droid, F-Droid is the signer of record; no `key.properties` is present in
+its build.
+
+## Not yet verified
+
+No APK was produced by the change that introduced this document (the
+development machine has no JDK/Android SDK). First CI run of the `android`
+job is the proof gate: Gradle test/lint/assemble, then a physical-device
+pass (mic-permission denial, exact-alarm denial, offline queue, vault wipe)
+before any release claim. See `docs/model-provenance.md` for model-pack
+status — no weights are bundled.

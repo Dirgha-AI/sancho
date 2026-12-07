@@ -13,12 +13,12 @@ import {
   X,
 } from "@phosphor-icons/react";
 import {
-  apiPath,
   createCaseId,
   type ChatRequest,
   type ChatResponse,
   type ConsultationSave,
 } from "@sancho/core";
+import { apiUrl } from "@/net/api-url";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { formatAppointmentDate, loadAppointment, type ClinicAppointment } from "@/appointments/store";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
@@ -204,7 +204,7 @@ export function ChatConsult({
         languageTag,
       };
 
-      const response = await fetch(apiPath("/v1/cases/:id/consultation", { id: caseId }), {
+      const response = await fetch(apiUrl("/v1/cases/:id/consultation", { id: caseId }), {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -259,7 +259,7 @@ export function ChatConsult({
         messages: nextConversation.map((m) => ({ role: m.role, content: m.content })),
       };
 
-      const response = await fetch(apiPath("/v1/chat", {}), {
+      const response = await fetch(apiUrl("/v1/chat", {}), {
         method: "POST",
         headers: {
           "content-type": "application/json",
