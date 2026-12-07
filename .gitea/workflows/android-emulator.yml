@@ -64,6 +64,9 @@ jobs:
           # do not need Play services.
           target: default
           arch: x86_64
+          # Software-rendered first boot on the 2-core local runner exceeded
+          # the 600s default (run 171 installed fine, then timed out booting).
+          emulator-boot-timeout: 1200
           profile: pixel_6
           script: |
             cd apps/web/android
