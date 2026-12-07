@@ -24,6 +24,22 @@ allprojects {
     }
 }
 
+// Align the legacy kotlin-stdlib-jdk7/jdk8 artifacts with kotlin-stdlib
+// 1.8.22 (from Capacitor) in every module, including the generated
+// capacitor-cordova-android-plugins. Without this, androidTest builds fail
+// duplicate-class checks: stdlib 1.8.22 already contains the jdk7/jdk8
+// classes that the 1.6.21 artifacts (pulled in transitively) also carry.
+// In 1.8.22 those artifacts are effectively empty, so forcing makes the
+// androidTest runtime classpath consistent. (GitHub run 47904233953.)
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy {
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+        }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }

@@ -93,7 +93,9 @@ Two tiers run without a physical phone:
    The same job exists as `.github/workflows/android-emulator.yml` for
    GitHub Actions: this repository is public, so standard runners are
    free/unlimited, and GitHub's Ubuntu runners expose KVM (after the udev
-   step in that workflow) — the preferred emulator host.
+   step in that workflow) — the preferred emulator host (boots in ~53s,
+   verified Dec 7). An mlai VM attempt also failed: TCG software boot needs
+   `ANDROID_I_WANT_MY_TCG=yes` and the sandbox lacks `libX11-xcb`.
 
 Not covered by simulation: the AndroidKeyStore-backed vault
 (`SanchoVaultPlugin`) has no faithful Robolectric shadow, and OEM-specific
