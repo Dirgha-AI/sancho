@@ -167,3 +167,14 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
+
+      - name: Upload lint results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-results
+          path: |
+            apps/web/android/app/build/reports/lint-results-*.html
+            apps/web/android/app/build/reports/lint-results-*.txt
+            apps/web/android/app/build/intermediates/lint_intermediate_text_report/**/lint-results-*.txt
+          if-no-files-found: ignore

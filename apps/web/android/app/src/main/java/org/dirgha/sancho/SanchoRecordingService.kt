@@ -121,7 +121,15 @@ class SanchoRecordingService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Builder(this, RECORDING_CHANNEL)
+        @Suppress("DEPRECATION")
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, RECORDING_CHANNEL)
+        } else {
+            // Pre-Oreo devices (minSdk 24/25) have no notification channels;
+            // the deprecated channel-less constructor is the correct API there.
+            Notification.Builder(this)
+        }
+        return builder
             .setSmallIcon(R.drawable.ic_stat_recording)
             .setContentTitle("Sancho")
             .setContentText("Recording. Open Sancho.")
@@ -171,18 +179,28 @@ class SanchoRecordingService : Service() {
         private fun stateFor(sessionId: String): RecordingState = synchronized(states) { states.getOrPut(sessionId) { RecordingState(sessionId) } }
         fun validSessionId(sessionId: String): Boolean = Regex(SESSION_PATTERN).matches(sessionId)
 
+        private fun startServiceCompat(context: Context, intent: Intent) {
+            // startForegroundService is API 26+; on 24/25 plain startService is
+            // correct (the service promotes itself via startForeground).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
         fun start(context: Context, sessionId: String) {
             stateFor(sessionId)
             val intent = Intent(context, SanchoRecordingService::class.java)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_SESSION_ID, sessionId)
-            context.startForegroundService(intent)
+            startServiceCompat(context, intent)
         }
 
         fun stop(context: Context, sessionId: String): Boolean {
             val state = stateFor(sessionId)
             state.stopRequested.set(true)
-            context.startForegroundService(Intent(context, SanchoRecordingService::class.java).setAction(ACTION_STOP).putExtra(EXTRA_SESSION_ID, sessionId))
+            startServiceCompat(context, Intent(context, SanchoRecordingService::class.java).setAction(ACTION_STOP).putExtra(EXTRA_SESSION_ID, sessionId))
             return state.finished.await(5, TimeUnit.SECONDS)
         }
 
