@@ -11,6 +11,15 @@ if (sanchoHasReleaseSigning) {
     sanchoKeystorePropertiesFile.withInputStream { stream -> sanchoKeystoreProperties.load(stream) }
 }
 
+// Versioning is single-sourced from Gradle properties when CI provides them
+// (e.g. -PSANCHO_VERSION_CODE=2 -PSANCHO_VERSION_NAME=1.1); otherwise the
+// historical defaults 1 / "1.0" apply. findProperty returns null (never
+// throws) when a property is absent, so local builds without -P are safe.
+def sanchoVersionCodeProperty = project.findProperty('SANCHO_VERSION_CODE')
+def sanchoVersionNameProperty = project.findProperty('SANCHO_VERSION_NAME')
+def sanchoVersionCode = sanchoVersionCodeProperty ? sanchoVersionCodeProperty.toString().toInteger() : 1
+def sanchoVersionName = sanchoVersionNameProperty ? sanchoVersionNameProperty.toString() : "1.0"
+
 android {
     namespace = "org.dirgha.sancho"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -18,8 +27,8 @@ android {
         applicationId "org.dirgha.sancho"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode sanchoVersionCode
+        versionName sanchoVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -51,7 +60,8 @@ android {
             if (sanchoHasReleaseSigning) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
@@ -84,6 +94,11 @@ dependencies {
     testImplementation "org.robolectric:robolectric:4.17"
     testImplementation "androidx.test:core:1.7.0"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    // ActivityScenario (androidx.test.core.app.ActivityScenario) lives in
+    // androidx.test:core; declare it directly for androidTest instead of
+    // relying on the transitive copy via ext:junit. Same version as the
+    // unit-test declaration above, so no version drift.
+    androidTestImplementation "androidx.test:core:1.7.0"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
 }

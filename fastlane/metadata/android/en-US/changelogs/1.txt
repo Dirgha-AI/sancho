@@ -1,0 +1,3 @@
+Initial release (versionCode 1, versionName 1.0).
+
+Offline-first intake with on-device deterministic safety checks, optional voice recording, and optional medicine-strip photos. Works offline by default with no server configured; an operator may point a build at their own self-hosted Sancho API. No model weights, API keys, Firebase, or Google Mobile Services are bundled. Demo data is synthetic and labelled.

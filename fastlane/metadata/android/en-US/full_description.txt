@@ -1,0 +1,31 @@
+Sancho is an offline-first intake app for recording information before a clinic visit. It is a Capacitor shell (package org.dirgha.sancho) for the Sancho web app. The app is licensed under the Apache License 2.0.
+
+How it works
+
+- Intake can be completed with on-screen buttons/taps. Voice recording is optional.
+- Deterministic safety rules run on the device before any optional server or cloud provider is involved. These rules check for stated emergency warning signs using fixed logic; they are not a diagnosis.
+- Transcription and other provider features are not built into the packaged app. No model weights are bundled with this app. If a provider is configured by the operator, transcription happens through that operator's own Sancho API server.
+- Without a configured server, the app works offline and stores intake data on the device. Calls to server-only features fail into unavailable states in the interface.
+
+Optional server and cloud providers
+
+The app talks only to the operator's Sancho API. The server address is set at build time with VITE_API_BASE_URL. In the default build this value is unset, so the app has no configured server and remains offline.
+
+Cloud services such as Wispr Flow, Gemini, or Sarvam are not contacted directly by this app and contain no keys in the app. An operator may configure one of those providers on the server side, in their own deployment of the Sancho API (apps/api), with credentials kept on that server. Whether such a provider is used depends entirely on the operator's server configuration; it is not required for offline intake.
+
+Demo data
+
+The demo and fixture data shipped for testing is synthetic and is labelled as synthetic in the app. It is not real patient data.
+
+Not a medical device
+
+Sancho is an intake and record-keeping tool. It does not diagnose, assess, or recommend treatment, and it is not a diagnostic or medical device. Summaries and text read from a photo are shown as unconfirmed drafts for review by a clinician. Seek emergency care through local emergency services if emergency symptoms occur.
+
+Permissions
+
+- Microphone (RECORD_AUDIO): used only when you choose voice recording, after consent. Without it you can still use the tap/button pathway.
+- Camera: used only when you choose to take an optional photo of a medicine strip or slip, after consent. Photo text candidates are marked unconfirmed.
+- Notifications, exact alarms, and boot completed: used for reminders you create in the app, so a reminder can fire at the time you set and be restored after a reboot.
+- Internet: used only to contact the operator's Sancho API when a server address was configured at build time. The default offline build has no server configured.
+
+No Firebase, Google Mobile Services, ML Kit, analytics SDK, or other binary proprietary SDK is included in the app.

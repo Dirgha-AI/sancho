@@ -1,0 +1,1 @@
+Offline-first multilingual intake with on-device safety checks for clinics.

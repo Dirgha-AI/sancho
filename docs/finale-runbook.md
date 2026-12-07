@@ -24,10 +24,10 @@ stay).
 | 0-10s | Patient screen | "Sancho makes intake voice-first for people who cannot read or type." |
 | 10-30s | Speak one Hindi/Hinglish request | the patient's own words |
 | 30-40s | Show transcript + extracted fields | "Every fact links to what she said." |
-| 40-50s | Say an urgent phrase | "Red flags escalate in-process, before any model call." |
-| 50-60s | Show redaction | "Identifiers are removed before anything moves." |
-| 60-70s | Clinician brief + approval | "A clinician signs; the model never prescribes." |
-| 70-75s | Receipt verify (or tamper fail) | "The receipt verifies offline - and one changed byte fails." |
+| 40-50s | Answer the chest-pain question "yes" (structured field; spoken phrases alone return `unclear` on machine_draft packs) | "Red flags escalate in-process, before any model call." |
+| 50-60s | Show brief with per-fact source quotes (no redaction step exists in this offline path; DPDP structured-identifier redaction runs in the server/crew pipeline) | "Every fact keeps the patient's exact words for clinician review." |
+| 60-70s | Clinician approves in review (server issues the signed receipt) | "The model drafts; a clinician decides. It never prescribes." |
+| 70-75s | Receipt verify (or tamper fail) | "The receipt verifies offline - and tampering fails verification." |
 
 ## Fallbacks, in order
 
@@ -38,5 +38,6 @@ stay).
 ## What not to claim
 
 No diagnosis, no prescription, no "clinician-ready", no Tamil or Arabic as
-shipped (they are unreviewed draft packs), no live Sarvam/Gemini behavior as
-shipped, no real patient data (the demo is synthetic).
+shipped (they are unreviewed draft packs), no spoken-phrase emergency
+detection (structured answers only until packs are expert-reviewed), no live
+Sarvam/Gemini behavior as shipped, no real patient data (the demo is synthetic).
