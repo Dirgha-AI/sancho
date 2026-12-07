@@ -68,7 +68,6 @@ jobs:
           # the 600s default (run 171 installed fine, then timed out booting).
           emulator-boot-timeout: 1200
           profile: pixel_6
-          script: |
-            cd apps/web/android
-            chmod +x ./gradlew
-            ./gradlew connectedDebugAndroidTest --no-daemon
+          # Single chained line: the action runs each script line in a fresh
+          # shell, so a standalone `cd` would not persist.
+          script: cd apps/web/android && chmod +x ./gradlew && ./gradlew connectedDebugAndroidTest --no-daemon
