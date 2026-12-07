@@ -35,10 +35,9 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      # No setup-android step: the emulator action installs the SDK packages
+      # itself (build-tools, platform, emulator, system image). Skipping the
+      # duplicate install lowers peak disk use on the constrained runner.
 
       - name: Install dependencies
         run: npm ci
@@ -52,7 +51,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
-          target: google_apis
+          # `default` (no Play services) instead of google_apis: the local
+          # act runner host is disk-constrained (93% used) and the google_apis
+          # image install ran out of space in run 167. Our instrumented tests
+          # do not need Play services.
+          target: default
           arch: x86_64
           profile: pixel_6
           script: |
