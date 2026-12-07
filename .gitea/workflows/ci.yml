@@ -181,8 +181,11 @@ jobs:
           test -f "$dbg" && test -f "$rel"
           sha256sum "$dbg" "$rel" > /tmp/apk-hashes-first.txt
           cat /tmp/apk-hashes-first.txt
+          cp "$dbg" /tmp/app-debug.apk
           rm -rf app/build
           ./gradlew assembleRelease --no-daemon
+          mkdir -p app/build/outputs/apk/debug
+          cp /tmp/app-debug.apk app/build/outputs/apk/debug/app-debug.apk
           sha256sum "$rel" > /tmp/apk-hashes-second.txt
           cat /tmp/apk-hashes-second.txt
           first=$(sed -n '2p' /tmp/apk-hashes-first.txt | cut -d' ' -f1)
