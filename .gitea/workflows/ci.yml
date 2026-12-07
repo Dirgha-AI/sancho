@@ -146,12 +146,13 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        # v4, not v3: v3's default package list includes the legacy `tools`
+        # package, removed from the SDK repository with cmdline-tools 16.0,
+        # which fails the whole job (`Failed to find package 'tools'`).
+        # Packages are listed explicitly so no default can reintroduce it.
+        uses: android-actions/setup-android@v4
         with:
-          api-level: "36"
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - name: Install dependencies
         run: npm ci
