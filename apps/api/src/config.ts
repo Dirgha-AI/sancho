@@ -6,6 +6,8 @@ export type ProviderMode = "demo" | "sarvam" | "whisper";
 
 export interface ApiConfig {
   readonly demoMode: boolean;
+  /** True only when CLINIC_ENABLED trimmed/lowercased is exactly "true". Clinic configs are never demo. */
+  readonly clinicEnabled: boolean;
   readonly apiPort: number;
   /** True when SARVAM_API_KEY is set to a non-blank value. The key itself is never stored. */
   readonly sarvamKeyPresent: boolean;
@@ -34,15 +36,29 @@ const DEFAULT_JWT_ISSUER = "sancho";
 /**
  * Reads the API configuration from an environment object.
  *
- * DEMO_MODE is false only when its trimmed, lower-cased value is "false".
- * Any other value, including unset, means demo mode.
+ * Fail-closed DEMO_MODE (F2): demo mode is on only when the trimmed,
+ * lower-cased value is exactly "true". Unset, blank, "false", "0", or any
+ * other value means live mode, which requires AUTH_JWT_SECRET below.
+ * A clinic-enabled config (CLINIC_ENABLED exactly "true") forces live mode:
+ * DEMO_MODE=true with clinic enabled is a ConfigError, never silent demo.
+ * When demo mode is active a loud warning is printed here so the mode is
+ * visible at startup (the server additionally prints the mode on listen).
  * API_PORT unset gives 8787. Otherwise it must be a canonical decimal integer from 1 to 65535.
  * WEB_ORIGIN unset gives http://127.0.0.1:5173. Otherwise it must be a bare origin with no path.
  * CASE_STORE is `json` (default), `file`, `memory` or `sqlite`. DATA_DIR overrides the JSON folder and
  * SQLITE_PATH overrides the SQLite database. Live mode requires AUTH_JWT_SECRET.
  */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
-  const demoMode = (env.DEMO_MODE ?? "true").trim().toLowerCase() !== "false";
+  const demoMode = (env.DEMO_MODE ?? "").trim().toLowerCase() === "true";
+  const clinicEnabled = (env.CLINIC_ENABLED ?? "").trim().toLowerCase() === "true";
+  if (clinicEnabled && demoMode) {
+    throw new ConfigError("DEMO_MODE=true is not allowed when CLINIC_ENABLED=true (clinic configs must run in live mode)");
+  }
+  if (demoMode) {
+    console.warn(
+      "WARNING: Sancho DEMO_MODE is active — synthetic fixtures only, no live provider or tenant auth. Do NOT use demo mode with real patient data.",
+    );
+  }
 
   const rawPort = env.API_PORT;
   let apiPort = DEFAULT_API_PORT;
@@ -83,13 +99,14 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   const authJwtSecret = env.AUTH_JWT_SECRET ?? "";
   const authJwtSecretPresent = authJwtSecret.trim().length > 0;
   if (!demoMode && !authJwtSecretPresent) {
-    throw new ConfigError("AUTH_JWT_SECRET is required when DEMO_MODE=false");
+    throw new ConfigError("AUTH_JWT_SECRET is required in live mode (DEMO_MODE is not exactly true)");
   }
   const authJwtIssuer = env.AUTH_JWT_ISSUER ?? DEFAULT_JWT_ISSUER;
   if (authJwtIssuer.trim().length === 0) throw new ConfigError("AUTH_JWT_ISSUER must not be blank");
 
   return {
     demoMode,
+    clinicEnabled,
     apiPort,
     sarvamKeyPresent,
     webOrigin,
