@@ -168,6 +168,45 @@ jobs:
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
 
+      - name: Rebuild release APK and compare hashes
+        # Reproducibility probe: hash the release APK, clean the app build
+        # outputs, rebuild, and fail if the hash changes. This is a
+        # necessary in-job check; F-Droid-grade proof still needs two
+        # independent clean checkouts producing identical APKs.
+        working-directory: apps/web/android
+        run: |
+          set -euo pipefail
+          rel=app/build/outputs/apk/release/app-release-unsigned.apk
+          dbg=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$dbg" && test -f "$rel"
+          sha256sum "$dbg" "$rel" > /tmp/apk-hashes-first.txt
+          cat /tmp/apk-hashes-first.txt
+          rm -rf app/build
+          ./gradlew assembleRelease --no-daemon
+          sha256sum "$rel" > /tmp/apk-hashes-second.txt
+          cat /tmp/apk-hashes-second.txt
+          first=$(sed -n '2p' /tmp/apk-hashes-first.txt | cut -d' ' -f1)
+          second=$(cut -d' ' -f1 /tmp/apk-hashes-second.txt)
+          echo "release APK sha256 first=$first second=$second"
+          mkdir -p app/build/outputs/apk
+          { sed -n '1p' /tmp/apk-hashes-first.txt; cat /tmp/apk-hashes-second.txt; } > app/build/outputs/apk/sha256sums.txt
+          if [ "$first" != "$second" ]; then
+            echo "::error::Release APK differs between two builds in this job (not reproducible)"
+            exit 1
+          fi
+          echo "Release APK is reproducible across both builds"
+
+      - name: Upload APKs and hashes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: |
+            apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+            apps/web/android/app/build/outputs/apk/release/app-release-unsigned.apk
+            apps/web/android/app/build/outputs/apk/sha256sums.txt
+          if-no-files-found: ignore
+
       - name: Upload lint results
         if: always()
         uses: actions/upload-artifact@v4

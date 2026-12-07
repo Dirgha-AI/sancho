@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Enterprise tenancy & security wiring:** Mounted SCIM 2.0 provisioning routes (`/v1/scim/v2/Users` and `/scim/v2/Users` requiring `org_admin` claims), wired `CmekManager` envelope encryption helpers (`AppDeps.kms` / `cmek` + `cmekKeyId`), wired `PostgresRlsCaseStore` selection via `AppDeps.postgresPool`, added fail-closed startup guards for `CASE_STORE=postgres` and `SANCHO_CMEK_ENABLED=true`, and added [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md).
 - **Deterministic eval harness & latency benchmarks:** Added deterministic scoring against `machine_draft` vs review-flag-flipped harness packs and DPDP redaction (`evaluation/metrics.mjs`, `evaluation/fixtures/redaction.json`), plus `npm run bench` (`scripts/bench.mjs` → `evaluation/benchmarks.json` and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)).
 - **Offline prototype release:** Built `@sancho/core` (synchronous red-flag engine, schema-constrained brief compiler, FHIR R4 builder), `@sancho/governance` (Rule 14 evaluator, Ed25519 receipts, DPDP structured identifier redactor), Hono API gateway with store backends and Wispr Flow adapter port, offline-first React PWA (`apps/web`), Playwright E2E checks, and Docker Compose packaging.
+- **Android build artifacts & reproducibility probe:** the Android CI job now rebuilds the release APK from cleaned outputs and fails if its SHA-256 changes, and uploads the debug/release APKs with `sha256sums.txt` as the `android-apks` artifact.
 
 ### Fixed
 

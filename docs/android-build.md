@@ -69,11 +69,20 @@ every install made with it — keep two offline custodian copies. For
 F-Droid, F-Droid is the signer of record; no `key.properties` is present in
 its build.
 
-## Not yet verified
+## Verification status
 
-No APK was produced by the change that introduced this document (the
-development machine has no JDK/Android SDK). First CI run of the `android`
-job is the proof gate: Gradle test/lint/assemble, then a physical-device
-pass (mic-permission denial, exact-alarm denial, offline queue, vault wipe)
-before any release claim. See `docs/model-provenance.md` for model-pack
-status — no weights are bundled.
+Verified in CI (Gitea run 156, then continuing): the `android` job installs
+dependencies, builds the workspace packages, runs `cap sync`, then Gradle
+unit tests, abort-on-error lint, and `assembleDebug` + `assembleRelease`
+(release unsigned — no `key.properties` in CI). The job then hashes the
+release APK, cleans `app/build`, rebuilds, and fails if the hash changes;
+the debug/release APKs and `sha256sums.txt` are uploaded as the
+`android-apks` artifact. An in-job rebuild is a necessary reproducibility
+check, not F-Droid-grade proof (that needs two independent clean
+checkouts producing identical APKs).
+
+Not yet verified: physical-device behaviour (mic-permission denial,
+exact-alarm denial, offline queue, vault wipe, boot re-schedule) and any
+signed release build (needs the release keystore, held outside the repo).
+See `docs/model-provenance.md` for model-pack status — no weights are
+bundled.
