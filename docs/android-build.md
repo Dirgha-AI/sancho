@@ -69,6 +69,27 @@ every install made with it — keep two offline custodian copies. For
 F-Droid, F-Droid is the signer of record; no `key.properties` is present in
 its build.
 
+## Simulation testing (no device)
+
+Two tiers run without a physical phone:
+
+1. **Robolectric (per-push gate):** `ReminderAlarmsRobolectricTest` runs
+   under `testDebugUnitTest` in the `android` CI job, shadowing
+   SharedPreferences/AlarmManager/PendingIntent on the JVM (SDK 35, plus an
+   SDK 28 case for pre-S exact-alarm behaviour). Covers reminder
+   save/load/remove, schedule-vs-permission agreement, boot-receiver
+   filtering/rescheduling, reminder-receiver entry removal, and recording
+   session-id validation.
+2. **Emulator (manual):** `.gitea/workflows/android-emulator.yml`
+   (`workflow_dispatch` only) boots an API 36 emulator and runs
+   `connectedDebugAndroidTest`. It needs KVM on the runner for speed — the
+   local act runner has none today, so treat the manual run as best-effort
+   until a KVM host is available.
+
+Not covered by simulation: the AndroidKeyStore-backed vault
+(`SanchoVaultPlugin`) has no faithful Robolectric shadow, and OEM-specific
+exact-alarm/mic behaviour still needs a physical device.
+
 ## Verification status
 
 Verified in CI (Gitea run 156, then continuing): the `android` job installs
