@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Offline prototype release:** Built `@sancho/core` (synchronous red-flag engine, schema-constrained brief compiler, FHIR R4 builder), `@sancho/governance` (Rule 14 evaluator, Ed25519 receipts, DPDP structured identifier redactor), Hono API gateway with store backends and Wispr Flow adapter port, offline-first React PWA (`apps/web`), Playwright E2E checks, and Docker Compose packaging.
 - **Android build artifacts & reproducibility probe:** the Android CI job now rebuilds the release APK from cleaned outputs and fails if its SHA-256 changes, and uploads the debug/release APKs with `sha256sums.txt` as the `android-apks` artifact.
 - **Android simulation tests:** Robolectric tests for reminder alarm scheduling, boot/reminder receiver behaviour, and recording session-id validation run in the per-push `testDebugUnitTest` gate; manual-only emulator workflows cover connected tests (`.gitea/workflows/android-emulator.yml` on the local runner; `.github/workflows/android-emulator.yml` on free public-repo GitHub runners with KVM).
+- **Developer surface:** `GET /v1/openapi.json` serves the implemented API contract (drift-guarded against core route templates by `apps/api/test/openapi.test.ts`; consultation/navigator templates documented as unimplemented, not advertised), plus `docs/developer-quickstart.md`, a Docker smoke workflow (`.github/workflows/docker-smoke.yml`), draft `CLA.md`, `docs/licensing-and-certification.md`, and `docs/pilot-partner-brief.md`.
 
 ### Fixed
 

@@ -15,6 +15,7 @@ import { registerCrewRoutes } from "./routes/crew.js";
 import { registerProviderRoutes } from "./routes/providers.js";
 import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
 import { CmekManager, type CmekEnvelope, type KmsKeyProvider } from "./crypto/cmek-manager.js";
+import { openApiDocument } from "./openapi.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { ScimListener, type ScimUserDirectory } from "./scim/scim-listener.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
@@ -229,6 +230,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
       providers: { configured },
     }),
   );
+
+  app.get("/v1/openapi.json", (c) => c.json(openApiDocument));
 
   app.get("/v1/capabilities", (c) =>
     c.json({

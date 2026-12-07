@@ -61,7 +61,7 @@ export {
   type AuthorizationDecision,
 } from "./tenant.js";
 export { redact } from "./privacy/redact.js";
-export { apiPath, type ApiRoute } from "./privacy/api-path.js";
+export { apiPath, ROUTE_TEMPLATES, type ApiRoute } from "./privacy/api-path.js";
 export {
   PrivacySafeEventSchema,
   createPrivacySafeLogger,
