@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sancho/dirhga/certification/certificate.schema.json",
+  "title": "Sancho deployment certificate",
+  "description": "Binds one exact provider/model configuration to one passing TwinSight gate report. Canonicalization: sorted object keys, no whitespace, UTF-8 (see scripts/verify-certificate.mjs). The signing payload is the canonical JSON of the certificate without the signatures field.",
+  "type": "object",
+  "required": ["version", "product", "gate", "configHash", "issuedAt"],
+  "properties": {
+    "version": { "const": 1 },
+    "product": { "const": "sancho" },
+    "gate": {
+      "type": "object",
+      "required": ["schema", "status", "run", "dataset", "counts", "tolerance"],
+      "properties": {
+        "schema": { "type": "string" },
+        "status": { "const": "pass" },
+        "run": { "type": "string" },
+        "dataset": {
+          "type": "object",
+          "required": ["digest"],
+          "properties": {
+            "name": { "type": ["string", "null"] },
+            "n_pairs": { "type": ["integer", "null"] },
+            "digest": { "type": "string", "minLength": 8 }
+          },
+          "additionalProperties": true
+        },
+        "counts": {
+          "type": "object",
+          "required": ["checks", "failing"],
+          "properties": {
+            "checks": { "type": "integer", "minimum": 1 },
+            "failing": { "const": 0 }
+          },
+          "additionalProperties": false
+        },
+        "tolerance": { "type": "number" }
+      },
+      "additionalProperties": true
+    },
+    "configHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 hex of the canonical JSON of the certified configuration object."
+    },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": ["string", "null"], "format": "date-time" },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["alg", "keyId", "value"],
+        "properties": {
+          "alg": { "const": "Ed25519" },
+          "keyId": { "type": "string" },
+          "value": { "type": "string", "description": "Base64 Ed25519 signature over the canonical signing payload." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
