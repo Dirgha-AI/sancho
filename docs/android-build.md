@@ -90,6 +90,10 @@ Two tiers run without a physical phone:
    boot never completed within 600s/1200s on the 2-core runner. Do not
    re-attempt on this host without first adding KVM and disk headroom;
    Robolectric above is the working per-push simulation gate meanwhile.
+   The same job exists as `.github/workflows/android-emulator.yml` for
+   GitHub Actions: this repository is public, so standard runners are
+   free/unlimited, and GitHub's Ubuntu runners expose KVM (after the udev
+   step in that workflow) — the preferred emulator host.
 
 Not covered by simulation: the AndroidKeyStore-backed vault
 (`SanchoVaultPlugin`) has no faithful Robolectric shadow, and OEM-specific
