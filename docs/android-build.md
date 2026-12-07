@@ -84,7 +84,12 @@ Two tiers run without a physical phone:
    (`workflow_dispatch` only) boots an API 36 emulator and runs
    `connectedDebugAndroidTest`. It needs KVM on the runner for speed — the
    local act runner has none today, so treat the manual run as best-effort
-   until a KVM host is available.
+   until a KVM host is available. Empirically (Dec 7 attempts): run 167 ran
+   out of host disk installing the google_apis image (runner at 93%);
+   run 171/173 installed the smaller `default` image but software-rendered
+   boot never completed within 600s/1200s on the 2-core runner. Do not
+   re-attempt on this host without first adding KVM and disk headroom;
+   Robolectric above is the working per-push simulation gate meanwhile.
 
 Not covered by simulation: the AndroidKeyStore-backed vault
 (`SanchoVaultPlugin`) has no faithful Robolectric shadow, and OEM-specific
