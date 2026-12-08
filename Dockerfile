@@ -9,7 +9,7 @@ WORKDIR /app
 # macOS-only, has an install script), so the builder needs no toolchain.
 
 # Copy package manifests for all workspaces
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 COPY packages/core/package.json ./packages/core/
 COPY packages/governance/package.json ./packages/governance/
 COPY packages/cloud-adapters/package.json ./packages/cloud-adapters/
