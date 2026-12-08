@@ -37,6 +37,17 @@ const QUEUE_STATUS_HI: Readonly<Record<string, string>> = {
 const PATHWAY_STORAGE_KEY = "sancho.pathway";
 const DEMO_PRESET_STORAGE_KEY = "sancho.demoPreset";
 
+/**
+ * The key that decides when the question surface is a new component instance.
+ * A reused instance keeps the previous question's recorder, level and error state
+ * for one frame; keying on the pathway, question and its occurrence remounts it
+ * on every forward, back and pathway change, and never on a phase change (which
+ * would kill an in-progress take).
+ */
+export function questionViewKey(pathwayId: PathwayId, questionId: string, index: number): string {
+  return `${pathwayId}:${questionId}:${index}`;
+}
+
 function online(): boolean {
   if (typeof navigator === "undefined") return true;
   if (navigator.onLine) return true;
@@ -496,7 +507,14 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
 
   const question = state.questions[state.step.index];
   return question ? (
-    <QuestionView state={state} question={question} pathway={activePathway} onEvent={dispatch} onTake={saveTake} />
+    <QuestionView
+      key={questionViewKey(activePathway.id, question.id, state.step.index)}
+      state={state}
+      question={question}
+      pathway={activePathway}
+      onEvent={dispatch}
+      onTake={saveTake}
+    />
   ) : (
     <p role="alert">{language.bcp47 === "hi" ? "सवाल उपलब्ध नहीं है" : "Question unavailable"}</p>
   );

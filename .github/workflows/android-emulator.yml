@@ -66,7 +66,9 @@ jobs:
           emulator-boot-timeout: 600
           # Single chained line: the action runs each script line in a fresh
           # shell, so a standalone `cd` would not persist (run 47903249847).
-          script: cd apps/web/android && chmod +x ./gradlew && ./gradlew connectedDebugAndroidTest --no-daemon
+          # Build the installable debug APK, remove any prior install, disable
+          # both radios, then run connected tests against the packaged app.
+          script: set -e; cd apps/web/android; chmod +x ./gradlew; ./gradlew assembleDebug assembleDebugAndroidTest connectedDebugAndroidTest --no-daemon; adb uninstall org.dirgha.sancho >/dev/null 2>&1 || true; adb install -r app/build/outputs/apk/debug/app-debug.apk; adb shell cmd connectivity airplane-mode enable; test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = "1"; ./gradlew connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=org.dirgha.sancho.OfflineWebViewSmokeTest; adb exec-out screencap -p > /tmp/sancho-offline.png; mkdir -p app/build/outputs/offline-smoke; cp /tmp/sancho-offline.png app/build/outputs/offline-smoke/offline.png; sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > app/build/outputs/offline-smoke/sha256sums.txt
 
       - name: Upload connected test results
         if: always()
@@ -76,4 +78,7 @@ jobs:
           path: |
             apps/web/android/app/build/reports/androidTests/**
             apps/web/android/app/build/outputs/androidTest-results/**
+            apps/web/android/app/build/outputs/offline-smoke/**
+            apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+            apps/web/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           if-no-files-found: ignore

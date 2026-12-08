@@ -274,7 +274,7 @@ export const openApiDocument = {
     "/v1/voice/status": {
       get: {
         tags: ["voice"],
-        summary: "Live voice configuration status (unconfigured = tap mode)",
+        summary: "Live voice readiness status (requires both LiveKit configuration and the separate voiceEnabled clinical/operational gate; otherwise tap mode)",
         responses: { "200": ok("Voice status object."), default: errorResponse },
       },
     },

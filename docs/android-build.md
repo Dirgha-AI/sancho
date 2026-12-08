@@ -113,6 +113,17 @@ the debug/release APKs and `sha256sums.txt` are uploaded as the
 check, not F-Droid-grade proof (that needs two independent clean
 checkouts producing identical APKs).
 
+The GitHub emulator workflow also installs a fresh debug APK, enables
+airplane mode, verifies `airplane_mode_on=1`, runs
+`OfflineWebViewSmokeTest` against the packaged WebView, captures a
+screenshot, and uploads the APKs with SHA-256 sums. This is emulator proof,
+not a physical-device matrix.
+
+The separate `visual-audit` workflow renders the real product routes at
+mobile and desktop sizes in both themes, runs axe plus horizontal-overflow
+and 56px touch-target checks, and uploads screenshots/JSON for visual
+review.
+
 Not yet verified: physical-device behaviour (mic-permission denial,
 exact-alarm denial, offline queue, vault wipe, boot re-schedule) and any
 signed release build (needs the release keystore, held outside the repo).

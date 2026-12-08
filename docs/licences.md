@@ -35,6 +35,8 @@ No GPL, AGPL, SSPL or non-commercial licence is accepted in shipped code.
 | Noto Sans Devanagari (devanagari subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Hindi and Hinglish script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-devanagari 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | Noto Sans Tamil (tamil subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Tamil script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-tamil 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | oxlint | 1.94.0 | MIT | Linter for the whole repository |
+| orb-ui | 0.10.2 | MIT | Passive, controlled-mode voice activity visualizer in apps/web (no provider SDK or telephony runtime) |
+| qrcode-generator | 2.0.4 | MIT | Dependency-free QR SVG generation for the static judge kit (build tooling only) |
 | react | 19.3.1 | MIT | UI library for apps/web |
 | react-dom | 19.3.1 | MIT | DOM renderer for apps/web |
 | shadcn | 4.23.0 | MIT | CLI that generates the shadcn/ui component files in apps/web/src/ui (dev only) |

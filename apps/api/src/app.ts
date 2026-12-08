@@ -37,6 +37,11 @@ export interface AppOptions {
   /** LiveKit credentials. Without them the voice route reports `unconfigured` and the app runs in tap mode. */
   readonly livekit?: LiveKitOptions | null;
   /**
+   * Separate clinical/operational readiness gate. LiveKit credentials alone must never enable patient voice.
+   * Defaults to false; production enablement is a reviewed deployment change (ADR 0002).
+   */
+  readonly voiceEnabled?: boolean;
+  /**
    * Ed25519 public keys trusted to sign clinician approvals. When this is non-empty, an
    * approval must carry a valid signature over the exact payload, or it is refused.
    */
@@ -255,7 +260,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     options.trustedClinicianKeys ?? [],
     options.receiptSigningKeyPair ?? generateSigningKeyPair(),
   );
-  registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
+  registerVoiceRoutes(app, store, options.livekit ?? null, options.voiceEnabled ?? false, options.demoMode, auth);
   const rateLimit = createRateLimiter();
   const logger = createLogger(deps.logSink ?? (() => undefined));
   registerProviderRoutes(app, {

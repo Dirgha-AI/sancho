@@ -31,7 +31,7 @@
 
 ## Try it / follow up
 
-- Repo (from `git remote -v` origin `git@github.com:salikshah/sancho-enterprise.git`): https://github.com/salikshah/sancho-enterprise
+- Public repo mirror: https://github.com/Dirgha-AI/sancho (working `origin` is private; sync the verified feature commit before sharing)
 - QR code: `[TODO-qr-code]`
 - Demo video: `[TODO-demo-video-url]`
 

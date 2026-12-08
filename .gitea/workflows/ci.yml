@@ -117,7 +117,8 @@ jobs:
         # Node build step and no network beyond pip.
         run: |
           . .venv/bin/activate
-          python -m pytest services/dirgha-crew/tests -q
+          python -m pytest services/dirgha-crew/tests infra/voice/agent/tests -q
+          python -m unittest discover -s services/voice-agent/tests -v
           python evals/adk/run.py
 
   # The Capacitor Android shell. Proves the packaged app builds from a clean

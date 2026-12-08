@@ -1,10 +1,10 @@
+import { createHmac } from "node:crypto";
 import { VoiceSessionRequestSchema, VoiceStatusResponseSchema, type VoiceSessionResponse } from "@sancho/core";
 import type { Hono } from "hono";
 import type { Context } from "hono";
 import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import { ApiError, issuePaths } from "../errors.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
-import { requireCloudConsent } from "../middleware/consent.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 import type { CaseStore } from "../store/case-store.js";
 
@@ -39,26 +39,25 @@ function publicWsUrl(c: Context, configured: string | undefined): string {
 /**
  * Issues a LiveKit room token for one case.
  *
- * The consent checks run first, in this order, and a failure returns before any token exists: a token is never handed
- * out and then revoked. The room name is derived from the case id, so a reconnect storm joins the same room instead of
- * creating a second consultation.
+ * Case ownership and case-bound consent checks run before any token exists: a token is never handed out and then
+ * revoked. The room name is a stable HMAC of tenant + case id, so reconnects join the same room without exposing the
+ * raw case identifier in media logs or traces.
  */
 export function registerVoiceRoutes(
   app: Hono,
   store: CaseStore,
   livekit: LiveKitOptions | null,
+  voiceEnabled: boolean,
   demoMode: boolean,
   auth: TenantAuthOptions,
 ): void {
-  const requireCloud = requireCloudConsent(store);
-
   app.get("/v1/voice/status", (c) => {
     readTenantContext(c, demoMode, auth);
     return c.json(
       VoiceStatusResponseSchema.parse({
-        available: livekit !== null,
-        model: livekit === null ? null : "local-scripted",
-        reason: livekit === null ? "unconfigured" : "ready",
+        available: livekit !== null && voiceEnabled,
+        model: livekit === null || !voiceEnabled ? null : "local-scripted",
+        reason: livekit === null || !voiceEnabled ? "unconfigured" : "ready",
       }),
     );
   });
@@ -69,19 +68,34 @@ export function registerVoiceRoutes(
     if (!parsed.success) {
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
-    if (livekit === null) {
+    if (livekit === null || !voiceEnabled) {
       throw new ApiError("provider_unconfigured");
     }
     const context = readTenantContext(c, demoMode, auth);
     requireTenantAction(context, "case_write", context.organizationId);
 
     const request = parsed.data;
-    await requireCloud(request.consentId, context.organizationId);
-    if (!(await store.hasConsent(request.microphoneConsentId, "microphone", context.organizationId))) {
+    const record = await store.get(request.caseId);
+    if (record === undefined) {
+      throw new ApiError("not_found");
+    }
+    const owner = await store.organizationFor(request.caseId);
+    if (owner !== context.organizationId && !(demoMode && owner === undefined)) {
+      throw new ApiError("tenant_access_denied");
+    }
+    const grantedOnCase = (id: string, kind: "cloud_processing" | "microphone"): boolean =>
+      record.consents.some((consent) => consent.id === id && consent.kind === kind && consent.granted);
+    if (!grantedOnCase(request.consentId, "cloud_processing") || !grantedOnCase(request.microphoneConsentId, "microphone")) {
       throw new ApiError("consent_required");
     }
 
-    const room = `intake-${request.caseId}`;
+    // Stable across reconnects, but not derived from the raw case id: room
+    // names and participant identities appear in media logs and traces.
+    const opaque = createHmac("sha256", livekit.apiSecret)
+      .update(`${context.organizationId}\u0000${request.caseId}`)
+      .digest("hex")
+      .slice(0, 32);
+    const room = `intake-${opaque}`;
     const services = new RoomServiceClient(wsToHttp(livekit.url), livekit.apiKey, livekit.apiSecret);
     try {
       await services.createRoom({
@@ -96,7 +110,7 @@ export function registerVoiceRoutes(
     }
 
     const access = new AccessToken(livekit.apiKey, livekit.apiSecret, {
-      identity: `patient-${request.caseId}`,
+      identity: `patient-${opaque}`,
       name: "patient",
       ttl: TOKEN_TTL_SECONDS,
     });

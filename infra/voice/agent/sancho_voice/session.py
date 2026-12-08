@@ -37,9 +37,9 @@ YES_WORDS = ("haan", "han", "yes", "ha", "हाँ", "हां", "ji haan", "b
 NO_WORDS = ("nahi", "nahin", "no", "nhi", "नहीं", "नही", "na", "न")
 
 ESCALATION_SPOKEN = {
-    "hi": "यह आपातकालीन स्थिति हो सकती है। कृपया तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ। डॉक्टर को सूचित कर दिया गया है।",
-    "hi-Latn": "Yeh emergency ho sakti hai. Kripya turant 112 par call karein ya nazdeek hospital jaayein. Doctor ko suchit kar diya gaya hai.",
-    "en": "This may be an emergency. Please call 112 or go to the nearest hospital now. A clinician has been notified.",
+    "hi": "यह आपातकालीन स्थिति हो सकती है। कृपया तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ।",
+    "hi-Latn": "Yeh emergency ho sakti hai. Kripya turant 112 par call karein ya nazdeek hospital jaayein.",
+    "en": "This may be an emergency. Please call 112 or go to the nearest hospital now.",
 }
 
 
@@ -81,6 +81,8 @@ class IntakeSession:
         language: str,
         case_id: str,
         on_event: Any,
+        recording_enabled: bool = False,
+        recording_consent_id: str | None = None,
     ) -> None:
         self._room = room
         self._speech = speech
@@ -91,6 +93,10 @@ class IntakeSession:
         self._source = rtc.AudioSource(TTS_SAMPLE_RATE, 1)
         self._recorder = EgressRecorder()
         self._recording: Recording | None = None
+        # Recording is a separate, explicit policy decision. A call or cloud
+        # consent is not consent to store audio, so both the policy flag and a
+        # recording-consent identifier are required before Egress can start.
+        self._recording_enabled = recording_enabled and bool(recording_consent_id)
         self._started_ms = 0
         self._speaking = False
         self._playback: asyncio.Task[None] | None = None
@@ -101,8 +107,9 @@ class IntakeSession:
         await self._room.local_participant.publish_track(
             rtc.LocalAudioTrack.create_audio_track("sancho-agent", self._source)
         )
-        self._recording = await self._recorder.start(self._room.name, _now_iso())
-        result.recording = self._recording
+        if self._recording_enabled:
+            self._recording = await self._recorder.start(self._room.name, _now_iso())
+            result.recording = self._recording
         self._started_ms = _monotonic_ms()
 
         try:
