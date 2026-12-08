@@ -50,8 +50,12 @@ for (const viewport of VIEWPORTS) {
           const layout = await page.evaluate(() => {
             const root = document.documentElement;
             const smallTargets = Array.from(
-              document.querySelectorAll<HTMLElement>("main button:visible, main a[href]:visible, main input:visible"),
+              document.querySelectorAll<HTMLElement>("main button, main a[href], main input"),
             )
+              .filter((element) => {
+                const style = getComputedStyle(element);
+                return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+              })
               .map((element) => {
                 const rect = element.getBoundingClientRect();
                 return {

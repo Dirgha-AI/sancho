@@ -63,7 +63,7 @@ export function LanguagePicker({ onChoose }: { onChoose: (language: LanguageEntr
   };
 
   return (
-    <section className="mx-auto grid max-w-3xl gap-6 px-4 py-8" aria-labelledby="language-title">
+    <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8" aria-labelledby="language-title">
       <div className="grid gap-2 text-center">
         <div className="flex items-center justify-center gap-2">
           <Globe size={18} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -125,10 +125,10 @@ export function LanguagePicker({ onChoose }: { onChoose: (language: LanguageEntr
       <button
         type="button"
         onClick={() => onChoose(notListed)}
-        className="press mx-auto inline-flex min-h-12 items-center justify-center rounded-lg border border-dashed border-border px-5 text-sm font-medium text-muted-foreground hover:bg-muted"
+        className="press mx-auto inline-flex min-h-14 items-center justify-center rounded-lg border border-dashed border-border px-5 text-sm font-medium text-muted-foreground hover:bg-muted"
       >
         {isHindi ? "मेरी भाषा सूची में नहीं है (सीधे बोलें)" : "My language is not listed (voice recording)"}
       </button>
-    </section>
+    </main>
   );
 }

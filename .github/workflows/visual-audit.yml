@@ -55,5 +55,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: visual-audit
-          path: tests/results/visual-audit/**
+          path: |
+            tests/results/visual-audit/**
+            test-results/visual-audit*/**
           if-no-files-found: ignore

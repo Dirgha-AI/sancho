@@ -115,7 +115,7 @@ export function ReceiptVerifier({
     candidate === undefined ? [] : (Object.entries(candidate.receipt) as [string, unknown][]);
 
   return (
-    <section className="mx-auto grid max-w-3xl gap-4 px-4 py-6 sm:px-6">
+    <main className="mx-auto grid max-w-3xl gap-4 px-4 py-6 sm:px-6">
       <header className="grid gap-1.5 border-b border-border/25 pb-4">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/25 bg-[var(--color-pastel-mint)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
           <ShieldCheck size={14} weight="duotone" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function ReceiptVerifier({
             Case ID
             <input
               id="receipt-case-id"
-              className="min-h-11 rounded-xl border border-border/40 bg-surface px-3 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="min-h-14 rounded-xl border border-border/40 bg-surface px-3 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               value={caseIdInput}
               onChange={(event) => setCaseIdInput(event.target.value)}
               placeholder="UUID of an approved case"
@@ -191,7 +191,7 @@ export function ReceiptVerifier({
             <input
               id="receipt-bearer-token"
               type="password"
-              className="min-h-11 rounded-xl border border-border/40 bg-surface px-3 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="min-h-14 rounded-xl border border-border/40 bg-surface px-3 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               value={accessToken}
               onChange={(event) => setAccessToken(event.target.value)}
               placeholder="Optional JWT for DEMO_MODE=false"
@@ -200,7 +200,7 @@ export function ReceiptVerifier({
           </label>
           <button
             type="button"
-            className="press inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="press inline-flex min-h-14 items-center rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             onClick={() => void loadCase(caseIdInput.trim())}
           >
             Load receipt
@@ -269,6 +269,6 @@ export function ReceiptVerifier({
           </div>
         </div>
       ) : null}
-    </section>
+    </main>
   );
 }

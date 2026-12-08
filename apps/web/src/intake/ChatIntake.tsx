@@ -630,7 +630,7 @@ export function ChatIntake(): React.JSX.Element {
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   title={listening ? "Stop voice input" : "Start voice input"}
                   className={`grid size-12 shrink-0 place-items-center rounded-lg border border-border transition-colors ${
-                    listening ? "bg-danger text-white" : "bg-background hover:bg-muted"
+                    listening ? "bg-danger text-canvas" : "bg-background hover:bg-muted"
                   }`}
                 >
                   <Microphone size={20} weight="duotone" />
@@ -659,7 +659,7 @@ export function ChatIntake(): React.JSX.Element {
                 {isHindi ? "आपातकालीन सहायता दिखाई जा रही है।" : "Emergency guidance is shown."}
               </p>
               <div className="flex flex-wrap gap-2">
-                <a href="tel:112" className="rounded-lg bg-danger px-4 py-3 font-semibold text-white shadow-sm">
+                <a href="tel:112" className="inline-flex min-h-14 items-center rounded-lg bg-danger px-4 py-3 font-semibold text-canvas shadow-sm">
                   {isHindi ? "112 पर कॉल करें" : "Call 112"}
                 </a>
                 <button

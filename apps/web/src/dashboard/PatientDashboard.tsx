@@ -171,7 +171,7 @@ export function PatientDashboard(): React.JSX.Element {
                   <button
                     type="button"
                     onClick={listenHero}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-primary/25 bg-canvas px-3 text-xs font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-14 items-center gap-1.5 rounded-xl border border-primary/25 bg-canvas px-3 text-xs font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <SpeakerHigh size={15} weight="duotone" aria-hidden="true" />
                     <span>

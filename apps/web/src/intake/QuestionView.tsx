@@ -406,7 +406,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
   const showSpeak = state.micAvailable && !recording && !capReached;
 
   return (
-    <section className="mx-auto grid w-full max-w-2xl gap-5 px-4 py-8" aria-labelledby="question-title">
+    <main className="mx-auto grid w-full max-w-2xl gap-5 px-4 py-8" aria-labelledby="question-title">
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-2">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
@@ -567,6 +567,6 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
           ) : null}
         </div>
       )}
-    </section>
+    </main>
   );
 }

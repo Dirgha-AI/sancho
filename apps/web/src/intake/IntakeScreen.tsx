@@ -354,7 +354,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
   if (state.step.kind === "language") {
     const isHindi = language.bcp47 === "hi" || language.bcp47 === "hi-Latn";
     return (
-      <div className="mx-auto grid w-full max-w-2xl gap-2 px-4 pt-6">
+      <main className="mx-auto grid w-full max-w-2xl gap-2 px-4 pt-6">
         <div className="rounded-xl border border-border bg-card p-4 shadow-soft">
           <div className="flex items-center gap-2 text-sm font-semibold text-ink">
             <FirstAidKit size={18} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -383,7 +383,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
           onStart={start}
           onBack={onBack}
         />
-      </div>
+      </main>
     );
   }
 
@@ -401,7 +401,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
   if (state.step.kind === "summary") {
     const isHindi = state.language.bcp47 === "hi" || state.language.bcp47 === "hi-Latn";
     return (
-      <section className="mx-auto grid max-w-2xl gap-5 p-6">
+      <main className="mx-auto grid max-w-2xl gap-5 p-6">
         <div className="grid gap-1">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
             {isHindi ? "सारांश और सुरक्षित देखभाल" : "Summary & Interim Care"}
@@ -491,7 +491,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
                 <li key={i}>{pickLangText(sign, state.language.bcp47)}</li>
               ))}
             </ul>
-            <a href="tel:112" className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-danger px-4 font-semibold text-white">
+            <a href="tel:112" className="mt-2 inline-flex min-h-14 w-fit items-center gap-2 rounded-lg bg-danger px-4 font-semibold text-canvas">
               <PhoneCall size={16} weight="duotone" aria-hidden="true" />
               <span>{isHindi ? "आपातकाल: 112 पर कॉल करें" : "Call 112"}</span>
             </a>
@@ -501,7 +501,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
         <Button type="button" className="min-h-14" onClick={onBack}>
           {isHindi ? "होम पर वापस जाएँ" : "Done"}
         </Button>
-      </section>
+      </main>
     );
   }
 
@@ -557,7 +557,7 @@ function PhotoStep({ state, store, onEvent }: { state: IntakeState; store: Local
     }
   };
   return (
-    <section className="mx-auto grid max-w-xl gap-4 p-6">
+    <main className="mx-auto grid max-w-xl gap-4 p-6">
       <h1 className="font-display text-2xl font-semibold">{isHindi ? "दवाई के पत्ते की फ़ोटो" : "Medicine label"}</h1>
       <p className="text-muted-foreground">{message}</p>
       {state.consent.camera ? (
@@ -578,6 +578,6 @@ function PhotoStep({ state, store, onEvent }: { state: IntakeState; store: Local
       <Button type="button" className="min-h-14" onClick={() => onEvent({ type: "photoDone" })}>
         {isHindi ? "आगे बढ़ें" : "Continue"}
       </Button>
-    </section>
+    </main>
   );
 }

@@ -51,10 +51,10 @@ export const DEMO_CASE: CaseRecord = {
 
 export function ClinicianLayout({ children }: { readonly children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 bg-canvas p-4 sm:p-6" data-clinician-layout>
+    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 bg-canvas p-4 sm:p-6" data-clinician-layout>
       <header className="flex items-center justify-between border-b border-border/25 pb-4">
         <div className="flex items-center gap-2.5">
-          <Link href={routePath("clinician")} className="font-display text-lg font-semibold tracking-tight text-ink">
+          <Link href={routePath("clinician")} className="inline-flex min-h-14 items-center font-display text-lg font-semibold tracking-tight text-ink">
             Sancho
           </Link>
           <span className="rounded-full border border-primary/20 bg-[var(--color-pastel-mint)] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
@@ -66,7 +66,7 @@ export function ClinicianLayout({ children }: { readonly children: React.ReactNo
         </span>
       </header>
       {children}
-    </div>
+    </main>
   );
 }
 
@@ -90,7 +90,7 @@ export function QueuePage({
           <article key={item.id} className="rounded-xl border">
             <button
               type="button"
-              className="w-full rounded-t-xl px-4 py-3 text-start font-semibold hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="min-h-14 w-full rounded-t-xl px-4 py-3 text-start font-semibold hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               onClick={() => onOpen(item.id)}
             >
               {label}
