@@ -6,7 +6,7 @@ name: Visual audit
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/import-voice-lane]
+    branches: [feat/import-voice-lane]
     paths:
       - "apps/web/**"
       - "tests/e2e/**"

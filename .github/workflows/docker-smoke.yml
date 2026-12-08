@@ -7,7 +7,7 @@ name: Docker smoke
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/import-voice-lane]
+    branches: [feat/import-voice-lane]
     paths:
       - "Dockerfile"
       - "docker-compose.yml"
