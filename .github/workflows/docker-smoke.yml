@@ -1,0 +1,66 @@
+name: Docker smoke
+
+# Clean-machine proof of the single-container appliance: build the image
+# from a fresh checkout, boot it, and verify health + API contract + web
+# shell over HTTP. Runs on push (path-filtered) and by manual dispatch.
+# This repository is public, so standard runners are free/unlimited.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/import-voice-lane]
+    paths:
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "apps/**"
+      - "packages/**"
+      - "scripts/**"
+      - ".github/workflows/docker-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  docker-smoke:
+    name: docker compose build + boot + verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker compose build
+
+      - name: Boot appliance
+        run: docker compose up -d
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:4000/v1/health; then
+              echo
+              echo "health OK"
+              exit 0
+            fi
+            echo "waiting for /v1/health ($i/30)..."
+            sleep 5
+          done
+          echo "health endpoint never became ready"
+          exit 1
+
+      - name: Verify OpenAPI contract is served
+        run: |
+          curl -fs http://localhost:4000/v1/openapi.json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['openapi'].startswith('3.1'); assert '/v1/health' in d['paths']; assert '/v1/cases' in d['paths']; print('openapi OK:', len(d['paths']), 'paths')"
+
+      - name: Verify web shell is served
+        run: |
+          curl -fs http://localhost:4000/ | grep -qi sancho && echo "web shell OK"
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --tail=150
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

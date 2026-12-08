@@ -1,0 +1,84 @@
+name: Android emulator (manual)
+
+# Full-stack simulation tier on GitHub-hosted runners.
+#
+# This repository is public, so standard GitHub-hosted runners are free and
+# unlimited (private repos would draw the monthly included compute). The
+# Ubuntu runners expose KVM after the udev permission step below, so the
+# emulator boots hardware-accelerated (~1 min) instead of software-emulated.
+# Manual dispatch only: per-push gating stays with Robolectric on Gitea.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: emulator API 36 connected tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          sudo usermod -aG kvm $USER || true
+          ls -l /dev/kvm
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build workspace packages and sync Android
+        run: |
+          npm run build -w packages/core -w packages/governance -w packages/cloud-adapters
+          npm --prefix apps/web run android:sync
+
+      - name: Run connected tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 600
+          # Single chained line: the action runs each script line in a fresh
+          # shell, so a standalone `cd` would not persist (run 47903249847).
+          # Build the installable debug APK, remove any prior install, disable
+          # both radios, then run connected tests against the packaged app.
+          script: set -e; cd apps/web/android; chmod +x ./gradlew; ./gradlew assembleDebug assembleDebugAndroidTest connectedDebugAndroidTest --no-daemon; adb uninstall org.dirgha.sancho >/dev/null 2>&1 || true; adb install -r app/build/outputs/apk/debug/app-debug.apk; adb shell cmd connectivity airplane-mode enable; test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = "1"; ./gradlew connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=org.dirgha.sancho.OfflineWebViewSmokeTest; adb exec-out screencap -p > /tmp/sancho-offline.png; mkdir -p app/build/outputs/offline-smoke; cp /tmp/sancho-offline.png app/build/outputs/offline-smoke/offline.png; sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > app/build/outputs/offline-smoke/sha256sums.txt
+
+      - name: Upload connected test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-connected-results
+          path: |
+            apps/web/android/app/build/reports/androidTests/**
+            apps/web/android/app/build/outputs/androidTest-results/**
+            apps/web/android/app/build/outputs/offline-smoke/**
+            apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+            apps/web/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: ignore
