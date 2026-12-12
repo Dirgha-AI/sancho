@@ -209,7 +209,9 @@ describe("patient-words ban list (rendered markup + new catalog text)", () => {
   });
 
   it("new English catalog entries contain no % or jargon words", () => {
-    const raw = readFileSync(fileURLToPath(new URL("../i18n/strings/en.json", import.meta.url)), "utf8");
+    // Family strings split out of the main catalogs (size fix): scan the
+    // family-local module (registered into CATALOGS on screen import).
+    const raw = readFileSync(fileURLToPath(new URL("./strings/en.json", import.meta.url)), "utf8");
     const catalog = JSON.parse(raw) as Record<string, { text: string }>;
     const mine = Object.entries(catalog).filter(([key]) =>
       key.startsWith("family.") || key.startsWith("share.") || key.startsWith("contribute."),

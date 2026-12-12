@@ -1,0 +1,372 @@
+{
+  "family.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.explainer": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.empty": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.add_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.name_label": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_label": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_spouse": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_parent": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_child": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_sibling": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_friend_as_family": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.relation_other": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.add_button": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.voice_summary_pending": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.loading": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.load_error": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.intro": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.scope_caregiver_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.scope_caregiver_desc": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.scope_friend_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.scope_friend_desc": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.scope_consultant_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.scope_consultant_desc": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.who_label": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.create_button": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.active_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.active_none": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.stop_button": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.revoke_confirm_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.revoke_confirm_body": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.keep_button": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.status_active": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.status_revoked": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.status_expired": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.who_viewed_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.who_viewed_empty": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.loading": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.load_error": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.intro": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.care_research_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.care_research_desc": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.screening_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.screening_desc": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.cascade_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.cascade_desc": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.turned_off": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.turned_on": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_do_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_do_marker": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_sell": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_insurer": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_send": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_bundle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_ads": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.never_voice": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.loading": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "family.back_to_settings": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.back_to_settings": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "contribute.back_to_settings": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.shared_summary_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.timeline_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.watch_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.questions_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.evidence_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.grade_label": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.ends_in_days": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.ended": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.shared_loading": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.shared_error": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.revoke_all_button": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.revoke_all_confirm_title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "share.revoke_all_done": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStrings } from "../i18n/useStrings";
+import "./strings";
 import { PageHeader } from "../ui/PageHeader";
 import { routePath } from "../ui/routes";
 import type { ConsultantEvidenceProjection, FamilyClient, SharedProjection, SharedSummaryProjection } from "./client";

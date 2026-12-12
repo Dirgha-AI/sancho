@@ -5,6 +5,7 @@ import {
   type ContributeTier,
 } from "@sancho/core";
 import { useStrings } from "../i18n/useStrings";
+import "./strings";
 import { PageHeader } from "../ui/PageHeader";
 import { routePath } from "../ui/routes";
 import type { FamilyClient } from "./client";

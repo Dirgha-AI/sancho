@@ -7,6 +7,7 @@ import {
   type WhoViewedEntry,
 } from "@sancho/core";
 import { useStrings } from "../i18n/useStrings";
+import "./strings";
 import { Button } from "../ui/button";
 import { PageHeader } from "../ui/PageHeader";
 import { routePath } from "../ui/routes";
