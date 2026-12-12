@@ -257,6 +257,17 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
         <Link href={routePath("consent")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
           {isHindi ? "अनुमतियाँ देखें या बदलें" : "Review permissions"}
         </Link>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href={routePath("family")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {isHindi ? "परिवार" : "Family"}
+          </Link>
+          <Link href={routePath("share")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {isHindi ? "साझा करना" : "Sharing"}
+          </Link>
+          <Link href={routePath("contribute")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {isHindi ? "योगदान" : "Contribute"}
+          </Link>
+        </div>
       </section>
 
       {GOOGLE_CALENDAR_ENABLED ? (

@@ -1,0 +1,372 @@
+{
+  "family.title": {
+    "text": "Family",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.explainer": {
+    "text": "Each person has their own private record. Adding someone here does not share your records with them.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.empty": {
+    "text": "No family members yet. Add a person below.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.add_title": {
+    "text": "Add a family member",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.name_label": {
+    "text": "Name",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_label": {
+    "text": "Relation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_spouse": {
+    "text": "Spouse",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_parent": {
+    "text": "Parent",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_child": {
+    "text": "Child",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_sibling": {
+    "text": "Brother or sister",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_friend_as_family": {
+    "text": "Friend like family",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.relation_other": {
+    "text": "Someone else",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.add_button": {
+    "text": "Add person",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.voice_summary_pending": {
+    "text": "A short voice summary will appear here soon.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.loading": {
+    "text": "Opening your family list…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.load_error": {
+    "text": "Your family list could not be opened. Nothing was changed.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.title": {
+    "text": "Sharing",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.intro": {
+    "text": "Choose who can see parts of your health information, and for how long. You can stop sharing any time.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.scope_caregiver_title": {
+    "text": "Family caregiver",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.scope_caregiver_desc": {
+    "text": "Can see your summaries and reminders. Cannot approve or change anything.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.scope_friend_title": {
+    "text": "Friend",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.scope_friend_desc": {
+    "text": "Can see the explainer report you choose to release. Nothing else.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.scope_consultant_title": {
+    "text": "Outside doctor",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.scope_consultant_desc": {
+    "text": "Can see the evidence for your case, read-only. Sharing ends after 7 days.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.who_label": {
+    "text": "Who is this for? (name or phone)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.create_button": {
+    "text": "Start sharing",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.active_title": {
+    "text": "People you are sharing with",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.active_none": {
+    "text": "You are not sharing with anyone right now.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.stop_button": {
+    "text": "Stop sharing",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.revoke_confirm_title": {
+    "text": "Stop sharing with this person?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.revoke_confirm_body": {
+    "text": "They may already have seen what was on their screen. Nothing new will load after you confirm.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.keep_button": {
+    "text": "Keep sharing",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.status_active": {
+    "text": "Sharing now",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.status_revoked": {
+    "text": "Stopped",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.status_expired": {
+    "text": "Time ended",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.who_viewed_title": {
+    "text": "Who saw my report",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.who_viewed_empty": {
+    "text": "No one has viewed your report through sharing yet.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.loading": {
+    "text": "Opening sharing…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.load_error": {
+    "text": "Sharing could not be opened. Nothing was changed.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.title": {
+    "text": "Contribute",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.intro": {
+    "text": "Three separate choices. Each one is your own yes or no, and each can be changed on its own.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.care_research_title": {
+    "text": "Care research",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.care_research_desc": {
+    "text": "Share your answers without your name, phone, or voice so care can improve.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.screening_title": {
+    "text": "Free health test",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.screening_desc": {
+    "text": "Book a free basic health test through a partner lab.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.cascade_title": {
+    "text": "Family invite",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.cascade_desc": {
+    "text": "Invite a relative to book their own free test. Your result is never sent to them.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.turned_off": {
+    "text": "Turned off. Nothing new will be shared for this choice.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.turned_on": {
+    "text": "Turned on.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_do_title": {
+    "text": "What we never do",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_do_marker": {
+    "text": "Design copy — waiting for owner approval before this is a promise.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_sell": {
+    "text": "We never sell identifiable data — to anyone, at any price.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_insurer": {
+    "text": "We never share your data with an insurer or your employer.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_send": {
+    "text": "We never send your result to a relative, lab, sponsor, or researcher beyond the minimum each choice names.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_bundle": {
+    "text": "We never bundle these choices: each one is its own yes or no.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_ads": {
+    "text": "We never use donated data to advertise to you, and we never re-contact you for marketing.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.never_voice": {
+    "text": "We never share your voice recordings with labs or researchers. Ever.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.loading": {
+    "text": "Opening your choices…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "family.back_to_settings": {
+    "text": "Back to Settings",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.back_to_settings": {
+    "text": "Back to Settings",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "contribute.back_to_settings": {
+    "text": "Back to Settings",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.shared_summary_title": {
+    "text": "Summary shared with you",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.timeline_title": {
+    "text": "Timeline",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.watch_title": {
+    "text": "Watch for",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.questions_title": {
+    "text": "Questions for the doctor",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.evidence_title": {
+    "text": "Evidence for your case",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.grade_label": {
+    "text": "Strength",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.ends_in_days": {
+    "text": "Sharing ends in {days} days",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.ended": {
+    "text": "This sharing has ended",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.shared_loading": {
+    "text": "Opening shared information…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.shared_error": {
+    "text": "This sharing could not be opened.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.revoke_all_button": {
+    "text": "Stop sharing with everyone",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.revoke_all_confirm_title": {
+    "text": "Stop sharing with everyone?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "share.revoke_all_done": {
+    "text": "Sharing stopped for everyone.",
+    "review": "reviewed",
+    "clinical": null
+  }
+}
