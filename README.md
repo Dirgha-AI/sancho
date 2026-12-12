@@ -4,12 +4,22 @@
 
 <p align="center"><strong>Multilingual Healthcare Intake · Fail-Closed Clinical Safety &amp; Cryptographic Governance</strong></p>
 
+> **Half of healthcare intake assumes you can type English fast. Many people can't - so Sancho listens in their language instead.**
+>
+> 1. **Speak or tap** — answer short questions in your language, by voice or big buttons, even offline.
+> 2. **A clinician checks your exact words** — nothing is diagnosed by the computer; unclear answers are flagged for a clinician, not smoothed away.
+> 3. **Only their approval creates a reminder or prescription** — no clinician approval, no instruction.
+>
+> Honest scope in one line: Sancho is a prototype running on synthetic (invented) data, not a medical device. The spoken phrase packs are machine drafts not yet reviewed by native speakers, and the research brief shown is a recorded synthetic example (labelled REPLAY) — not live research.
+
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Runtime-Node_24_%2B_Python_3.12-green.svg" alt="Runtime: Node 24 + Python 3.12">
   <img src="https://img.shields.io/badge/Agents-Google_ADK_SequentialAgent-orange.svg" alt="Google ADK SequentialAgent">
   <img src="https://img.shields.io/badge/Receipts-Ed25519_%2B_BLAKE3-teal.svg" alt="Ed25519 + BLAKE3">
 </p>
+
+### For developers
 
 <p align="center">
   <strong>Sancho × Dirgha is a voice-first, offline-capable multilingual healthcare intake platform that screens emergency red flags deterministically before any AI model runs, governs every AI/tool step with the LOKAHI Rule 14 policy gate and Arniko DPDP redaction, ties every translated summary to the patient's exact words, and seals clinician approvals in offline-verifiable BLAKE3 + Ed25519 receipts.</strong>
@@ -199,6 +209,8 @@ npm run e2e
 - [`docs/PERSONAL-RESEARCH-PLAN.md`](docs/PERSONAL-RESEARCH-PLAN.md) — The personalised research plan at `/research`: thesis, consent/snapshot/brief flow, and LIVE/REPLAY/ROADMAP status
 - [`docs/decisions/0001-governance-boundary.md`](docs/decisions/0001-governance-boundary.md) — Dual-runtime TS/Python parity & signature key pinning ADR
 - [`CHANGELOG.md`](CHANGELOG.md) — Versioned engineering changes
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Setup, quality gates, and contribution rules (synthetic data only, no PHI, no secrets)
+- [`SECURITY.md`](SECURITY.md) — How to report a vulnerability privately
 
 ---
 
