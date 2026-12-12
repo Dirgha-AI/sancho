@@ -14,6 +14,43 @@ type Phase = "checking" | "done";
 
 const DEMO_RECEIPT = parseSignedReceipt(demoReceipt);
 
+/** Plain EN/HI wording for internal reason codes, so raw snake_case never reaches the reader. */
+const REASON_MESSAGES: Readonly<Record<string, { readonly en: string; readonly hi: string }>> = {
+  signature_valid: { en: "Signature valid.", hi: "हस्ताक्षर मान्य है।" },
+  signature_invalid: {
+    en: "Signature does not match the receipt contents. The receipt may have been altered.",
+    hi: "हस्ताक्षर रसीद की जानकारी से मेल नहीं खाता। रसीद बदली गई हो सकती है।",
+  },
+  invalid_receipt: {
+    en: "This is not a complete signed receipt. Check that all seven fields, the signature and the public key are present.",
+    hi: "यह पूरी हस्ताक्षरित रसीद नहीं है। जाँचें कि सातों फ़ील्ड, हस्ताक्षर और public key मौजूद हैं।",
+  },
+  invalid_receipt_json: {
+    en: "The pasted text is not a complete SignedReceipt JSON. Paste a complete receipt, or clear the box to see the loaded or demo receipt.",
+    hi: "चिपकाया गया text पूरी SignedReceipt JSON नहीं है। पूरी रसीद चिपकाएँ, या बॉक्स साफ़ करके लोड/डेमो रसीद देखें।",
+  },
+  receipt_unavailable: {
+    en: "No receipt could be loaded for this case. Check the case ID, or paste a complete SignedReceipt JSON.",
+    hi: "इस मामले के लिए कोई रसीद लोड नहीं हो सकी। केस ID जाँचें, या पूरी SignedReceipt JSON चिपकाएँ।",
+  },
+  invalid_case_id: {
+    en: "The case ID does not look valid. Check the case ID, or paste a complete SignedReceipt JSON.",
+    hi: "केस ID मान्य नहीं लग रहा। केस ID जाँचें, या पूरी SignedReceipt JSON चिपकाएँ।",
+  },
+  no_webcrypto: {
+    en: "This browser cannot verify signatures (WebCrypto unavailable). Try a recent browser.",
+    hi: "यह ब्राउज़र हस्ताक्षर जाँच नहीं सकता (WebCrypto उपलब्ध नहीं)। हाल का ब्राउज़र आज़माएँ।",
+  },
+};
+
+function reasonMessage(code: string | undefined, isHindi: boolean): string {
+  const entry = code !== undefined ? REASON_MESSAGES[code] : undefined;
+  if (entry !== undefined) return isHindi ? entry.hi : entry.en;
+  return isHindi
+    ? "जाँच पूरी नहीं हो सकी। यह रसीद स्वीकार नहीं की गई।"
+    : "Verification could not be completed. This receipt was not accepted.";
+}
+
 /**
  * Shows a signed receipt, verifies it on the device with no network, and lets the
  * viewer flip one field to watch verification fail. The receipt shown is the one
@@ -24,9 +61,12 @@ const DEMO_RECEIPT = parseSignedReceipt(demoReceipt);
  */
 export function ReceiptVerifier({
   text,
+  languageTag = "en",
 }: {
   readonly text: (key: string) => string;
+  readonly languageTag?: string;
 }): React.JSX.Element {
+  const isHindi = languageTag === "hi" || languageTag.startsWith("hi-");
   const [tampered, setTampered] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [phase, setPhase] = useState<Phase>("checking");
@@ -37,10 +77,12 @@ export function ReceiptVerifier({
   );
   const [fetchedReceipt, setFetchedReceipt] = useState<SignedReceipt | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | undefined>(undefined);
+  const [loadingCase, setLoadingCase] = useState(false);
 
   const loadCase = useCallback(
     async (caseId: string): Promise<void> => {
       setLoadError(undefined);
+      setLoadingCase(true);
       try {
         const token = accessToken.trim();
         const receipt = await fetchCaseReceipt(
@@ -55,6 +97,8 @@ export function ReceiptVerifier({
         setLoadError(
           error instanceof Error && known.includes(error.message) ? error.message : "receipt_unavailable",
         );
+      } finally {
+        setLoadingCase(false);
       }
     },
     [accessToken],
@@ -111,6 +155,7 @@ export function ReceiptVerifier({
       ? loadError
       : undefined;
   const valid = blockingError === undefined && Boolean(result?.valid);
+  const checking = blockingError === undefined && (phase === "checking" || loadingCase);
   const fields =
     candidate === undefined ? [] : (Object.entries(candidate.receipt) as [string, unknown][]);
 
@@ -151,24 +196,28 @@ export function ReceiptVerifier({
         role="status"
         aria-live="polite"
         className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-soft ${
-          valid
+          valid && !checking
             ? "border-primary/35 bg-[var(--color-pastel-mint)] text-ink"
-            : "border-danger/45 bg-danger/10 text-danger"
+            : checking
+              ? "border-border/40 bg-surface text-ink"
+              : "border-danger/45 bg-danger/10 text-danger"
         }`}
       >
-        {valid ? (
+        {valid && !checking ? (
           <ShieldCheck size={22} weight="duotone" className="shrink-0 text-primary" aria-hidden="true" />
+        ) : checking ? (
+          <ShieldWarning size={22} weight="duotone" className="shrink-0 text-ink-muted" aria-hidden="true" />
         ) : (
           <WarningCircle size={22} weight="duotone" className="shrink-0 text-danger" aria-hidden="true" />
         )}
         <span>
           {blockingError !== undefined
-            ? `${text("receipt.notVerified")} — ${blockingError}`
-            : phase === "checking"
+            ? `${text("receipt.notVerified")} — ${reasonMessage(blockingError, isHindi)}`
+            : checking
               ? text("receipt.checking")
               : valid
-                ? `${text("receipt.verified")} — ${result?.reason}`
-                : `${text("receipt.notVerified")} — ${result?.reason ?? "unknown"}`}
+                ? `${text("receipt.verified")} — ${reasonMessage(result?.reason, isHindi)}`
+                : `${text("receipt.notVerified")} — ${reasonMessage(result?.reason, isHindi)}`}
         </span>
       </p>
 
@@ -200,16 +249,20 @@ export function ReceiptVerifier({
           </label>
           <button
             type="button"
-            className="press inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="press inline-flex min-h-14 items-center rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
+            disabled={loadingCase}
+            aria-busy={loadingCase || undefined}
             onClick={() => void loadCase(caseIdInput.trim())}
           >
-            Load receipt
+            {loadingCase ? (isHindi ? "लोड हो रही है…" : "Loading…") : "Load receipt"}
           </button>
         </div>
         <label className="grid gap-1 text-sm font-medium text-ink" htmlFor="receipt-paste">
           SignedReceipt JSON
           <textarea
             id="receipt-paste"
+            aria-invalid={pasteInvalid || undefined}
+            aria-describedby={pasteInvalid ? "receipt-paste-hint" : undefined}
             className="min-h-28 rounded-xl border border-border/40 bg-surface px-3 py-2 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             value={pasteText}
             onChange={(event) => setPasteText(event.target.value)}
@@ -218,7 +271,7 @@ export function ReceiptVerifier({
             spellCheck={false}
           />
         </label>
-        <p className="text-xs text-ink-muted">
+        <p id="receipt-paste-hint" className="text-xs text-ink-muted">
           Pasting replaces the loaded receipt. Clearing the box returns to the loaded or demo receipt.
           {text("receipt.offlineNote")}
         </p>

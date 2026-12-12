@@ -73,6 +73,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/emergency": /Emergency help/,
   "/voice": /Loading voice/,
   "/receipt": /Loading receipt/,
+  "/research": /Loading research plan/,
 };
 
 describe("routes and links", () => {

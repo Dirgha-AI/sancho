@@ -121,7 +121,7 @@ export function appendApprovalToRecord(
   if (existing.auditEvents.some((item) => item.id === event.id)) {
     throw new ApiError("conflict");
   }
-  return { ...existing, clinicianStatus: "approved", prescriptions, auditEvents: [...existing.auditEvents, event] };
+  return { ...existing, clinicianStatus: prescription !== undefined ? "approved" : existing.clinicianStatus, prescriptions, auditEvents: [...existing.auditEvents, event] };
 }
 
 abstract class BaseCaseStore implements CaseStore {

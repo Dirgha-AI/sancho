@@ -15,6 +15,7 @@ import { commitTake } from "./commit";
 import { compressPhoto, ocrCandidates } from "./photo";
 import { readLabel, transcribeAnswer, translateAnswer } from "./transcribe";
 import { applyDocumentLanguage } from "../i18n/resolve";
+import { loadScriptFont } from "../i18n/fonts";
 import { setAppLanguage } from "../i18n/useStrings";
 import { browserStorage } from "../i18n/prefs";
 import { createQueue } from "../queue/queue";
@@ -66,6 +67,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
   useEffect(() => {
     if (!language) return;
     applyDocumentLanguage(document.documentElement, language);
+    void loadScriptFont(language.script);
     setAppLanguage(language.bcp47);
   }, [language]);
 
@@ -349,13 +351,15 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
             <FirstAidKit size={18} weight="duotone" className="text-primary" aria-hidden="true" />
             <span>{isHindi ? "समस्या चुनें (सार्वजनिक स्वास्थ्य प्रोटोकॉल)" : "Health focus (Public-health guide)"}</span>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={isHindi ? "समस्या चुनें (सार्वजनिक स्वास्थ्य प्रोटोकॉल)" : "Health focus (Public-health guide)"}>
             {ILLNESS_PATHWAYS.map((pathway) => (
               <button
                 key={pathway.id}
                 type="button"
+                role="radio"
+                aria-checked={pathway.id === pathwayId}
                 onClick={() => changePathway(pathway.id)}
-                className={`rounded-lg border px-3 py-2 text-sm transition-colors ${
+                className={`rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   pathway.id === pathwayId
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background hover:bg-muted"
@@ -389,6 +393,10 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
 
   if (state.step.kind === "summary") {
     const isHindi = state.language.bcp47 === "hi" || state.language.bcp47 === "hi-Latn";
+    // Mirrors the retryTranscriptions guard, so the button never silently no-ops.
+    const canRetryTranscription = Boolean(
+      store && state.queueState === "sent" && state.consent.cloud && state.consent.consentId && online(),
+    );
     return (
       <section className="mx-auto grid max-w-2xl gap-5 p-6">
         <div className="grid gap-1">
@@ -439,9 +447,24 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
         ) : null}
 
         {waitingAnswers(state.answers).length > 0 ? (
-          <Button type="button" variant="outline" onClick={() => void retryTranscriptions()}>
-            {isHindi ? "आवाज़ लिखने का फिर प्रयास करें" : "Retry transcription"}
-          </Button>
+          <div className="grid gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!canRetryTranscription}
+              aria-describedby={canRetryTranscription ? undefined : "retry-transcription-reason"}
+              onClick={() => void retryTranscriptions()}
+            >
+              {isHindi ? "आवाज़ लिखने का फिर प्रयास करें" : "Retry transcription"}
+            </Button>
+            {!canRetryTranscription ? (
+              <p id="retry-transcription-reason" className="text-sm text-muted-foreground">
+                {isHindi
+                  ? "आवाज़ लिखने के लिए मामले को भेजना, क्लाउड अनुमति और नेटवर्क ज़रूरी है। तब तक आपकी रिकॉर्डिंग इसी फ़ोन पर रहती है।"
+                  : "Transcription needs the case sent, cloud permission and a connection. Until then your recordings stay on this phone."}
+              </p>
+            ) : null}
+          </div>
         ) : null}
 
         {(state.ocrCandidates ?? []).map((candidate) => (
@@ -544,9 +567,11 @@ function PhotoStep({ state, store, onEvent }: { state: IntakeState; store: Local
       <p className="text-muted-foreground">{message}</p>
       {state.consent.camera ? (
         <input
+          id="intake-photo-input"
           type="file"
           accept="image/*"
           capture="environment"
+          aria-label={isHindi ? "दवाई के पत्ते की फ़ोटो चुनें" : "Choose a medicine label photo"}
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void onFile(file);

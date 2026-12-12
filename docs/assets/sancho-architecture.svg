@@ -36,7 +36,7 @@
   <text x="270" y="89" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#c89d54">02 / PRE-MODEL RULES</text>
   <text x="270" y="115" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#f4efe4">Deterministic screen</text>
   <text x="270" y="141" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#c9bfaf">Chest pain routes to tel:112.</text>
-  <text x="270" y="160" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#c9bfaf">Unreviewed ta/ar: unclear.</text>
+  <text x="270" y="160" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#c9bfaf">Unreviewed packs: unclear.</text>
   <text x="270" y="179" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#c9bfaf">Runs before any AI model.</text>
   <text x="270" y="200" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10" fill="#c89d54">0 network · 0 API keys</text>
 

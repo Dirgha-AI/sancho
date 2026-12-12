@@ -15,7 +15,16 @@
   src: url("./noto-sans-devanagari-devanagari-600-normal.woff2") format("woff2");
 }
 
-/* Applies only once this file has loaded. Before that, the system font stack is used. */
+/* Applies only once this file has loaded. Before that, the system font stack is used.
+   Unlayered, high-specificity rules so they beat body/h1..h4 font-family in theme.css base layer. */
 :root:lang(hi) {
+  --font-sans: "Noto Sans Devanagari", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Sans Devanagari", "Literata", Georgia, serif;
+}
+:root:lang(hi) body,
+:root:lang(hi) h1,
+:root:lang(hi) h2,
+:root:lang(hi) h3,
+:root:lang(hi) h4 {
   font-family: "Noto Sans Devanagari", system-ui, sans-serif;
 }

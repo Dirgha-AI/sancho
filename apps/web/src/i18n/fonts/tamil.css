@@ -15,7 +15,16 @@
   src: url("./noto-sans-tamil-tamil-600-normal.woff2") format("woff2");
 }
 
-/* Applies only once this file has loaded. Before that, the system font stack is used. */
+/* Applies only once this file has loaded. Before that, the system font stack is used.
+   Unlayered, high-specificity rules so they beat body/h1..h4 font-family in theme.css base layer. */
 :root:lang(ta) {
+  --font-sans: "Noto Sans Tamil", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Sans Tamil", "Literata", Georgia, serif;
+}
+:root:lang(ta) body,
+:root:lang(ta) h1,
+:root:lang(ta) h2,
+:root:lang(ta) h3,
+:root:lang(ta) h4 {
   font-family: "Noto Sans Tamil", system-ui, sans-serif;
 }

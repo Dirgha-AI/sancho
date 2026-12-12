@@ -103,6 +103,7 @@ export function ConsentStep({
                 type="button"
                 variant={allowed ? "default" : "outline"}
                 aria-pressed={allowed}
+                aria-label={`${label} — ${allowed ? (isHindi ? "हाँ, अनुमति है" : "Allowed") : isHindi ? "अनुमति नहीं दी गई" : "Not allowed"}`}
                 className="min-h-14 shrink-0 px-4"
                 onClick={() => onToggle(row.kind)}
               >

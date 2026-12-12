@@ -1,6 +1,7 @@
 import { bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core";
 import { useEffect, useMemo, useState } from "react";
 import { CATALOGS } from "./catalogs";
+import { loadScriptFont } from "./fonts";
 import { browserStorage } from "./prefs";
 import { applyDocumentLanguage, resolveString } from "./resolve";
 
@@ -28,7 +29,11 @@ export function useStrings(): { language: LanguageEntry; text: (key: string) => 
     return () => window.removeEventListener(LANGUAGE_CHANGE_EVENT, onLanguageChange);
   }, []);
   const language = useMemo(() => lookupLanguage(bundledRegistry, tag), [tag]);
-  useEffect(() => { applyDocumentLanguage(document.documentElement, language); }, [language]);
+  useEffect(() => {
+    applyDocumentLanguage(document.documentElement, language);
+    // Lazy per-script font (separate chunk, never in the initial bundle).
+    void loadScriptFont(language.script);
+  }, [language]);
   const text = (key: string): string => {
     const resolved = resolveString(key, language, bundledRegistry, CATALOGS, () => undefined);
     if (resolved.text !== "") return resolved.text;

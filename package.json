@@ -1,45 +1,46 @@
 {
-  "name": "sancho-voice-clinic",
-  "private": true,
-  "type": "module",
-  "workspaces": [
-    "packages/core",
-    "packages/governance",
-    "packages/cloud-adapters",
-    "apps/api",
-    "apps/web"
-  ],
-  "engines": {
-    "node": ">=22",
-    "npm": ">=10"
-  },
-  "scripts": {
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "oxlint .",
-    "pretest": "npm run build -w packages/core && npm run build -w packages/governance && npm run build -w packages/cloud-adapters",
-    "test": "npm test --workspaces --if-present && vitest run --config tests/vitest.config.ts",
-    "build": "npm run build -w packages/core && npm run build -w packages/governance && npm run build -w packages/cloud-adapters && npm run build -w apps/api && npm run build -w apps/web",
-    "size": "node scripts/size.mjs",
-    "pwa:audit": "node scripts/pwa-audit.mjs",
-    "licences": "node scripts/licences.mjs",
-    "security-audit": "node scripts/security-audit.mjs",
-    "notices": "node scripts/notices.mjs",
-    "gates": "node scripts/gates.mjs",
-    "report": "node scripts/report.mjs",
-    "eval:metrics": "node evaluation/metrics.mjs",
-    "bench": "node scripts/bench.mjs",
-    "governance:parity": "node scripts/make-governance-parity.mjs",
-    "dev": "node scripts/dev.mjs",
-    "demo:offline": "npm run build --silent && node scripts/demo-offline.mjs",
-    "e2e": "node scripts/e2e.mjs"
-  },
-  "devDependencies": {
-    "@types/node": "24.19.2",
-    "fast-check": "4.10.2",
-    "oxlint": "1.94.0",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
-  },
-  "description": "Voice-first clinic intake for people who cannot read or type. Speaks, listens, and hands a structured brief to a human clinician.",
-  "license": "Apache-2.0"
+    "name": "sancho-voice-clinic",
+    "version": "0.1.0-rc.1",
+    "private": true,
+    "type": "module",
+    "workspaces": [
+        "packages/core",
+        "packages/governance",
+        "packages/cloud-adapters",
+        "apps/api",
+        "apps/web"
+    ],
+    "engines": {
+        "node": ">=22",
+        "npm": ">=10"
+    },
+    "scripts": {
+        "typecheck": "npm run typecheck --workspaces --if-present",
+        "lint": "oxlint .",
+        "pretest": "npm run build -w packages/core && npm run build -w packages/governance && npm run build -w packages/cloud-adapters",
+        "test": "npm test --workspaces --if-present && vitest run --config tests/vitest.config.ts",
+        "build": "npm run build -w packages/core && npm run build -w packages/governance && npm run build -w packages/cloud-adapters && npm run build -w apps/api && npm run build -w apps/web",
+        "size": "node scripts/size.mjs",
+        "pwa:audit": "node scripts/pwa-audit.mjs",
+        "licences": "node scripts/licences.mjs",
+        "security-audit": "node scripts/security-audit.mjs",
+        "notices": "node scripts/notices.mjs",
+        "gates": "node scripts/gates.mjs",
+        "report": "node scripts/report.mjs",
+        "eval:metrics": "node evaluation/metrics.mjs",
+        "bench": "node scripts/bench.mjs",
+        "governance:parity": "node scripts/make-governance-parity.mjs",
+        "dev": "node scripts/dev.mjs",
+        "demo:offline": "npm run build --silent && node scripts/demo-offline.mjs",
+        "e2e": "node scripts/e2e.mjs"
+    },
+    "devDependencies": {
+        "@types/node": "24.19.2",
+        "fast-check": "4.10.2",
+        "oxlint": "1.94.0",
+        "typescript": "7.0.2",
+        "vitest": "5.1.0"
+    },
+    "description": "Voice-first clinic intake for people who cannot read or type. Speaks, listens, and hands a structured brief to a human clinician.",
+    "license": "Apache-2.0"
 }

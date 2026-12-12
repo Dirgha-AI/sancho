@@ -308,6 +308,13 @@ describe.each(harnesses)("%s case store", (_name, open) => {
     await expect(harness.store.appendAudit(record.id, event)).rejects.toBeInstanceOf(ApiError);
   });
 
+  it("appendAudit preserves clinicianStatus (only approve() may set approved)", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record);
+    await harness.store.appendAudit(record.id, makeAudit(record.id));
+    expect((await harness.store.get(record.id))?.clinicianStatus).toBe("needs_review");
+  });
+
   it("rolls back an approval when its audit event conflicts", async () => {
     const record = makeCase();
     await harness.store.upsert(record);
