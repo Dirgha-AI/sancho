@@ -28,6 +28,8 @@ can create a reminder or a prescription. The computer never diagnoses.
 > shown in the app is a recorded synthetic example, labelled `REPLAY` — it is
 > not live research.
 
+**New here?** Start with the [personal research plan](#personalised-medical-research-plan) below, then [Architecture & flows](docs/ARCHITECTURE.md).
+
 Measured at commit `f74d7bf` (2026-12-12): **875 unit tests**, end-to-end (e2e)
 tests **54/54**, initial route **186.60 KiB** (kibibytes; budget under 200 KiB),
 Android APK (Android Package file) **6,283,662 bytes**, SHA-256 (Secure Hash
