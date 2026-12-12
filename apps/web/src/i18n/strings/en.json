@@ -1083,5 +1083,95 @@
     "text": "Working replay in English: the example brief below has not been translated yet.",
     "review": "reviewed",
     "clinical": null
+  },
+  "explainer.timeline.done": {
+    "text": "Done",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.timeline.upcoming": {
+    "text": "Not yet",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.choice.benefit": {
+    "text": "Good part",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.choice.effort": {
+    "text": "Daily work",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.choice.watchouts": {
+    "text": "Watch out",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.watchFor.title": {
+    "text": "Watch for these",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.holding": {
+    "text": "Waiting for doctor approval. This will show after your doctor approves it.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.approvedBadge": {
+    "text": "Doctor approved",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.player.play": {
+    "text": "Play",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.player.pause": {
+    "text": "Pause",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.player.done": {
+    "text": "Finished",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.player.parts": {
+    "text": "parts",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.teachBack.action": {
+    "text": "Tell it back in your words",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.player.voiceUnavailable": {
+    "text": "Voice unavailable on this device - tap to continue",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.waiting": {
+    "text": "Your doctor has not finished your report yet",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.demoChip": {
+    "text": "Example explainer - synthetic",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.entry": {
+    "text": "Hear your report explained",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "explainer.teachBack.prompt": {
+    "text": "Tell the plan back in your own words",
+    "review": "reviewed",
+    "clinical": null
   }
 }

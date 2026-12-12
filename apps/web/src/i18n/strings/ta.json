@@ -1083,5 +1083,95 @@
     "text": "",
     "review": "missing",
     "clinical": null
+  },
+  "explainer.timeline.done": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.timeline.upcoming": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.choice.benefit": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.choice.effort": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.choice.watchouts": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.watchFor.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.holding": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.approvedBadge": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.player.play": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.player.pause": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.player.done": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.player.parts": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.teachBack.action": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.player.voiceUnavailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.waiting": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.demoChip": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.entry": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "explainer.teachBack.prompt": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
   }
 }
