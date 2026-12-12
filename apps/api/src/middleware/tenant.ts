@@ -9,7 +9,8 @@ import {
   type TenantContext as TenantContextType,
 } from "@sancho/core";
 import { ApiError } from "../errors.js";
-import { verifyBearerJwt } from "./auth.js";
+import { sanitizeRoute } from "../audit/platform-audit.js";
+import { UnauthenticatedError, verifyBearerJwt, type AuthFailureReason } from "./auth.js";
 
 export interface TenantAuthOptions {
   readonly jwtSecret: string;
@@ -35,10 +36,38 @@ export function readTenantContext(
   return parsed.data;
 }
 
-/** Middleware contract: every tenant route must carry a verified context outside demo mode. */
-export function requireTenantContext(demoMode: boolean, auth: TenantAuthOptions) {
+/**
+ * Middleware contract: every tenant route must carry a verified context outside demo mode.
+ *
+ * `onAuthFailed` fires here, once per rejected request (handlers re-read the context and
+ * must not double-count), with a reason code and the sanitized `METHOD route` only — never
+ * the Authorization header, token, or claims. A throwing sink is swallowed: the request is
+ * already being rejected with the generic 401, and an audit outage must not turn it into a
+ * distinguishable 500 (E5 design §1.1: response stays one generic 401).
+ */
+export function requireTenantContext(
+  demoMode: boolean,
+  auth: TenantAuthOptions,
+  onAuthFailed?: (reason: AuthFailureReason, route: string) => void | Promise<void>,
+) {
   return async (c: Context, next: Next): Promise<void | Response> => {
-    readTenantContext(c, demoMode, auth);
+    try {
+      readTenantContext(c, demoMode, auth);
+    } catch (error) {
+      if (
+        onAuthFailed !== undefined &&
+        error instanceof ApiError &&
+        (error.code === "unauthenticated" || error.code === "tenant_context_required")
+      ) {
+        const reason: AuthFailureReason = error instanceof UnauthenticatedError ? error.reason : "malformed";
+        try {
+          await onAuthFailed(reason, sanitizeRoute(c.req.method, c.req.path));
+        } catch {
+          // Fail open for rejections: the generic 401 below is the security decision.
+        }
+      }
+      throw error;
+    }
     return next();
   };
 }
@@ -52,21 +81,6 @@ export function requireTenantAction(
   if (!organization.success) throw new ApiError("tenant_access_denied", ["tenant"]);
   const decision = authorizeTenantAction(context, action, organization.data);
   if (!decision.allowed) throw new ApiError("tenant_access_denied", ["tenant"]);
-}
-
-/**
- * Tenant-admin gate for enterprise administration routes such as SCIM provisioning.
- * Core's TenantAction has no SCIM action, so this checks the existing `org_admin` role
- * directly and fails closed on any cross-tenant resource, without inventing a new action.
- */
-export function requireTenantAdmin(
-  context: TenantContextType,
-  resourceOrganizationId: string = context.organizationId,
-): void {
-  const organization = OrganizationId.safeParse(resourceOrganizationId);
-  if (!organization.success) throw new ApiError("tenant_access_denied", ["tenant"]);
-  if (context.organizationId !== organization.data) throw new ApiError("tenant_access_denied", ["tenant"]);
-  if (!context.roles.includes("org_admin")) throw new ApiError("tenant_access_denied", ["tenant"]);
 }
 
 export function tenantCaseKey(organizationId: string, caseId: string): string {
