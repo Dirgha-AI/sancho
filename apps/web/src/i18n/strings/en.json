@@ -179,141 +179,6 @@
     "review": "reviewed",
     "clinical": null
   },
-  "clinicianInbox.title": {
-    "text": "Clinician inbox",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.emergency": {
-    "text": "Emergency",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.needsReview": {
-    "text": "Needs review",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.routine": {
-    "text": "Routine",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.noEmergencies": {
-    "text": "No emergencies.",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.noUnclear": {
-    "text": "No unclear cases.",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.noRoutine": {
-    "text": "No routine cases.",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.playBrief": {
-    "text": "Play brief",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.openCase": {
-    "text": "Open case",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.approve": {
-    "text": "Approve",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.playMirror": {
-    "text": "Play the approval back",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.readIt": {
-    "text": "I have read it",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.confirm": {
-    "text": "Confirm",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.confirmByVoice": {
-    "text": "Confirm by voice",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.dispute": {
-    "text": "Mark fact wrong",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.parts": {
-    "text": "parts",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.confirmed": {
-    "text": "Confirmed",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.expired": {
-    "text": "This approval time has expired",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.recheckOne": {
-    "text": "fact to re-check",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.recheckMany": {
-    "text": "facts to re-check",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.reask.yes": {
-    "text": "Yes, it is correct",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.reask.changed": {
-    "text": "Something changed",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.reask.voice": {
-    "text": "Answer by voice",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianInbox.reask.empty": {
-    "text": "Nothing to check right now",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianHome.denied": {
-    "text": "This area is for clinicians.",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianHome.part": {
-    "text": "part",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "clinicianHome.playbackError": {
-    "text": "The brief could not be read aloud.",
-    "review": "reviewed",
-    "clinical": null
-  },
   "q.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",
@@ -1219,6 +1084,141 @@
     "review": "reviewed",
     "clinical": null
   },
+  "clinicianInbox.title": {
+    "text": "Clinician inbox",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "Emergency",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "Needs review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "Routine",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "No emergencies.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "No unclear cases.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "No routine cases.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "Play brief",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "Open case",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "Approve",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "Play the approval back",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "I have read it",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "Confirm",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "Confirm by voice",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "Mark fact wrong",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "parts",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "Confirmed",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "This approval time has expired",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "fact to re-check",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "facts to re-check",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "Yes, it is correct",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "Something changed",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "Answer by voice",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "Nothing to check right now",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "This area is for clinicians.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "part",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "The brief could not be read aloud.",
+    "review": "reviewed",
+    "clinical": null
+  },
   "explainer.timeline.done": {
     "text": "Done",
     "review": "reviewed",
@@ -1306,6 +1306,231 @@
   },
   "explainer.teachBack.prompt": {
     "text": "Tell the plan back in your own words",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.start": {
+    "text": "Begin",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.opening.ask": {
+    "text": "How are you feeling right now?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.voiceSimulated": {
+    "text": "VOICE-SIMULATED",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.med.question": {
+    "text": "Did today's medicine get missed?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.med.taken": {
+    "text": "Hui hai",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.med.willTake": {
+    "text": "Abhi loonga",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.med.notTaken": {
+    "text": "Nahi li",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.report.calm": {
+    "text": "Take a slow breath first. We will look at everything calmly, one by one.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.report.next": {
+    "text": "Next",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.report.doctorPrompt": {
+    "text": "Shall we talk to the doctor about this?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.booking.confirm": {
+    "text": "Confirm",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.booking.skip": {
+    "text": "Not now",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.booking.booked": {
+    "text": "Demo booking - clinic would call you",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.booking.mirrorPrefix": {
+    "text": "Booking:",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.openPayment": {
+    "text": "Payment screen kholein",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.demoNote": {
+    "text": "Demo - koi asli payment nahi hoga",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.payDemo": {
+    "text": "Pay demo",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancel": {
+    "text": "Cancel",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.placed": {
+    "text": "Order placed (demo)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancelled": {
+    "text": "Order band kar diya gaya hai",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.consent.research": {
+    "text": "Share my report for medical research, without private details?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.consent.secondOpinion": {
+    "text": "Share my report for another doctor's advice (outside consultation)?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.consent.family": {
+    "text": "Share my summary with a family member?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.consent.saved": {
+    "text": "Aapki pasand save ho gayi",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.well.close": {
+    "text": "Very good! Please take care of yourself. Come back here if you need anything.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.continue": {
+    "text": "Continue",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.stock.question": {
+    "text": "Kitni dawai bachi hai?",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.stock.chip1": {
+    "text": "1 din",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.stock.chip2": {
+    "text": "2 din",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.stock.chip3": {
+    "text": "3 din",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.stock.chipWeek": {
+    "text": "1 hafta",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.stock.chipMonth": {
+    "text": "1 mahina",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.amountDemo": {
+    "text": "Demo amount",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.refused": {
+    "text": "Ye dawai abhi nahi mil sakti. Order nahi banaya gaya.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionNotAvailable": {
+    "text": "abhi nahi mil rahi hai",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionInstead": {
+    "text": "Uski jagah ye chalegi:",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionAccept": {
+    "text": "Ye chalegi",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionRemove": {
+    "text": "Ye dawai hata dein",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.payee": {
+    "text": "Payee",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.openUpiApp": {
+    "text": "Payment app kholein",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.iPaidCheck": {
+    "text": "Maine payment kar diya",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentPending": {
+    "text": "Payment abhi confirm nahi hua hai. Thodi der me phir dekhein.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentFailed": {
+    "text": "Payment confirm nahi hua hai (demo)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.cod": {
+    "text": "Cash on delivery",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "checkin.pharmacy.codConfirmed": {
+    "text": "Cash on delivery confirm ho gaya (demo)",
     "review": "reviewed",
     "clinical": null
   }

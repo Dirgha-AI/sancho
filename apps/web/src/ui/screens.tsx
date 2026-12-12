@@ -21,6 +21,7 @@ const VoicePage = lazy(() => import("../pages/voice").then((page) => ({ default:
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
 const ResearchPage = lazy(() => import("../pages/research").then((page) => ({ default: page.ResearchPage })));
 const ExplainerPage = lazy(() => import("../pages/explainer").then((page) => ({ default: page.ExplainerPage })));
+const CheckInPage = lazy(() => import("../pages/checkin").then((page) => ({ default: page.CheckInPage })));
 const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNotesPage })));
 const VoiceNoteNewPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteNewPage })));
 const VoiceNoteDetailPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteDetailPage })));
@@ -53,6 +54,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   explainer: () => <Suspense fallback={<Loading label="your report explained" />}><ExplainerPage /></Suspense>,
+  checkin: () => <Suspense fallback={<Loading label="warm check-in" />}><CheckInPage /></Suspense>,
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
 };
 

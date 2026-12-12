@@ -179,141 +179,6 @@
     "review": "machine_draft",
     "clinical": null
   },
-  "clinicianInbox.title": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.emergency": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.needsReview": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.routine": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.noEmergencies": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.noUnclear": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.noRoutine": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.playBrief": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.openCase": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.approve": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.playMirror": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.readIt": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.confirm": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.confirmByVoice": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.dispute": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.parts": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.confirmed": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.mirror.expired": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.recheckOne": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.recheckMany": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.reask.yes": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.reask.changed": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.reask.voice": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianInbox.reask.empty": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianHome.denied": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianHome.part": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
-  "clinicianHome.playbackError": {
-    "text": "",
-    "review": "missing",
-    "clinical": null
-  },
   "q.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",
@@ -1219,6 +1084,141 @@
     "review": "missing",
     "clinical": null
   },
+  "clinicianInbox.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
   "explainer.timeline.done": {
     "text": "",
     "review": "missing",
@@ -1305,6 +1305,231 @@
     "clinical": null
   },
   "explainer.teachBack.prompt": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.start": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.opening.ask": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.voiceSimulated": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.med.question": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.med.taken": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.med.willTake": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.med.notTaken": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.report.calm": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.report.next": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.report.doctorPrompt": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.booking.confirm": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.booking.skip": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.booking.booked": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.booking.mirrorPrefix": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.openPayment": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.demoNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.payDemo": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancel": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.placed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancelled": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.consent.research": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.consent.secondOpinion": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.consent.family": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.consent.saved": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.well.close": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.continue": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.stock.question": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.stock.chip1": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.stock.chip2": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.stock.chip3": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.stock.chipWeek": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.stock.chipMonth": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.amountDemo": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.refused": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionNotAvailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionInstead": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionAccept": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionRemove": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.payee": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.openUpiApp": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.iPaidCheck": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentPending": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentFailed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.cod": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "checkin.pharmacy.codConfirmed": {
     "text": "",
     "review": "missing",
     "clinical": null

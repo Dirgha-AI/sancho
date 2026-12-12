@@ -26,6 +26,7 @@ const PAGES = [
   { name: "receipt", page: "receipt", label: "Verify receipt", detail: "Check a signed approval offline." },
   { name: "research", page: "research", label: "Research Plan", detail: "Your question, what would leave this device, and a labelled replay brief." },
   { name: "explainer", page: "explainer", label: "Your report explained", detail: "Hear your approved report explained, step by step." },
+  { name: "checkin", page: "checkin", label: "Warm check-in (demo)", detail: "A short spoken check-in with your care team." },
   { name: "emergency", page: "emergency", label: "Emergency help", detail: "What to do right now." },
 ] as const satisfies readonly PageDefinition[];
 
