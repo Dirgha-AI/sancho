@@ -207,6 +207,23 @@ describe("guardAction — hard rules", () => {
     expect(guardAction(base({ action: "create_research_brief", consent: unsetResearch })).decision).toBe("refuse");
   });
 
+  it("refuses reminder creation when no consent is granted at all, for any source", () => {
+    const noConsent: GuardrailConsent = { mic: false, camera: false, cloud: false, research: false };
+    for (const source of SOURCES) {
+      const result = guardAction(base({ source, action: "create_reminder", consent: noConsent }));
+      expect(result.decision, source).toBe("refuse");
+      expect(result.reasons, source).toContain("reminder_consent_missing_or_declined");
+    }
+    // Any single granted consent clears this gate (other rules may still raise).
+    const micOnly: GuardrailConsent = { mic: true, camera: false, cloud: false, research: false };
+    expect(guardAction(base({ source: "tap", action: "create_reminder", consent: micOnly }))).toEqual({
+      decision: "allow",
+      reasons: [],
+    });
+    // Non-reminder actions are unaffected by the reminder gate.
+    expect(guardAction(base({ source: "tap", action: "read_case", consent: noConsent })).decision).toBe("allow");
+  });
+
   it("sends machine-draft spoken input to a clinician, and never lets it clear a red flag", () => {
     expect(guardAction(base({ source: "voice", packReview: "machine_draft" }))).toMatchObject({
       decision: "clinician_review",

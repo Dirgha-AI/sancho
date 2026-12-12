@@ -13,7 +13,11 @@ from dirgha_crew import policy, tools  # noqa: E402
 
 
 def test_read_only_tools_run() -> None:
-    assert tools.call_tool("read_case", {"id": "case-1"}) == {"caseRef": "case-1"}
+    # PR1 wiring: with no server guard context the fail-closed default tightens a
+    # draft tool to clinician_review, so it runs annotated (see test_guardrail_wiring).
+    result = tools.call_tool("read_case", {"id": "case-1"})
+    assert result["caseRef"] == "case-1"
+    assert result["_guard"] == "clinician_review"
     assert tools.call_tool("lokahi_screen", {"text": "chest pain"})["screened"] is True
 
 
@@ -73,7 +77,8 @@ def test_read_transcript_validates_spans_against_the_transcript() -> None:
 
 def test_read_transcript_invents_nothing_when_no_transcript_is_supplied() -> None:
     result = tools.call_tool("read_transcript", {"caseId": "case-1"})
-    assert result == {
+    # PR1 wiring: handler fields unchanged; the default-context annotation is added.
+    assert {k: v for k, v in result.items() if not k.startswith("_guard")} == {
         "caseRef": "case-1",
         "transcriptOriginal": "",
         "transcriptEnglish": "",
@@ -81,6 +86,7 @@ def test_read_transcript_invents_nothing_when_no_transcript_is_supplied() -> Non
         "evidence": [],
         "unclear": [],
     }
+    assert result["_guard"] == "clinician_review"
 
 
 def test_screen_tool_runs_the_deterministic_screen() -> None:

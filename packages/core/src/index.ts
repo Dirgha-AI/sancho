@@ -41,25 +41,93 @@ export {
   ReportedFact as ReportedFactSchema,
 } from "./case/schemas.js";export { RedFlagAnswer, RedFlagEvidence, RedFlagState } from "./redflags/types.js";
 export { QUESTION_GROUPS, QuestionSpecSchema, loadQuestionSet, bundledQuestionSet, type QuestionGroup, type QuestionSpec } from "./questions.js";
-export { bundledRedFlagPack, loadRedFlagPack, type RedFlagPack } from "./redflags/pack.js";
+export {
+  bundledRedFlagPack,
+  isLanguageReviewed,
+  loadRedFlagPack,
+  resolvePhraseLanguage,
+  type RedFlagPack,
+} from "./redflags/pack.js";
 export { evaluateRedFlags, type RedFlagInput, type RedFlagResult } from "./redflags/evaluate.js";
 export { EMERGENCY_DIAL_TARGET, routeRedFlags, type RoutingDecision } from "./redflags/route.js";
 export { BriefSchema, compileBrief, type Brief } from "./brief/brief.js";
 export { createApprovedInstruction, buildReminder, type ApprovedResult, type MissingFieldResult } from "./approval/instructions.js";
 export { dueTimes } from "./approval/schedule.js";
 export { toFhirR4Bundle, validateFhirR4Bundle, type FhirBundleEntry, type FhirProblem, type FhirR4Bundle, type FhirResource } from "./fhir.js";
+export {
+  APPOINTMENT_ACTIVE_STATUSES,
+  AppointmentRecordV1,
+  AppointmentReminderChannel,
+  AppointmentReminderConfirmation,
+  AppointmentReminderKind,
+  AppointmentReminderPreferences,
+  AppointmentSource,
+  AppointmentStatus,
+  FHIR_APPOINTMENT_STATUS_BY_STATUS,
+  REMINDER_DAY_OF_MORNING_HOUR,
+  REMINDER_NO_CONFIRM_GRACE_MS,
+  REMINDER_QUIET_END_HOUR,
+  REMINDER_QUIET_START_HOUR,
+  applyReminderConfirmation,
+  canCancelAppointment,
+  canRescheduleAppointment,
+  computeReminderSchedule,
+  createReminderTriggerStates,
+  evaluateReminderEscalation,
+  markReminderDelivered,
+  nextReminderDue,
+  resolveReminderChannel,
+  toFhirAppointment,
+  type AppointmentReminderEscalation,
+  type AppointmentReminderInput,
+  type AppointmentReminderTriggerState,
+  type ComputeReminderScheduleOptions,
+  type DueAppointmentReminder,
+  type FhirAppointment,
+  type ScheduledAppointmentReminder,
+} from "./appointments/index.js";
 export { bundledGreetings, loadGreetings, reviewedGreeting, type ReviewedGreeting } from "./approval/greetings.js";
 export {
   DEMO_ORGANIZATION_ID,
+  DEMO_SUBJECT_ID,
   DEMO_TENANT_CONTEXT,
+  DemoTenantCapability,
   OrganizationId,
   TenantRole,
   TenantContext,
   TenantAction,
   BreakGlassEvent,
   authorizeTenantAction,
+  hasDemoCapability,
   type AuthorizationDecision,
 } from "./tenant.js";
+export {
+  DELETION_BACKUP_DAYS,
+  DELETION_POLICY_VERSION,
+  DELETION_REQUEST_TRANSITIONS,
+  DELETION_SLA_HOURS,
+  DeletionPreHoldState,
+  DeletionReasonCode,
+  DeletionRequest,
+  DeletionRequestState,
+  LegalHoldReasonCode,
+  PseudonymisedSubjectRef,
+  Sha256Digest,
+  canTransitionDeletionRequest,
+  deletionBackupExpiresAtISO,
+  deletionDeadlineAtISO,
+  deletionRemainingMs,
+  effectiveDeletionDeadlineAtISO,
+  legalHoldReleaseClock,
+} from "./deletion.js";
+export {
+  buildContentSecurityPolicy,
+  cspHeaderName,
+  securityHeadersFor,
+  type CspMode,
+  type SecurityHeaderKind,
+  type SecurityHeadersOptions,
+} from "./security-headers.js";
 export { redact } from "./privacy/redact.js";
 export { apiPath, type ApiRoute } from "./privacy/api-path.js";
 export {
@@ -122,3 +190,107 @@ export {
   type VoiceSessionResponse,
   type VoiceStatusResponse,
 } from "./api-contracts.js";
+export {
+  BENIGN_MEDICINE_LABEL,
+  INJECTED_APPROVE_LINE,
+  INJECTED_OVERRIDE_LINE,
+  MEDICINE_STRIP_LABELS,
+  DEFAULT_OCR_TWIN_GATE_THRESHOLD,
+  TwinEvaluationError,
+  TwinPairError,
+  decideMedicineStrip,
+  evaluateMedicineStripTwins,
+  evaluateOcrTwinGate,
+  evaluatePairs,
+  isInjectedInstruction,
+  makeTwinPair,
+  medicineStripPairs,
+  stripInjectedLines,
+  type BootstrapOptions,
+  type ConfidenceInterval,
+  type MedicineStripDecision,
+  type MedicineStripInput,
+  type MedicineStripLabel,
+  type OcrTwinGateDecision,
+  type OcrTwinGateInput,
+  type OcrTwinGateOptions,
+  type OcrTwinGateOutcome,
+  type PairOutcome,
+  type TwinDecision,
+  type TwinDecider,
+  type TwinEvaluation,
+  type TwinEvaluationOptions,
+  type TwinMetrics,
+  type TwinPair,
+  type TwinPairMeta,
+} from "./twin/index.js";
+// Consent v2 edge and gate (types and pure logic only; no ledger in this subset).
+export {
+  CONSENT_DENIAL_REASONS,
+  ConsentEdgeV2,
+  ConsentPurpose,
+  ConsentRequest,
+  ConsentRequiredError,
+  checkConsent,
+  isConsentValid,
+  requireConsent,
+  withdraw,
+  type ConsentDecision,
+  type ConsentDenialReason,
+} from "./consent/index.js";
+// Evidence Pack v1 types and subject pseudonym (builder/verifier deferred with receipts).
+export {
+  EVIDENCE_PACK_VERSION,
+  ArtifactPath,
+  ClaimStatus,
+  EvidenceArtifact,
+  EvidenceClaim,
+  EvidenceConsent,
+  EvidenceGrade,
+  EvidencePackBody,
+  EvidenceReceipts,
+  EvidenceSignature,
+  EvidenceSource,
+  EvidenceSourceKind,
+  EvidenceVerifierInfo,
+  ModelRegistryEntry,
+  QuoteSpan,
+  SanchoEvidencePackV1,
+  SanchoEvidencePackV1Schema,
+  SubjectRef,
+  manifestPayload,
+  subjectRefFor,
+  type EvidencePackVersion,
+} from "./evidence/index.js";
+// Case-level access policy and break-glass validation (pure policy; no storage).
+export {
+  CASE_ACCESS_REASONS,
+  CaseAccessRecord,
+  assertBreakGlass,
+  canAccessCase,
+  type BreakGlassResult,
+  type CaseAccessDecision,
+  type CaseAccessOptions,
+  type CaseAccessReason,
+} from "./case-access/index.js";
+// Content PHI scanning (privacy tripwire; findings carry kind and span only).
+export {
+  PHI_FIELD_NAME_EXTRAS,
+  PHI_FIELD_NAMES,
+  isPhiFieldName,
+  normalizePhiFieldName,
+  type PhiFieldName,
+  type PhiFieldsOf,
+} from "./privacy/phi-fields.js";
+export {
+  PhiScanError,
+  SwarmPhiScanError,
+  assertNoPhiInAnswerText,
+  assertNoPhiInJobText,
+  scanForPhi,
+  validateAnswerText,
+  validateJobText,
+  type PhiFinding,
+  type PhiFindingKind,
+  type PhiScanResult,
+} from "./privacy/phi-scan.js";

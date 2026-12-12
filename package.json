@@ -30,6 +30,8 @@
         "eval:metrics": "node evaluation/metrics.mjs",
         "bench": "node scripts/bench.mjs",
         "governance:parity": "node scripts/make-governance-parity.mjs",
+        "guardrail:table": "node scripts/make-guardrail-table.mjs",
+        "guardrail:explorer": "node scripts/make-guardrail-table.mjs --check && node scripts/guardrail-explorer.mjs --check-table --json-out tests/results/guardrail-explorer.json",
         "dev": "node scripts/dev.mjs",
         "demo:offline": "npm run build --silent && node scripts/demo-offline.mjs",
         "e2e": "node scripts/e2e.mjs"
