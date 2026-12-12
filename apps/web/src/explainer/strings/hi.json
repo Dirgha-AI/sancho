@@ -1,0 +1,92 @@
+{
+  "explainer.timeline.done": {
+    "text": "हो गया",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.timeline.upcoming": {
+    "text": "अभी बाकी",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.benefit": {
+    "text": "अच्छी बात",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.effort": {
+    "text": "रोज़ का काम",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.watchouts": {
+    "text": "ध्यान दें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.watchFor.title": {
+    "text": "इन बातों पर ध्यान दें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.holding": {
+    "text": "डॉक्टर की मंज़ूरी बाकी है। डॉक्टर के स्वीकार करने के बाद यह दिखेगा।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.approvedBadge": {
+    "text": "डॉक्टर ने स्वीकार किया",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.play": {
+    "text": "सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.pause": {
+    "text": "रोकें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.done": {
+    "text": "हो गया",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.parts": {
+    "text": "भाग",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.action": {
+    "text": "अपने शब्दों में बताइए",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.voiceUnavailable": {
+    "text": "इस डिवाइस पर आवाज़ उपलब्ध नहीं है - जारी रखने के लिए टैप करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.waiting": {
+    "text": "आपके डॉक्टर ने अभी आपकी रिपोर्ट पूरी नहीं की है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.demoChip": {
+    "text": "उदाहरण स्पष्टीकरण - काल्पनिक",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.entry": {
+    "text": "अपनी रिपोर्ट की व्याख्या सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.prompt": {
+    "text": "योजना को अपने शब्दों में बताइए",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

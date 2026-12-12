@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { timelineWhenLabel, voiceSegmentId, type ExplainerTimelineItem } from "./brief";
 import { ExplainerIcon } from "./icons";
+import "./strings";
 
 /**
  * Screen 4 timeline (R12 PR1, static form).

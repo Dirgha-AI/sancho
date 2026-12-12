@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { voiceSegmentId, type ExplainerChoice } from "./brief";
+import "./strings";
 
 /**
  * Screen 3 choices compared (R12 PR1, static form).

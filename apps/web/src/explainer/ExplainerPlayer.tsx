@@ -3,6 +3,7 @@ import type * as React from "react";
 import type { ExplainerVoiceSegment } from "./segments";
 import { SegmentQueue, type SegmentQueueState } from "./segmentQueue";
 import type { SpeechProvider } from "./speechProvider";
+import "./strings";
 
 /**
  * Voice-sync player shell (R12 PR2 contract + PR3 voice driver wiring).

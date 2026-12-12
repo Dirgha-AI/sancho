@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { voiceSegmentId } from "./brief";
 import { ExplainerIcon } from "./icons";
+import "./strings";
 
 /**
  * Screen 5 watch-for lines (R12 PR1, static form).
