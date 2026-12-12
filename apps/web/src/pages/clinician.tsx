@@ -1,16 +1,22 @@
 import { Suspense, lazy } from "react";
 import { ClinicianLayout, DEMO_CASE } from "../clinician/screens/ClinicianQueue";
-import { ClinicianHome } from "../clinician/screens/ClinicianHome";
 import { matchClinicianRoute } from "../clinician/model/routes";
 import { routePath } from "../ui/routes";
 
 const LazyCasePage = lazy(() => import("../clinician/screens/ClinicianScreens").then((m) => ({ default: m.CasePage })));
+// Lazy home surface (Q94 size fix): inbox/mirror/reask + demo data stay out
+// of the initial bundle until /clinician actually renders.
+const LazyClinicianHome = lazy(() =>
+  import("../clinician/screens/ClinicianHome").then((m) => ({ default: m.ClinicianHome })),
+);
 
 export function ClinicianQueuePage({ navigate }: { readonly navigate: (path: string) => void }): React.JSX.Element {
   void navigate;
   return (
     <ClinicianLayout>
-      <ClinicianHome role="clinician" />
+      <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading clinician inbox…</p>}>
+        <LazyClinicianHome role="clinician" />
+      </Suspense>
     </ClinicianLayout>
   );
 }
