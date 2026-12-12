@@ -12,6 +12,11 @@ import { validateApprovedBrief } from "./validate";
 import { WatchForList } from "./WatchForList";
 import { buildExplainerSegments } from "./segments";
 import { ExplainerPlayer } from "./ExplainerPlayer";
+import { buildApprovedDemoBrief, DEMO_CLINICIAN_APPROVAL } from "./fixture";
+import { DemoExplainerEntryButton, ExplainerScreen } from "./ExplainerScreen";
+import { PrescriptionForm } from "@/clinician/screens/ClinicianScreens";
+import { DEMO_CASE } from "@/clinician/screens/ClinicianQueue";
+import type { CaseSource } from "@/clinician/model/source";
 import { SegmentQueue } from "./segmentQueue";
 import { SpeechAbortedError, SpeechUnavailableError, WebSpeechProvider, type SpeechProvider } from "./speechProvider";
 
@@ -600,5 +605,77 @@ describe("ExplainerPlayer voice wiring (PR3)", () => {
     const markup = renderToStaticMarkup(<ExplainerPlayer segments={segments} text={enTexts} playerState="idle" />);
     expect(markup).toContain(">Play<");
     expect(markup).not.toContain("Voice unavailable");
+  });
+});
+
+describe("approved demo brief + approval gate (PR4)", () => {
+  it("demo brief validates, every item carries demo-clinician provenance, ban-clean", () => {
+    const brief = buildApprovedDemoBrief();
+    expect(validateApprovedBrief(brief).ok).toBe(true);
+    expect(DEMO_CLINICIAN_APPROVAL.approvedBy).toBe("demo-clinician");
+    const items = [
+      ...brief.yourWords,
+      brief.meaning,
+      ...brief.choices,
+      ...brief.timeline,
+      ...brief.watchFors,
+      ...brief.doctorQuestions,
+    ];
+    for (const item of items) {
+      expect(item.approval.approvedBy).toBe("demo-clinician");
+      expect(item.approval.approvedAtISO).not.toBe("");
+    }
+    for (const text of fixtureTexts(brief)) {
+      expect(checkPlainText(text)).toEqual({ plainWords: [], numbers: [] });
+    }
+  });
+
+  it("gate closed: only the waiting line — no fixture text, no player, no segments leak", () => {
+    const markup = renderToStaticMarkup(<ExplainerScreen approvedDemo={false} text={enTexts} />);
+    expect(markup).toContain("Your doctor has not finished your report yet");
+    expect(markup).toContain('data-testid="explainer-waiting"');
+    expect(markup).not.toContain(CLINICIAN_APPROVED_CONTENT_REQUIRED);
+    expect(markup).not.toContain("A cough can have many causes");
+    expect(markup).not.toContain("explainer-progress");
+    expect(markup).not.toContain("Example explainer - synthetic");
+  });
+
+  it("gate open: synthetic chip + player over demo segments + diagrams", () => {
+    const markup = renderToStaticMarkup(<ExplainerScreen approvedDemo text={enTexts} />);
+    expect(markup).toContain("Example explainer - synthetic");
+    expect(markup).toContain("A cough can have many causes");
+    // 1 yourWords + 1 meaning + 8 choice rows + 3 timeline + 2 watchFors + 2 questions + 1 teachBack = 18
+    expect(markup).toContain("0 of 18 parts");
+    expect(markup).toContain('data-testid="explainer-progress"');
+    expect(markup).toContain('data-choice-index="0"');
+    expect(markup).toContain('data-testid="timeline-bar"');
+    expect(markup).not.toContain("Your doctor has not finished your report yet");
+  });
+
+  it("voice-unavailable fallback label renders when the embedder preflight reports no voice", () => {
+    const markup = renderToStaticMarkup(
+      <ExplainerScreen approvedDemo text={enTexts} voiceUnavailable />,
+    );
+    expect(markup).toContain("Voice unavailable on this device - tap to continue");
+    expect(markup).toContain('data-testid="explainer-voice-unavailable"');
+    expect(markup).toContain("Example explainer - synthetic");
+  });
+
+  it("entry button exists as a component but is absent from the prescription form before approval completes", () => {
+    const button = renderToStaticMarkup(
+      <DemoExplainerEntryButton href="/explainer" label={enTexts("explainer.entry")} />,
+    );
+    expect(button).toContain('data-testid="explainer-entry"');
+    expect(button).toContain("Hear your report explained");
+    expect(button).toContain('href="/explainer"');
+
+    const source: CaseSource = {
+      listNeedsReview: async () => [DEMO_CASE],
+      get: async (id) => (id === DEMO_CASE.id ? DEMO_CASE : undefined),
+      save: async () => undefined,
+    };
+    const form = renderToStaticMarkup(<PrescriptionForm record={DEMO_CASE} source={source} onApproved={() => undefined} />);
+    expect(form).not.toContain("Hear your report explained");
+    expect(form).not.toContain('data-testid="explainer-entry"');
   });
 });
