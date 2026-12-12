@@ -9,7 +9,7 @@ can create a reminder or a prescription. The computer never diagnoses.
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Tests-875_(2026-12-12)-green.svg" alt="875 unit tests, measured 2026-12-12">
   <img src="https://img.shields.io/badge/E2E-54%2F54_(2026-12-12)-green.svg" alt="End-to-end tests 54 of 54, measured 2026-12-12">
-  <img src="https://img.shields.io/badge/Initial_route-186.60_KiB-lightgrey.svg" alt="Initial route 186.60 KiB">
+  <img src="https://img.shields.io/badge/Initial_route-186.85_KiB-lightgrey.svg" alt="Initial route 186.59 KiB">
   <img src="https://img.shields.io/badge/Android_APK-6%2C283%2C662_bytes-lightgrey.svg" alt="Android APK 6,283,662 bytes">
 </p>
 
@@ -35,7 +35,9 @@ tests **54/54**, initial route **186.60 KiB** (kibibytes; budget under 200 KiB),
 Android APK (Android Package file) **6,283,662 bytes**, SHA-256 (Secure Hash
 Algorithm, 256-bit) fingerprint starting `f44c4267`. How these were measured
 is in [Measured results](#measured-results) below — counts are evidence about
-the code, not proof of clinical safety.
+the code, not proof of clinical safety. Initial-route size at current HEAD is
+**186.59 KiB** after the voice orb (`3cedd58`); the 186.60 KiB above is the
+`f74d7bf` measurement, kept for history.
 
 **Words used in this README, defined once:** FHIR (Fast Healthcare
 Interoperability Resources) is the health-data exchange standard; here it

@@ -623,6 +623,196 @@ present-versus-prerequisite table.
 
 ---
 
+## 9. Surfaces and roles — one ledger, five rules per role
+
+> Status: **design landed in the dual-surface specification; enforcement is
+> integrating in scratch trees** (see the status box in §13). The patient
+> surface in §1 already follows most of this today.
+
+Every role looks at the same underlying event ledger through its own
+projection. Five rules apply to every role, with no exceptions:
+
+| # | Rule | What it means in practice |
+|---|---|---|
+| 1 | Voice-first | The speaking orb is every role's entry surface. Each role hears a spoken summary of *its* job state on arrival and after each completed action. Typing stays available as a fallback; secret values are the one labelled typed-only exception (never dictated, echoed, or logged). |
+| 2 | Calm job answers only | The landing screen answers only that role's recurring questions. Everything else — boards, panels, traces — is one deliberate tap or voice step away and collapses back. |
+| 3 | Read-back mirror before consequential actions | The actor's own words or command are played/shown back first (the read-back mirror, §10), then a deliberate tap confirms. Voice drafts, navigates, and requests; it never executes the final consequential act alone (sign, send, export, delete, run-heavy, apply-config). Sole exception: the emergency call is one tap with no read-back delay (§2). |
+| 4 | Traces opt-in only | Patient and Family surfaces have **no trace toggle at all**. Clinician, Regulator, Researcher, Developer, and Admin surfaces hide their trace behind a per-session opt-in that is audit-logged on open and on hide, and reveals only that role's own projection. |
+| 5 | Plain words; counts, never percents | Each role gets honest vocabulary (the patient ban list is never relaxed). Progress and health are always counts with real denominators (`n of m`) and calendar dates — percent-complete and confidence numbers render on no calm surface. |
+
+Condensed per role (full table: dual-surface spec §6.2):
+
+| Role | Calm surface answers | Mirror-guarded acts |
+|---|---|---|
+| Patient | Understood (words-as-heard) · Choices · Timeline · Watch-fors · Questions | Send to care team · research permission · export · delete everything |
+| Family / proxy | Patient's five answers + who said what, attributed | Speaking-for-the-patient confirm · reminder Taken/Snooze on behalf |
+| Clinician | Evidence ready/not ready · decisions needed · unknowns/gaps · consent scope | Approve-and-create-reminder · save fact edit · send/export · break-glass |
+| Regulator / auditor | Compliance state as counts+dates · decisions needing attention · consent-trail exceptions · export state | Show trace · export bundle · tamper-check |
+| Researcher | Consent/snapshot state · board columns as counts · next owner + since-when | Release snapshot · start research · fork · post question |
+| Developer | Build/test state · lane state · diff state · workspace state (synthetic) | Heavy run (gated) · keep an edit · show trace · export. Push/deploy refused by default in voice mode. |
+| Admin | Usage/health counts only — never case content by virtue of admin | Apply config · revoke/rotate key · run deletion-SLA action. Secret-value entry is typed-only by design. |
+
+Authorisation is always server-side and re-checked per call; hiding a route
+in the client is cosmetics, never the control.
+
+## 10. Voice orb states and the read-back mirror
+
+The orb has two layers: a conversation layer (what is happening between the
+person and the app right now) and a thin run ring behind it (background
+stage state for clinician/developer views). Priority is
+speaking > listening > thinking > confirming > waiting > run-state, and
+colour is never the only signal — every state also has distinct motion and
+a text label. Reduced-motion freezes motion and keeps the label.
+
+Conversation states (summary; full state table in the voice-UI taxonomy):
+
+| States | Meaning |
+|---|---|
+| C0 Off / no permission · C1 Idle-ready · C2 Listening | Tap-first entry (no wake word anywhere); permission is asked before the microphone opens. While listening the orb scales with the real voice level; a live microphone with near-zero level for over 3 seconds raises the still-level fault ("I can't hear you — move closer") instead of sitting silent. |
+| C3 End-of-turn pending · C4 Writing it down · C5 Thinking | Nothing claims "done" early. Thinking names its reason after 10 seconds — never a bare spinner. |
+| C6 Speaking · C7 Interrupted | Tap anywhere stops speech immediately (design target under 200 ms); frozen text plus a resume chip appear. Voice barge-in waits a 350 ms grace window and classifies: backchannel/noise is ignored, a correction or "stop" interrupts. On the current half-duplex lane the honest copy is "tap to stop", never pretend talk-over works. |
+| C8 Read-back / confirming | The mirror (§9 rule 3): the heard words or intended action are played/shown back with high-risk tokens (medicine, dose, negation, names) highlighted, plus the caveat that something may still have been misheard. |
+| C9 Not sure · C10 Didn't catch · C11 Waiting for you | Ternary uncertainty, always with at most 3 options and never a percentage: heard clearly / unsure about one named part / didn't catch (choice required — never a silent advance, never scored as "No"). |
+| C12 Paused/offline · C13 Recoverable error · C14 Done | Work stays saved on the device; errors offer retry from saved audio without re-speaking. |
+
+The read-back mirror pattern (shipped for patient intake answers, generalised
+by §9 rule 3 to clinician actions): a voice answer is confirmed, retried
+(at most 2 retries), or marked unsure — unsure and exhausted-retry both route
+to clinician review with the plain reason shown; tap answers never enter
+the mirror. No confidence score exists anywhere in the mirror types.
+
+**Shipped at `3cedd58`:** `apps/web/src/voice/VoiceOrb.tsx` (level-driven orb
+from OSS patterns, real recorder RMS, still-level watchdog) plus
+`VoiceOrb.test.tsx` — 23 tests passed, full web suite 254 passed over 45 files
+(orb integration report, 2026-12-13). Canonical plain-build initial-route
+gzip size moved 186.60 KiB (pre-orb, at `5f5dc0d`) → **186.59 KiB**
+(post-orb; budget under 200 KiB) in the same report.
+
+## 11. Lab evidence board flow (integrating — not yet in the public build)
+
+> Status: **NOT YET IN PUBLIC BUILD.** Built and tested in the lab scratch
+> tree (E3 lab PR5 report, 2026-12-13); the public build today ships only the
+> labelled replay research screen in §4. Numbers below are from that report.
+
+Flow: **consent → snapshot → brief → board → signed receipt → follow-ups.**
+
+1. **Consent first.** The researcher-side release requires the patient's
+   research consent (default off); the snapshot preview lists fields sent
+   vs withheld by *name only* — withheld values are never rendered at any tier.
+2. **Snapshot → brief.** A lab brief is produced behind the guardrail gate:
+   released, withheld (clinician review — compiled but no content returned),
+   or refused. Board claims carry grades with denominators
+   (`supports 2 · contradicts 1 · gaps 1`), spans when a projector supplies
+   them (otherwise honestly "no span recorded"), and gap cards that stay
+   open until answered.
+3. **Board.** Released boards render claim cards with grade reasons where
+   recorded. Patient tier shows counts only — no grade letters, no passages,
+   no clinician questions, no percents at either tier.
+4. **Signed board receipt.** On release the route issues a board receipt: an
+   Ed25519 signature over the canonical payload digest (per-claim text/span
+   digests, stance counts, gaps, clinician questions; the raw tenant id never
+   crosses — digest only), stored additively on the board record and exposed
+   on the brief and board GET as `receipt {payload, signature, keyLabel,
+   publicKey}`. Issuance self-verifies and fails closed; a legacy board with
+   no receipt renders `unreceipted` — never a fabricated pass. The key label
+   is honest about durability (`pinned:` vs `ephemeral:` per instance).
+5. **Follow-ups.** Clinician questions and gaps are first-class board objects
+   with a next owner; fork only from draft checkpoints, never past a signed act.
+
+**Withheld semantics:** a withheld brief produces zero claims, zero receipt,
+and no board; a consent-denied board renders the denial only. Withheld-field
+*values* never appear — field names and counts only, at every tier.
+
+Evidence (lab PR5 report): API targeted set 6 files / **62 tests passed**
+(53 pre-existing + 9 receipt tests); web research+i18n 7 files / **69 tests
+passed** (65 prior + 4 receipt tests); typechecks clean in api, core, and web.
+
+## 12. Audit ledger and deletion lifecycle (integrating — not yet in the public build)
+
+> Status: **NOT YET IN PUBLIC BUILD.** Built and tested in the audit and
+> deletion scratch trees (E5 reports, 2026-12-13). The public build today
+> has case-bound audit events inside case records and a synchronous
+> hard-delete; the platform ledger, catalogue emission, and deletion SLA
+> below are the integration targets. Numbers are from those reports.
+
+### 12.1 Audit ledger + catalogue emission
+
+One platform ledger is the copy of record, mirrored once by `eventId`
+(ledger first, legacy sink second — no double content). Every row obeys the
+catalogue grammar: a snake_case action, and metadata that is numbers and
+booleans only (keys at most 32 characters) — transcripts, medicine names,
+provider/model names, tokens, and free text never enter metadata; provider
+identity stays in provenance/logs. Emission posture is explicit per class:
+**fail-closed** where the row is the authority for proceeding (provider
+invoked before egress, voice session issued, released research brief,
+approval receipt), **fail-open** where the original refusal or error must
+stand (provider failures, consent refusals — sent *before* any provider
+call — approval refusals, KMS refusals, config/startup). Denials and
+cross-tenant probes write ledger/sentinel rows only, never a row in the
+victim tenant. Startup failures that happen before any store exists are
+emitted as one-line structured `boot_refused` logs (reason enum + booleans
+only); successful boot appends `config_applied` posture booleans (key
+presence flags, never values).
+
+Evidence (audit PR3 report): new `audit-catalogue.test.ts` — **34 tests
+passed** (per-class emission, payload allowlists, sentinel scans,
+fail-closed vs fail-open, cross-tenant safety); targeted set **19 files /
+282 tests passed**; api/core/governance typechecks pass. Explicitly not in
+that slice: SCIM rows (descoped, asserted zero), the audit query/export
+endpoint (next PR), and the Postgres ledger table.
+
+### 12.2 Deletion lifecycle — certificates and tombstone replay
+
+Lifecycle: **request → verify identity/authority → freeze then shred →
+purge live copies → certificate → backup expiry.** The request creates a
+`deletionId` (status is polled by that id, never by case id); the freeze
+instant stops uploads, approvals, provider calls, and exports authorising
+against the record; purge removes payload and child rows, board records,
+and issues the browser/provider completion steps; two-step close records
+`certified` at purge and `closed` only after backup expiry (defaults
+proposed in the E5 design: purge + certificate within 72 hours of request,
+backups expire within 30 days — all **[OWNER-SET]**). The deletion
+certificate is digest-only (what was erased/sealed, counts, dates, backup
+expiry) and survives as evidence after the payload is gone; consent/audit
+evidence retention is decided per class in a signed erasure matrix
+(erase / seal-until-expiry / retain-evidence), defaulting fail-closed to
+sealing, never silent erase or silent retain. Legal hold pauses the clock
+without resetting the record, and a preserved payload is sealed so normal
+reads return as-if-shredded.
+
+**Tombstone replay:** because backups are point-in-time copies, a restore
+must replay tombstones into the restored store (`applyTombstonesOnRestore`)
+so a deleted case cannot resurrect — the certificate store is the replay
+source, and the restored case carries the deletion id with no marker content.
+The Postgres register is env-gated and fail-closed (`SANCHO_DELETION_STORE`
+unset keeps today's JSON/memory behaviour byte-for-byte; `postgres` without
+a valid connection string, or with the `pg` driver missing, exits boot with
+a named error — there is no silent fallback). No DDL is applied at boot; the
+operator applies the migration first.
+
+Evidence (deletion PR6a report): targeted set **14 files / 251 tests passed,
+5 skipped** (live-Postgres tests skip cleanly without their env var and
+refuse any database whose name lacks `test`); licence gate passes over
+**41 direct dependencies** including `pg` 8.23.1 (MIT). Boot itself is
+typecheck/build-verified only in that slice — composed boot was not run.
+
+## 13. Status honesty box — shipped in public vs integrating
+
+Verified against the public tree at `04578d9` when this section was written.
+"Integrating" means built and tested in a scratch tree, **not in the public
+build** — do not demo integrating items as shipped.
+
+| Shipped in public build (`04578d9`) | Integrating in scratch — NOT YET IN PUBLIC BUILD |
+|---|---|
+| Patient voice/tap intake, emergency `tel:112` screen, clinician demo workspace with two-step approval (local preview in demo mode), research **replay** screen (labelled, synthetic), guardrail explorer + governance `guardAction`, signed clinician receipts + offline verifier, Android shell + offline WebView smoke test (`938d822`), level-driven voice orb (`3cedd58`: `VoiceOrb.tsx`, RMS-driven, still-level watchdog) | Lab engine + evidence board + signed board receipt (lab scratch; §11) |
+| Case-bound audit events inside case records; synchronous hard-delete | Platform audit ledger + catalogue emission (§12.1, audit scratch) |
+| — | Deletion request queue, purge worker, certificates, tombstone replay, env-gated Postgres register (§12.2, deletion scratch) |
+| Web appointments calendar + local store (`apps/web/src/appointments`) | Appointments server API, encrypted vault, ICS/Google sync (appointments scratch; PR-6 OAuth is dark-merge in flight there) |
+| Demo compose (`docker-compose.yml`) | Sovereign compose bundle (render-proven via `docker compose config` + env checker; **not bootable** until the database schema-helper functions land — see §8 prerequisites) |
+| Clinician queue screen (demo case) | Voice-first clinician inbox + approve-by-voice mirror (design + scratch in progress; not in public) |
+
+---
+
 ## Related documents
 
 - [`docs/GUARDRAILS.md`](GUARDRAILS.md) — guardrail design and hard rules
