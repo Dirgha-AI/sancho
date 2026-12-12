@@ -1,0 +1,2035 @@
+{
+  "schemaVersion": "WER-CORPUS-1",
+  "status": "synthetic_script_bank_full60_pending_native_review",
+  "synthetic": true,
+  "containsPHI": false,
+  "languageTag": "en",
+  "scriptBankVersion": "wer-corpus-pr1pr2-v1-2026-12-12",
+  "wave": "Wave 1 primary",
+  "plannedScriptsPerLanguage": 60,
+  "deliveredScripts": 60,
+  "remainingScripts": 0,
+  "sourceDesign": "/root/E6-wer-eval-design-2026-12-12.md section 1.3",
+  "created": "2026-12-12",
+  "counts": {
+    "total": 60,
+    "negationBearing": 31,
+    "entityBearing": 57,
+    "numberBearing": 34,
+    "minimalPairs": 12,
+    "codeSwitchSpans": 0,
+    "entitiesTotal": 75,
+    "numbersTotal": 47
+  },
+  "notes": "Synthetic acted-audio scripts (text only, no audio recorded in PR1/PR2). Fictional entities/doses; demo generic drug names follow PR1 conventions. Native-speaker review and adjudication required before any recording or freeze. Speaker slots S1-S8 are planning placeholders, not real speakers.",
+  "scripts": [
+    {
+      "id": "en-wer-001",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "I have chest pain.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "chest pain",
+          "canonical": "chest pain"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP01",
+        "concept": "chest_pain",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-002"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-002",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "I do not have chest pain.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "chest pain",
+          "canonical": "chest pain"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "chest pain",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP01",
+        "concept": "chest_pain",
+        "polarity": "negated",
+        "counterpartId": "en-wer-001"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-003",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "I have difficulty breathing.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "difficulty breathing",
+          "canonical": "difficulty breathing"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP02",
+        "concept": "breathing_difficulty",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-004"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-004",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "I do not have difficulty breathing.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "difficulty breathing",
+          "canonical": "difficulty breathing"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "difficulty breathing",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP02",
+        "concept": "breathing_difficulty",
+        "polarity": "negated",
+        "counterpartId": "en-wer-003"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-005",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "I have had a fever for three days.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "fever",
+          "canonical": "fever"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "three",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP03",
+        "concept": "fever",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-006"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-006",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "I have not had a fever for three days.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "fever",
+          "canonical": "fever"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "fever",
+      "numbers": [
+        {
+          "spokenForm": "three",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP03",
+        "concept": "fever",
+        "polarity": "negated",
+        "counterpartId": "en-wer-005"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-007",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "I have a cough.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "cough",
+          "canonical": "cough"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP04",
+        "concept": "cough",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-008"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-008",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "I do not have a cough.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "cough",
+          "canonical": "cough"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "cough",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP04",
+        "concept": "cough",
+        "polarity": "negated",
+        "counterpartId": "en-wer-007"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-009",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "I have a headache.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "headache",
+          "canonical": "headache"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP05",
+        "concept": "headache",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-010"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-010",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "I do not have a headache.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "headache",
+          "canonical": "headache"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "headache",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP05",
+        "concept": "headache",
+        "polarity": "negated",
+        "counterpartId": "en-wer-009"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-011",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "I am allergic to penicillin.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "penicillin",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "allergic to penicillin",
+          "canonical": "penicillin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP06",
+        "concept": "penicillin_allergy",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-012"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-012",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "I have no allergy to penicillin.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "penicillin",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "allergy to penicillin",
+          "canonical": "penicillin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "no",
+      "negationScope": "penicillin allergy",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP06",
+        "concept": "penicillin_allergy",
+        "polarity": "negated",
+        "counterpartId": "en-wer-011"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-013",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "I take paracetamol five hundred milligrams twice daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "paracetamol five hundred milligrams",
+          "canonical": "paracetamol 500 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "five hundred",
+          "value": 500,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "twice",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-014",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "I take amlodipine zero point five milligrams once daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "amlodipine zero point five milligrams",
+          "canonical": "amlodipine 0.5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "zero point five",
+          "value": 0.5,
+          "unit": "mg",
+          "decimal": true
+        },
+        {
+          "spokenForm": "once",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-amlodipine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "en-wer-015",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-REP",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "I take metformin — no, not metformin, amlodipine — five milligrams once daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "amlodipine — five milligrams",
+          "canonical": "amlodipine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "metformin (repaired mention)",
+      "numbers": [
+        {
+          "spokenForm": "five",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "once",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-amlodipine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "en-wer-016",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-NUM",
+      "lengthStratum": "long_16_25",
+      "wordCount": 19,
+      "text": "My temperature is one hundred point four degrees and my blood pressure is one hundred and twenty over eighty.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "temperature",
+          "canonical": "temperature"
+        },
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure 120/80"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "one hundred point four",
+          "value": 100.4,
+          "unit": "degrees",
+          "decimal": true
+        },
+        {
+          "spokenForm": "one hundred and twenty",
+          "value": 120,
+          "unit": "mmHg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "eighty",
+          "value": 80,
+          "unit": "mmHg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-017",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-CONF",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "I do not feel very tired, but my thyroid report from three months ago is abnormal.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "tired",
+          "canonical": "tired"
+        },
+        {
+          "type": "test",
+          "text": "thyroid report",
+          "canonical": "thyroid report"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "tired",
+      "numbers": [
+        {
+          "spokenForm": "three",
+          "value": 3,
+          "unit": "months",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-thyroid-tired"
+    },
+    {
+      "id": "en-wer-018",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-UNC",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "Maybe for two days I have had a little chest tightness and I am not quite sure.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "chest tightness",
+          "canonical": "chest tightness"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "quite sure (epistemic)",
+      "numbers": [
+        {
+          "spokenForm": "two",
+          "value": 2,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-019",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 20,
+      "text": "I am not diabetic, I have no allergy to aspirin, I have never smoked, and I am sixty-seven years old.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "diabetic",
+          "canonical": "diabetes (negated)"
+        },
+        {
+          "type": "drug",
+          "text": "aspirin",
+          "canonical": "aspirin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not / no / never",
+      "negationScope": "diabetic; aspirin allergy; smoking",
+      "numbers": [
+        {
+          "spokenForm": "sixty-seven",
+          "value": 67,
+          "unit": "years",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-020",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-REQ",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "I want to know whether this dose can be taken twice a day.",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "twice",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-021",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "I have dizziness.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "dizziness",
+          "canonical": "dizziness"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP07",
+        "concept": "dizziness",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-022"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-022",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "I do not have dizziness.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "dizziness",
+          "canonical": "dizziness"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "dizziness",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP07",
+        "concept": "dizziness",
+        "polarity": "negated",
+        "counterpartId": "en-wer-021"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-023",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "I have swelling.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "swelling",
+          "canonical": "swelling"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP08",
+        "concept": "swelling",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-024"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-024",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "I do not have swelling.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "swelling",
+          "canonical": "swelling"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "swelling",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP08",
+        "concept": "swelling",
+        "polarity": "negated",
+        "counterpartId": "en-wer-023"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-025",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "I am vomiting.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "vomiting",
+          "canonical": "vomiting"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP09",
+        "concept": "vomiting",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-026"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-026",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "I am not vomiting.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "vomiting",
+          "canonical": "vomiting"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "vomiting",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP09",
+        "concept": "vomiting",
+        "polarity": "negated",
+        "counterpartId": "en-wer-025"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-027",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "My blood pressure is high.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP10",
+        "concept": "blood_pressure",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-028"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-028",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "My blood pressure is not high.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "blood pressure (high)",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP10",
+        "concept": "blood_pressure",
+        "polarity": "negated",
+        "counterpartId": "en-wer-027"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-029",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "My sugar level is high.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "sugar level",
+          "canonical": "sugar level (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP11",
+        "concept": "sugar",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-030"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-030",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "My sugar level is not high.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "sugar level",
+          "canonical": "sugar level (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "sugar level (high)",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP11",
+        "concept": "sugar",
+        "polarity": "negated",
+        "counterpartId": "en-wer-029"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-031",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "I take insulin ten units at night.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "insulin ten units",
+          "canonical": "insulin 10 units"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "ten",
+          "value": 10,
+          "unit": "units",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP12",
+        "concept": "insulin_dose",
+        "polarity": "affirmed",
+        "counterpartId": "en-wer-032"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-032",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "I do not take insulin ten units at night.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "insulin ten units",
+          "canonical": "insulin 10 units"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "insulin ten units",
+      "numbers": [
+        {
+          "spokenForm": "ten",
+          "value": 10,
+          "unit": "units",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "EN-NP12",
+        "concept": "insulin_dose",
+        "polarity": "negated",
+        "counterpartId": "en-wer-031"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-033",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "I take paracetamol fifteen milligrams once daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "paracetamol fifteen milligrams",
+          "canonical": "paracetamol 15 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "fifteen",
+          "value": 15,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "once",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-fifteen-fifty-mg"
+    },
+    {
+      "id": "en-wer-034",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "I take paracetamol fifty milligrams once daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "paracetamol fifty milligrams",
+          "canonical": "paracetamol 50 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "fifty",
+          "value": 50,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "once",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-fifteen-fifty-mg"
+    },
+    {
+      "id": "en-wer-035",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "My temperature is one zero zero point four degrees.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "temperature",
+          "canonical": "temperature"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "one zero zero point four",
+          "value": 100.4,
+          "unit": "degrees",
+          "decimal": true
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-036",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "My blood pressure is one two zero over eight zero.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure 120/80"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "one two zero",
+          "value": 120,
+          "unit": "mmHg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "eight zero",
+          "value": 80,
+          "unit": "mmHg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-037",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "I take cetirizine zero point five milligrams once daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "cetirizine zero point five milligrams",
+          "canonical": "cetirizine 0.5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "zero point five",
+          "value": 0.5,
+          "unit": "mg",
+          "decimal": true
+        },
+        {
+          "spokenForm": "once",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-cetirizine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "en-wer-038",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "I take cetirizine five milligrams once daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "cetirizine five milligrams",
+          "canonical": "cetirizine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "five",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "once",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-cetirizine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "en-wer-039",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "I do not take ibuprofen two hundred milligrams for pain.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "ibuprofen two hundred milligrams",
+          "canonical": "ibuprofen 200 mg"
+        },
+        {
+          "type": "symptom",
+          "text": "pain",
+          "canonical": "pain"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "ibuprofen two hundred milligrams",
+      "numbers": [
+        {
+          "spokenForm": "two hundred",
+          "value": 200,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-040",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-ALL",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "I have no allergy to aspirin.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "aspirin",
+          "canonical": "aspirin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "allergy to aspirin",
+          "canonical": "aspirin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "no",
+      "negationScope": "aspirin allergy",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-041",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "I am not diabetic, I have never taken insulin before, and I am sixty years old.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "diabetic",
+          "canonical": "diabetes (negated)"
+        },
+        {
+          "type": "drug",
+          "text": "insulin",
+          "canonical": "insulin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not / never",
+      "negationScope": "diabetic; insulin",
+      "numbers": [
+        {
+          "spokenForm": "sixty",
+          "value": 60,
+          "unit": "years",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-042",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "I have swelling in my left ankle for four days.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "swelling in my left ankle",
+          "canonical": "swelling (left ankle)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "four",
+          "value": 4,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-043",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "I do not have pain in my stomach.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "pain in my stomach",
+          "canonical": "pain in my stomach"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "do not",
+      "negationScope": "pain in my stomach",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-044",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "I have not had pain in my back for two weeks.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "pain in my back",
+          "canonical": "pain in my back"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "pain in my back",
+      "numbers": [
+        {
+          "spokenForm": "two",
+          "value": 2,
+          "unit": "weeks",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-045",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "I am fifty years old and I have had this cough for ten days.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "cough",
+          "canonical": "cough"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "fifty",
+          "value": 50,
+          "unit": "years",
+          "decimal": false
+        },
+        {
+          "spokenForm": "ten",
+          "value": 10,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-046",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-REQ",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "I want to know whether this cough medicine should not be taken three times a day.",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "cough medicine taken three times a day",
+      "numbers": [
+        {
+          "spokenForm": "three",
+          "value": 3,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-047",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-UNC",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 15,
+      "text": "Maybe for three days I have had a little swelling, but I am not sure.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "swelling",
+          "canonical": "swelling"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "sure (epistemic)",
+      "numbers": [
+        {
+          "spokenForm": "three",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-048",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-REP",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "I take paracetamol — no, not paracetamol, cetirizine — five milligrams twice daily.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "cetirizine — five milligrams",
+          "canonical": "cetirizine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "paracetamol (repaired mention)",
+      "numbers": [
+        {
+          "spokenForm": "five",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "twice",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-049",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "My doctor has not ordered an ECG or an x-ray for my chest pain.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "ECG",
+          "canonical": "ECG"
+        },
+        {
+          "type": "test",
+          "text": "x-ray",
+          "canonical": "x-ray"
+        },
+        {
+          "type": "symptom",
+          "text": "chest pain",
+          "canonical": "chest pain"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "ECG; x-ray",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-050",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "The fever has not gone for five days.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "fever",
+          "canonical": "fever"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "fever",
+      "numbers": [
+        {
+          "spokenForm": "five",
+          "value": 5,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-051",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "My sugar level is one hundred and eighty milligrams per litre.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "sugar level",
+          "canonical": "sugar 180 mg/dL"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "one hundred and eighty",
+          "value": 180,
+          "unit": "mg_dl",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-052",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "I have not taken aspirin for ten days.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "aspirin",
+          "canonical": "aspirin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "aspirin",
+      "numbers": [
+        {
+          "spokenForm": "ten",
+          "value": 10,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-053",
+      "languageTag": "en",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "I take ibuprofen two hundred milligrams twice daily after food.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "ibuprofen two hundred milligrams",
+          "canonical": "ibuprofen 200 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "two hundred",
+          "value": 200,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "twice",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-054",
+      "languageTag": "en",
+      "speakerSlot": "S6",
+      "contentClass": "C-UNC",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 12,
+      "text": "Maybe for two days I have felt a little dizzy and weak.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "dizzy",
+          "canonical": "dizziness"
+        },
+        {
+          "type": "symptom",
+          "text": "weak",
+          "canonical": "weakness"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "two",
+          "value": 2,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-055",
+      "languageTag": "en",
+      "speakerSlot": "S7",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "I never had swelling like this before.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "swelling",
+          "canonical": "swelling"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "never",
+      "negationScope": "swelling",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-056",
+      "languageTag": "en",
+      "speakerSlot": "S8",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "My heart rate is seventy two per minute and my temperature is not high.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "heart rate",
+          "canonical": "heart rate"
+        },
+        {
+          "type": "test",
+          "text": "temperature",
+          "canonical": "temperature"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "temperature (high)",
+      "numbers": [
+        {
+          "spokenForm": "seventy two",
+          "value": 72,
+          "unit": "per_minute",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-057",
+      "languageTag": "en",
+      "speakerSlot": "S1",
+      "contentClass": "C-CONF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "I have felt tired for three months, but my thyroid report is normal.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "tired",
+          "canonical": "tired"
+        },
+        {
+          "type": "test",
+          "text": "thyroid report",
+          "canonical": "thyroid report"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "three",
+          "value": 3,
+          "unit": "months",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": "en-confusable-thyroid-tired-pr2"
+    },
+    {
+      "id": "en-wer-058",
+      "languageTag": "en",
+      "speakerSlot": "S2",
+      "contentClass": "C-REQ",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "I want to know whether I should not take this medicine at night.",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": true,
+      "negationCue": "not",
+      "negationScope": "take this medicine at night",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-059",
+      "languageTag": "en",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "I have had a cough and a runny nose for six days and I feel weak.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "cough",
+          "canonical": "cough"
+        },
+        {
+          "type": "symptom",
+          "text": "runny nose",
+          "canonical": "runny nose"
+        },
+        {
+          "type": "symptom",
+          "text": "weak",
+          "canonical": "weakness"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "six",
+          "value": 6,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "en-wer-060",
+      "languageTag": "en",
+      "speakerSlot": "S4",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 18,
+      "text": "I have no allergy to penicillin, I do not take insulin at night, and I am not diabetic.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "penicillin",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "allergy to penicillin",
+          "canonical": "penicillin allergy"
+        },
+        {
+          "type": "drug",
+          "text": "insulin",
+          "canonical": "insulin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "diabetic",
+          "canonical": "diabetes (negated)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "no / do not / not",
+      "negationScope": "penicillin allergy; insulin at night; diabetic",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    }
+  ]
+}

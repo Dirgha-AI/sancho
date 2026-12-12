@@ -1,0 +1,2266 @@
+{
+  "schemaVersion": "WER-CORPUS-1",
+  "status": "synthetic_script_bank_full60_pending_native_review",
+  "synthetic": true,
+  "containsPHI": false,
+  "languageTag": "hi-Latn",
+  "scriptBankVersion": "wer-corpus-pr1pr2-v1-2026-12-12",
+  "wave": "Wave 1 primary",
+  "plannedScriptsPerLanguage": 60,
+  "deliveredScripts": 60,
+  "remainingScripts": 0,
+  "sourceDesign": "/root/E6-wer-eval-design-2026-12-12.md section 1.3",
+  "created": "2026-12-12",
+  "counts": {
+    "total": 60,
+    "negationBearing": 31,
+    "entityBearing": 57,
+    "numberBearing": 34,
+    "minimalPairs": 12,
+    "codeSwitchSpans": 50,
+    "entitiesTotal": 75,
+    "numbersTotal": 47
+  },
+  "notes": "Synthetic acted-audio scripts (text only, no audio recorded in PR1/PR2). Fictional entities/doses; demo generic drug names follow PR1 conventions. Native-speaker review and adjudication required before any recording or freeze. Speaker slots S1-S8 are planning placeholders, not real speakers.",
+  "scripts": [
+    {
+      "id": "hi-latn-wer-001",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mujhe seene mein dard hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "seene mein dard",
+          "canonical": "seene mein dard (chest pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP01",
+        "concept": "chest_pain",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-002"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-002",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mujhe seene mein dard nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "seene mein dard",
+          "canonical": "seene mein dard (chest pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "seene mein dard",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP01",
+        "concept": "chest_pain",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-001"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-003",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "Mujhe saans lene mein takleef hoti hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "saans lene mein takleef",
+          "canonical": "saans lene mein takleef (breathing difficulty)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP02",
+        "concept": "breathing_difficulty",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-004"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-004",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "Mujhe saans lene mein takleef nahi hoti hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "saans lene mein takleef",
+          "canonical": "saans lene mein takleef (breathing difficulty)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "saans lene mein takleef",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP02",
+        "concept": "breathing_difficulty",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-003"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-005",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mujhe teen din se bukhar hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "bukhar",
+          "canonical": "bukhar (fever)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "teen",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP03",
+        "concept": "fever",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-006"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-006",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "Mujhe teen din se bukhar nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "bukhar",
+          "canonical": "bukhar (fever)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "bukhar",
+      "numbers": [
+        {
+          "spokenForm": "teen",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP03",
+        "concept": "fever",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-005"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-007",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "Mujhe khaansi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "khaansi",
+          "canonical": "khaansi (cough)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP04",
+        "concept": "cough",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-008"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-008",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "Mujhe khaansi nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "khaansi",
+          "canonical": "khaansi (cough)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "khaansi",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP04",
+        "concept": "cough",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-007"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-009",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mere sir mein dard hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "sir mein dard",
+          "canonical": "sir mein dard (headache)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP05",
+        "concept": "headache",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-010"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-010",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mere sir mein dard nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "sir mein dard",
+          "canonical": "sir mein dard (headache)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "sir mein dard",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP05",
+        "concept": "headache",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-009"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-011",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mujhe penicillin se allergy hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "penicillin",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "penicillin se allergy",
+          "canonical": "penicillin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "penicillin",
+          "language": "en"
+        },
+        {
+          "text": "allergy",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP06",
+        "concept": "penicillin_allergy",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-012"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-012",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mujhe penicillin se allergy nahi hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "penicillin",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "penicillin se allergy",
+          "canonical": "penicillin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "penicillin se allergy",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "penicillin",
+          "language": "en"
+        },
+        {
+          "text": "allergy",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP06",
+        "concept": "penicillin_allergy",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-011"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-013",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "Mujhe roz do baar paanch sau milligram paracetamol lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "paanch sau milligram paracetamol",
+          "canonical": "paracetamol 500 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "paanch sau",
+          "value": 500,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "paracetamol",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-014",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "Mujhe roz ek baar zero point paanch milligram amlodipine lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "zero point paanch milligram amlodipine",
+          "canonical": "amlodipine 0.5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "zero point paanch",
+          "value": 0.5,
+          "unit": "mg",
+          "decimal": true
+        },
+        {
+          "spokenForm": "ek",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "amlodipine",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-amlodipine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-latn-wer-015",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-REP",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "Mujhe metformin lena hai — nahi, metformin nahi, amlodipine — roz ek baar paanch milligram lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "amlodipine — roz ek baar paanch milligram",
+          "canonical": "amlodipine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "metformin (repaired mention)",
+      "numbers": [
+        {
+          "spokenForm": "ek",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        },
+        {
+          "spokenForm": "paanch",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "metformin",
+          "language": "en"
+        },
+        {
+          "text": "amlodipine",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-amlodipine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-latn-wer-016",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-NUM",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "Mera temperature ek sau point chaar degree hai aur mera BP ek sau bees bata assi hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "temperature",
+          "canonical": "temperature"
+        },
+        {
+          "type": "test",
+          "text": "BP",
+          "canonical": "blood pressure 120/80"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "ek sau point chaar",
+          "value": 100.4,
+          "unit": "degrees",
+          "decimal": true
+        },
+        {
+          "spokenForm": "ek sau bees",
+          "value": 120,
+          "unit": "mmHg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "assi",
+          "value": 80,
+          "unit": "mmHg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "temperature",
+          "language": "en"
+        },
+        {
+          "text": "BP",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-017",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-CONF",
+      "lengthStratum": "long_16_25",
+      "wordCount": 20,
+      "text": "Mujhe zyaada thakaan mehsoos nahi hoti hai, lekin meri thyroid report teen mahine pehle ki hai aur usmein gadbadi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "thakaan",
+          "canonical": "thakaan (tiredness)"
+        },
+        {
+          "type": "test",
+          "text": "thyroid report",
+          "canonical": "thyroid report"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "thakaan",
+      "numbers": [
+        {
+          "spokenForm": "teen",
+          "value": 3,
+          "unit": "months",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "thyroid",
+          "language": "en"
+        },
+        {
+          "text": "report",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-thyroid-thakaan"
+    },
+    {
+      "id": "hi-latn-wer-018",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-UNC",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "Shayad do din se mujhe seene mein thodi jakdan hai aur mujhe poori tarah yakeen nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "seene mein thodi jakdan",
+          "canonical": "seene mein jakdan (chest tightness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "yakeen (epistemic)",
+      "numbers": [
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-019",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 23,
+      "text": "Mujhe diabetes nahi hai, mujhe aspirin se koi allergy nahi hai, maine kabhi dhumrapaan nahi kiya hai, aur meri umar sadsath saal hai.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "diabetes",
+          "canonical": "diabetes (negated)"
+        },
+        {
+          "type": "drug",
+          "text": "aspirin",
+          "canonical": "aspirin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "diabetes; aspirin se allergy; dhumrapaan",
+      "numbers": [
+        {
+          "spokenForm": "sadsath",
+          "value": 67,
+          "unit": "years",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "diabetes",
+          "language": "en"
+        },
+        {
+          "text": "aspirin",
+          "language": "en"
+        },
+        {
+          "text": "allergy",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-020",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-REQ",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "Mujhe ye jaanna hai ki kya ye khuraak din mein do baar li ja sakti hai.",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-021",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "Mujhe chakkar aate hain.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "chakkar",
+          "canonical": "chakkar (dizziness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP07",
+        "concept": "dizziness",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-022"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-022",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mujhe chakkar nahi aate hain.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "chakkar",
+          "canonical": "chakkar (dizziness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "chakkar",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP07",
+        "concept": "dizziness",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-021"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-023",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "Mujhe sujan hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "sujan",
+          "canonical": "sujan (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP08",
+        "concept": "swelling",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-024"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-024",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "Mujhe sujan nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "sujan",
+          "canonical": "sujan (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "sujan",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP08",
+        "concept": "swelling",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-023"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-025",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mujhe ulti ho rahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "ulti",
+          "canonical": "ulti (vomiting)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP09",
+        "concept": "vomiting",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-026"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-026",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mujhe ulti nahi ho rahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "ulti",
+          "canonical": "ulti (vomiting)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "ulti",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP09",
+        "concept": "vomiting",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-025"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-027",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mera blood pressure zyaada hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "blood pressure",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP10",
+        "concept": "blood_pressure",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-028"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-028",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mera blood pressure zyaada nahi hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "blood pressure zyaada (high)",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "blood pressure",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP10",
+        "concept": "blood_pressure",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-027"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-029",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "Mera sugar level zyaada hai.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "sugar level",
+          "canonical": "sugar (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "sugar",
+          "language": "en"
+        },
+        {
+          "text": "level",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP11",
+        "concept": "sugar",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-030"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-030",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mera sugar level zyaada nahi hai.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "sugar level",
+          "canonical": "sugar (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "sugar level (high)",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "sugar",
+          "language": "en"
+        },
+        {
+          "text": "level",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP11",
+        "concept": "sugar",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-029"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-031",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "Mujhe raat mein das unit insulin lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "das unit insulin",
+          "canonical": "insulin 10 units"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "das",
+          "value": 10,
+          "unit": "units",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "insulin",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP12",
+        "concept": "insulin_dose",
+        "polarity": "affirmed",
+        "counterpartId": "hi-latn-wer-032"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-032",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mujhe raat mein das unit insulin nahi lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "das unit insulin",
+          "canonical": "insulin 10 units"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "das unit insulin",
+      "numbers": [
+        {
+          "spokenForm": "das",
+          "value": 10,
+          "unit": "units",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "insulin",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-LATN-NP12",
+        "concept": "insulin_dose",
+        "polarity": "negated",
+        "counterpartId": "hi-latn-wer-031"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-033",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mujhe roz ek baar pandrah milligram paracetamol lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "pandrah milligram paracetamol",
+          "canonical": "paracetamol 15 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "pandrah",
+          "value": 15,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "ek",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "paracetamol",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-fifteen-fifty-mg"
+    },
+    {
+      "id": "hi-latn-wer-034",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mujhe roz ek baar pachaas milligram paracetamol lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "pachaas milligram paracetamol",
+          "canonical": "paracetamol 50 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "pachaas",
+          "value": 50,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "ek",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "paracetamol",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-fifteen-fifty-mg"
+    },
+    {
+      "id": "hi-latn-wer-035",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mera temperature ek shunya shunya point chaar degree hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "temperature",
+          "canonical": "temperature"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "ek shunya shunya point chaar",
+          "value": 100.4,
+          "unit": "degrees",
+          "decimal": true
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "temperature",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-036",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "Mera blood pressure ek do shunya bata aath shunya hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "blood pressure",
+          "canonical": "blood pressure 120/80"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "ek do shunya",
+          "value": 120,
+          "unit": "mmHg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "aath shunya",
+          "value": 80,
+          "unit": "mmHg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "blood pressure",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-037",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "Mujhe roz ek baar zero point paanch milligram cetirizine lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "zero point paanch milligram cetirizine",
+          "canonical": "cetirizine 0.5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "zero point paanch",
+          "value": 0.5,
+          "unit": "mg",
+          "decimal": true
+        },
+        {
+          "spokenForm": "ek",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "cetirizine",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-cetirizine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-latn-wer-038",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mujhe roz ek baar paanch milligram cetirizine lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "paanch milligram cetirizine",
+          "canonical": "cetirizine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "paanch",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "ek",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "cetirizine",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-cetirizine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-latn-wer-039",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "Mujhe dard ke liye ibuprofen do sau milligram nahi lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "ibuprofen do sau milligram",
+          "canonical": "ibuprofen 200 mg"
+        },
+        {
+          "type": "symptom",
+          "text": "dard",
+          "canonical": "dard (pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "ibuprofen do sau milligram",
+      "numbers": [
+        {
+          "spokenForm": "do sau",
+          "value": 200,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "ibuprofen",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-040",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-ALL",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "Mujhe aspirin se koi allergy nahi hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "aspirin",
+          "canonical": "aspirin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "aspirin se koi allergy",
+          "canonical": "aspirin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "aspirin se allergy",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "aspirin",
+          "language": "en"
+        },
+        {
+          "text": "allergy",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-041",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "Mujhe diabetes nahi hai, maine kabhi insulin nahi liya hai, aur meri umar saath saal hai.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "diabetes",
+          "canonical": "diabetes (negated)"
+        },
+        {
+          "type": "drug",
+          "text": "insulin",
+          "canonical": "insulin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "diabetes; insulin",
+      "numbers": [
+        {
+          "spokenForm": "saath",
+          "value": 60,
+          "unit": "years",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "diabetes",
+          "language": "en"
+        },
+        {
+          "text": "insulin",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-042",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mujhe chaar din se baayein takhne mein sujan hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "baayein takhne mein sujan",
+          "canonical": "sujan (baayein takhna)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "chaar",
+          "value": 4,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-043",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "Mujhe pet mein dard nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "pet mein dard",
+          "canonical": "pet mein dard (stomach pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "pet mein dard",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-044",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "Mujhe do hafte se peeth mein dard nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "peeth mein dard",
+          "canonical": "peeth mein dard (back pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "peeth mein dard",
+      "numbers": [
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "weeks",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-045",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 12,
+      "text": "Meri umar pachaas saal hai aur mujhe das din se khaansi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "khaansi",
+          "canonical": "khaansi (cough)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "pachaas",
+          "value": 50,
+          "unit": "years",
+          "decimal": false
+        },
+        {
+          "spokenForm": "das",
+          "value": 10,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-046",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-REQ",
+      "lengthStratum": "long_16_25",
+      "wordCount": 18,
+      "text": "Mujhe ye jaanna hai ki kya ye khaansi ki dawa din mein teen baar nahi li jaani chaahiye.",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "khaansi ki dawa teen baar lena",
+      "numbers": [
+        {
+          "spokenForm": "teen",
+          "value": 3,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-047",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-UNC",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "Shayad teen din se mujhe thodi sujan hai, lekin mujhe yakeen nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "thodi sujan",
+          "canonical": "sujan (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "yakeen (epistemic)",
+      "numbers": [
+        {
+          "spokenForm": "teen",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-048",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-REP",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "Mujhe paracetamol lena hai — nahi, paracetamol nahi, cetirizine — roz do baar paanch milligram lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "cetirizine — roz do baar paanch milligram",
+          "canonical": "cetirizine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "paracetamol (repaired mention)",
+      "numbers": [
+        {
+          "spokenForm": "paanch",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "paracetamol",
+          "language": "en"
+        },
+        {
+          "text": "cetirizine",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-049",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-CS",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "Mere doctor ne mere seene ke dard ke liye ECG ya x-ray nahi karane ko kaha hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "ECG",
+          "canonical": "ECG"
+        },
+        {
+          "type": "test",
+          "text": "x-ray",
+          "canonical": "x-ray"
+        },
+        {
+          "type": "symptom",
+          "text": "seene ke dard",
+          "canonical": "seene mein dard (chest pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "ECG; x-ray",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "ECG",
+          "language": "en"
+        },
+        {
+          "text": "x-ray",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-050",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "Mera bukhar paanch din se utra nahi hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "bukhar",
+          "canonical": "bukhar (fever)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "bukhar",
+      "numbers": [
+        {
+          "spokenForm": "paanch",
+          "value": 5,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-051",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "Mera sugar level ek sau assi milligram per litre hai.",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "sugar level",
+          "canonical": "sugar 180 mg/dL"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "ek sau assi",
+          "value": 180,
+          "unit": "mg_dl",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "sugar",
+          "language": "en"
+        },
+        {
+          "text": "level",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-052",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "Maine das din se aspirin nahi li hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "aspirin",
+          "canonical": "aspirin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "aspirin",
+      "numbers": [
+        {
+          "spokenForm": "das",
+          "value": 10,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "aspirin",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-053",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "Mujhe roz do baar khaane ke baad do sau milligram ibuprofen lena hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "do sau milligram ibuprofen",
+          "canonical": "ibuprofen 200 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        },
+        {
+          "spokenForm": "do sau",
+          "value": 200,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "ibuprofen",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-054",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S6",
+      "contentClass": "C-UNC",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 12,
+      "text": "Shayad do din se mujhe thoda chakkar aur kamzori mehsoos hoti hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "chakkar",
+          "canonical": "chakkar (dizziness)"
+        },
+        {
+          "type": "symptom",
+          "text": "kamzori",
+          "canonical": "kamzori (weakness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "do",
+          "value": 2,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-055",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S7",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "Mujhe pehle kabhi aisi sujan nahi hui hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "sujan",
+          "canonical": "sujan (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "sujan",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-056",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S8",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "Meri heart rate bahattar per minute hai aur mera temperature zyaada nahi hai.",
+      "entities": [
+        {
+          "type": "test",
+          "text": "heart rate",
+          "canonical": "heart rate"
+        },
+        {
+          "type": "test",
+          "text": "temperature",
+          "canonical": "temperature"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "temperature zyaada",
+      "numbers": [
+        {
+          "spokenForm": "bahattar",
+          "value": 72,
+          "unit": "per_minute",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "heart rate",
+          "language": "en"
+        },
+        {
+          "text": "temperature",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-057",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S1",
+      "contentClass": "C-CONF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "Mujhe teen mahine se thakaan mehsoos hoti hai, lekin meri thyroid report normal hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "thakaan",
+          "canonical": "thakaan (tiredness)"
+        },
+        {
+          "type": "test",
+          "text": "thyroid report",
+          "canonical": "thyroid report"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "teen",
+          "value": 3,
+          "unit": "months",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "thyroid",
+          "language": "en"
+        },
+        {
+          "text": "report",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-latn-confusable-thyroid-thakaan-pr2"
+    },
+    {
+      "id": "hi-latn-wer-058",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S2",
+      "contentClass": "C-REQ",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "Mujhe ye jaanna hai ki kya mujhe raat mein ye dawa nahi leni chaahiye.",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "ye dawa raat mein lena",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-059",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "Mujhe chhah din se khaansi aur naak beh rahi hai aur mujhe kamzori mehsoos hoti hai.",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "khaansi",
+          "canonical": "khaansi (cough)"
+        },
+        {
+          "type": "symptom",
+          "text": "naak beh rahi hai",
+          "canonical": "naak behna (runny nose)"
+        },
+        {
+          "type": "symptom",
+          "text": "kamzori",
+          "canonical": "kamzori (weakness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "chhah",
+          "value": 6,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-latn-wer-060",
+      "languageTag": "hi-Latn",
+      "speakerSlot": "S4",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 19,
+      "text": "Mujhe penicillin se koi allergy nahi hai, mujhe raat mein insulin nahi lena hai, aur mujhe diabetes nahi hai.",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "penicillin",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "penicillin se koi allergy",
+          "canonical": "penicillin allergy"
+        },
+        {
+          "type": "drug",
+          "text": "insulin",
+          "canonical": "insulin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "diabetes",
+          "canonical": "diabetes (negated)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "nahi",
+      "negationScope": "penicillin se allergy; insulin raat mein; diabetes",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "penicillin",
+          "language": "en"
+        },
+        {
+          "text": "allergy",
+          "language": "en"
+        },
+        {
+          "text": "insulin",
+          "language": "en"
+        },
+        {
+          "text": "diabetes",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    }
+  ]
+}
