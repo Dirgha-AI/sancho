@@ -9,6 +9,9 @@ import { EmergencyPage } from "../pages/emergency";
 import { HomePage } from "../pages/home";
 import { RemindersPage } from "../pages/reminders";
 import { SettingsPage } from "../pages/settings";
+import { FamilyPage } from "../pages/family";
+import { SharePage } from "../pages/share";
+import { ContributePage } from "../pages/contribute";
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
 import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalendarFlag";
@@ -69,6 +72,9 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
   regulator: () => <Suspense fallback={<Loading label="regulator" />}><RegulatorPage /></Suspense>,
   developer: () => <Suspense fallback={<Loading label="developer" />}><DeveloperPage /></Suspense>,
+  family: () => <FamilyPage />,
+  share: () => <SharePage />,
+  contribute: () => <ContributePage />,
 };
 
 interface DynamicScreen {

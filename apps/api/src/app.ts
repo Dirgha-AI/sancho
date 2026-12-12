@@ -10,7 +10,13 @@ import {
   InMemoryAuditLedgerStore,
   type AuditLedgerStore,
 } from "./audit/audit-ledger.js";
-import { createPlatformAuditEvent, type PlatformAuditEvent, type PlatformAuditSink } from "./audit/platform-audit.js";
+import {
+  createPlatformAuditEvent,
+  type PlatformAuditAction,
+  type PlatformAuditEvent,
+  type PlatformAuditSink,
+} from "./audit/platform-audit.js";
+import { emitCatalogueEvent } from "./audit/catalogue-audit.js";
 import { requireTenantContext } from "./middleware/tenant.js";
 import { createOriginGuard } from "./middleware/origin-guard.js";
 import {
@@ -56,6 +62,12 @@ import {
 } from "./crypto/cmek-manager.js";
 import { MemoryAppointmentStore, type AppointmentStore } from "./appointments/store.js";
 import { registerAppointmentRoutes } from "./appointments/routes.js";
+import { registerFamilyRoutes } from "./routes/family.js";
+import { registerSharedRoutes } from "./routes/shared.js";
+import type { FamilyAuditEmit } from "./family/audit.js";
+import type { OptInReceiptSigning } from "./family/receipts.js";
+import { MemoryProjectionSource, type SharedProjectionSource } from "./family/projections.js";
+import { MemoryFamilyStore, type FamilyStore } from "./family/store.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { PostgresRlsCaseStore, type PostgresPool } from "./store/postgres-rls-store.js";
 
@@ -97,6 +109,14 @@ export interface AppDeps {
   readonly smallestKey?: string;
   /** The case store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
   readonly store?: CaseStore;
+  /** Family/Share store (PR-2). Defaults to an in-memory store. */
+  readonly familyStore?: FamilyStore;
+  /** Shared-projection source (PR-4). Defaults to an empty fixture source (all projections 404). */
+  readonly sharedProjectionSource?: SharedProjectionSource;
+  /** Family audit emit seam (PR-5). Defaults to no-op; production injects the ledger sink. */
+  readonly familyAuditEmit?: FamilyAuditEmit;
+  /** Opt-in receipt signing seam (PR-5). Defaults to an ephemeral dev pair, labelled as such. */
+  readonly optInReceiptSigning?: OptInReceiptSigning;
   /** Postgres pool used to build a PostgresRlsCaseStore when no explicit store is supplied. Cannot combine with `store`. */
   readonly postgresPool?: PostgresPool;
   /** The appointment store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
@@ -231,6 +251,39 @@ export function resolveCaseStore(deps: Pick<AppDeps, "store" | "postgresPool">):
   if (deps.store !== undefined) return deps.store;
   if (deps.postgresPool !== undefined) return new PostgresRlsCaseStore(deps.postgresPool);
   return new MemoryCaseStore();
+}
+
+/**
+ * Family audit adapter (step 12 prep): maps catalogue-typed family events
+ * onto the unified ledger-first platform sink — the single emission path.
+ * Hashed refs only: actorRefHash rides as actorId, subjectRefHash as the
+ * opaque caseId slot; scope/toggle ride as boolean metadata. Fail-closed:
+ * a ledger failure propagates to the family routes' 500 mapping.
+ */
+function createFamilyAuditAdapter(platformAudit: PlatformAuditSink, now: () => number): FamilyAuditEmit {
+  return async (event) => {
+    await emitCatalogueEvent(
+      { platformAudit, now },
+      {
+        actorType: "system",
+        actorId: event.actorRefHash,
+        action: `family_${event.action}` as PlatformAuditAction,
+        ...(event.organizationId !== undefined ? { organizationId: event.organizationId } : {}),
+        caseId: event.subjectRefHash,
+        route: "/v1/family",
+        metadata: {
+          outcome: event.outcome,
+          scope_caregiver: event.scope === "caregiver",
+          scope_friend: event.scope === "friend",
+          scope_consultant: event.scope === "consultant",
+          toggle_care_research: event.toggle === "careResearch",
+          toggle_screening_test: event.toggle === "screeningTest",
+          toggle_family_cascade_invite: event.toggle === "familyCascadeInvite",
+        },
+        posture: "fail_closed",
+      },
+    );
+  };
 }
 
 export function resolveAppointmentStore(deps: Pick<AppDeps, "appointments">): AppointmentStore {
@@ -415,6 +468,10 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/audit/events",
     "/v1/regulator/trace",
     "/v1/regulator/bundle",
+    "/v1/family",
+    "/v1/family/*",
+    "/v1/shared/summary-for/*",
+    "/v1/me/contribute-optins",
   ]) {
     app.use(path, requireTenant);
   }
@@ -469,6 +526,14 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     platformAudit,
     auditLedger,
     now: serverNow,
+  });
+  const familyStore = deps.familyStore ?? new MemoryFamilyStore();
+  registerFamilyRoutes(app, familyStore, options.demoMode, auth, {
+    auditEmit: deps.familyAuditEmit ?? createFamilyAuditAdapter(platformAudit, serverNow),
+    optInSigning: deps.optInReceiptSigning ?? { keys: generateSigningKeyPair(), label: "ephemeral-dev" },
+  });
+  registerSharedRoutes(app, familyStore, deps.sharedProjectionSource ?? new MemoryProjectionSource(), options.demoMode, auth, {
+    auditEmit: deps.familyAuditEmit ?? createFamilyAuditAdapter(platformAudit, serverNow),
   });
   const rateLimit = createRateLimiter();
   const logger = createLogger(deps.logSink ?? (() => undefined));

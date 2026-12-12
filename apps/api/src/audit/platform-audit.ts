@@ -67,7 +67,13 @@ export type PlatformAuditAction =
   | "appointment_rescheduled"
   | "appointment_cancelled"
   | "appointment_read"
-  | "appointment_refused";
+  | "appointment_refused"
+  | "family_member_added"
+  | "family_grant_created"
+  | "family_grant_revoked"
+  | "family_grant_revoke_all"
+  | "family_optin_changed"
+  | "family_projection_shown";
 
 export interface PlatformAuditEvent {
   /** Server-minted event id (`createAuditId`), never client-supplied. */
