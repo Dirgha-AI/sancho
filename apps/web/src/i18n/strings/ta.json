@@ -179,6 +179,141 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "clinicianInbox.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
   "q.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",
