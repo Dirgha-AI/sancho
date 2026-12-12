@@ -95,7 +95,7 @@
     "clinical": null
   },
   "notice.notReviewed": {
-    "text": "आपकी भाषा में अभी समीक्षा नहीं हुई है",
+    "text": "यह सवाल अभी दूसरी भाषा में दिखाया गया है।",
     "review": "machine_draft",
     "clinical": null
   },
@@ -819,6 +819,61 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "voice.question.q_breathing": {
+    "text": "क्या अभी आपको सांस लेने में तकलीफ़ हो रही है?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "voice.question.q_chest_pain": {
+    "text": "क्या अभी आपके सीने में दर्द हो रहा है?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "receipt.title": {
+    "text": "हस्ताक्षरित स्वीकृति जाँचें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.subtitle": {
+    "text": "यह रसीद इसी डिवाइस पर जाँची जाती है। कोई नेटवर्क नहीं, कोई सर्वर नहीं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.checking": {
+    "text": "जाँच रहे हैं…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.verified": {
+    "text": "सत्यापित",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.notVerified": {
+    "text": "सत्यापित नहीं हुआ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.fieldsHeading": {
+    "text": "सात हस्ताक्षरित फ़ील्ड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.tamper": {
+    "text": "एक फ़ील्ड बदलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.restore": {
+    "text": "रसीद बहाल करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.offlineNote": {
+    "text": "यह जाँच इसी डिवाइस पर होती है। कोई नेटवर्क इस्तेमाल नहीं होता।",
+    "review": "machine_draft",
+    "clinical": null
+  },
   "voice.guardBlocked": {
     "text": "आपके बोले गए जवाब जमा नहीं किए गए। कुछ भी नहीं भेजा गया। कृपया अपनी अनुमतियाँ जाँचें, या इसके बजाय टैप करके जवाब दें।",
     "review": "machine_draft",
@@ -876,61 +931,6 @@
   },
   "readback.reasonDidntCatch": {
     "text": "दो बार कोशिश करने के बाद भी हम आपके कहे की पुष्टि नहीं कर सके, इसलिए आपका डॉक्टर इसकी जाँच करेगा।",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "voice.question.q_breathing": {
-    "text": "क्या अभी आपको सांस लेने में तकलीफ़ हो रही है?",
-    "review": "machine_draft",
-    "clinical": "redFlag"
-  },
-  "voice.question.q_chest_pain": {
-    "text": "क्या अभी आपके सीने में दर्द हो रहा है?",
-    "review": "machine_draft",
-    "clinical": "redFlag"
-  },
-  "receipt.title": {
-    "text": "हस्ताक्षरित स्वीकृति जाँचें",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.subtitle": {
-    "text": "यह रसीद इसी डिवाइस पर जाँची जाती है। कोई नेटवर्क नहीं, कोई सर्वर नहीं।",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.checking": {
-    "text": "जाँच रहे हैं…",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.verified": {
-    "text": "हस्ताक्षर ऑफ़लाइन सत्यापित",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.notVerified": {
-    "text": "सत्यापित नहीं हो सका",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.fieldsHeading": {
-    "text": "सात हस्ताक्षरित फ़ील्ड",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.tamper": {
-    "text": "एक फ़ील्ड बदलें",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.restore": {
-    "text": "रसीद बहाल करें",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "receipt.offlineNote": {
-    "text": "BLAKE3 हैश और Ed25519 हस्ताक्षर आपके ब्राउज़र में दोबारा जाँचे जाते हैं।",
     "review": "machine_draft",
     "clinical": null
   },
@@ -1396,11 +1396,6 @@
   },
   "research.board.followUpConfirmed": {
     "text": "पुष्ट",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "voice.stillLevelHint": {
-    "text": "माइक शांत लग रहा है - माइक बटन दबाएँ या पास आकर बोलें",
     "review": "machine_draft",
     "clinical": null
   },

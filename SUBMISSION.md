@@ -57,7 +57,7 @@ Measured context (exact post-W8 values from `docs/BENCHMARKS.md` / `evaluation/b
 | `docker compose up --build` | Healthy API & PWA container serving `/v1/health` and `/receipt` on port `4000` with synthetic fixtures |
 | `npm run bench` & `npm run eval:metrics` | In-process crypto/triage/redaction/HTTP + LOKAHI WASM benchmarks ([`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)) and deterministic fixture metric checks |
 | `pytest services/dirgha-crew/tests` & `evals/adk/run.py` | Python TS-parity checks, tool-boundary enforcement, MCP/HTTP server tests, and offline ADK safety/FHIR/injection/DPDP eval suite |
-| Final-tree gates (2026-12-12) | 872 unit tests, e2e 54/54, initial route 183.62 KiB (< 200 KiB); Android APK 6,283,662 bytes (`org.dirgha.sancho`, targetSdk 36, sha256 `f44c42674ed4...`); guardrail explorer bounded pass over 240 states |
+| Final-tree gates (2026-12-12) | 875 unit tests, e2e 54/54, initial route 186.60 KiB (< 200 KiB); Android APK 6,283,662 bytes (`org.dirgha.sancho`, targetSdk 36, sha256 `f44c42674ed4...`); guardrail explorer bounded pass over 240 states |
 
 ---
 

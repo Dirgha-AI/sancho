@@ -33,7 +33,6 @@ import type { AppointmentVault } from "@/appointments/vault";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
-import { Card } from "@/ui/card";
 import { InfoTip } from "@/ui/InfoTip";
 import { playChime } from "@/ui/sound";
 import { cn } from "@/ui/utils";
@@ -50,7 +49,8 @@ const AppointmentCalendar = lazy(() =>
   import("@/appointments/AppointmentCalendar").then((m) => ({ default: m.AppointmentCalendar })),
 );
 
-export const OPENROUTER_KEY_STORAGE_KEY = "sancho.openrouter.key";
+/** Legacy browser key from the removed patient key-entry dialog; purged on mount. */
+const LEGACY_KEY_STORAGE_KEY = "sancho.openrouter.key";
 
 const STARTERS = [
   {
@@ -66,33 +66,6 @@ const STARTERS = [
     en: "BP tablets finishing soon, need clinic follow-up",
   },
 ] as const;
-
-function readStoredKey(): string | null {
-  if (typeof localStorage === "undefined") return null;
-  try {
-    return localStorage.getItem(OPENROUTER_KEY_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredKey(key: string): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(OPENROUTER_KEY_STORAGE_KEY, key);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function clearStoredKey(): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.removeItem(OPENROUTER_KEY_STORAGE_KEY);
-  } catch {
-    // Ignore
-  }
-}
 
 function formatTime(): string {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -186,9 +159,6 @@ export function ChatConsult({
   }, [demoMode]);
 
   const [consultationSaved, setConsultationSaved] = useState(false);
-  const [apiKey, setApiKey] = useState<string | null>(readStoredKey());
-  const [keyInput, setKeyInput] = useState("");
-  const [showKeyInput, setShowKeyInput] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
@@ -196,6 +166,24 @@ export function ChatConsult({
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Patients never enter a service key: the clinic key lives on the clinic
+  // server. In a live (non-demo) build, clinic chat is only available when the
+  // clinic has configured it server-side; otherwise say so plainly.
+  const chatNotConfigured = !demoMode;
+  const notConfiguredText = isHindi
+    ? "क्लिनिक चैट अभी चालू नहीं है। कृपया बाद में फिर कोशिश करें।"
+    : "Clinic chat is not configured. Please try again later.";
+
+  useEffect(() => {
+    // Purge any key a patient pasted into the removed key-entry dialog.
+    if (typeof localStorage === "undefined") return;
+    try {
+      localStorage.removeItem(LEGACY_KEY_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   useEffect(() => () => stopSpeech(), []);
 
@@ -284,17 +272,13 @@ export function ChatConsult({
         method: "POST",
         headers: {
           "content-type": "application/json",
-          ...(apiKey ? { "openrouter-key": apiKey } : {}),
         },
         body: JSON.stringify(body),
       });
 
       if (!response.ok) {
         if (response.status === 401) {
-          setError(isHindi ? "कनेक्शन कुंजी मान्य नहीं है।" : "Access key was rejected. Please check and try again.");
-          clearStoredKey();
-          setApiKey(null);
-          setShowKeyInput(true);
+          setError(notConfiguredText);
         } else {
           setError(isHindi ? "बातचीत सहेजी नहीं जा सकी। फिर से कोशिश करें।" : "Could not save consultation. Please try again.");
         }
@@ -315,8 +299,8 @@ export function ChatConsult({
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || sending) return;
-    if (!apiKey && !demoMode) {
-      setError(isHindi ? "शुरू करने के लिए ऊपर कनेक्शन कुंजी जोड़ें।" : "Please connect an access key above to start.");
+    if (chatNotConfigured) {
+      setError(notConfiguredText);
       return;
     }
 
@@ -339,17 +323,13 @@ export function ChatConsult({
         method: "POST",
         headers: {
           "content-type": "application/json",
-          ...(apiKey ? { "openrouter-key": apiKey } : {}),
         },
         body: JSON.stringify(body),
       });
 
       if (!response.ok) {
         if (response.status === 401) {
-          setError(isHindi ? "कनेक्शन कुंजी अमान्य है।" : "Invalid access key. Please check and try again.");
-          clearStoredKey();
-          setApiKey(null);
-          setShowKeyInput(true);
+          setError(notConfiguredText);
         } else if (response.status === 403) {
           setError(isHindi ? "बातचीत भेजने के लिए सेटिंग्स में अनुमति चालू करें।" : "Consent required. Please allow clinic sharing in Settings.");
         } else {
@@ -389,19 +369,6 @@ export function ChatConsult({
     }
   };
 
-  const saveKey = () => {
-    const key = keyInput.trim();
-    if (!key) {
-      setError(isHindi ? "कृपया मान्य कुंजी दर्ज करें।" : "Please enter a valid access key.");
-      return;
-    }
-    writeStoredKey(key);
-    setApiKey(key);
-    setKeyInput("");
-    setShowKeyInput(false);
-    setError("");
-  };
-
   const handleSpeak = () => {
     if (typeof window === "undefined") {
       setError(isHindi ? "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है।" : "Voice input is not supported in this browser.");
@@ -434,8 +401,6 @@ export function ChatConsult({
     rec.onend = () => setListening(false);
     rec.start();
   };
-
-  const noKey = apiKey === null && !demoMode;
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between gap-4 bg-surface p-4">
@@ -618,12 +583,6 @@ export function ChatConsult({
                   {autoSpeak ? (isHindi ? "आवाज़ चालू" : "Voice on") : (isHindi ? "आवाज़ बंद" : "Voice off")}
                 </span>
               </button>
-              {noKey ? (
-                <Button type="button" size="sm" onClick={() => setShowKeyInput(true)}>
-                  {isHindi ? "सेवा जोड़ें" : "Connect service"}
-                </Button>
-              ) : null}
-
               {!consultationSaved && !sending ? (
                 <Button type="button" onClick={() => void saveConsultation()} className="gap-1.5 rounded-xl px-4">
                   <FloppyDisk size={16} weight="duotone" aria-hidden="true" />
@@ -639,36 +598,11 @@ export function ChatConsult({
           </div>
         </header>
 
-        {showKeyInput && (
-          <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/30 backdrop-blur-sm">
-            <Card className="mx-4 w-full max-w-md rounded-3xl p-6 shadow-soft">
-              <div className="flex flex-col gap-4">
-                <h2 className="font-display text-lg font-semibold text-ink">
-                  {isHindi ? "लाइव सेवा कुंजी जोड़ें" : "Connect Live Service"}
-                </h2>
-                <p className="text-sm text-ink-muted">
-                  {isHindi
-                    ? "यदि क्लिनिक ने आपको विशेष कुंजी दी है तो यहाँ दर्ज करें। यह केवल आपके फ़ोन में रहती है।"
-                    : "Enter your clinic service key if configured. Stored only in this browser."}
-                </p>
-                <input
-                  type="password"
-                  value={keyInput}
-                  onChange={(e) => setKeyInput(e.target.value)}
-                  placeholder="sk-..."
-                  className="min-h-12 w-full rounded-xl border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-                <div className="flex gap-2">
-                  <Button type="button" variant="outline" onClick={() => setShowKeyInput(false)}>
-                    {isHindi ? "रद्द करें" : "Cancel"}
-                  </Button>
-                  <Button onClick={saveKey} disabled={!keyInput.trim()}>
-                    {isHindi ? "सहेजें" : "Save"}
-                  </Button>
-                </div>
-                {error && <p className="text-sm text-danger">{error}</p>}
-              </div>
-            </Card>
+        {chatNotConfigured && (
+          <div className="mx-auto w-full max-w-2xl px-4 pt-4">
+            <div role="status" className="rounded-2xl border border-border/40 bg-surface px-4 py-3 text-sm text-ink">
+              {notConfiguredText}
+            </div>
           </div>
         )}
 
@@ -744,7 +678,7 @@ export function ChatConsult({
                       <button
                         key={starter.en}
                         type="button"
-                        disabled={noKey || sending}
+                        disabled={chatNotConfigured || sending}
                         onClick={() => void sendMessage(label)}
                         className="press rounded-2xl border border-border/35 bg-canvas px-4 py-2.5 text-start text-sm font-medium text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
@@ -780,7 +714,7 @@ export function ChatConsult({
           </div>
         </div>
 
-        {error && !showKeyInput && (
+        {error && (
           <div className="mx-auto mb-4 w-full max-w-2xl px-4">
             <div role="alert" className="rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger">
               {error}
@@ -795,19 +729,19 @@ export function ChatConsult({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={
-                noKey
-                  ? (isHindi ? "शुरू करने के लिए ऊपर कनेक्शन जोड़ें…" : "Connect service above to start typing…")
+                chatNotConfigured
+                  ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
                   : (isHindi ? "अपनी परेशानी यहाँ बोलें या लिखें…" : "Speak or type what is bothering you…")
               }
               rows={1}
               className="min-h-12 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-2.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={noKey || sending}
+              disabled={chatNotConfigured || sending}
             />
             <Button
               type="button"
               variant="outline"
               onClick={handleSpeak}
-              disabled={noKey || sending}
+              disabled={chatNotConfigured || sending}
               className={cn("min-h-12 shrink-0 gap-1.5 rounded-2xl px-3.5", listening ? "border-danger text-danger" : "")}
               title={isHindi ? "बोलकर लिखें" : "Voice input"}
               aria-label={isHindi ? "बोलकर लिखें" : "Voice input"}
@@ -818,7 +752,7 @@ export function ChatConsult({
             <Button
               type="button"
               onClick={() => void sendMessage(input)}
-              disabled={noKey || sending || !input.trim()}
+              disabled={chatNotConfigured || sending || !input.trim()}
               className="min-h-12 shrink-0 gap-1.5 rounded-2xl px-4 sm:px-5"
             >
               <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />

@@ -95,7 +95,7 @@
     "clinical": null
   },
   "notice.notReviewed": {
-    "text": "Not yet reviewed in your language",
+    "text": "This question is shown in another language for now.",
     "review": "reviewed",
     "clinical": null
   },
@@ -819,6 +819,61 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "voice.question.q_breathing": {
+    "text": "Are you having trouble breathing right now?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "voice.question.q_chest_pain": {
+    "text": "Are you having chest pain right now?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "receipt.title": {
+    "text": "Verify a signed approval",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.subtitle": {
+    "text": "This receipt is checked on this device. No network, no server, no trust in the issuer.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.checking": {
+    "text": "Checking…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.verified": {
+    "text": "Verified",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.notVerified": {
+    "text": "Not verified",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.fieldsHeading": {
+    "text": "The seven signed fields",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.tamper": {
+    "text": "Tamper with a field",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.restore": {
+    "text": "Restore the receipt",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "receipt.offlineNote": {
+    "text": "This check happens on this device. No network is used.",
+    "review": "reviewed",
+    "clinical": null
+  },
   "voice.guardBlocked": {
     "text": "Your spoken answers were not submitted. Nothing was sent. Check your permissions, or answer by tapping instead.",
     "review": "machine_draft",
@@ -877,61 +932,6 @@
   "readback.reasonDidntCatch": {
     "text": "We could not confirm what you said after trying twice, so your clinician will check it.",
     "review": "machine_draft",
-    "clinical": null
-  },
-  "voice.question.q_breathing": {
-    "text": "Are you having trouble breathing right now?",
-    "review": "machine_draft",
-    "clinical": "redFlag"
-  },
-  "voice.question.q_chest_pain": {
-    "text": "Are you having chest pain right now?",
-    "review": "machine_draft",
-    "clinical": "redFlag"
-  },
-  "receipt.title": {
-    "text": "Verify a signed approval",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.subtitle": {
-    "text": "This receipt is checked on this device. No network, no server, no trust in the issuer.",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.checking": {
-    "text": "Checking…",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.verified": {
-    "text": "Signature verified offline",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.notVerified": {
-    "text": "Cannot verify",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.fieldsHeading": {
-    "text": "The seven signed fields",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.tamper": {
-    "text": "Tamper with a field",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.restore": {
-    "text": "Restore the receipt",
-    "review": "reviewed",
-    "clinical": null
-  },
-  "receipt.offlineNote": {
-    "text": "The BLAKE3 hash and the Ed25519 signature are recomputed in your browser.",
-    "review": "reviewed",
     "clinical": null
   },
   "research.title": {
@@ -1397,11 +1397,6 @@
   "research.board.followUpConfirmed": {
     "text": "Confirmed",
     "review": "reviewed",
-    "clinical": null
-  },
-  "voice.stillLevelHint": {
-    "text": "Mic seems quiet - tap the mic button or move closer",
-    "review": "machine_draft",
     "clinical": null
   },
   "regulator.title": {

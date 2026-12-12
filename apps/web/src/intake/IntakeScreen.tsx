@@ -16,7 +16,7 @@ import { compressPhoto, ocrCandidates } from "./photo";
 import { readLabel, transcribeAnswer, translateAnswer } from "./transcribe";
 import { applyDocumentLanguage } from "../i18n/resolve";
 import { loadScriptFont } from "../i18n/fonts";
-import { setAppLanguage } from "../i18n/useStrings";
+import { LANGUAGE_CHANGE_EVENT, setAppLanguage } from "../i18n/useStrings";
 import { browserStorage } from "../i18n/prefs";
 import { createQueue } from "../queue/queue";
 import {
@@ -71,6 +71,23 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
     setAppLanguage(language.bcp47);
   }, [language]);
 
+  // A language chosen outside intake (Settings/AppShell writes vc.lang) is
+  // the user's latest explicit choice and must persist into the intake:
+  // switch the restored/live intake language instead of reimposing the
+  // stale picker language. Progress/answers/caseId are preserved by the
+  // reducer's languageChanged transition.
+  useEffect(() => {
+    const onLanguageChange = () => {
+      const tag = storage?.getItem("vc.lang");
+      if (!tag) return;
+      const preferred = lookupLanguage(bundledRegistry, tag);
+      setState((current) => (current && current.language.bcp47 !== preferred.bcp47 ? reduceIntake(current, { type: "languageChanged", language: preferred }) : current));
+      setLanguage((current) => (current && current.bcp47 !== preferred.bcp47 ? preferred : current));
+    };
+    window.addEventListener(LANGUAGE_CHANGE_EVENT, onLanguageChange);
+    return () => window.removeEventListener(LANGUAGE_CHANGE_EVENT, onLanguageChange);
+  }, [storage]);
+
   useEffect(() => {
     let alive = true;
     void openLocalStore()
@@ -122,8 +139,14 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
         }
 
         if (active) {
-          setLanguage(active.language);
-          setState(active);
+          // vc.lang only diverges from the picker-synced active language when
+          // the user explicitly changed it in Settings/AppShell after intake
+          // started; that latest choice wins (see onLanguageChange above).
+          const preferredTag = storage?.getItem("vc.lang");
+          const preferred = preferredTag ? lookupLanguage(bundledRegistry, preferredTag) : active.language;
+          const restored = preferred.bcp47 === active.language.bcp47 ? active : reduceIntake(active, { type: "languageChanged", language: preferred });
+          setLanguage(restored.language);
+          setState(restored);
           setConsents({
             microphone: active.consent.microphone,
             camera: active.consent.camera,

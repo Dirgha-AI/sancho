@@ -494,38 +494,39 @@ try {
   // 19 · Receipt: plain /receipt (bundled demo receipt, Hindi UI first),
   // then switch the visible UI language back to English via the header toggle.
   await go("/receipt");
-  await page.getByText(/हस्ताक्षर ऑफ़लाइन सत्यापित|Signature verified offline/).waitFor();
+  await page.getByText(/सत्यापित|Verified/).waitFor();
   begin("receipt-switch", "Plain /receipt: bundled demo receipt verified offline. Switch UI language to English.", "Receipt · verified offline");
   await overlay();
   await holdWatching(2400);
   await clickWhenClear(page.getByRole("button", { name: /switch to English/ }), "header language toggle").catch(async () => {
     await clickWhenClear(page.getByRole("button", { name: /EN|हिन्दी/ }).first(), "header language toggle (fallback)");
   });
-  await page.getByText(/Signature verified offline/).waitFor().catch(() => undefined);
+  await page.getByText(/Verified/).waitFor().catch(() => undefined);
   await holdWatching(1200);
   await end("receipt-switch");
 
-  // 20 · Signature verified offline (English UI).
-  begin("receipt-verified", "Signature verified offline: Ed25519 and hash rechecked on this device, no network.", "Receipt · signature_valid");
+  // 20 · Verified (English UI).
+  begin("receipt-verified", "Verified: signature checked on this device, no network.", "Receipt · signature_valid");
   await overlay();
   await holdWatching(2200);
-  await show(page.getByText(/Signature verified offline/), 600);
+  await show(page.getByText(/Verified/), 600);
   await holdWatching(1800);
   await end("receipt-verified");
 
-  // 21 · Tamper -> Cannot verify -> Restore.
-  begin("tamper", "Tamper with a field: hash changes, Cannot verify. Restore returns to verified.", "Receipt · tamper test");
+  // 21 · Tamper -> Not verified -> Restore.
+  begin("tamper", "Tamper with a field: hash changes, Not verified. Restore returns to verified.", "Receipt · tamper test");
   await overlay();
   await dismissReminderIfVisible().catch(() => undefined);
+  await page.getByText("Clinician? Open verifier tools").click();
   await page.getByRole("button", { name: "Tamper with a field" }).scrollIntoViewIfNeeded();
   await holdWatching(1200);
   await clickWhenClear(page.getByRole("button", { name: "Tamper with a field" }), "Tamper with a field");
-  await page.getByText(/Cannot verify/).waitFor();
-  await show(page.getByText(/Cannot verify/).first(), 500);
+  await page.getByText(/Not verified/).waitFor();
+  await show(page.getByText(/Not verified/).first(), 500);
   await holdWatching(2600);
   await clickWhenClear(page.getByRole("button", { name: "Restore the receipt" }), "Restore the receipt");
-  await page.getByText(/Signature verified offline/).waitFor().catch(() => undefined);
-  await show(page.getByText(/Signature verified offline/), 500);
+  await page.getByText(/Verified/).waitFor().catch(() => undefined);
+  await show(page.getByText(/Verified/), 500);
   await holdWatching(2200);
   await end("tamper");
 
