@@ -197,9 +197,9 @@ describe("readback catalog", () => {
     "readback.reasonDidntCatch",
   ];
 
-  it("has machine_draft en and hi text in every catalog key", () => {
+  it("has reviewed en and machine_draft hi text in every catalog key", () => {
     for (const key of keys) {
-      expect(CATALOGS.get("en")?.[key]?.review).toBe("machine_draft");
+      expect(CATALOGS.get("en")?.[key]?.review).toBe("reviewed");
       expect(CATALOGS.get("en")?.[key]?.text).not.toBe("");
       const hi = CATALOGS.get("hi")?.[key];
       expect(hi?.review).toBe("machine_draft");
