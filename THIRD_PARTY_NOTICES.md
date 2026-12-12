@@ -31,6 +31,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | Noto Sans Devanagari (devanagari subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Hindi and Hinglish script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-devanagari 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | Noto Sans Tamil (tamil subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Tamil script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-tamil 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | oxlint | 1.94.0 | MIT | Linter for the whole repository |
+| pg | 8.23.1 | MIT | PostgreSQL driver for the Postgres deletion register in apps/api (loaded dynamically; embedder/server env-gated) |
 | pipecat-voice-ui-kit (VoiceVisualizer smoothing pattern adapted, not a dependency) | adapted | BSD-2-Clause | One-pole exponential level smoothing pattern for apps/web/src/voice/VoiceOrb.tsx. Pipecat client code not copied |
 | react | 19.3.1 | MIT | UI library for apps/web |
 | react-dom | 19.3.1 | MIT | DOM renderer for apps/web |
