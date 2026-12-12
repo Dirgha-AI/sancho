@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { securityHeadersFor } from "../../api/src/middleware/security-headers.js";
+import { securityHeadersFor } from "@sancho/core";
 import { proxyTarget, viteSecurityHeaders } from "../vite.config";
 
 describe("vite security headers", () => {

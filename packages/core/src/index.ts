@@ -120,6 +120,14 @@ export {
   effectiveDeletionDeadlineAtISO,
   legalHoldReleaseClock,
 } from "./deletion.js";
+export {
+  buildContentSecurityPolicy,
+  cspHeaderName,
+  securityHeadersFor,
+  type CspMode,
+  type SecurityHeaderKind,
+  type SecurityHeadersOptions,
+} from "./security-headers.js";
 export { redact } from "./privacy/redact.js";
 export { apiPath, type ApiRoute } from "./privacy/api-path.js";
 export {

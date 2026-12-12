@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
-import { securityHeadersFor, type CspMode, type SecurityHeadersOptions } from "../api/src/middleware/security-headers.js";
+import { securityHeadersFor, type CspMode, type SecurityHeadersOptions } from "@sancho/core";
 import { ROUTES } from "./src/ui/routes";
 
 if (process.argv.includes("build")) {

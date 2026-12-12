@@ -5,9 +5,7 @@
 import { Suspense, lazy, type ReactNode } from "react";
 import { matchClinicianRoute } from "../clinician/model/routes";
 import { ClinicianCasePage, ClinicianQueuePage } from "../pages/clinician";
-import { DeveloperPage } from "../pages/developer";
 import { EmergencyPage } from "../pages/emergency";
-import { RegulatorPage } from "../pages/regulator";
 import { HomePage } from "../pages/home";
 import { RemindersPage } from "../pages/reminders";
 import { SettingsPage } from "../pages/settings";
@@ -24,6 +22,10 @@ const VoicePage = lazy(() => import("../pages/voice").then((page) => ({ default:
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
 const ResearchPage = lazy(() => import("../pages/research").then((page) => ({ default: page.ResearchPage })));
 const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNotesPage })));
+// Dual-surface pages are lazy (step 16 size fix): TraceViewer/DeveloperShell
+// stay out of the initial bundle, matching every other non-home route.
+const RegulatorPage = lazy(() => import("../pages/regulator").then((page) => ({ default: page.RegulatorPage })));
+const DeveloperPage = lazy(() => import("../pages/developer").then((page) => ({ default: page.DeveloperPage })));
 // PR-6a: lazy so the Google chunk loads only when this route renders AND
 // the build flag is on; flag-off renders NotFound without importing it.
 const GoogleCalendarCallbackPage = lazy(() =>
@@ -65,8 +67,8 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
-  regulator: () => <RegulatorPage />,
-  developer: () => <DeveloperPage />,
+  regulator: () => <Suspense fallback={<Loading label="regulator" />}><RegulatorPage /></Suspense>,
+  developer: () => <Suspense fallback={<Loading label="developer" />}><DeveloperPage /></Suspense>,
 };
 
 interface DynamicScreen {
