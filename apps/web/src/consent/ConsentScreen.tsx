@@ -1,2 +1,72 @@
-import { useState } from "react"; import { bundledRegistry, lookupLanguage } from "@sancho/core"; import { makeConsent } from "./consent"; import { CATALOGS } from "../i18n/catalogs"; import { resolveString } from "../i18n/resolve"; import { BigChoice } from "../ui/BigChoice"; import { Button } from "../ui/button"; import type { LocalStore } from "../store/local";
-export function ConsentScreen({ language = "en", store, onDone }: { language?: string; store?: LocalStore; onDone: () => void }) { const [step, setStep] = useState(0); const [answers, setAnswers] = useState<boolean[]>([]); const entry = lookupLanguage(bundledRegistry, language); const text = resolveString("consent.intro", entry, bundledRegistry, CATALOGS, () => undefined); const kinds = ["microphone", "camera", "cloud_processing"] as const; const choose = async (yes: boolean) => { const next = [...answers, yes]; setAnswers(next); if (store) await store.saveConsent(makeConsent(kinds[step]!, yes, entry.bcp47, "DEMO_MODE")); if (step === kinds.length - 1) onDone(); else setStep(step + 1); }; return <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 p-6"><h1 className="text-3xl font-semibold">Sancho</h1><h2 className="text-2xl">Before we begin</h2><p>{text.text}</p>{text.draft ? <p className="text-sm">Machine draft</p> : null}<p>Permission {step + 1} of {kinds.length}: {kinds[step]!.replace("_", " ")}</p><BigChoice labels={{ yes: "Yes", no: "No", unsure: "Not sure", repeat: "Repeat", stop: "Stop" }} onChoose={(value) => void choose(value === "yes")} /><Button variant="outline" onClick={onDone}>Use buttons only</Button></main>; }
+import { useState } from "react";
+import { bundledRegistry, lookupLanguage } from "@sancho/core";
+import { CONSENT_KINDS, makeConsent, type ConsentKind } from "./consent";
+import { CATALOGS } from "../i18n/catalogs";
+import { resolveString } from "../i18n/resolve";
+import { BigChoice } from "../ui/BigChoice";
+import { Button } from "../ui/button";
+import type { LocalStore } from "../store/local";
+
+/** Plain words for each permission kind; internal kind values never reach the patient. */
+const KIND_LABELS: Readonly<Record<ConsentKind, { readonly en: string; readonly hi: string }>> = {
+  microphone: { en: "microphone", hi: "माइक्रोफ़ोन" },
+  camera: { en: "camera", hi: "कैमरा" },
+  cloud_processing: { en: "Sending to the clinic computer", hi: "क्लिनिक के कंप्यूटर को भेजना" },
+};
+
+export function ConsentScreen({
+  language = "en",
+  store,
+  onDone,
+}: {
+  language?: string;
+  store?: LocalStore;
+  onDone: () => void;
+}): React.JSX.Element {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<boolean[]>([]);
+  const entry = lookupLanguage(bundledRegistry, language);
+  const isHindi = entry.bcp47 === "hi" || entry.bcp47.startsWith("hi-");
+  const text = resolveString("consent.intro", entry, bundledRegistry, CATALOGS, () => undefined);
+  const label = (key: string, fallback: string): string => {
+    const resolved = resolveString(key, entry, bundledRegistry, CATALOGS, () => undefined);
+    return resolved.text !== "" ? resolved.text : fallback;
+  };
+  const kinds = CONSENT_KINDS;
+  const kind = kinds[step]!;
+  const choose = async (yes: boolean) => {
+    const next = [...answers, yes];
+    setAnswers(next);
+    if (store) await store.saveConsent(makeConsent(kind, yes, entry.bcp47, "DEMO_MODE"));
+    if (step === kinds.length - 1) onDone();
+    else setStep(step + 1);
+  };
+  return (
+    <main lang={entry.bcp47} dir={entry.dir} className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 p-6">
+      <h1 className="text-3xl font-semibold">Sancho</h1>
+      <h2 className="text-2xl">{isHindi ? "शुरू करने से पहले" : "Before we begin"}</h2>
+      <p>{text.text}</p>
+      {text.draft || text.notReviewed ? (
+        <p className="text-sm">{isHindi ? "यह पाठ अभी जाँचा जा रहा है।" : "This text is still being checked."}</p>
+      ) : null}
+      <p>
+        {isHindi
+          ? `अनुमति ${step + 1} / ${kinds.length}: ${KIND_LABELS[kind].hi}`
+          : `Permission ${step + 1} of ${kinds.length}: ${KIND_LABELS[kind].en}`}
+      </p>
+      <BigChoice
+        labels={{
+          yes: label("choice.yes", "Yes"),
+          no: label("choice.no", "No"),
+          unsure: label("choice.unsure", "Not sure"),
+          repeat: label("choice.repeat", "Repeat"),
+          stop: label("choice.stop", "Stop"),
+        }}
+        onChoose={(value) => void choose(value === "yes")}
+      />
+      <Button variant="outline" onClick={onDone}>
+        {isHindi ? "केवल बटन इस्तेमाल करें" : "Use buttons only"}
+      </Button>
+    </main>
+  );
+}
