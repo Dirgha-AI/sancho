@@ -65,7 +65,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/chat": /Loading Sancho Consult/,
   "/consult": /Loading consult/,
   "/cases": /Loading saved cases/,
-  "/clinician": /Clinician queue/,
+  "/clinician": /Clinician inbox/,
   "/reminders": /Reminders/,
   "/voice-notes": /Loading voice notes/,
   "/settings": /Preferences/,
