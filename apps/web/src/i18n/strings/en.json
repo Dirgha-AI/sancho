@@ -819,6 +819,11 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "voice.stillLevelHint": {
+    "text": "Mic seems quiet - tap the mic button or move closer",
+    "review": "machine_draft",
+    "clinical": null
+  },
   "voice.question.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",

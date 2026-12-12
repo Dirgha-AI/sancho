@@ -819,6 +819,11 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "voice.stillLevelHint": {
+    "text": "माइक शांत लग रहा है - माइक बटन दबाएँ या पास आकर बोलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
   "voice.question.q_breathing": {
     "text": "क्या अभी आपको सांस लेने में तकलीफ़ हो रही है?",
     "review": "machine_draft",

@@ -22,6 +22,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | class-variance-authority | 0.7.1 | Apache-2.0 | Variant styles for the shadcn/ui button, badge and card components |
 | clsx | 2.1.1 | MIT | Joins conditional class names in apps/web/src/ui/utils.ts |
 | dexie | 4.4.7 | Apache-2.0 | Encrypted IndexedDB persistence for the offline shell |
+| expo-thinking-orbs (VoiceOrb state pattern adapted, not a dependency) | adapted | MIT | State semantics for apps/web/src/voice/VoiceOrb.tsx (level drives listening/speaking only; error frozen). React Native/Skia code not copied |
 | fast-check | 4.10.2 | MIT | Property-based tests |
 | hono | 4.13.19 | MIT | HTTP gateway framework for apps/api |
 | livekit-client | 2.26.0 | Apache-2.0 | WebRTC room client used by the (disabled) voice intake page in apps/web |
@@ -30,6 +31,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | Noto Sans Devanagari (devanagari subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Hindi and Hinglish script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-devanagari 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | Noto Sans Tamil (tamil subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Tamil script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-tamil 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
 | oxlint | 1.94.0 | MIT | Linter for the whole repository |
+| pipecat-voice-ui-kit (VoiceVisualizer smoothing pattern adapted, not a dependency) | adapted | BSD-2-Clause | One-pole exponential level smoothing pattern for apps/web/src/voice/VoiceOrb.tsx. Pipecat client code not copied |
 | react | 19.3.1 | MIT | UI library for apps/web |
 | react-dom | 19.3.1 | MIT | DOM renderer for apps/web |
 | shadcn | 4.23.0 | MIT | CLI that generates the shadcn/ui component files in apps/web/src/ui (dev only) |
@@ -39,5 +41,6 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | vite | 8.3.8 | MIT | Dev server and production bundler for apps/web |
 | vite-plugin-pwa | 2.0.0 | MIT | Service worker, manifest and precache generation |
 | vitest | 5.1.0 | MIT | Unit and property test runner |
+| voice-visualizer-react (time-domain RMS pattern adapted, not a dependency) | adapted | MIT | getByteTimeDomainData RMS sampling pattern for the analyser path in apps/web/src/voice/VoiceOrb.tsx (johnfrench3 fork of YZarytskyi/react-voice-visualizer) |
 | zod | 4.6.7 | MIT | Strict schemas and validation in packages/core and apps/api |
 | zod | 4.6.7 | MIT | Strict schemas and validation in packages/core and apps/web (string catalogs) |

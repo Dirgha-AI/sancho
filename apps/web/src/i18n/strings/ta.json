@@ -819,6 +819,11 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "voice.stillLevelHint": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
   "voice.question.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",

@@ -7,6 +7,7 @@ import { Button } from "@/ui/button";
 import { playPrompt, stopPrompt } from "@/audio/player";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { setRecordingActive } from "@/shell/recording";
+import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
 import { SanchoAudio } from "@/native/SanchoAudio";
 import { CATALOGS } from "@/i18n/catalogs";
 import { resolveString } from "@/i18n/resolve";
@@ -126,8 +127,16 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
     takeRef.current = null;
     setRecordingActive(false);
     setRecording(false);
+    setLevel(0);
     if (take) await onTake(take);
   };
+  const orbState: VoiceOrbState = recording
+    ? "listening"
+    : !state.micAvailable
+      ? "error"
+      : isQuestion && phase === "prompting"
+        ? "speaking"
+        : "idle";
   const choose = (value: ChoiceValue) => onEvent({ type: "choice", value });
   const index = state.step.kind === "question" ? state.step.index : 0;
   const total = state.questions.length;
@@ -178,6 +187,12 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
               : `Level ${Math.round(level * 100)}% · tap “Save answer” when done.`}
           </p>
         ) : null}
+        <VoiceOrb
+          state={orbState}
+          level={recording ? level : null}
+          stillLevelHint={labelText("voice.stillLevelHint", state.language, "Mic seems quiet - tap the mic button or move closer")}
+          stateLabel={isHindi ? "आवाज़" : "Voice"}
+        />
         {!state.micAvailable ? (
           <p role="alert" className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
             {isHindi
