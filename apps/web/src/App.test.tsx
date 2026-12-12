@@ -74,6 +74,10 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/voice": /Loading voice/,
   "/receipt": /Loading receipt/,
   "/research": /Loading research plan/,
+  // Lazy dual-surface pages: static render shows the Suspense fallback (denied screens are
+  // covered directly by surfaces.test.tsx via the page components).
+  "/regulator": /Loading regulator/,
+  "/developer": /Loading developer/,
 };
 
 describe("routes and links", () => {
