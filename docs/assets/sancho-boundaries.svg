@@ -39,7 +39,7 @@
   <text x="666" y="152" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Arniko DPDP scrub before cloud</text>
   <text x="666" y="174" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Gemini + Google ADK + MCP/HTTP</text>
   <text x="666" y="196" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· Cloud Run / Docker sidecars</text>
-  <text x="666" y="218" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· SCIM 2.0 · Postgres RLS · CMEK</text>
+  <text x="666" y="218" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· OIDC-only · Postgres RLS · CMEK</text>
   <text x="666" y="240" font-family="'Instrument Sans', 'Segoe UI', sans-serif" font-size="13" fill="#433c34">· BLAKE3 + Ed25519 · HL7 FHIR R4</text>
   <rect x="666" y="258" width="250" height="32" rx="4" fill="#ebe3d4" stroke="#c89d54"/>
   <text x="791" y="278" text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10.5" font-weight="600" fill="#191612">ED25519 VERIFIABLE WITHOUT SERVER</text>
