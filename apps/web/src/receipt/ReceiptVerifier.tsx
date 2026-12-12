@@ -14,32 +14,39 @@ type Phase = "checking" | "done";
 
 const DEMO_RECEIPT = parseSignedReceipt(demoReceipt);
 
-/** Plain EN/HI wording for internal reason codes, so raw snake_case never reaches the reader. */
+/**
+ * Plain EN/HI wording for internal reason codes, so raw snake_case (and any
+ * technical vocabulary) never reaches the patient. These sentences are the
+ * patient guidance shown under the verdict.
+ */
 const REASON_MESSAGES: Readonly<Record<string, { readonly en: string; readonly hi: string }>> = {
-  signature_valid: { en: "Signature valid.", hi: "हस्ताक्षर मान्य है।" },
+  signature_valid: {
+    en: "Signature checked. This record has not been changed.",
+    hi: "हस्ताक्षर जाँच हो गई है। यह रिकॉर्ड नहीं बदला गया है।",
+  },
   signature_invalid: {
-    en: "Signature does not match the receipt contents. The receipt may have been altered.",
-    hi: "हस्ताक्षर रसीद की जानकारी से मेल नहीं खाता। रसीद बदली गई हो सकती है।",
+    en: "Signature does not match. This record may have been changed. Please ask the clinic.",
+    hi: "हस्ताक्षर मेल नहीं खाता। यह रिकॉर्ड बदला गया हो सकता है। कृपया क्लिनिक से पूछें।",
   },
   invalid_receipt: {
-    en: "This is not a complete signed receipt. Check that all seven fields, the signature and the public key are present.",
-    hi: "यह पूरी हस्ताक्षरित रसीद नहीं है। जाँचें कि सातों फ़ील्ड, हस्ताक्षर और public key मौजूद हैं।",
+    en: "This proof is not complete. Please ask the clinic for a new one.",
+    hi: "यह प्रमाण पूरा नहीं है। कृपया क्लिनिक से नया प्रमाण माँगें।",
   },
   invalid_receipt_json: {
-    en: "The pasted text is not a complete SignedReceipt JSON. Paste a complete receipt, or clear the box to see the loaded or demo receipt.",
-    hi: "चिपकाया गया text पूरी SignedReceipt JSON नहीं है। पूरी रसीद चिपकाएँ, या बॉक्स साफ़ करके लोड/डेमो रसीद देखें।",
+    en: "This proof could not be read. Please ask the clinic if you need help.",
+    hi: "यह प्रमाण पढ़ा नहीं जा सका। यदि मदद चाहिए तो कृपया क्लिनिक से पूछें।",
   },
   receipt_unavailable: {
-    en: "No receipt could be loaded for this case. Check the case ID, or paste a complete SignedReceipt JSON.",
-    hi: "इस मामले के लिए कोई रसीद लोड नहीं हो सकी। केस ID जाँचें, या पूरी SignedReceipt JSON चिपकाएँ।",
+    en: "No proof was found for this record. Please check with the clinic.",
+    hi: "इस रिकॉर्ड के लिए कोई प्रमाण नहीं मिला। कृपया क्लिनिक से जाँचें।",
   },
   invalid_case_id: {
-    en: "The case ID does not look valid. Check the case ID, or paste a complete SignedReceipt JSON.",
-    hi: "केस ID मान्य नहीं लग रहा। केस ID जाँचें, या पूरी SignedReceipt JSON चिपकाएँ।",
+    en: "This record number does not look right. Please check with the clinic.",
+    hi: "यह रिकॉर्ड संख्या ठीक नहीं लग रही। कृपया क्लिनिक से जाँचें।",
   },
   no_webcrypto: {
-    en: "This browser cannot verify signatures (WebCrypto unavailable). Try a recent browser.",
-    hi: "यह ब्राउज़र हस्ताक्षर जाँच नहीं सकता (WebCrypto उपलब्ध नहीं)। हाल का ब्राउज़र आज़माएँ।",
+    en: "This browser cannot check proofs. Try a recent browser.",
+    hi: "यह ब्राउज़र प्रमाण नहीं जाँच सकता। हाल का ब्राउज़र आज़माएँ।",
   },
 };
 
@@ -52,12 +59,15 @@ function reasonMessage(code: string | undefined, isHindi: boolean): string {
 }
 
 /**
- * Shows a signed receipt, verifies it on the device with no network, and lets the
- * viewer flip one field to watch verification fail. The receipt shown is the one
- * pasted into the box when there is one, otherwise the receipt loaded for the
- * case named by `?caseId=` (or the load box), otherwise the bundled demo receipt.
- * Verification itself never uses the network: loading a case receipt is the only
- * request, and the check that follows runs entirely on this device.
+ * Patient page: shows only the plain verdict (Verified / Not verified /
+ * Checking) with plain guidance. The receipt verified is the one loaded for
+ * the case named by `?caseId=` when present, otherwise the bundled demo
+ * receipt. Verification itself never uses the network: loading a case receipt
+ * is the only request, and the check that follows runs entirely on this device.
+ *
+ * The developer-grade verifier (loading/pasting raw receipts, tokens, field
+ * dumps, tamper demo) lives behind the collapsed "Clinician? Open verifier
+ * tools" disclosure and is not mounted until opened. Crypto is unchanged.
  */
 export function ReceiptVerifier({
   text,
@@ -67,6 +77,9 @@ export function ReceiptVerifier({
   readonly languageTag?: string;
 }): React.JSX.Element {
   const isHindi = languageTag === "hi" || languageTag.startsWith("hi-");
+  // Clinician verifier tools stay unmounted until the patient-facing page's
+  // collapsed disclosure is opened, so no technical chrome reaches patients.
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [tampered, setTampered] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [phase, setPhase] = useState<Phase>("checking");
@@ -164,33 +177,13 @@ export function ReceiptVerifier({
       <header className="grid gap-1.5 border-b border-border/25 pb-4">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/25 bg-[var(--color-pastel-mint)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
           <ShieldCheck size={14} weight="duotone" aria-hidden="true" />
-          <span>Signed Approval Receipt · Offline Check</span>
+          <span>{isHindi ? "रसीद जाँच" : "Receipt check"}</span>
         </span>
         <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
           {text("receipt.title")}
         </h1>
         <p className="text-sm text-ink-muted">{text("receipt.subtitle")}</p>
       </header>
-
-      {/* 4-Step Verification Flow */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border/25 bg-surface p-3 text-xs sm:grid-cols-4">
-        <div className="rounded-xl border border-border/20 bg-canvas p-2.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">1 · Record</p>
-          <p className="mt-0.5 font-semibold text-ink">7 Signed Fields</p>
-        </div>
-        <div className="rounded-xl border border-border/20 bg-canvas p-2.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">2 · Fingerprint</p>
-          <p className="mt-0.5 font-semibold text-ink">Tamper-Proof Hash</p>
-        </div>
-        <div className="rounded-xl border border-border/20 bg-canvas p-2.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">3 · Issuer</p>
-          <p className="mt-0.5 font-semibold text-ink">Clinician Signature</p>
-        </div>
-        <div className="rounded-xl border border-border/20 bg-canvas p-2.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">4 · Device</p>
-          <p className="mt-0.5 font-semibold text-ink">Verified Offline</p>
-        </div>
-      </div>
 
       <p
         role="status"
@@ -220,6 +213,43 @@ export function ReceiptVerifier({
                 : `${text("receipt.notVerified")} — ${reasonMessage(result?.reason, isHindi)}`}
         </span>
       </p>
+
+      {valid || checking ? null : (
+        <p className="text-sm text-ink-muted">
+          {isHindi
+            ? "यदि आप इस रिकॉर्ड का प्रमाण चाहते थे, तो कृपया क्लिनिक से जाँच करवाएँ।"
+            : "If you were expecting a proof for this record, please ask the clinic to check."}
+        </p>
+      )}
+
+      <details
+        className="rounded-3xl border border-border/30 bg-canvas shadow-soft"
+        onToggle={(event) => setToolsOpen(event.currentTarget.open)}
+      >
+        <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          {isHindi ? "क्लिनिक स्टाफ़ के लिए? जाँच के उपकरण खोलें" : "Clinician? Open verifier tools"}
+        </summary>
+        {toolsOpen ? (
+          <>
+            {/* 4-Step Verification Flow (clinician tools only) */}
+            <div className="grid grid-cols-2 gap-2 px-4 pt-4 text-xs sm:grid-cols-4">
+              <div className="rounded-xl border border-border/20 bg-surface p-2.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">1 · Record</p>
+                <p className="mt-0.5 font-semibold text-ink">7 Signed Fields</p>
+              </div>
+              <div className="rounded-xl border border-border/20 bg-surface p-2.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">2 · Fingerprint</p>
+                <p className="mt-0.5 font-semibold text-ink">Tamper-Proof Hash</p>
+              </div>
+              <div className="rounded-xl border border-border/20 bg-surface p-2.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">3 · Issuer</p>
+                <p className="mt-0.5 font-semibold text-ink">Clinician Signature</p>
+              </div>
+              <div className="rounded-xl border border-border/20 bg-surface p-2.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">4 · Device</p>
+                <p className="mt-0.5 font-semibold text-ink">Verified Offline</p>
+              </div>
+            </div>
 
       <div className="grid gap-3 rounded-3xl border border-border/30 bg-canvas p-4 shadow-soft">
         <h2 className="font-display text-lg font-semibold text-ink">Load a live receipt, or paste one</h2>
@@ -322,6 +352,9 @@ export function ReceiptVerifier({
           </div>
         </div>
       ) : null}
+          </>
+        ) : null}
+      </details>
     </section>
   );
 }

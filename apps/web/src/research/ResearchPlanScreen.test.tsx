@@ -40,6 +40,11 @@ describe("ResearchPlanScreen (consent off by default)", () => {
     expect(markup).toContain("research.off");
   });
 
+  it("shows the neutral duration, never the invented one", () => {
+    expect(markup).not.toContain("about three months");
+    expect(markup).toContain("for some time now - doctor will confirm duration");
+  });
+
   it("labels the screen as a recorded synthetic replay", () => {
     expect(markup).toContain("REPLAY - recorded synthetic example");
   });
