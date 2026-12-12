@@ -95,7 +95,7 @@
     "clinical": null
   },
   "notice.notReviewed": {
-    "text": "आपकी भाषा में अभी समीक्षा नहीं हुई है",
+    "text": "यह सवाल अभी दूसरी भाषा में दिखाया गया है।",
     "review": "machine_draft",
     "clinical": null
   },
@@ -824,46 +824,14 @@
     "review": "machine_draft",
     "clinical": null
   },
-  "readback.title": {
-    "text": "आपने कहा:",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.confirm": {
-    "text": "हाँ, यही कहा था",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.retry": {
-    "text": "सुना नहीं - फिर से बोलें",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.checkMedicines": {
-    "text": "दवा के नाम जाँचें",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.mayStillMishear": {
-    "text": "मैंने फिर भी कुछ गलत सुना हो सकता है, इसलिए कृपया ध्यान से जाँचें।",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.clinicianReviewTitle": {
-    "text": "आपकी देखभाल टीम के लिए सहेजा गया",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.reasonNotSure": {
-    "text": "आपने कहा कि आप इसके बारे में पक्का नहीं हैं, इसलिए आपका डॉक्टर इसकी जाँच करेगा।",
-    "review": "machine_draft",
-    "clinical": null
-  },
-  "readback.reasonDidntCatch": {
-    "text": "दो बार कोशिश करने के बाद भी हम आपके कहे की पुष्टि नहीं कर सके, इसलिए आपका डॉक्टर इसकी जाँच करेगा।",
-    "review": "machine_draft",
-    "clinical": null
-  },
+  "readback.title": {"text": "आपने कहा:", "review": "machine_draft", "clinical": null},
+  "readback.confirm": {"text": "हाँ, यही कहा था", "review": "machine_draft", "clinical": null},
+  "readback.retry": {"text": "सुना नहीं - फिर से बोलें", "review": "machine_draft", "clinical": null},
+  "readback.checkMedicines": {"text": "दवा के नाम जाँचें", "review": "machine_draft", "clinical": null},
+  "readback.mayStillMishear": {"text": "मैंने फिर भी कुछ गलत सुना हो सकता है, इसलिए कृपया ध्यान से जाँचें।", "review": "machine_draft", "clinical": null},
+  "readback.clinicianReviewTitle": {"text": "आपकी देखभाल टीम के लिए सहेजा गया", "review": "machine_draft", "clinical": null},
+  "readback.reasonNotSure": {"text": "आपने कहा कि आप इसके बारे में पक्का नहीं हैं, इसलिए आपका डॉक्टर इसकी जाँच करेगा।", "review": "machine_draft", "clinical": null},
+  "readback.reasonDidntCatch": {"text": "दो बार कोशिश करने के बाद भी हम आपके कहे की पुष्टि नहीं कर सके, इसलिए आपका डॉक्टर इसकी जाँच करेगा।", "review": "machine_draft", "clinical": null},
   "voice.question.q_breathing": {
     "text": "क्या अभी आपको सांस लेने में तकलीफ़ हो रही है?",
     "review": "machine_draft",
@@ -890,12 +858,12 @@
     "clinical": null
   },
   "receipt.verified": {
-    "text": "हस्ताक्षर ऑफ़लाइन सत्यापित",
+    "text": "सत्यापित",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.notVerified": {
-    "text": "सत्यापित नहीं हो सका",
+    "text": "सत्यापित नहीं हुआ",
     "review": "machine_draft",
     "clinical": null
   },
@@ -915,7 +883,7 @@
     "clinical": null
   },
   "receipt.offlineNote": {
-    "text": "BLAKE3 हैश और Ed25519 हस्ताक्षर आपके ब्राउज़र में दोबारा जाँचे जाते हैं।",
+    "text": "यह जाँच इसी डिवाइस पर होती है। कोई नेटवर्क इस्तेमाल नहीं होता।",
     "review": "machine_draft",
     "clinical": null
   },

@@ -151,14 +151,15 @@ try {
   // 06 · Signed receipt verified on-device (bundled demo receipt, receipt.verified).
   await page.goto(`${baseUrl}/receipt`, { waitUntil: "domcontentloaded" });
   await waitVisible(page.getByRole("heading", { name: "Verify a signed approval" }), "receipt heading");
-  await waitVisible(page.getByText(/Signature verified offline/), "verified receipt status");
+  await waitVisible(page.getByText(/Verified/), "verified receipt status");
   await pause();
   await shot("06-receipt-verified.png");
 
   // 07 · Tampering flips payloadHash and verification must fail closed.
+  await page.getByText("Clinician? Open verifier tools").click();
   await page.getByRole("button", { name: "Tamper with a field" }).click();
-  await waitVisible(page.getByText(/Cannot verify/), "cannot verify receipt status");
-  await page.getByText(/Cannot verify/).first().scrollIntoViewIfNeeded();
+  await waitVisible(page.getByText(/Not verified/), "cannot verify receipt status");
+  await page.getByText(/Not verified/).first().scrollIntoViewIfNeeded();
   await pause();
   await shot("07-receipt-tampered.png");
 

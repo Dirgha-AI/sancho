@@ -6,6 +6,12 @@
  * not import outside its own root, so the screen reads this local copy.
  * Everything here is synthetic and invented for the demo: paper ids such as
  * `synthetic-t2d-001` are invented examples, never real literature.
+ *
+ * Truthfulness notes (2026-12-13): this generic replay case records no age
+ * band (`ageBand: null`, snapshot shows "not recorded") and no confirmed
+ * symptom duration, so the snapshot duration stays neutral ("for some time
+ * now - doctor will confirm duration") and duration is asked as a clinician
+ * question instead of asserted. Do not invent a duration or an age band here.
  */
 
 export interface ResearchBriefCandidateSupport {
@@ -73,7 +79,7 @@ export const RESEARCH_BRIEF_DEMO: ResearchBriefExample = {
         "tiredness",
         "increased thirst"
       ],
-      "durationInPatientWords": "about three months",
+      "durationInPatientWords": "for some time now - doctor will confirm duration",
       "medicines": [
         "one blood-sugar tablet, taken daily (medicine name removed)"
       ],
@@ -100,7 +106,7 @@ export const RESEARCH_BRIEF_DEMO: ResearchBriefExample = {
       "title": "Blood sugar may still be above target despite a daily tablet",
       "supports": [
         {
-          "text": "Thirst and tiredness lasting about three months, in the patient's words",
+          "text": "Thirst and tiredness for some time now, in the patient's words",
           "citation": "synthetic-t2d-001"
         },
         {
@@ -146,7 +152,8 @@ export const RESEARCH_BRIEF_DEMO: ResearchBriefExample = {
     "What was the date and value of the latest sugar report?",
     "What did you eat and drink yesterday?",
     "Does anyone hear snoring or pauses in your breathing at night?",
-    "How sleepy do you feel during the day?"
+    "How sleepy do you feel during the day?",
+    "How long have you felt tired and thirsty?"
   ],
   "papers": [
     {

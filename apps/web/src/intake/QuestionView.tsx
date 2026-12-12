@@ -132,7 +132,13 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
     setLevel(0);
     if (take) await onTake(take);
   };
-  const orbState: VoiceOrbState = recording ? "listening" : !state.micAvailable ? "error" : "idle";
+  const orbState: VoiceOrbState = recording
+    ? "listening"
+    : !state.micAvailable
+      ? "error"
+      : isQuestion && phase === "prompting"
+        ? "speaking"
+        : "idle";
   const choose = (value: ChoiceValue) => onEvent({ type: "choice", value });
   const currentAnswer = state.answers.find((a) => a.questionId === question.id);
   const mirrorPending = phase === "review" && shouldShowReadBackMirror(currentAnswer);
@@ -177,20 +183,21 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
         {hintText ? <p className="mt-2 text-sm text-muted-foreground">{hintText}</p> : null}
         {promptResolved.notReviewed && !pathwayQuestion ? (
           <p className="mt-2 text-xs text-muted-foreground">
-            {labelText("notice.notReviewed", state.language, "Shown in reviewed fallback language")}
+            {labelText("notice.notReviewed", state.language, "This question is shown in another language for now.")}
           </p>
         ) : null}
         {recording ? (
           <p role="status" className="mt-3 text-sm text-muted-foreground">
             {isHindi
-              ? `आवाज़ स्तर ${Math.round(level * 100)}% · पूरा होने पर “जवाब सहेजें” दबाएँ।`
-              : `Level ${Math.round(level * 100)}% · tap “Save answer” when done.`}
+              ? "आपकी आवाज़ आ रही है — पूरा होने पर “जवाब सहेजें” दबाएँ।"
+              : "I can hear you — tap “Save answer” when you finish."}
           </p>
         ) : null}
         <VoiceOrb
           state={orbState}
           level={recording ? level : null}
           stillLevelHint={labelText("voice.stillLevelHint", state.language, "Mic seems quiet - tap the mic button or move closer")}
+          stateLabel={isHindi ? "आवाज़" : "Voice"}
         />
         {mirrorPending && currentAnswer?.transcriptOriginal ? (
           <ReadBackMirror
@@ -306,7 +313,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             <Microphone size={18} weight="duotone" aria-hidden="true" />
             <span>{labelText("intake.speakAnswer", state.language, "Speak your answer")}</span>
           </Button>
-          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" onClick={() => onEvent({ type: "continue" })}>
+          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" disabled={recording} onClick={() => onEvent({ type: "continue" })}>
             <Check size={18} weight="duotone" aria-hidden="true" />
             <span>{isHindi ? "अगला सवाल" : "Next question"}</span>
           </Button>
