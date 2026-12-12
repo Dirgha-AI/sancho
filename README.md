@@ -17,8 +17,25 @@
 
 <p align="center">
   Built for outpatient clinics where patients may not read forms and Wi-Fi cannot be trusted.<br/>
-  Compatible with <strong>Wispr Flow / Sarvam / Gemini</strong> · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
+  Adapters/config for <strong>Wispr Flow / Sarvam / Gemini</strong> (live calls require credentials - see Honest scope) · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
 </p>
+
+---
+
+## Personalised medical research plan
+
+Sancho turns a person's own case into a question they can actually research, while a clinician keeps the pen. The research plan lives at `/research` and has four steps on one screen:
+
+| Step | Status | What happens |
+| :--- | :--- | :--- |
+| 1. Separate research consent | **LIVE** | Its own consent, default **OFF**, in plain language. While it is off, the guardrail refuses `create_research_brief` and the refusal is shown on screen. |
+| 2. Snapshot preview — what would leave this device | **LIVE** | Pseudonym-style case reference (`case_<short>`), age band or "not recorded", scrubbed symptom/medicine lists, and the question in the patient's words — next to an explicit OFF list: name, phone, email and IDs never leave this device. |
+| 3. Research brief with citations, gaps and clinician questions | **REPLAY** | A recorded synthetic example, labelled on screen. Its papers are invented (`synthetic-t2d-001`, …) and marked synthetic; no real literature is claimed. Footer: "Research synthesis - non-diagnostic, requires clinician verification", with `diagnostic: false · prescription: false · clinicalAuthority: false · synthetic: true`. |
+| 4. Spoken summary | **LIVE where the device allows** | "Hear the summary" uses the app's device text-to-speech path; where no speech voices exist the button is disabled with that reason shown, never faked. |
+
+### AI guardrails
+
+Rules decide urgency, the model drafts, and the clinician decides. Actions are decided by a deterministic pre-action guard (`packages/governance/src/guardrail.ts`) — wired into the research plan today and exported for consult/crew actions: postures are ordered `allow < clamp < clinician_review < refuse`, and detector signals feed a monotone bridge — `tighten(posture, signal)` — that can only raise the restriction, never lower it. Low or missing speech confidence, a machine-draft pack, a model draft or a photo candidate therefore abstain to a clinician instead of proceeding, and a model draft can never create a reminder or brief on its own. `node scripts/guardrail-explorer.mjs` demonstrates the failure this prevents: under an unsafe policy (model draft, no consent) the explorer prints the shortest bad path to a created reminder; under the repaired policy it reports a bounded pass over all 240 states. See [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md).
 
 ---
 
@@ -26,13 +43,13 @@
 
 Hospital portals and paper intake forms assume literacy, fast connectivity, and spare nursing staff at the front desk. Language models bolted onto clinical chat create the opposite risk: hallucinated diagnoses, silent emergency misses, and unverified records. Sancho × Dirgha replaces open-ended AI chat with strict, fail-closed boundaries:
 
-1. **Deterministic emergency triage before any AI.** Chest-pain and breathing red flags execute in pure, zero-I/O synchronous code (`@sancho/core` and the Python twin `dirgha_crew/safety.py`) before any model call—routing urgent cases straight to `tel:112`. Unreviewed phrase packs (`ta`/`ar` drafts) fail closed as `unclear`, never `safe`.
+1. **Deterministic emergency triage before any AI.** Chest-pain and breathing red flags execute in pure, zero-I/O synchronous code (`@sancho/core` and the Python twin `dirgha_crew/safety.py`) before any model call—routing urgent cases straight to `tel:112`. All bundled phrase packs are `machine_draft`; every spoken case fails closed as `unclear`, never `safe`, until clinical review promotes a pack.
 2. **LOKAHI Rust/WASM Rule 14 policy gate.** The compiled `packages/governance/wasm/lokahi_gate.wasm` (`wasm32-unknown-unknown`, 16,581 bytes ≈ 16.6 KB) is loaded browser/Node-safely via `@sancho/governance/lokahi-wasm` and mirrored in Python in the ADK crew's `before_tool_callback` `governance_gate`. Post-W8 measured Rule 14 classify: `283,560.0 ops/s`, p50 `0.002 ms` (see Benchmarks below).
 3. **Arniko structured DPDP redaction.** `packages/governance/src/redact.ts` and Python `redact.py` scrub Aadhaar, PAN, phone, and e-mail before cloud dispatch or logging.
 4. **Quote-anchored clinician briefs (no diagnosis).** Every drafted item stays labelled *AI-drafted*, displays the original spoken transcript beside any translation, keeps unconfirmed items flagged (including medicine-strip OCR candidates), and rejects `diagnosis`, `assessment`, `plan`, `triage`, and `urgency` at schema validation.
 5. **Human sign-off with cryptographic proof.** `POST /v1/cases/:id/approve` verifies the clinician's signature against pinned `trustedPublicKeys` (`403` fail-closed otherwise), automatically seals a seven-field BLAKE3 + Ed25519 receipt across Memory/JSON/SQLite/Postgres stores, and lets any browser verify or detect a 1-byte tamper offline via WebCrypto at `/receipt`.
 6. **Governed Gemini + Google ADK + MCP/HTTP bridge.** A direct Gemini adapter (`apps/api/src/providers/gemini.ts`, `PROVIDER_MODE=gemini`, `GEMINI_API_KEY` via the `x-goog-api-key` header only, `gemini-2.5-flash` extract/OCR/chat) sits alongside the four-agent ADK crew; the Node gateway bridges to the crew sidecar via `POST /v1/crew/run` behind `DIRGHA_CREW_URL`, rate limiting, tenant auth, and `requireCloudConsent`.
-7. **Enterprise-ready tenancy & interoperability.** Includes SCIM 2.0 user provisioning (`/v1/scim/v2/Users`), Envelope KMS/CMEK abstractions with fail-closed startup guards, PostgreSQL row-level security (`PostgresRlsCaseStore`), HL7 FHIR R4 document Bundle export (with `MedicationRequest` gated on clinician approval), and Docker / Cloud Run deployment config.
+7. **Enterprise-oriented tenancy & interoperability controls.** Includes SCIM 2.0 user provisioning (`/v1/scim/v2/Users`), Envelope KMS/CMEK abstractions with fail-closed startup guards, PostgreSQL row-level security (`PostgresRlsCaseStore`), HL7 FHIR R4 document Bundle export (with `MedicationRequest` gated on clinician approval), and Docker / Cloud Run deployment config; production identity provider, managed KMS and external validation remain deployment prerequisites.
 
 ---
 
@@ -40,8 +57,8 @@ Hospital portals and paper intake forms assume literacy, fast connectivity, and 
 
 | Surface | Status in Repository | Package / Entrypoint |
 | :--- | :--- | :--- |
-| **Voice + Tap PWA & Android Native Shell** | Offline-first React PWA (`apps/web/`, initial route gzip budget `< 200 KiB`; `hi`, `hi-Latn`, `en` reviewed, `ta`/`ar` draft packs), service-worker precache, on-device queue, separate mic/camera/cloud consent toggles, visual card fallback; Capacitor 8 Android shell (`@capacitor/android 8.6.2`, Kotlin `SanchoAlarms`, `SanchoAudio`, `SanchoVault`) | `apps/web/` |
-| **Deterministic Red-Flag Triage Before Any AI** | Pure zero-I/O code in TypeScript and Python; chest-pain/breathing flags route straight to `tel:112`; unreviewed `ta`/`ar` phrase packs fail closed to `unclear` | `packages/core/src/redflags/`, `dirgha_crew/safety.py` |
+| **Voice + Tap PWA & Android Native Shell** | Offline-first React PWA (`apps/web/`, initial route gzip budget `< 200 KiB`; all bundled phrase packs `machine_draft`), service-worker precache, on-device queue, separate mic/camera/cloud consent toggles, visual card fallback; Capacitor 8 Android shell (`@capacitor/android 8.6.2`, Kotlin `SanchoAlarms`, `SanchoAudio`, `SanchoVault`) | `apps/web/` |
+| **Deterministic Red-Flag Triage Before Any AI** | Pure zero-I/O code in TypeScript and Python; chest-pain/breathing flags route straight to `tel:112`; every bundled phrase pack is `machine_draft`, so spoken cases fail closed to `unclear` | `packages/core/src/redflags/`, `dirgha_crew/safety.py` |
 | **LOKAHI Rust/WASM Rule 14 Gate** | Compiled `lokahi_gate.wasm` (`wasm32-unknown-unknown`, 16,581 bytes) via `@sancho/governance/lokahi-wasm`; mirrored by the Python `before_tool_callback` gate | `packages/governance/src/lokahi-wasm.ts`, `crates/lokahi-wasm/` |
 | **Arniko Structured DPDP Redaction** | Aadhaar, PAN, phone, and e-mail scrubbing before cloud dispatch/logs | `packages/governance/src/redact.ts`, `dirgha_crew/redact.py` |
 | **Gemini Adapter + Google ADK Crew + MCP/HTTP Bridge** | Direct Gemini adapter (`PROVIDER_MODE=gemini`, `x-goog-api-key` header, `gemini-2.5-flash`); 4-agent `SequentialAgent` (`frontline_voice -> safety_supervisor -> privacy_redaction -> clinical_brief`); MCP stdio server and HTTP sidecar (`GET /health`, `POST /v1/crew/run`, `POST /v1/tools/call`) bridged from the gateway behind `DIRGHA_CREW_URL` + rate limit + tenant auth + `requireCloudConsent` | `apps/api/src/providers/gemini.ts`, `apps/api/src/routes/crew.ts`, `services/dirgha-crew/` |
@@ -49,7 +66,7 @@ Hospital portals and paper intake forms assume literacy, fast connectivity, and 
 | **Enterprise, Container & Cloud Run** | SCIM 2.0 (`org_admin`), CMEK envelope helper, Postgres RLS, fail-closed startup guards; `docker-compose.yml`, `services/dirgha-crew/Dockerfile`, `deploy/cloudrun-sancho.yaml` | [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) |
 | **ASR & Live LLM Providers** | Pluggable `AsrProvider` + model configuration; tests and demos default to deterministic offline fixtures (`DEMO_MODE=true`) | `packages/cloud-adapters/`, `apps/api/src/providers/` |
 
-> **Honest scope:** Repository fixtures, speaker audio stubs, and demo keys are **synthetic** (`synthetic: true`, zero real patient data); CI demos run offline on fixtures. Live Gemini/ASR calls require configured `GEMINI_API_KEY`/ASR credentials (server-secret only). Clinical sensitivity/specificity on real clinic populations, real-world ASR WER/CER, native-speaker review of unreviewed `ta`/`ar` draft packs, live voice clinical validation, and third-party HAPI FHIR server validation require clinical pilot deployment with reviewed phrase packs and configured provider credentials. Container/Cloud Run manifests are ready config in-repo — not a claim of a live public deployment.
+> **Honest scope:** Repository fixtures, speaker audio stubs, and demo keys are **synthetic** (`synthetic: true`, zero real patient data); CI demos run offline on fixtures. Live Gemini/ASR calls require configured `GEMINI_API_KEY`/ASR credentials (server-secret only). Clinical sensitivity/specificity on real clinic populations, real-world ASR WER/CER, native-speaker review of the bundled phrase packs (all currently `machine_draft`: `en`, `hi`, `hi-Latn`, `ta`, `ar`, `fr`, `es`), live voice clinical validation, and third-party HAPI FHIR server validation require clinical pilot deployment with reviewed phrase packs and configured provider credentials. Container/Cloud Run manifests are ready config in-repo — not a claim of a live public deployment.
 
 ---
 
@@ -145,7 +162,7 @@ stateDiagram-v2
 
 ## Measured Benchmarks & Quality Gates
 
-System latency and throughput measured in-process (`npm run bench`, generated `2026-12-06T15:43:11.471Z` on win32/x64, Node `v24.12.0`; recorded in [`evaluation/benchmarks.json`](evaluation/benchmarks.json) and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md), `0` network calls, `synthetic: true` fixtures). These are host system measurements, not clinical accuracy claims:
+System latency and throughput measured in-process (`npm run bench`, generated `2026-12-06T15:43:11.471Z` on win32/x64, Node `v24.12.0`; recorded in [`evaluation/benchmarks.json`](evaluation/benchmarks.json) and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md), `0` network calls, `synthetic: true` fixtures). Historical run: recorded 2026-12-06 on win32/x64 (Node v24.12.0, i5-4200U, 8122 MB) and not re-measured on the 2026-12-12 final tree; treat these figures as a dated host record, not a final-tree measurement. Re-run `npm run bench` to refresh. These are host system measurements, not clinical accuracy claims:
 
 | Subsystem | Throughput (median) | p50 Latency | p95 Latency | Samples |
 | :--- | :--- | :--- | :--- | :--- |
@@ -168,6 +185,8 @@ npm run eval:metrics && npm run bench
 npm run e2e
 ```
 
+**Final-tree measurements (2026-12-12):** 872 unit tests (832 baseline + 40 new), e2e 54/54, initial-route size 183.62 KiB (< 200 KiB budget), Android APK 6,283,662 bytes (`org.dirgha.sancho`, targetSdk 36, sha256 `f44c42674ed4...`); guardrail explorer bounded pass over 240 states; spoken packs remain `machine_draft`; research brief remains a labelled replay.
+
 ---
 
 ## Documentation Index
@@ -176,6 +195,8 @@ npm run e2e
 - [`SUBMISSION.md`](SUBMISSION.md) — Executive project summary, architecture walkthrough, and scope disclosures
 - [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) — RBAC, SCIM 2.0, CMEK, Postgres RLS, DPDP, and deployment controls
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — In-process cryptography, redaction, and API latency benchmarks
+- [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) — Detective/Guard/Bridge guardrail design, hard rules, tradeoff table, and what is not claimed
+- [`docs/PERSONAL-RESEARCH-PLAN.md`](docs/PERSONAL-RESEARCH-PLAN.md) — The personalised research plan at `/research`: thesis, consent/snapshot/brief flow, and LIVE/REPLAY/ROADMAP status
 - [`docs/decisions/0001-governance-boundary.md`](docs/decisions/0001-governance-boundary.md) — Dual-runtime TS/Python parity & signature key pinning ADR
 - [`CHANGELOG.md`](CHANGELOG.md) — Versioned engineering changes
 

@@ -15,7 +15,16 @@
   src: url("./noto-sans-arabic-arabic-600-normal.woff2") format("woff2");
 }
 
-/* Applies only once this file has loaded. Before that, the system font stack is used. */
+/* Applies only once this file has loaded. Before that, the system font stack is used.
+   Unlayered, high-specificity rules so they beat body/h1..h4 font-family in theme.css base layer. */
 :root:lang(ar) {
+  --font-sans: "Noto Sans Arabic", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Sans Arabic", "Literata", Georgia, serif;
+}
+:root:lang(ar) body,
+:root:lang(ar) h1,
+:root:lang(ar) h2,
+:root:lang(ar) h3,
+:root:lang(ar) h4 {
   font-family: "Noto Sans Arabic", system-ui, sans-serif;
 }

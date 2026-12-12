@@ -24,7 +24,7 @@ import { readdir, mkdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
 const DEFAULT_URL = "http://127.0.0.1:4173";
-const DEFAULT_OUT = "D:\\Programs\\Capy\\workspace\\video\\sancho\\live-ui-clips";
+const DEFAULT_OUT = "video/sancho/live-ui-clips";
 const CASE_ID = "10000000-0000-4000-8000-000000000001";
 const TRANSITION_MS = 700;
 

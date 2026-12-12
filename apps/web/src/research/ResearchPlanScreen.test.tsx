@@ -1,0 +1,51 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ResearchPlanScreen, researchBriefGuard } from "./ResearchPlanScreen";
+
+describe("researchBriefGuard", () => {
+  it("refuses create_research_brief while research consent is off", () => {
+    const guard = researchBriefGuard(false);
+    expect(guard.decision).toBe("refuse");
+    expect(guard.reasons).toContain("research_consent_missing_or_declined");
+  });
+
+  it("holds the brief at clinician review (never allow) once consent is on", () => {
+    const guard = researchBriefGuard(true);
+    expect(guard.decision).toBe("clinician_review");
+    expect(guard.reasons).toContain("model_draft_requires_clinician_review");
+  });
+});
+
+describe("ResearchPlanScreen (consent off by default)", () => {
+  const markup = renderToStaticMarkup(
+    <ResearchPlanScreen text={(key) => key} languageTag="en" />,
+  );
+
+  it("shows the guard refusal and blocks the brief", () => {
+    expect(markup).toContain("research_consent_missing_or_declined");
+    expect(markup).toContain("create_research_brief");
+    expect(markup).toContain('data-testid="research-guard-decision"');
+    expect(markup).toContain(">refuse<");
+    // The brief body must not render while blocked.
+    expect(markup).not.toContain("synthetic-t2d-001");
+    expect(markup).not.toContain("Research synthesis - non-diagnostic");
+  });
+
+  it("shows the scrubbed snapshot and the never-leave list", () => {
+    expect(markup).toContain("case_7f3a");
+    // Labels now resolve through the catalog; the mock text() returns keys.
+    expect(markup).toContain("research.notRecorded");
+    expect(markup).toContain("medicine name removed");
+    expect(markup).toContain("name");
+    expect(markup).toContain("research.off");
+  });
+
+  it("labels the screen as a recorded synthetic replay", () => {
+    expect(markup).toContain("REPLAY - recorded synthetic example");
+  });
+
+  it("keeps the research consent toggle unchecked by default", () => {
+    expect(markup).toContain('type="checkbox"');
+    expect(markup).not.toContain('checked=""');
+  });
+});

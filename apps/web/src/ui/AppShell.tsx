@@ -3,6 +3,7 @@ import {
   Bell,
   ChatCircle,
   ClipboardText,
+  Flask,
   Gear,
   Globe,
   House,
@@ -30,7 +31,8 @@ const TABS: readonly Tab[] = [
   { name: "intake", labelEn: "Intake", labelHi: "जाँच", icon: <Microphone size={18} weight="duotone" aria-hidden="true" /> },
   { name: "chat", labelEn: "Chat", labelHi: "बातचीत", icon: <ChatCircle size={18} weight="duotone" aria-hidden="true" /> },
   { name: "cases", labelEn: "Records", labelHi: "रिकॉर्ड", icon: <ClipboardText size={18} weight="duotone" aria-hidden="true" /> },
-  { name: "reminders", labelEn: "Medicines", labelHi: "दवाइयाँ", icon: <Bell size={18} weight="duotone" aria-hidden="true" /> },
+  { name: "research", labelEn: "Research", labelHi: "शोध", icon: <Flask size={18} weight="duotone" aria-hidden="true" /> },
+  { name: "reminders", labelEn: "Meds", labelHi: "दवा", icon: <Bell size={18} weight="duotone" aria-hidden="true" /> },
   { name: "settings", labelEn: "Settings", labelHi: "सेटिंग्स", icon: <Gear size={18} weight="duotone" aria-hidden="true" /> },
 ];
 
@@ -131,7 +133,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                     key={t.name}
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm leading-tight font-medium tracking-tight whitespace-nowrap transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       active
                         ? "bg-[var(--color-pastel-mint)] font-semibold text-primary"
                         : "text-ink-muted hover:bg-surface hover:text-ink"
@@ -150,7 +152,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleLanguage}
                 aria-label={`${isHindi ? "हिन्दी · EN" : "EN · हिन्दी"} — ${isHindi ? "switch to English" : "हिन्दी में बदलें"}`}
                 title={isHindi ? "Switch between Hindi and English" : "हिन्दी और अंग्रेज़ी बदलें"}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border/35 bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:px-3"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border/35 bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
               >
                 <Globe size={15} weight="duotone" className="text-primary" aria-hidden="true" />
                 <span>{isHindi ? "हिन्दी · EN" : "EN · हिन्दी"}</span>
@@ -161,7 +163,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleSound}
                 aria-label={soundOn ? (isHindi ? "आवाज़ बंद करें" : "Mute calm chimes") : (isHindi ? "आवाज़ चालू करें" : "Enable calm chimes")}
                 title={soundOn ? (isHindi ? "मधुर ध्वनि चालू है" : "Calm sound feedback on") : (isHindi ? "ध्वनि बंद है" : "Sound feedback muted")}
-                className="inline-flex size-9 items-center justify-center rounded-xl border border-border/35 bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-10"
+                className="inline-flex size-11 items-center justify-center rounded-xl border border-border/35 bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {soundOn
                   ? <SpeakerHigh size={16} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -173,7 +175,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleTheme}
                 aria-label={theme === "dark" ? (isHindi ? "दिन मोड चालू करें" : "Switch to light mode") : (isHindi ? "रात मोड चालू करें" : "Switch to dark mode")}
                 title={theme === "dark" ? (isHindi ? "दिन मोड" : "Light mode") : (isHindi ? "रात मोड" : "Dark mode")}
-                className="inline-flex size-9 items-center justify-center rounded-xl border border-border/35 bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-10"
+                className="inline-flex size-11 items-center justify-center rounded-xl border border-border/35 bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {theme === "dark"
                   ? <Sun size={16} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -200,7 +202,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
           aria-label="Primary mobile"
           className="z-30 shrink-0 border-t border-border/20 bg-canvas/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          <div className="mx-auto grid max-w-md grid-cols-6">
+          <div className="mx-auto grid max-w-md grid-cols-7">
             {TABS.map((t) => {
               const href = routePath(t.name);
               const active = isActive(pathname, href);
@@ -210,7 +212,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                   key={t.name}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[11px] leading-tight font-medium tracking-tight whitespace-nowrap transition-colors ${
+                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[11px] leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     active ? "font-semibold text-primary" : "text-ink-muted hover:text-ink"
                   }`}
                 >

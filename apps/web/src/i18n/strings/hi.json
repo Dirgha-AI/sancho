@@ -873,5 +873,210 @@
     "text": "BLAKE3 हैश और Ed25519 हस्ताक्षर आपके ब्राउज़र में दोबारा जाँचे जाते हैं।",
     "review": "machine_draft",
     "clinical": null
+  },
+  "research.title": {
+    "text": "व्यक्तिगत शोध योजना",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.intro": {
+    "text": "अपने मामले को एक ऐसे सवाल में बदलें जिसकी जाँच चिकित्सक कर सके। नीचे अलग शोध साझेदारी की अनुमति देने तक कुछ भी इस डिवाइस से बाहर नहीं जाएगा।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentLabel": {
+    "text": "मेरे चिकित्सक के लिए शोध सारांश बनाए जाने हेतु मेरे मामले की साफ़ कॉपी साझा करें। मेरा नाम, फ़ोन, ईमेल और IDs इस डिवाइस से कभी बाहर नहीं जाएँगे।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOn": {
+    "text": "इस स्नैपशॉट के लिए शोध साझेदारी ON है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOff": {
+    "text": "शोध साझेदारी OFF है। गार्ड शोध सारांश को रोकता है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotTitle": {
+    "text": "इस डिवाइस से क्या बाहर जाएगा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveTitle": {
+    "text": "कभी इस डिवाइस से बाहर नहीं जाएगा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveLine": {
+    "text": "नाम, फ़ोन, ईमेल और IDs इस डिवाइस से कभी बाहर नहीं जाएँगे।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.briefTitle": {
+    "text": "शोध सारांश",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedTitle": {
+    "text": "गार्ड ने शोध सारांश रोक दिया है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearSummary": {
+    "text": "सारांश सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearUnavailable": {
+    "text": "इस डिवाइस पर सारांश सुनना उपलब्ध नहीं है (कोई speech voice नहीं)। कृपया सारांश का text पढ़ें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step1Title": {
+    "text": "चरण 1 — अलग शोध साझेदारी अनुमति",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step2Prefix": {
+    "text": "चरण 2 —",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step3Prefix": {
+    "text": "चरण 3 —",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.guardLabel": {
+    "text": "गार्डरेल",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedBody": {
+    "text": "गार्ड ने create_research_brief रोक दिया। कुछ भी बनाया या भेजा नहीं गया। लेबल किया गया replay देखने के लिए चरण 1 में शोध साझेदारी ON करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonConsentMissing": {
+    "text": "शोध अनुमति OFF है, इसलिए create_research_brief अस्वीकार है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftClamped": {
+    "text": "मॉडल ड्राफ़्ट सीमित है: यह चिकित्सक को जानकारी दे सकता है, अकेले आगे नहीं बढ़ सकता।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftReview": {
+    "text": "महत्वपूर्ण मॉडल ड्राफ़्ट के लिए कुछ भी होने से पहले चिकित्सक ज़रूरी है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonRedFlagUnclear": {
+    "text": "इस स्नैपशॉट में खतरे के संकेत स्पष्ट नहीं हैं, इसलिए चिकित्सक को समीक्षा करनी होगी।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonLowAsr": {
+    "text": "सुनने का भरोसा कम था, इसलिए गार्ड चिकित्सक के पास भेजता है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechPlaying": {
+    "text": "सारांश चल रहा है…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFinished": {
+    "text": "सारांश चलना समाप्त हुआ।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFailed": {
+    "text": "सारांश नहीं चल सका। इसके बजाय text पढ़ें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotCaseReference": {
+    "text": "केस संदर्भ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotAgeBand": {
+    "text": "आयु वर्ग",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotSymptoms": {
+    "text": "लक्षण (साफ़ किए गए)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotDuration": {
+    "text": "अवधि, मरीज़ के शब्दों में",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotMedicines": {
+    "text": "दवाइयाँ (साफ़ की गईं)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotQuestion": {
+    "text": "सवाल, मरीज़ के शब्दों में",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.notRecorded": {
+    "text": "दर्ज नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.off": {
+    "text": "बंद",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.evidenceGrade": {
+    "text": "साक्ष्य ग्रेड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.supports": {
+    "text": "समर्थन करता है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.contradicts": {
+    "text": "विरोध करता है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.gaps": {
+    "text": "कमियाँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.clinicianQuestions": {
+    "text": "चिकित्सक से सवाल",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.inventedPapers": {
+    "text": "इस replay के काल्पनिक पेपर (कृत्रिम, असली साहित्य नहीं)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.footerNote": {
+    "text": "शोध संश्लेषण — निदान नहीं, चिकित्सक सत्यापन ज़रूरी है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.englishReplayNote": {
+    "text": "कार्यशील उदाहरण अंग्रेज़ी में है: नीचे दिया शोध सारांश अभी हिंदी में उपलब्ध नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

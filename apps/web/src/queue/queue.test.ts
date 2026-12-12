@@ -118,6 +118,23 @@ describe("createQueue.runOnce", () => {
     expect(storescope.queueStates).toEqual({});
   });
 
+  it("forced runOnce (online event) flushes a retrying upload despite future nextAttemptAt", async () => {
+    const storescope = fakeStore({ c1: caseRecord("c1") });
+    Object.assign(storescope.uploads[0]!, { state: "retrying", attempts: 3, nextAttemptAt: AT + 300_000 });
+    let posted = false;
+    const queue = createQueue({
+      store: storescope as never,
+      post: async () => { posted = true; return new Response("{}", { status: 201 }); },
+      online: () => true,
+      now: () => AT,
+    });
+    await queue.runOnce();
+    expect(posted).toBe(false);
+    await queue.runOnce(true);
+    expect(posted).toBe(true);
+    expect(storescope.queueStates["c1"]).toBe("sent");
+  });
+
   it("drops an upload whose case is gone", async () => {
     const storescope = fakeStore({});
     storescope.uploads.push({ id: "gone", kind: "case", state: "queued", attempts: 0, nextAttemptAt: 0 });

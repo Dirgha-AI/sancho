@@ -8,6 +8,11 @@
                               "source":  "./src/index.ts",
                               "types":  "./dist/index.d.ts",
                               "default":  "./dist/index.js"
+                          },
+                    "./guardrail":  {
+                              "source":  "./src/guardrail.ts",
+                              "types":  "./dist/guardrail.d.ts",
+                              "default":  "./dist/guardrail.js"
                           }
                 },
     "files":  [

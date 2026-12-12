@@ -10,13 +10,13 @@ export function classifyResponse(status: number | "network" | "timeout"): Upload
 export function createQueue(deps: { store: LocalStore; post: (path: string, body: unknown, signal: AbortSignal, headers?: Record<string, string>) => Promise<Response>; online: () => boolean; now: () => number; onState?: (id: string, state: "sent" | "rejected") => void }) {
   let stopped = false;
   let running = false;
-  const runOnce = async () => {
+  const runOnce = async (force = false) => {
     if (stopped || running || !deps.online()) return;
     running = true;
     try {
       const uploads = (await deps.store.listUploads()).filter((row) => row.kind === "case" && row.state !== "sent").sort((a, b) => a.nextAttemptAt - b.nextAttemptAt || a.id.localeCompare(b.id));
       for (const upload of uploads) {
-        if (upload.nextAttemptAt > deps.now()) break;
+        if (!force && upload.nextAttemptAt > deps.now()) break;
         const record = await deps.store.getCase(upload.id);
         if (!record) { await deps.store.deleteUpload(upload.id); continue; }
         // The API owns the audit trail: a case-create payload must not carry audit
@@ -47,6 +47,6 @@ export function createQueue(deps: { store: LocalStore; post: (path: string, body
       }
     } finally { running = false; }
   };
-  const start = () => { const timer = setInterval(() => void runOnce(), 1000); const online = () => void runOnce(); window.addEventListener("online", online); return () => { stopped = true; clearInterval(timer); window.removeEventListener("online", online); }; };
+  const start = () => { const timer = setInterval(() => void runOnce(), 1000); const online = () => void runOnce(true); window.addEventListener("online", online); return () => { stopped = true; clearInterval(timer); window.removeEventListener("online", online); }; };
   return { enqueue: async (record: CaseRecord) => { await deps.store.saveCase(record, "queued"); void runOnce(); }, runOnce, start };
 }

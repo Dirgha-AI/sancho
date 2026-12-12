@@ -19,6 +19,7 @@ const ConsultPage = lazy(() => import("../pages/consult").then((page) => ({ defa
 const IntakePage = lazy(() => import("../pages/intake").then((page) => ({ default: page.IntakePage })));
 const VoicePage = lazy(() => import("../pages/voice").then((page) => ({ default: page.VoicePage })));
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
+const ResearchPage = lazy(() => import("../pages/research").then((page) => ({ default: page.ResearchPage })));
 const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNotesPage })));
 const VoiceNoteNewPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteNewPage })));
 const VoiceNoteDetailPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteDetailPage })));
@@ -49,6 +50,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   settings: () => <SettingsPage />,
   consent: ({ navigate }) => <Suspense fallback={<Loading label="permissions" />}><ConsentPage navigate={navigate} /></Suspense>,
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
+  research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
 };
 
