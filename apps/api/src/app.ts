@@ -17,6 +17,12 @@ import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
 import { CmekManager, type CmekEnvelope, type KmsKeyProvider } from "./crypto/cmek-manager.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { ScimListener, type ScimUserDirectory } from "./scim/scim-listener.js";
+import { registerFamilyRoutes } from "./routes/family.js";
+import { registerSharedRoutes } from "./routes/shared.js";
+import type { FamilyAuditEmit } from "./family/audit.js";
+import type { OptInReceiptSigning } from "./family/receipts.js";
+import { MemoryProjectionSource, type SharedProjectionSource } from "./family/projections.js";
+import { MemoryFamilyStore, type FamilyStore } from "./family/store.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { PostgresRlsCaseStore, type PostgresPool } from "./store/postgres-rls-store.js";
 
@@ -54,6 +60,14 @@ export interface AppDeps {
   readonly smallestKey?: string;
   /** The case store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
   readonly store?: CaseStore;
+  /** Family/Share store (PR-2). Defaults to an in-memory store. */
+  readonly familyStore?: FamilyStore;
+  /** Shared-projection source (PR-4). Defaults to an empty fixture source (all projections 404). */
+  readonly sharedProjectionSource?: SharedProjectionSource;
+  /** Family audit emit seam (PR-5). Defaults to no-op; production injects the ledger sink. */
+  readonly familyAuditEmit?: FamilyAuditEmit;
+  /** Opt-in receipt signing seam (PR-5). Defaults to an ephemeral dev pair, labelled as such. */
+  readonly optInReceiptSigning?: OptInReceiptSigning;
   /** Postgres pool used to build a PostgresRlsCaseStore when no explicit store is supplied. Cannot combine with `store`. */
   readonly postgresPool?: PostgresPool;
   /** Directory backing SCIM provisioning. Without one (or a listener) the SCIM routes report `provider_unconfigured`. */
@@ -214,6 +228,10 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/crew/run",
     "/v1/voice/status",
     "/v1/voice/session",
+    "/v1/family",
+    "/v1/family/*",
+    "/v1/shared/summary-for/*",
+    "/v1/me/contribute-optins",
     "/v1/scim/v2",
     "/v1/scim/v2/*",
     "/scim/v2",
@@ -253,6 +271,14 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     options.receiptSigningKeyPair ?? generateSigningKeyPair(),
   );
   registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
+  const familyStore = deps.familyStore ?? new MemoryFamilyStore();
+  registerFamilyRoutes(app, familyStore, options.demoMode, auth, {
+    auditEmit: deps.familyAuditEmit,
+    optInSigning: deps.optInReceiptSigning ?? { keys: generateSigningKeyPair(), label: "ephemeral-dev" },
+  });
+  registerSharedRoutes(app, familyStore, deps.sharedProjectionSource ?? new MemoryProjectionSource(), options.demoMode, auth, {
+    auditEmit: deps.familyAuditEmit,
+  });
   const rateLimit = createRateLimiter();
   const logger = createLogger(deps.logSink ?? (() => undefined));
   registerProviderRoutes(app, {

@@ -26,6 +26,9 @@ const PAGES = [
   { name: "receipt", page: "receipt", label: "Verify receipt", detail: "Check a signed approval offline." },
   { name: "research", page: "research", label: "Research Plan", detail: "Your question, what would leave this device, and a labelled replay brief." },
   { name: "emergency", page: "emergency", label: "Emergency help", detail: "What to do right now." },
+  { name: "family", page: "family", label: "Family", detail: "Your family members and their own records." },
+  { name: "share", page: "share", label: "Sharing", detail: "Who can see parts of your information." },
+  { name: "contribute", page: "contribute", label: "Contribute", detail: "Your three separate choices." },
 ] as const satisfies readonly PageDefinition[];
 
 export type RouteName = (typeof PAGES)[number]["name"];

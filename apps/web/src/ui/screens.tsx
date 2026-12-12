@@ -9,6 +9,9 @@ import { EmergencyPage } from "../pages/emergency";
 import { HomePage } from "../pages/home";
 import { RemindersPage } from "../pages/reminders";
 import { SettingsPage } from "../pages/settings";
+import { FamilyPage } from "../pages/family";
+import { SharePage } from "../pages/share";
+import { ContributePage } from "../pages/contribute";
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
 
@@ -52,6 +55,9 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
+  family: () => <FamilyPage />,
+  share: () => <SharePage />,
+  contribute: () => <ContributePage />,
 };
 
 interface DynamicScreen {
