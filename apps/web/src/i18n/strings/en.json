@@ -824,6 +824,14 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "readback.title": {"text": "You said:", "review": "reviewed", "clinical": null},
+  "readback.confirm": {"text": "Yes, that's what I said", "review": "reviewed", "clinical": null},
+  "readback.retry": {"text": "Didn't catch - say again", "review": "reviewed", "clinical": null},
+  "readback.checkMedicines": {"text": "Check medicine names", "review": "reviewed", "clinical": null},
+  "readback.mayStillMishear": {"text": "I may still have misheard something, so please check carefully.", "review": "reviewed", "clinical": null},
+  "readback.clinicianReviewTitle": {"text": "Saved for your care team", "review": "reviewed", "clinical": null},
+  "readback.reasonNotSure": {"text": "You said you were not sure about this, so your clinician will check it.", "review": "reviewed", "clinical": null},
+  "readback.reasonDidntCatch": {"text": "We could not confirm what you said after trying twice, so your clinician will check it.", "review": "reviewed", "clinical": null},
   "voice.question.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",
