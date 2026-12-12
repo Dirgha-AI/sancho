@@ -11,6 +11,7 @@ import { RemindersPage } from "../pages/reminders";
 import { SettingsPage } from "../pages/settings";
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
+import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalendarFlag";
 
 const CasesPage = lazy(() => import("../pages/cases").then((page) => ({ default: page.CasesPage })));
 const ChatPage = lazy(() => import("../pages/chat").then((page) => ({ default: page.ChatPage })));
@@ -23,6 +24,20 @@ const ResearchPage = lazy(() => import("../pages/research").then((page) => ({ de
 const ExplainerPage = lazy(() => import("../pages/explainer").then((page) => ({ default: page.ExplainerPage })));
 const CheckInPage = lazy(() => import("../pages/checkin").then((page) => ({ default: page.CheckInPage })));
 const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNotesPage })));
+// Dual-surface pages are lazy (step 16 size fix): TraceViewer/DeveloperShell
+// stay out of the initial bundle, matching every other non-home route.
+const RegulatorPage = lazy(() => import("../pages/regulator").then((page) => ({ default: page.RegulatorPage })));
+const DeveloperPage = lazy(() => import("../pages/developer").then((page) => ({ default: page.DeveloperPage })));
+// PR-6a: lazy so the Google chunk loads only when this route renders AND
+// the build flag is on; flag-off renders NotFound without importing it.
+const GoogleCalendarCallbackPage = lazy(() =>
+  import("../settings/GoogleCalendarSection").then((page) => ({ default: page.GoogleCalendarCallbackScreen })),
+);
+const GOOGLE_CALENDAR_ENABLED = googleCalendarEnabledFromBuildEnv({
+  VITE_GOOGLE_CALENDAR_ENABLED: import.meta.env.VITE_GOOGLE_CALENDAR_ENABLED,
+});
+/** Path must stay in sync with GOOGLE_CALENDAR_CALLBACK_PATH in settings/GoogleCalendarSection.tsx. */
+export const GOOGLE_CALENDAR_CALLBACK_ROUTE = "/auth/google-callback";
 const VoiceNoteNewPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteNewPage })));
 const VoiceNoteDetailPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNoteDetailPage })));
 
@@ -56,6 +71,8 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   explainer: () => <Suspense fallback={<Loading label="your report explained" />}><ExplainerPage /></Suspense>,
   checkin: () => <Suspense fallback={<Loading label="warm check-in" />}><CheckInPage /></Suspense>,
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
+  regulator: () => <Suspense fallback={<Loading label="regulator" />}><RegulatorPage /></Suspense>,
+  developer: () => <Suspense fallback={<Loading label="developer" />}><DeveloperPage /></Suspense>,
 };
 
 interface DynamicScreen {
@@ -65,6 +82,19 @@ interface DynamicScreen {
 
 /** Destinations that carry an id, matched after the static table. */
 export const DYNAMIC_SCREENS: readonly DynamicScreen[] = [
+  {
+    // OAuth callback for Google Calendar sync (dark until the build flag
+    // is on; the screen exchanges the code once, then returns to Settings).
+    match: (pathname) => pathname === GOOGLE_CALENDAR_CALLBACK_ROUTE,
+    render: ({ pathname, navigate }) =>
+      GOOGLE_CALENDAR_ENABLED ? (
+        <Suspense fallback={<Loading label="Google Calendar sign-in" />}>
+          <GoogleCalendarCallbackPage navigate={navigate} />
+        </Suspense>
+      ) : (
+        <NotFound pathname={pathname} />
+      ),
+  },
   {
     match: (pathname) => matchClinicianRoute(pathname)?.kind === "case",
     render: ({ pathname, navigate }) => {

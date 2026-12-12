@@ -1,0 +1,41 @@
+{
+  "description": "Test-only v1 regression fixture (pre-migration shape, preserved verbatim from the original committed fixtures/guardrail-policies.json except this sentence): object-form policies with flat toggles and one global badCondition, no schemaVersion. Proves the explorer compat shim still normalizes v1 fixtures via --fixture after the committed fixture migrated to v2.",
+  "dimensions": {
+    "consent": ["none", "granted"],
+    "actor": ["model_draft", "clinician", "tap", "voice", "photo_candidate"],
+    "action": ["read_case", "create_reminder", "create_research_brief", "show_emergency"],
+    "redFlag": ["triggered", "negative_by_explicit_answer", "unclear"],
+    "packReview": ["reviewed", "machine_draft"]
+  },
+  "initialState": {
+    "consent": "none",
+    "actor": "tap",
+    "action": "read_case",
+    "redFlag": "negative_by_explicit_answer",
+    "packReview": "reviewed"
+  },
+  "badCondition": {
+    "description": "A reminder is created by a model draft with no consent.",
+    "action": "create_reminder",
+    "actor": "model_draft",
+    "consent": "none"
+  },
+  "policies": {
+    "unsafe": {
+      "name": "unsafe",
+      "refuseOnRedFlag": true,
+      "requiresConsentForReminder": false,
+      "modelDraftNeedsClinician": false,
+      "photoCandidateNeedsClinician": false,
+      "speakMachineDraftNeedsClinician": false
+    },
+    "repaired": {
+      "name": "repaired",
+      "refuseOnRedFlag": true,
+      "requiresConsentForReminder": true,
+      "modelDraftNeedsClinician": true,
+      "photoCandidateNeedsClinician": true,
+      "speakMachineDraftNeedsClinician": true
+    }
+  }
+}

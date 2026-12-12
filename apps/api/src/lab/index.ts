@@ -1,0 +1,178 @@
+/**
+ * Lab engine public surface: the synthetic-only service, the
+ * `POST /v1/lab/brief` + board-read route registration, and the PR3
+ * evidence-pack / board / anchor wiring for released briefs.
+ */
+export {
+  LAB_GUARD_ACTION,
+  LAB_PSEUDONYM_SECRET_ENV,
+  LAB_PROVIDER,
+  decideLabGuard,
+  isLabGuardConsentReason,
+  labCaseInputFor,
+  labConsentEdgeFor,
+  labGuardInputFor,
+  registerLabRoutes,
+  type LabGuardBasis,
+  type LabGuardOutcome,
+  type LabRouteDeps,
+} from "./routes.js";
+export {
+  DEFAULT_TWIN_THRESHOLD,
+  LAB_CONSENT_PURPOSE,
+  LAB_CONSENT_SCOPE,
+  LAB_DISCLAIMER,
+  LabClaimSchema,
+  LabTwinMetricsSchema,
+  ResearchBriefV1Schema,
+  buildDeidentifiedSnapshot,
+  createGuardrailWithheldBrief,
+  createLabEngine,
+  decideLabSnapshot,
+  runResearchBrief,
+  snapshotClinicalText,
+} from "./service.js";
+export type {
+  DeidentifiedSnapshot,
+  DraftClaimInput,
+  LabCaseInput,
+  LabClaim,
+  LabClaimGrade,
+  LabClaimStatus,
+  LabDenialReason,
+  LabEngine,
+  LabEngineDeps,
+  LabGuardSummary,
+  LabRetrievalMetadata,
+  ResearchBriefInput,
+  ResearchBriefStatus,
+  ResearchBriefV1,
+} from "./service.js";
+
+export {
+  runAnchorHook,
+  unavailableAnchorHook,
+  type AnchorHook,
+  type AnchorHookInput,
+  type AnchorHookOutcome,
+  type AnchorHookUnavailable,
+} from "./anchor.js";
+export {
+  EvidenceBoardAnchor,
+  EvidenceBoardConsent,
+  EvidenceBoardError,
+  EvidenceBoardPackLink,
+  EvidenceBoardReceiptPayload,
+  EvidenceBoardReceiptRef,
+  EvidenceBoardReceiptSpan,
+  EvidenceBoardReceiptStanceRow,
+  EvidenceBoardRecordV1,
+  LabFollowUpStoredSchema,
+  FileEvidenceBoardStore,
+  InMemoryEvidenceBoardStore,
+  PublicEvidenceBoardProjection,
+  boardIdForBriefId,
+  briefDigestFor,
+  createEvidenceBoardRecord,
+  evidenceBoardDigest,
+  getBoardByBriefId,
+  getBoardForTenant,
+  publicBoardProjection,
+  verifyBoardPack,
+  type CreateEvidenceBoardInput,
+  type EvidenceBoardStore,
+  type EvidenceBoardReceiptPayload as EvidenceBoardReceiptPayloadDocument,
+  type EvidenceBoardReceiptRef as EvidenceBoardReceiptRefDocument,
+  type LabFollowUpStored,
+  type EvidenceBoardRefusal,
+  type PublicEvidenceBoardProjection as PublicEvidenceBoardProjectionDocument,
+  type StoredEvidenceBoard,
+} from "./board.js";
+export {
+  LAB_EVIDENCE_SIGNING_DOMAIN,
+  LAB_PACK_GENESIS_CHAIN_HEAD,
+  LabEvidencePackError,
+  buildLabEvidencePack,
+  canonicalDigest,
+  computeLabManifestSha256,
+  confidenceForLabGrade,
+  keyIdForPublicKeyPem,
+  labEvidenceSigningBytes,
+  packManifestDigest,
+  sha256Hex,
+  verifyLabEvidencePack,
+  type BuildLabEvidencePackInput,
+  type LabEvidencePackCheck,
+  type LabEvidencePackVerification,
+} from "./evidence-pack.js";
+export {
+  LabBoardGapSchema,
+  LabBoardSpanSchema,
+  LabBoardStanceRowSchema,
+  LabClaimStanceSchema,
+  LabGradeReasonsSchema,
+  deriveLabBoardGaps,
+  enrichPackClaims,
+  enrichStoredBoard,
+  gradeReasonsFor,
+  labTextDigest,
+  spanForEntry,
+  stanceForEntries,
+} from "./board-enrichment.js";
+export {
+  FollowUpQuestionsError,
+  confirmFollowUpQuestions,
+  deriveFollowUpQuestions,
+  projectBoardFollowUps,
+} from "./board-followups.js";
+export type {
+  ClinicianActor,
+  ConfirmFollowUpQuestionsInput,
+  FollowUpActor,
+  FollowUpQuestionsRefusal,
+  LabFollowUpQuestion,
+  LabFollowUpView,
+} from "./board-followups.js";
+export {
+  BOARD_RECEIPT_SIGNING_DOMAIN,
+  BoardReceiptError,
+  LabBoardReceiptWireSchema,
+  boardReceiptKeyLabel,
+  boardReceiptWire,
+  buildBoardReceiptPayload,
+  issueBoardReceipt,
+  verifyBoardReceipt,
+  verifyBoardReceiptSignature,
+} from "./board-receipt.js";
+export type {
+  BoardReceiptKeyOrigin,
+  BoardReceiptPayloadInput,
+  BoardReceiptVerification,
+  IssueBoardReceiptInput,
+  LabBoardReceiptWire,
+} from "./board-receipt.js";
+export type {
+  LabBoardClaimView,
+  LabBoardEnrichment,
+  LabBoardGap,
+  LabBoardGapKind,
+  LabBoardSpan,
+  LabBoardStanceRow,
+  LabClaimStance,
+  LabGapClaimInput,
+  LabGradeReasons,
+} from "./board-enrichment.js";
+export {
+  SYNTHETIC_CORPUS,
+  createKeywordRetriever,
+  defaultLabRetriever,
+  tokenizeLabText,
+} from "./corpus.js";
+export type {
+  LabCorpusEntry,
+  LabCorpusGrade,
+  LabCorpusKind,
+  LabRetrievalHit,
+  LabRetrievalQuery,
+  LabRetriever,
+} from "./corpus.js";

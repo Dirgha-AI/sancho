@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { guardAction, type GuardResult } from "@sancho/governance/guardrail";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { Button } from "@/ui/button";
+import { EvidenceBoard, type EvidenceBoardTier } from "./EvidenceBoard";
+import {
+  evidenceBoardFromBrief,
+  type EvidenceBoardScreenState,
+  type LabBriefLike,
+} from "./evidenceBoardView";
 import { RESEARCH_BRIEF_DEMO } from "./researchBrief";
 
 /**
@@ -44,11 +50,26 @@ function speechAvailable(): boolean {
 export function ResearchPlanScreen({
   text,
   languageTag,
+  brief: briefResponse,
+  board,
+  boardTier = "patient",
 }: {
   readonly text: (key: string) => string;
   readonly languageTag: string;
+  /**
+   * A Lab brief response (`POST /v1/lab/brief`), when a real one exists.
+   * Absent on the demo path: the screen then shows the replay fixture in
+   * Step 3 and the honest unavailable-board state in Step 4 — never a
+   * fabricated board for a recorded example.
+   */
+  readonly brief?: LabBriefLike | null;
+  /** A projector-supplied board state, overriding the brief adaptation. */
+  readonly board?: EvidenceBoardScreenState | null;
+  readonly boardTier?: EvidenceBoardTier;
 }): React.JSX.Element {
   const brief = RESEARCH_BRIEF_DEMO;
+  const boardState: EvidenceBoardScreenState =
+    board ?? evidenceBoardFromBrief(briefResponse ?? null);
   const [researchConsent, setResearchConsent] = useState(false);
   const [speechStatus, setSpeechStatus] = useState<string | null>(null);
   const guard = researchBriefGuard(researchConsent);
@@ -229,6 +250,11 @@ export function ResearchPlanScreen({
             </footer>
           </>
         )}
+      </section>
+
+      <section aria-labelledby="research-board-title" className="grid gap-3 rounded-xl border border-border/35 bg-card p-4 sm:p-5">
+        <h2 id="research-board-title" className="font-semibold">{text("research.board.step4Title")}</h2>
+        <EvidenceBoard text={text} state={boardState} tier={boardTier} />
       </section>
     </section>
   );

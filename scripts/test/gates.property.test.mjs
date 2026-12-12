@@ -7,22 +7,25 @@ import { GATE_STEPS, runGates } from "../lib/gates.mjs";
 describe("gate runner property", () => {
   it("Property 4: order, first-failure stop and exit code", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.integer({ min: 0, max: 2 }), { minLength: 7, maxLength: 7 }), async (codes) => {
-        const seen = [];
-        const result = await runGates(GATE_STEPS, async (step) => {
-          const index = GATE_STEPS.indexOf(step);
-          seen.push(step.name);
-          return codes[index];
-        });
+      fc.asyncProperty(
+        fc.array(fc.integer({ min: 0, max: 2 }), { minLength: GATE_STEPS.length, maxLength: GATE_STEPS.length }),
+        async (codes) => {
+          const seen = [];
+          const result = await runGates(GATE_STEPS, async (step) => {
+            const index = GATE_STEPS.indexOf(step);
+            seen.push(step.name);
+            return codes[index];
+          });
 
-        const firstFailure = codes.findIndex((code) => code !== 0);
-        const expectedSteps = firstFailure === -1 ? GATE_STEPS.length : firstFailure + 1;
-        expect(seen).toEqual(GATE_STEPS.slice(0, expectedSteps).map((step) => step.name));
-        expect(result.exitCode !== 0).toBe(firstFailure !== -1);
-        if (firstFailure !== -1) {
-          expect(result.failedStep).toBe(GATE_STEPS[firstFailure].name);
-        }
-      }),
+          const firstFailure = codes.findIndex((code) => code !== 0);
+          const expectedSteps = firstFailure === -1 ? GATE_STEPS.length : firstFailure + 1;
+          expect(seen).toEqual(GATE_STEPS.slice(0, expectedSteps).map((step) => step.name));
+          expect(result.exitCode !== 0).toBe(firstFailure !== -1);
+          if (firstFailure !== -1) {
+            expect(result.failedStep).toBe(GATE_STEPS[firstFailure].name);
+          }
+        },
+      ),
     );
   });
 });

@@ -176,6 +176,11 @@ export function isResearchAction(action: string): boolean {
   return normalizeActionName(action).includes("research");
 }
 
+/** Reminder creation carries an instruction out of the intake flow. */
+export function isReminderAction(action: string): boolean {
+  return normalizeActionName(action).includes("remind");
+}
+
 /**
  * Actions that turn words into an instruction a patient would follow.
  * `prescri` covers both `prescribe` and the noun `prescription` (which does
@@ -209,7 +214,10 @@ function isConsequentialAction(action: string): boolean {
  * Decides one action before it runs. Fail closed: unknown sources, pack
  * states or red-flag states are refused, and every missing consent blocks
  * only the capability it gates (microphone for voice, camera for photos,
- * cloud for cloud actions, research consent for research actions).
+ * cloud for cloud actions, research consent for research actions). Reminder
+ * creation additionally requires at least one granted consent: with no
+ * consent granted at all it is refused (the explorer's canonical
+ * `consent: "none"` mapping), whatever the source.
  */
 export function guardAction(input: GuardActionInput): GuardResult {
   const reasons: string[] = [];
@@ -283,6 +291,18 @@ export function guardAction(input: GuardActionInput): GuardResult {
   }
   if (normalized.includes("cloud") && consent.cloud !== true) {
     raise("refuse", "cloud_consent_missing_or_declined");
+  }
+  // Reminder creation needs some consent on file: with every capability
+  // declined/missing the guard refuses it for any source (canonical
+  // explorer `consent: "none"`). Rule 14 signatures still gate it downstream.
+  if (
+    isReminderAction(normalized) &&
+    consent.mic !== true &&
+    consent.camera !== true &&
+    consent.cloud !== true &&
+    consent.research !== true
+  ) {
+    raise("refuse", "reminder_consent_missing_or_declined");
   }
 
   // Provenance rules.

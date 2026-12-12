@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { bundledRegistry, lookupLanguage } from "@sancho/core";
-import { CONSENT_KINDS, makeConsent, type ConsentKind } from "./consent";
+import { CONSENT_KINDS, makeConsent, mintedCloudProvider, type ConsentKind } from "./consent";
 import { CATALOGS } from "../i18n/catalogs";
 import { resolveString } from "../i18n/resolve";
 import { BigChoice } from "../ui/BigChoice";
@@ -37,7 +37,10 @@ export function ConsentScreen({
   const choose = async (yes: boolean) => {
     const next = [...answers, yes];
     setAnswers(next);
-    if (store) await store.saveConsent(makeConsent(kind, yes, entry.bcp47, "DEMO_MODE"));
+    if (store)
+      await store.saveConsent(
+        makeConsent(kind, yes, entry.bcp47, mintedCloudProvider(kind, import.meta.env.VITE_DEMO_MODE !== "false")),
+      );
     if (step === kinds.length - 1) onDone();
     else setStep(step + 1);
   };

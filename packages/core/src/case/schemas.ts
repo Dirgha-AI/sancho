@@ -125,6 +125,12 @@ export const ConsentRecord = z.strictObject({
   language: NonEmpty,
   textVersion: NonEmpty.optional(),
   cloudProvider: NonEmpty.optional(),
+  /** Server-bound subject (F-02): stamped from the verified tenant context on live upsert; never trusted from the client. */
+  subjectId: NonEmpty.optional(),
+  /** Server-bound expiry (F-02): derived server-side on live upsert; a client-supplied value is overwritten. */
+  expiresAtISO: IsoInstant.optional(),
+  /** Server-bound withdrawal time (F-02): derived from `granted` server-side; present means withdrawn. */
+  withdrawnAtISO: IsoInstant.optional(),
 });
 export type ConsentRecord = z.infer<typeof ConsentRecord>;
 

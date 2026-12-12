@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Bell,
   CalendarBlank,
@@ -10,7 +10,16 @@ import {
   Stethoscope,
   UserCircleCheck,
 } from "@phosphor-icons/react";
-import { formatAppointmentDate, loadAppointment, type ClinicAppointment } from "@/appointments/store";
+import {
+  bookAppointment,
+  formatAppointmentDate,
+  loadAppointment,
+  nextAppointment,
+  parseLegacyAppointment,
+  sanitizeAppointmentForLive,
+  type ClinicAppointment,
+} from "@/appointments/store";
+import type { AppointmentVault } from "@/appointments/vault";
 import { DEMO_CASE_ID, clinicianCasePath } from "@/clinician/model/routes";
 import { browserStorage } from "@/i18n/prefs";
 import { useStrings } from "@/i18n/useStrings";
@@ -119,8 +128,57 @@ export function PatientDashboard(): React.JSX.Element {
   const storage = browserStorage();
 
   const [online, setOnline] = useState(readOnline);
-  const [appointment, setAppointment] = useState<ClinicAppointment>(() => loadAppointment(storage));
+  // The dashboard is a live surface: never render the synthetic demo doctor
+  // name from the default/legacy appointment (live-mode guard, same sanitize
+  // ChatConsult applies outside demo mode).
+  const [appointment, setAppointment] = useState<ClinicAppointment>(() =>
+    sanitizeAppointmentForLive(loadAppointment(storage)),
+  );
+  // Seed only from a real legacy record — never persist the synthetic default.
+  const [appointmentList, setAppointmentList] = useState<readonly ClinicAppointment[]>(() => {
+    const legacy = parseLegacyAppointment(storage);
+    return legacy ? [sanitizeAppointmentForLive(legacy)] : [];
+  });
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const appointmentVaultRef = useRef<AppointmentVault | null>(null);
+  const appointmentListRef = useRef(appointmentList);
+
+  const applyAppointmentList = (list: readonly ClinicAppointment[]) => {
+    appointmentListRef.current = list;
+    setAppointmentList(list);
+  };
+
+  // Encrypted multi-appointment vault: migrate any legacy plaintext
+  // appointment once, then the banner shows the next upcoming entry from the
+  // sealed list. Falls back to the synchronous legacy/default appointment if
+  // the vault cannot open (e.g. storage unavailable).
+  useEffect(() => {
+    let alive = true;
+    void import("@/appointments/vault")
+      .then(async ({ migrateLegacyAppointments, openAppointmentVault }) => {
+        const vault = await openAppointmentVault();
+        appointmentVaultRef.current = vault;
+        const migrated = (await migrateLegacyAppointments(storage ?? null, vault)).map((appt) =>
+          sanitizeAppointmentForLive(appt),
+        );
+        if (!alive) return;
+        // Preserve any booking made in-memory before the vault finished opening.
+        let merged: readonly ClinicAppointment[] = migrated;
+        for (const appt of appointmentListRef.current) {
+          if (!merged.some((item) => item.id === appt.id)) merged = bookAppointment(merged, appt);
+        }
+        if (merged.length === 0) return;
+        if (merged !== migrated) await vault.saveAll(merged).catch(() => undefined);
+        applyAppointmentList(merged);
+        const next = nextAppointment(merged);
+        if (next) setAppointment(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [speakingHero, setSpeakingHero] = useState(false);
 
   useEffect(() => {
@@ -427,9 +485,14 @@ export function PatientDashboard(): React.JSX.Element {
             open={calendarOpen}
             isHindi={isHindi}
             languageTag={language.bcp47}
-            storage={storage}
             appointment={appointment}
-            onBooked={(next) => setAppointment(next)}
+            onBooked={(next) => {
+              const list = bookAppointment(appointmentListRef.current, next);
+              applyAppointmentList(list);
+              setAppointment(next);
+              const vault = appointmentVaultRef.current;
+              if (vault) void vault.saveAll(list).catch(() => undefined);
+            }}
             onClose={() => setCalendarOpen(false)}
           />
         </Suspense>

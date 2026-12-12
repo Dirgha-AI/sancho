@@ -1,0 +1,8 @@
+{
+  "tableVersion": "v1-fixture",
+  "rows": [
+    { "ruleId": "S-0", "decision": "ALLOW", "context": "consent" },
+    { "ruleId": "S-9", "decision": "FAIL", "context": "research_release" },
+    { "ruleId": "S-12", "decision": "ALLOW", "context": "red_flag_screen" }
+  ]
+}

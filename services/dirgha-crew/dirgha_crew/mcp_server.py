@@ -4,7 +4,14 @@ Speaks MCP JSON-RPC 2.0 over newline-delimited stdin/stdout. Every
 ``tools/call`` is routed strictly through :func:`dirgha_crew.tools.call_tool`,
 so Rule 14 gating still applies: ``APPROVAL_REQUIRED`` actions without a
 verified clinician approval and unknown tools fail closed with an explicit
-refusal verdict instead of running.
+refusal verdict instead of running. The guardrail twin adjudicates in the same
+composition before any handler runs: `handle_mcp_message`'s server-set
+``guard_context`` kwarg is the only context source, never params/arguments
+claims about consent, screen, pack review, or provenance (the crew process has
+no case/consent store to verify such claims against); absent it, the fail-closed
+tightened default applies (consequential refused, draft tools annotated), and a
+missing/stale decision table refuses every tool. Refusals keep the existing
+``structuredContent`` shape plus additive ``guardDecision``/``guardReasons``.
 
 Only the read-only governed tools are advertised. Prohibited actions
 (``diagnose``, ``prescribe_dose``, ...) and approval-required actions
@@ -143,6 +150,7 @@ def _handle_tools_call(
     *,
     trusted_public_keys: Sequence[str],
     approval: Any,
+    guard_context: Any = None,
 ) -> dict[str, Any]:
     if not isinstance(params, Mapping):
         return _error(msg_id, -32602, "Invalid params: tools/call requires a params object")
@@ -156,21 +164,27 @@ def _handle_tools_call(
     if not isinstance(args, Mapping):
         return _error(msg_id, -32602, "Invalid params: tool arguments must be an object")
     try:
+        # `guard_context` is the server-set kwarg only; params/arguments claims
+        # about consent/screen/provenance are never consulted for it.
         result = tools.call_tool(
             name,
             dict(args),
             approval=approval,
             trusted_public_keys=trusted_public_keys,
+            guard_context=guard_context,
         )
     except tools.ToolRefused as refused:
-        # Fail closed: surface the gate's verdict/reason only, never payload
-        # data, secrets, or anything the caller supplied.
+        # Fail closed: surface the gate's verdict/reason plus the guard codes
+        # only, never payload data, secrets, or anything the caller supplied.
         decision = refused.decision
+        guard = refused.guard
         structured = {
             "refused": True,
             "tool": decision.tool,
             "verdict": decision.verdict,
             "reason": decision.reason,
+            "guardDecision": guard.decision if guard is not None else None,
+            "guardReasons": list(guard.reasons) if guard is not None else [],
         }
         return _result(
             msg_id,
@@ -204,8 +218,15 @@ def handle_mcp_message(
     *,
     trusted_public_keys: Sequence[str] = (),
     approval: Any = None,
+    guard_context: Any = None,
 ) -> dict[str, Any] | None:
-    """Handle one JSON-RPC message. Pure and testable; returns None for notifications."""
+    """Handle one JSON-RPC message. Pure and testable; returns None for notifications.
+
+    ``guard_context`` is server-set configuration threaded to `tools/call`
+    (same trust terms as ``approval``/``trusted_public_keys``); it is never
+    read from the message. Stdio `main()` passes none, so it runs under the
+    fail-closed tightened default.
+    """
     if not isinstance(msg, Mapping):
         return _error(None, -32600, "Invalid Request: message must be an object")
     method = msg.get("method")
@@ -231,6 +252,7 @@ def handle_mcp_message(
             msg.get("params"),
             trusted_public_keys=trusted_public_keys,
             approval=approval,
+            guard_context=guard_context,
         )
     return _error(msg_id, -32601, f"Method not found: {method}")
 
@@ -238,8 +260,9 @@ def handle_mcp_message(
 def main() -> None:
     """Newline-delimited JSON-RPC 2.0 loop over stdin/stdout.
 
-    The CLI process carries no clinician approval and pins no extra keys, so
-    approval-required actions fail closed unless a caller wires
+    The CLI process carries no clinician approval, pins no extra keys, and sets
+    no guard context, so approval-required and consequential actions fail closed
+    (draft tools run annotated under the tightened default) unless a caller wires
     :func:`handle_mcp_message` with verified trust anchors itself.
     """
     for line in sys.stdin:

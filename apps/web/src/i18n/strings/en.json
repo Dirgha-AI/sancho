@@ -824,14 +824,6 @@
     "review": "machine_draft",
     "clinical": null
   },
-  "readback.title": {"text": "You said:", "review": "reviewed", "clinical": null},
-  "readback.confirm": {"text": "Yes, that's what I said", "review": "reviewed", "clinical": null},
-  "readback.retry": {"text": "Didn't catch - say again", "review": "reviewed", "clinical": null},
-  "readback.checkMedicines": {"text": "Check medicine names", "review": "reviewed", "clinical": null},
-  "readback.mayStillMishear": {"text": "I may still have misheard something, so please check carefully.", "review": "reviewed", "clinical": null},
-  "readback.clinicianReviewTitle": {"text": "Saved for your care team", "review": "reviewed", "clinical": null},
-  "readback.reasonNotSure": {"text": "You said you were not sure about this, so your clinician will check it.", "review": "reviewed", "clinical": null},
-  "readback.reasonDidntCatch": {"text": "We could not confirm what you said after trying twice, so your clinician will check it.", "review": "reviewed", "clinical": null},
   "voice.question.q_breathing": {
     "text": "Are you having trouble breathing right now?",
     "review": "machine_draft",
@@ -1090,6 +1082,46 @@
   "research.englishReplayNote": {
     "text": "Working replay in English: the example brief below has not been translated yet.",
     "review": "reviewed",
+    "clinical": null
+  },
+  "readback.title": {
+    "text": "You said:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.confirm": {
+    "text": "Yes, that's what I said",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.retry": {
+    "text": "Didn't catch - say again",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.checkMedicines": {
+    "text": "Check medicine names",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.mayStillMishear": {
+    "text": "I may still have misheard something, so please check carefully.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.clinicianReviewTitle": {
+    "text": "Saved for your care team",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.reasonNotSure": {
+    "text": "You said you were not sure about this, so your clinician will check it.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.reasonDidntCatch": {
+    "text": "We could not confirm what you said after trying twice, so your clinician will check it.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.title": {
@@ -1540,6 +1572,366 @@
   "checkin.pharmacy.codConfirmed": {
     "text": "Cash on delivery confirm ho gaya (demo)",
     "review": "reviewed",
+    "clinical": null
+  },
+  "voice.guardBlocked": {
+    "text": "Your spoken answers were not submitted. Nothing was sent. Check your permissions, or answer by tapping instead.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlockedMic": {
+    "text": "Microphone permission is off, so your spoken answers were not submitted. Allow the microphone in Permissions, or answer by tapping instead.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlockedCloud": {
+    "text": "Cloud processing permission is off, so your spoken answers were not submitted. Allow cloud processing in Permissions, or answer by tapping instead.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.step4Title": {
+    "text": "Step 4 — Evidence board",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.title": {
+    "text": "Evidence board",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.disclaimer": {
+    "text": "Research synthesis — non-diagnostic, requires clinician verification",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.pendingClinician": {
+    "text": "Pending clinician review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.approved": {
+    "text": "Approved",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.anchored": {
+    "text": "Anchored",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.witnessUnavailable": {
+    "text": "Witness unavailable",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.sourceSynthetic": {
+    "text": "Synthetic corpus",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.sourceLive": {
+    "text": "Live retrieval",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.grade": {
+    "text": "Grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.gradeU": {
+    "text": "Unable to grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.notGraded": {
+    "text": "Not graded — no grade recorded for this claim.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.gradeReasonNotRecorded": {
+    "text": "Grade reasons are not recorded for this claim.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.quality": {
+    "text": "Quality",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.certainty": {
+    "text": "Certainty",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.relevance": {
+    "text": "Relevance",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.adjustments": {
+    "text": "Adjustments",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.of": {
+    "text": "of",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.claimsWord": {
+    "text": "claims",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noSupporting": {
+    "text": "No supporting paper in the included set.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noContradicting": {
+    "text": "No contradicting paper in the included set.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.mentions": {
+    "text": "Mentions / not classified",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.notReported": {
+    "text": "not reported",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.sampleSize": {
+    "text": "Sample size",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.whyMayDiffer": {
+    "text": "Why they may differ",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noDifferenceRecorded": {
+    "text": "No explanatory difference recorded",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noSpanLine": {
+    "text": "No source passage — model synthesis. A clinician must check this claim.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.showSourcePassage": {
+    "text": "Show source passage",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelFullText": {
+    "text": "full text",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelAbstract": {
+    "text": "abstract snippet",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelTitleOnly": {
+    "text": "title only",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelSynthetic": {
+    "text": "synthetic corpus entry",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.counterexamples": {
+    "text": "Counterexamples",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noGapsRecorded": {
+    "text": "No gaps recorded for this board.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.whatWouldChangeGrade": {
+    "text": "What would change the grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.voteCountCaption": {
+    "text": "Vote count is not weight of evidence. Rows are ordered by study design; a count of papers is not a probability of being right.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.modelSynthesis": {
+    "text": "model synthesis",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.needsClinician": {
+    "text": "needs clinician",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.clinicianGradesNote": {
+    "text": "Grades are shown on the clinician board.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.withheldTitle": {
+    "text": "Research brief withheld by the twin gate",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.withheldBody": {
+    "text": "Counterfactual variants of this snapshot changed the result, so no claims were released. Nothing on this board can be approved.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.deniedTitle": {
+    "text": "Research sharing was off or declined",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.deniedBody": {
+    "text": "Research sharing was off or declined; no snapshot was built and there is nothing to show.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.unavailableReplayTitle": {
+    "text": "Board not available for this replay fixture",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.unavailableReplayBody": {
+    "text": "This recorded synthetic example has no evidence board. No board data is shown for a replay fixture.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.unavailableBoardBody": {
+    "text": "This brief was released without an evidence board, so no board is shown here.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.receiptVerified": {
+    "text": "Verified board receipt",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.receiptLegacy": {
+    "text": "Unreceipted legacy board",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpsPatientTitle": {
+    "text": "Questions your doctor wants to ask you",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpsClinicianTitle": {
+    "text": "Follow-up questions",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpDraft": {
+    "text": "Draft",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpConfirmed": {
+    "text": "Confirmed",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "regulator.title": {
+    "text": "Regulator trace viewer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.denied": {
+    "text": "Trace details are available only to regulators and developers.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.showTrace": {
+    "text": "Show trace",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.hideTrace": {
+    "text": "Hide trace",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.exportBundle": {
+    "text": "Export regulator bundle (PR5 will sign)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.rowsHash": {
+    "text": "rowsHash",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.tableVersion": {
+    "text": "Table version",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.events": {
+    "text": "events",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.lanes": {
+    "text": "lanes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.gateSummary": {
+    "text": "Gate verdicts",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.detail": {
+    "text": "Detail",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.empty": {
+    "text": "No events in this trace.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.fixtureNote": {
+    "text": "Synthetic fixture — not live data.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.traceError": {
+    "text": "Trace could not be opened securely. Try again.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.traceOn": {
+    "text": "Trace ON",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.minutesLeft": {
+    "text": "minutes left",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.minuteLeft": {
+    "text": "minute left",
+    "review": "machine_draft",
     "clinical": null
   }
 }

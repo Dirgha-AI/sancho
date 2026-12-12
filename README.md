@@ -9,7 +9,7 @@ can create a reminder or a prescription. The computer never diagnoses.
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Tests-875_(2026-12-12)-green.svg" alt="875 unit tests, measured 2026-12-12">
   <img src="https://img.shields.io/badge/E2E-54%2F54_(2026-12-12)-green.svg" alt="End-to-end tests 54 of 54, measured 2026-12-12">
-  <img src="https://img.shields.io/badge/Initial_route-186.59_KiB-lightgrey.svg" alt="Initial route 186.59 KiB">
+  <img src="https://img.shields.io/badge/Initial_route-186.85_KiB-lightgrey.svg" alt="Initial route 186.59 KiB">
   <img src="https://img.shields.io/badge/Android_APK-6%2C283%2C662_bytes-lightgrey.svg" alt="Android APK 6,283,662 bytes">
 </p>
 
@@ -36,7 +36,7 @@ Android APK (Android Package file) **6,283,662 bytes**, SHA-256 (Secure Hash
 Algorithm, 256-bit) fingerprint starting `f44c4267`. How these were measured
 is in [Measured results](#measured-results) below — counts are evidence about
 the code, not proof of clinical safety. Initial-route size at current HEAD is
-**186.85 KiB** after the voice orb (`3cedd58`), **186.59 KiB** at `b76176c` (patient-leak fixes); the 186.60 KiB above is the
+**186.59 KiB** after the voice orb (`3cedd58`); the 186.60 KiB above is the
 `f74d7bf` measurement, kept for history.
 
 **Words used in this README, defined once:** FHIR (Fast Healthcare
@@ -238,8 +238,7 @@ System overview and flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 5. **Research plan.** Consent (default off) → snapshot preview → labelled
    replay brief → spoken summary, as in [The personal research plan](#the-personal-research-plan).
 
-Enterprise-shaped controls also exist as code and config — SCIM 2.0 user
-provisioning at `/v1/scim/v2/Users` (SCIM = System for Cross-domain Identity Management),
+Enterprise-shaped controls also exist as code and config —
 customer-managed encryption keys (CMEK) via a key-management service (KMS),
 PostgreSQL row-level security (RLS), tenant-scoped JWT (JSON Web Token)
 auth — but the standalone build ships none of the external services they

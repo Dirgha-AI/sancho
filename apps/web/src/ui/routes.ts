@@ -28,6 +28,8 @@ const PAGES = [
   { name: "explainer", page: "explainer", label: "Your report explained", detail: "Hear your approved report explained, step by step." },
   { name: "checkin", page: "checkin", label: "Warm check-in (demo)", detail: "A short spoken check-in with your care team." },
   { name: "emergency", page: "emergency", label: "Emergency help", detail: "What to do right now." },
+  { name: "regulator", page: "regulator", label: "Regulator trace", detail: "Read-only trace viewer (role-gated)." },
+  { name: "developer", page: "developer", label: "Developer shell", detail: "Read-only developer shell (role-gated)." },
 ] as const satisfies readonly PageDefinition[];
 
 export type RouteName = (typeof PAGES)[number]["name"];

@@ -6,4 +6,12 @@ export function currentConsent(records: readonly ConsentRecord[]): ConsentState 
 export const canOpenMicrophone = (s: ConsentState) => s.granted.microphone;
 export const canSendToCloud = (s: ConsentState) => s.granted.cloud_processing;
 export function withdraw(kind: ConsentKind, language: string, now = new Date()): ConsentRecord { return { id: createConsentId(), kind, granted: false, recordedAtISO: now.toISOString(), language, textVersion: "consent-v1" }; }
+/** Provider label minted by the demo web only. The server never accepts it as a live provider identity (F-02). */
+export const DEMO_CLOUD_PROVIDER = "DEMO_MODE";
+/**
+ * Provider to stamp on a freshly minted consent. Only the cloud-processing kind carries a provider, and only in
+ * demo mode (`VITE_DEMO_MODE !== "false"`, the flag the rest of the web already uses). In live mode the provider is
+ * left unset: the server stamps its configured provider on upsert, so the web must not forge that identity.
+ */
+export function mintedCloudProvider(kind: ConsentKind, demoMode: boolean): string | undefined { return kind === "cloud_processing" && demoMode ? DEMO_CLOUD_PROVIDER : undefined; }
 export function makeConsent(kind: ConsentKind, granted: boolean, language: string, provider?: string): ConsentRecord { return { id: createConsentId(), kind, granted, recordedAtISO: new Date().toISOString(), language, textVersion: "consent-v1", ...(provider ? { cloudProvider: provider } : {}) }; }
