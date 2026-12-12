@@ -10,7 +10,7 @@
       "caseReference": "case_7f3a",
       "ageBand": "not recorded",
       "symptoms": ["tiredness", "increased thirst"],
-      "durationInPatientWords": "about three months",
+      "durationInPatientWords": "for some time now - doctor will confirm duration",
       "medicines": ["one blood-sugar tablet, taken daily (medicine name removed)"],
       "questionInPatientWords": "My sugar report is high, but I take my tablet every day. Why do I still feel tired and thirsty?"
     },
@@ -34,7 +34,7 @@
     {
       "title": "Blood sugar may still be above target despite a daily tablet",
       "supports": [
-        { "text": "Thirst and tiredness lasting about three months, in the patient's words", "citation": "synthetic-t2d-001" },
+        { "text": "Thirst and tiredness for some time now, in the patient's words", "citation": "synthetic-t2d-001" },
         { "text": "A high sugar report is reported, with the tablet taken daily", "citation": "synthetic-t2d-001" }
       ],
       "contradicts": [
@@ -66,7 +66,8 @@
     "What was the date and value of the latest sugar report?",
     "What did you eat and drink yesterday?",
     "Does anyone hear snoring or pauses in your breathing at night?",
-    "How sleepy do you feel during the day?"
+    "How sleepy do you feel during the day?",
+    "How long have you felt tired and thirsty?"
   ],
   "papers": [
     {

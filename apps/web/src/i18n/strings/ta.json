@@ -985,12 +985,12 @@
     "clinical": null
   },
   "receipt.verified": {
-    "text": "Signature verified offline",
+    "text": "Verified",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.notVerified": {
-    "text": "Cannot verify",
+    "text": "Not verified",
     "review": "machine_draft",
     "clinical": null
   },
@@ -1010,7 +1010,7 @@
     "clinical": null
   },
   "receipt.offlineNote": {
-    "text": "The BLAKE3 hash and the Ed25519 signature are recomputed in your browser.",
+    "text": "This check happens on this device. No network is used.",
     "review": "machine_draft",
     "clinical": null
   },

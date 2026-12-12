@@ -301,7 +301,7 @@ try {
   // 13 · Receipt verified offline.
   await go("/receipt");
   await page.getByRole("heading", { name: "Verify a signed approval" }).waitFor();
-  await page.getByText(/Signature verified offline/).waitFor();
+  await page.getByText(/Verified/).waitFor();
   begin("receipt", "Receipt", "Receipt: Ed25519 signature verified offline on this device.", "Replay · bundled demo receipt");
   await overlay();
   await hold(10000);
@@ -311,8 +311,9 @@ try {
   begin("tamper", "Tamper", "Tamper with a field → the payload hash changes → verification fails closed.", "Tamper test · demo receipt");
   await overlay();
   await hold(2000);
+  await page.getByText("Clinician? Open verifier tools").click();
   await page.getByRole("button", { name: "Tamper with a field" }).click();
-  await page.getByText(/Cannot verify/).waitFor();
+  await page.getByText(/Not verified/).waitFor();
   await hold(7000);
   await end("tamper");
 

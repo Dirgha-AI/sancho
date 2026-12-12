@@ -177,14 +177,14 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
         {hintText ? <p className="mt-2 text-sm text-muted-foreground">{hintText}</p> : null}
         {promptResolved.notReviewed && !pathwayQuestion ? (
           <p className="mt-2 text-xs text-muted-foreground">
-            {labelText("notice.notReviewed", state.language, "Shown in reviewed fallback language")}
+            {labelText("notice.notReviewed", state.language, "This question is shown in another language for now.")}
           </p>
         ) : null}
         {recording ? (
           <p role="status" className="mt-3 text-sm text-muted-foreground">
             {isHindi
-              ? `आवाज़ स्तर ${Math.round(level * 100)}% · पूरा होने पर “जवाब सहेजें” दबाएँ।`
-              : `Level ${Math.round(level * 100)}% · tap “Save answer” when done.`}
+              ? "आपकी आवाज़ आ रही है — पूरा होने पर “जवाब सहेजें” दबाएँ।"
+              : "I can hear you — tap “Save answer” when you finish."}
           </p>
         ) : null}
         <VoiceOrb
@@ -279,7 +279,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             <Microphone size={18} weight="duotone" aria-hidden="true" />
             <span>{labelText("intake.speakAnswer", state.language, "Speak your answer")}</span>
           </Button>
-          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" onClick={() => onEvent({ type: "continue" })}>
+          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" disabled={recording} onClick={() => onEvent({ type: "continue" })}>
             <Check size={18} weight="duotone" aria-hidden="true" />
             <span>{isHindi ? "अगला सवाल" : "Next question"}</span>
           </Button>
