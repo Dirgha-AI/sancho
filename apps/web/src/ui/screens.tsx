@@ -9,9 +9,7 @@ import { EmergencyPage } from "../pages/emergency";
 import { HomePage } from "../pages/home";
 import { RemindersPage } from "../pages/reminders";
 import { SettingsPage } from "../pages/settings";
-import { FamilyPage } from "../pages/family";
-import { SharePage } from "../pages/share";
-import { ContributePage } from "../pages/contribute";
+
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
 import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalendarFlag";
@@ -29,6 +27,11 @@ const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => 
 // stay out of the initial bundle, matching every other non-home route.
 const RegulatorPage = lazy(() => import("../pages/regulator").then((page) => ({ default: page.RegulatorPage })));
 const DeveloperPage = lazy(() => import("../pages/developer").then((page) => ({ default: page.DeveloperPage })));
+// Family pages lazy for the same reason (step-12 size gate): screens + client
+// stay out of the initial bundle until their route renders.
+const FamilyPage = lazy(() => import("../pages/family").then((page) => ({ default: page.FamilyPage })));
+const SharePage = lazy(() => import("../pages/share").then((page) => ({ default: page.SharePage })));
+const ContributePage = lazy(() => import("../pages/contribute").then((page) => ({ default: page.ContributePage })));
 // PR-6a: lazy so the Google chunk loads only when this route renders AND
 // the build flag is on; flag-off renders NotFound without importing it.
 const GoogleCalendarCallbackPage = lazy(() =>
@@ -72,9 +75,9 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
   regulator: () => <Suspense fallback={<Loading label="regulator" />}><RegulatorPage /></Suspense>,
   developer: () => <Suspense fallback={<Loading label="developer" />}><DeveloperPage /></Suspense>,
-  family: () => <FamilyPage />,
-  share: () => <SharePage />,
-  contribute: () => <ContributePage />,
+  family: () => <Suspense fallback={<Loading label="family" />}><FamilyPage /></Suspense>,
+  share: () => <Suspense fallback={<Loading label="share" />}><SharePage /></Suspense>,
+  contribute: () => <Suspense fallback={<Loading label="contribute" />}><ContributePage /></Suspense>,
 };
 
 interface DynamicScreen {
