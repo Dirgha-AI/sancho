@@ -7,6 +7,9 @@ import { Button } from "@/ui/button";
 import { playPrompt, stopPrompt } from "@/audio/player";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { setRecordingActive } from "@/shell/recording";
+import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
+import { ReadBackClinicianReview, ReadBackMirror } from "@/voice/ReadBackMirror";
+import { needsReadBackClinicianReview, shouldShowReadBackMirror } from "./readback";
 import { SanchoAudio } from "@/native/SanchoAudio";
 import { CATALOGS } from "@/i18n/catalogs";
 import { resolveString } from "@/i18n/resolve";
@@ -126,9 +129,15 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
     takeRef.current = null;
     setRecordingActive(false);
     setRecording(false);
+    setLevel(0);
     if (take) await onTake(take);
   };
+  const orbState: VoiceOrbState = recording ? "listening" : !state.micAvailable ? "error" : "idle";
   const choose = (value: ChoiceValue) => onEvent({ type: "choice", value });
+  const currentAnswer = state.answers.find((a) => a.questionId === question.id);
+  const mirrorPending = phase === "review" && shouldShowReadBackMirror(currentAnswer);
+  const clinicianReviewPending = phase === "review" && needsReadBackClinicianReview(currentAnswer);
+  const readBackBlocked = mirrorPending || clinicianReviewPending;
   const index = state.step.kind === "question" ? state.step.index : 0;
   const total = state.questions.length;
   const progress = Math.round(((index + 1) / Math.max(total, 1)) * 100);
@@ -178,6 +187,37 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
               : `Level ${Math.round(level * 100)}% · tap “Save answer” when done.`}
           </p>
         ) : null}
+        <VoiceOrb
+          state={orbState}
+          level={recording ? level : null}
+          stillLevelHint={labelText("voice.stillLevelHint", state.language, "Mic seems quiet - tap the mic button or move closer")}
+        />
+        {mirrorPending && currentAnswer?.transcriptOriginal ? (
+          <ReadBackMirror
+            transcript={currentAnswer.transcriptOriginal}
+            labels={{
+              title: labelText("readback.title", state.language, "You said:"),
+              confirm: labelText("readback.confirm", state.language, "Yes, that's what I said"),
+              retry: labelText("readback.retry", state.language, "Didn't catch - say again"),
+              unsure: labelText("choice.unsure", state.language, "Not sure"),
+              checkMedicines: labelText("readback.checkMedicines", state.language, "Check medicine names"),
+              mayStillMishear: labelText("readback.mayStillMishear", state.language, "I may still have misheard something, so please check carefully."),
+            }}
+            onChoice={(choice) => onEvent({ type: "readBack", questionId: question.id, choice })}
+          />
+        ) : null}
+        {clinicianReviewPending ? (
+          <ReadBackClinicianReview
+            reason={currentAnswer?.readBackReason ?? "didnt_catch_after_retries"}
+            labels={{
+              title: labelText("readback.clinicianReviewTitle", state.language, "Saved for your care team"),
+              reasonNotSure: labelText("readback.reasonNotSure", state.language, "You said you were not sure about this, so your clinician will check it."),
+              reasonDidntCatch: labelText("readback.reasonDidntCatch", state.language, "We could not confirm what you said after trying twice, so your clinician will check it."),
+              continueLabel: labelText("intake.continue", state.language, "Continue"),
+            }}
+            onContinue={() => onEvent({ type: "continue" })}
+          />
+        ) : null}
         {!state.micAvailable ? (
           <p role="alert" className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
             {isHindi
@@ -191,6 +231,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             type="button"
             variant="outline"
             className="press min-h-11 gap-1.5"
+            disabled={readBackBlocked}
             onClick={() => {
               stopPrompt();
               onEvent({ type: "speak" });
@@ -227,6 +268,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             type="button"
             variant="outline"
             className="press min-h-11 gap-1.5"
+            disabled={readBackBlocked}
             onClick={() =>
               recording
                 ? void finishRecording()
@@ -247,7 +289,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
         </div>
       </div>
 
-      {question.answer === "yes_no" ? (
+      {readBackBlocked ? null : question.answer === "yes_no" ? (
         <BigChoice
           labels={{
             yes: labelText("choice.yes", state.language, "Yes"),
