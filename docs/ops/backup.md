@@ -1,0 +1,453 @@
+# Backup, verify, restore (sovereign ops subset)
+
+Scripts: `scripts/ops/backup.mjs`, `scripts/ops/verify.mjs`,
+`scripts/ops/restore.mjs`, shared helpers in `scripts/ops/lib.mjs`.
+Tests: `node --test scripts/ops/ops.test.mjs` (synthetic fixtures in temp
+dirs only).
+
+## Plaintext restriction — read first
+
+These scripts copy database and artifact bytes verbatim. There is no
+backup-encryption wrapper in this subset, so every backup and restore is
+**plaintext**. Use only for synthetic/demo data, or with the operator's
+accepted risk recorded, until the encryption wrapper (keyed by the logical,
+non-secret backup key id) lands. Each manifest and restore receipt therefore
+records `plaintext: true` and `encryption: "none"`. Stop writers (or
+checkpoint the WAL) before backing up a live SQLite database; a `-wal`/`-shm`
+presence warning is printed when those companions are copied.
+
+## Configuration (non-secret env only)
+
+CLI flags win, then env, then a safe default. No secret-named env var is read
+by these scripts, and env values are never printed (errors name variables
+only).
+
+| Purpose | CLI flag | Env var | Default |
+|---|---|---|---|
+| Source database | `--db` | `SANCHO_BACKUP_DB` | — (required) |
+| Source artifacts dir | `--artifacts` | `SANCHO_BACKUP_ARTIFACTS` | none |
+| Backup parent dir | `--out` | `SANCHO_BACKUP_DIR` | `<repo>/backups/` |
+| Plaintext acknowledgement | — | `SANCHO_BACKUP_ALLOW_PLAINTEXT=1` | unset = refuse |
+
+The default backup directory is git-ignored (`backups/`). Backup folders and
+restore receipts are operator artifacts and must never be committed.
+
+## Usage
+
+```sh
+# Plan only: validates sources, writes nothing, needs no acknowledgement.
+node scripts/ops/backup.mjs --db <case.db> --dry-run
+
+# Real backup (atomic: temp folder next to the target, renamed into place;
+# refuses an existing target). Requires the plaintext acknowledgement.
+SANCHO_BACKUP_ALLOW_PLAINTEXT=1 \
+  node scripts/ops/backup.mjs --db <case.db> [--artifacts <dir>] [--out <dir>] [--name <folder>]
+
+# Verify (read-only; exit 1 on any size/hash mismatch, extra file, or bad totals).
+node scripts/ops/verify.mjs <backup-dir>
+
+# Restore (verifies first, then copies into an empty/absent target only,
+# re-hashes every file, and writes a receipt with the manifest digest).
+SANCHO_BACKUP_ALLOW_PLAINTEXT=1 \
+  node scripts/ops/restore.mjs --backup <backup-dir> --target <empty-dir> [--receipt <file>]
+```
+
+All three accept `--dry-run` (verify is read-only either way). Manifest and
+receipt source/target fields are basenames only, so artifacts carry no
+absolute workstation paths.
+
+## Fail-closed behaviour
+
+- Real backup/restore without `SANCHO_BACKUP_ALLOW_PLAINTEXT=1` exit 1 before
+  writing anything (the output directory is not created).
+- Backup refuses a missing source, a non-regular source, symlinks anywhere in
+  the artifact tree, and an existing target.
+- Restore refuses a backup that fails verification, a non-empty or
+  non-directory target, and an existing receipt.
+- Verify exits 1 on missing/size/hash mismatches, extra files, duplicate
+  manifest entries, and inconsistent totals.
+
+## Deletion evidence and tombstone replay
+
+Script: `scripts/ops/deletion-evidence.mjs` (shared helpers in
+`scripts/ops/lib.mjs`). It **never deletes anything**: the caller deletes,
+this script hashes and reports. That split is the contract — a deletion with
+no pre-delete tombstone has no evidence, and a tombstone with no post-check
+proves nothing about what actually went away.
+
+### Evidence cycle
+
+```sh
+# 1. BEFORE deleting: hash every file below the target and write a
+#    digest-sealed manifest (refuses to overwrite an existing one).
+node scripts/ops/deletion-evidence.mjs tombstone \
+  --target <file-or-dir> --reason <code-or-text> --out <tombstone.json> [--by <actor-ref>]
+
+# 2. The caller deletes the target (store-level erasure is the caller's job).
+
+# 3. AFTER deleting: verify the manifest digest and report survivors,
+#    unexpected files, and missing (deleted) entries. PASS only when the
+#    digest is valid and nothing survived or appeared; exit 1 otherwise.
+node scripts/ops/deletion-evidence.mjs post --tombstone <tombstone.json> [--out <report.json>]
+```
+
+Both modes accept `--dry-run`: `tombstone` validates and hashes but writes
+nothing; `post` inspects and prints the report but writes no report file.
+Env fallbacks (CLI wins, path vars only, values never printed):
+`--target` ← `SANCHO_DELETION_TARGET`, `--tombstone` ←
+`SANCHO_DELETION_TOMBSTONE`, `--out` ← `SANCHO_DELETION_OUT`.
+
+Artifacts carry **basename-only paths**: the manifest records the target as
+a basename (entries stay manifest-relative) and the report records the
+tombstone and target as basenames, so retained evidence contains no absolute
+workstation paths. Consequently `post` resolves its target from an explicit
+`post --target`, then `SANCHO_DELETION_TARGET`, then the tombstone file's
+directory plus the recorded basename — pass `--target` whenever the
+tombstone is stored away from the target. No username or hostname is
+recorded (`--by` defaults to `unspecified`). `--reason` and `--by` are
+recorded verbatim in the manifest and report: use reason codes and
+non-identifying actor references, never case content or raw subject
+identifiers.
+
+Fail-closed behaviour: an empty/missing reason, a missing or unsupported
+(supports regular files and directories; symlinks are rejected) target, an
+existing output, and a malformed tombstone all exit 1 before writing. A
+tampered tombstone (digest mismatch), a type mismatch, any surviving file,
+or any unexpected file is a `FAIL` report with exit 1; `missing` entries are
+the intended deletions, not a failure.
+
+### What the evidence proves — and what it does not
+
+The tombstone digest is an unkeyed SHA-256 over the canonical manifest body
+(`canonicalJson` in `lib.mjs`; key order does not matter). It proves the
+manifest was not altered after writing only as far as anyone holding the
+manifest could not also recompute it — treat a tombstone as tamper-evident
+evidence to be stored separately from the target, not as an authenticated
+certificate. The signed deletion certificate in the deletion-SLA design
+(digest-only register entry: deletion id, case-id digest, timestamps,
+actor reference, manifest digest, policy version, signature once a signing
+key is pinned) is a separate, future artifact; this script is its per-file
+evidence input, not the certificate itself, and it implements no deletion
+queue, SLA clock, or signing. Retention numbers in that design (e.g. purge
+within 72h, case-bearing backups expiring within 30d) are owner-set
+proposals pending legal review — not compliance claims, and not enforced by
+this script.
+
+### Tombstone-replay contract on restore
+
+A backup taken before a deletion resurrects the deleted data unless the
+deletion is replayed after restore. `restore.mjs` does **not** replay
+automatically; the operator procedure is part of the restore contract:
+
+1. Retain tombstones and PASS reports (or a register built from them)
+   **separately** from case-bearing backups, under the evidence-retention
+   lifecycle — evidence that expires with the case dumps cannot replay
+   them. Evidence holds digests and metadata only, so retaining it does not
+   resurrect payloads.
+2. After restoring a snapshot, before serving reads, replay every deletion
+   that cannot be proven complete *before* the snapshot was taken (use the
+   PASS report time / register shred time when available; a bare tombstone
+   `createdAt` is a pre-delete time, so when in doubt, replay). Re-applying
+   the deletion in the restored store is a store-level operation owned by
+   the caller/application — this script only establishes which files the
+   deletion covered.
+3. Verify the restored backup with `verify.mjs`, adjusting expected counts
+   only by the enumerated replayed deletions. Serving data restored without
+   replay must fail the restore drill, never pass it silently.
+4. Case-bearing backups expire by lifecycle (design default ≤30d,
+   owner-set); immutable snapshots are never edited in place — replay plus
+   expiry, not backup rewriting, is the mechanism. Deleting a case never
+   deletes its evidence.
+5. Honest limit: deletions performed before a tombstone existed (legacy
+   hard deletes with no evidence) cannot be replayed. Backups predating
+   this contract must be declared non-replayable in the runbook rather than
+   silently trusted.
+
+## Postgres drill (pg-drill)
+
+Scripts: `scripts/ops/pg-drill.sh` (disposable-container lifecycle),
+`scripts/ops/seed-synthetic.mjs` (synthetic seed), and
+`scripts/ops/verify-synthetic.mjs` (post-restore probes), with pure helpers
+in `scripts/ops/lib.mjs`. Synthetic data only — never run against a live
+stack. The drill proves, on a throwaway loopback Postgres:
+
+1. schema applies through the operator path (`scripts/pg-migrate.mjs`,
+   owner connection; the app role never runs DDL at boot);
+2. a restricted `NOSUPERUSER NOBYPASSRLS` role keeps tenant data isolated
+   under RLS (probe below), including after dump/restore;
+3. synthetic cases + consents seed through the built store (org A: grant +
+   withdrawal; org B: a pre-ledger legacy grant with no events), payloads
+   envelope-encrypted at rest;
+4. `pg_dump -Fc` → drop/recreate the drill database → `pg_restore`, then
+   verification: cases decrypt under their own tenant only, the raw column
+   carries no synthetic marker, and the probes below pass.
+
+### Probes (read-only, PASS/FAIL lines, exit 1 on any failure)
+
+- **RLS isolation probe** — as the restricted role with the *other* tenant
+  in `app.tenant_id`, `cases` and `consent_events` for the seeded org
+  return 0 rows, while the owning tenant returns rows. A probe error (for
+  example a missing `consent_events` table on a pre-ledger schema) is a
+  FAIL, never a skip.
+- **Consent-ledger same-transaction check** — the store appends each
+  consent's ledger event inside the same transaction as the consent
+  record, so the two histories cannot diverge by a crash. The probe checks
+  that outcome read-only: org A's chain verifies (genesis-linked, every
+  hash recomputes), org A's events match case A's stored consents by
+  granted/withdrawn counts, org B's empty (pre-ledger) chain verifies as
+  genesis-only, and the consent fold denies A's withdrawn grant while
+  failing closed for B (no events yet → `consent_required`).
+- **Receipt chain verify** — linkage + hash recompute over a chain file
+  (`SANCHO_PG_DRILL_RECEIPTS`, else `receipts.json` in the drill workdir,
+  written by the seed as two linked synthetic receipts): first receipt
+  links to genesis, each `prev_receipt_hash` equals its predecessor's
+  `hash`, every hash recomputes over the canonical payload. **Signatures
+  are not checked** — no receipt key is pinned in this subset — so this
+  proves chain integrity of the supplied file, not receipt authenticity.
+  The drill expects the seeded chain, so an empty chain file fails this
+  probe even though the pure helper verifies an empty chain as
+  genesis-only. Dry-runs print the probe ids and the SQL the live probes
+  issue (single source: `PG_DRILL_PROBE_SQL` / `PG_DRILL_PROBES` in
+  `lib.mjs`; tenant values are bound parameters, never interpolated).
+
+Chain checks use the pure helpers in `lib.mjs` (structure + digests over
+canonical JSON). Schema validation of events/receipts stays with the
+application core when its built dist is available; the helpers never throw
+on malformed input, they report invalid.
+
+### Running it
+
+```sh
+# Dry-run (default): validates config and prints the plan. Writes nothing,
+# starts no container, contacts no database.
+bash scripts/ops/pg-drill.sh
+node scripts/ops/verify-synthetic.mjs --dry-run   # needs SANCHO_PG_DRILL_DIR set
+
+# Live drill (disposable container only; refuses without the acknowledgement
+# and operator-supplied disposable passwords — there are no password defaults):
+SANCHO_PG_DRILL_ALLOW_LIVE=1 \
+SANCHO_PG_DRILL_PASSWORD=<disposable> SANCHO_PG_DRILL_APP_PASSWORD=<disposable> \
+  bash scripts/ops/pg-drill.sh --live
+```
+
+Non-secret config (CLI/env only, values never printed beyond the drill's
+own non-secret names): `SANCHO_PG_DRILL_DB` (must contain `test`),
+`SANCHO_PG_DRILL_PORT`, `SANCHO_PG_DRILL_CONTAINER`, `SANCHO_PG_DRILL_USER`,
+`SANCHO_PG_DRILL_APP_ROLE`, `SANCHO_PG_DRILL_DIR` (workdir; artifacts are
+`seed.json` / `receipts.json` / `backup.dump` inside it, basenames only in
+output), `SANCHO_PG_DRILL_SEED`, `SANCHO_PG_DRILL_RECEIPTS`,
+`SANCHO_PG_DRILL_KEEP=1` (keep container + workdir for debugging), and the
+live gate `SANCHO_PG_DRILL_ALLOW_LIVE=1`. A live run needs connection URLs
+(`SANCHO_DATABASE_URL` for the owner, `SANCHO_DRILL_APP_URL` for the
+restricted role — read directly by the seed/verify scripts, never printed),
+a dev KMS key file, the built `apps/api` dist, and the `pg` driver.
+
+Fail-closed behaviour: a database name without `test`, unsafe identifiers,
+a non-numeric port, a live run without `SANCHO_PG_DRILL_ALLOW_LIVE=1` or
+without both disposable passwords, missing env/seed/dist/driver, and any
+probe FAIL all exit 1 before (or without) mutating anything beyond the
+drill's own disposable container, which the trap removes on exit.
+
+### Honest limits of this port
+
+- This subset was ported and dry-run-tested only: **no live drill run** has
+  been executed against it (no containers were started for the port). The
+  live path needs `scripts/pg-migrate.mjs`, the built api/core dist, and the
+  `pg` driver from the Postgres store port, and fails closed until those
+  land.
+- On today's public schema there is no `consent_events` table (the ledger
+  has not landed), so the ledger and RLS `consent_events` probes fail
+  closed there by design — that is the drill correctly refusing, not a pass.
+- The synthetic seed receipts prove verifier mechanics only; they are
+  unsigned drill fixtures, not issued receipts.
+- A restore that loses ACLs fails the restricted-role probes loudly; treat
+  any cross-tenant row under the restricted role as a drill failure, never
+  a pass.
+
+## KMS rotation drill (kms-rotation-drill)
+
+Script: `scripts/ops/kms-rotation-drill.mjs`, with pure config/plan helpers
+(`loadKmsDrillConfig`, `validateKmsDrillConfig`, `kmsDrillPlan`,
+`KMS_DRILL_PROBES`) in `scripts/ops/lib.mjs`. Synthetic-only and disposable:
+no real key file is read by default and no payload besides a synthetic
+marker is ever encrypted. The drill proves the dev file-KMS **envelope
+contract** through the built provider interface (`DevKmsKeyProvider` +
+`CmekManager` from `apps/api/dist/crypto` — the interface a managed KMS
+implements):
+
+1. **Envelope round-trip** — a synthetic payload encrypts under throwaway
+   key A; the envelope names A's key fingerprint, the synthetic marker does
+   not appear in the envelope, and decrypt returns the payload.
+2. **Retired key is decrypt-only** — after rotating to key B as primary with
+   A listed in `SANCHO_DEV_KMS_RETIRED_KEY_FILES`, the key-A envelope still
+   decrypts, while encrypting under the retired key A is refused.
+3. **New writes under the new primary** — envelopes written after rotation
+   name key B, and the key-A envelope is unchanged (rotation rewrites no
+   existing row).
+4. **Wrong-key refusal** — with key B only (A not listed as retired), the
+   key-A envelope fails closed (the read throws, the envelope is unchanged)
+   while key-B envelopes still read.
+5. **Boot probe failure mode** — provider construction fails closed when
+   the key-file env var is unset, the named file is missing, or it does not
+   hold exactly 32 bytes. There is no plaintext fallback.
+
+### Running it
+
+```sh
+# Dry-run (default): validates config and prints the probe plan. Writes
+# nothing, generates no keys, loads no dist.
+node scripts/ops/kms-rotation-drill.mjs
+node scripts/ops/kms-rotation-drill.mjs --dry-run
+
+# Live drill (throwaway keys in an OS temp dir, removed on exit unless
+# --keep; only the dir basename is printed with --keep):
+SANCHO_KMS_DRILL_ALLOW_LIVE=1 \
+  node scripts/ops/kms-rotation-drill.mjs --live [--keep]
+```
+
+Non-secret config: `SANCHO_KMS_DRILL_ALLOW_LIVE=1` (the live gate),
+`SANCHO_DEV_KMS_KEY_FILE` / `SANCHO_DEV_KMS_RETIRED_KEY_FILES` (path names
+for the boot-probe cases only in this port — the live drill generates its
+own throwaway keys), and `NODE_ENV`. Printed key ids are public
+fingerprints (truncated SHA-256 of the key), never key material; env
+values are never printed beyond the production comparison below.
+
+Fail-closed behaviour: a live run without `SANCHO_KMS_DRILL_ALLOW_LIVE=1`,
+specifying both `--live` and `--dry-run`, an unknown argument, a missing
+built dist, and any probe FAIL all exit 1. Under `NODE_ENV=production` the
+drill is refused in **both** modes: the file-backed dev provider is
+dev/test-only (production must use a managed KMS), and a drill must not
+bless it — this is the port plan's dev-file production refusal applied to
+the drill itself.
+
+### Honest limits of this port
+
+- This subset was ported and dry-run/refusal-tested only: **no live KMS
+  drill run** has been executed against it. The live path needs the built
+  `dev-kms-provider` + `cmek-manager` dist from the codec/provider port
+  (E2T5 PR1 / E5-T2 interface) and fails closed naming them until they
+  land — on today's public base there is no dev-KMS provider module at all.
+- Scope is narrower than the private donor, deliberately: the donor proved
+  rotation through a SQLite case store (core + store + codec AAD binding);
+  this port proves the provider/manager envelope contract only. Store-level
+  ciphertext binding (tenant/case AAD) and rewrap are not exercised here.
+- The managed-provider contract (remote KMS, key revocation semantics,
+  region pinning) is the E5-T2 design, not this drill: the probes here use
+  the file-backed provider and `canDecryptDataKey` only when the built
+  provider implements it.
+
+## Sovereign rehearsal (skeleton)
+
+Script: `scripts/ops/sovereign-rehearsal.sh`. This is a **skeleton**: one
+command that orchestrates the host-side checks already in this subset and
+prints PASS/FAIL per stage. The full end-to-end rehearsal from the port
+plan (optional item, E5-T3 decision: schema as owner → boot as app role →
+synthetic grant/withdraw over HTTP → restart survival → unauthenticated
+401 / cross-tenant denied) is **not** implemented here, and this script
+itself never starts a container in any mode.
+
+Stages, in order, each reported as one `PASS`/`FAIL` line (failed stages
+print their captured output indented; a failure never aborts later stages):
+
+1. **compose-config** — `docker compose -f docker-compose.sovereign.yml
+   config -q`. The rendered config is captured and **discarded** on success
+   (never printed); on failure only compose's var-naming error shows. The
+   stage supplies no secrets: the required env (`POSTGRES_PASSWORD`,
+   `POSTGRES_APP_PASSWORD`, `AUTH_JWT_SECRET`, `WEB_ORIGIN`) must already
+   be set by the operator/CI, so a bare checkout honestly FAILs here. If
+   docker compose is unavailable on the host the stage SKIPs with that
+   reason rather than guessing. There is no separate live form — config
+   render only, never `up`.
+2. **pg-drill** — dry-run form (`bash scripts/ops/pg-drill.sh --dry-run`),
+   or in live mode delegated to `pg-drill.sh --live`, which manages its own
+   disposable container under its own gate
+   (`SANCHO_PG_DRILL_ALLOW_LIVE=1` + disposable passwords).
+3. **backup** — `backup.mjs --dry-run` against `--db`
+   (`SANCHO_BACKUP_DB`, optional `--artifacts` from
+   `SANCHO_BACKUP_ARTIFACTS`); in live mode delegated without `--dry-run`
+   under backup.mjs's own plaintext gate.
+4. **deletion-evidence** — `tombstone --dry-run` against
+   `SANCHO_DELETION_TARGET` (out = `SANCHO_DELETION_OUT`, else a temp path
+   that is never created); in live mode the tombstone really writes and
+   therefore requires `SANCHO_DELETION_OUT` explicitly.
+
+```sh
+# Dry-run (default): runs the four stages above in dry/config form, writes
+# no stage artifacts, starts nothing.
+bash scripts/ops/sovereign-rehearsal.sh
+
+# Live orchestration (refuses without the gate, before any stage runs):
+SANCHO_REHEARSAL_ALLOW_LIVE=1 bash scripts/ops/sovereign-rehearsal.sh --live
+```
+
+In dry mode the three live-capable stages are additionally reported as
+`SKIP <stage>-live` with the reason (live requires `--live` and
+`SANCHO_REHEARSAL_ALLOW_LIVE=1`). Missing stage inputs are FAILs naming the
+variable to set (`SANCHO_BACKUP_DB`, `SANCHO_DELETION_TARGET`, live-mode
+`SANCHO_DELETION_OUT`) — a skip is never used to hide a missing input, and
+SKIP (docker absent, or live stages in dry mode) is counted separately in
+the summary. Exit 0 only when no stage FAILed; the summary line
+(`rehearsal: N passed, N failed, N skipped (mode=...)`) is the verdict.
+
+### Honest limits of this port
+
+- Skeleton only: none of the full-rehearsal proofs (HTTP grant/withdraw,
+  restart survival, 401/cross-tenant negatives, schema-as-owner boot) are
+  implemented or claimed. Green here means "the four host-side dry/config
+  stages passed", nothing more.
+- Live mode delegates to each stage's own live command and gates; those
+  paths were exercised in this port only up to their fail-closed refusals
+  (no live stage, container, backup, or tombstone write was run for the
+  port). A gated live pg-drill still needs the unlanded
+  `scripts/pg-migrate.mjs`, built dist, and `pg` driver.
+- The compose stage is only as strong as the operator/CI environment: it
+  renders the sovereign file, it does not prove the image builds or boots
+  (the `pg` driver and RLS schema gaps from the compose header still
+  apply).
+
+## Inference mock profile (T7.7, opt-in only)
+
+`docker-compose.sovereign.yml` carries one profile-gated service,
+`sancho-inference-mock` (`python:3.11-slim`, inline HTTP server, published
+on loopback `127.0.0.1:8000` only, on the `sancho-internal` network). It
+answers every `POST` with the fixed labelled reply
+`MOCK transcription (sancho-inference-mock): no real ASR was performed`
+and performs **no transcription** — wiring tests only, never a stand-in
+for a real ASR endpoint or for production traffic.
+
+The canonical profile name is `mock-inference`; `mock` is accepted as a
+short alias for the same service. Neither profile is on by default:
+
+```sh
+# Default sovereign render: exactly two services (postgres + API).
+docker compose -f docker-compose.sovereign.yml config --services
+
+# With the mock: three services, config render only (starts nothing).
+docker compose -f docker-compose.sovereign.yml --profile mock-inference config -q
+docker compose -f docker-compose.sovereign.yml --profile mock config -q
+```
+
+Starting the mock does not by itself point the API at it. The sovereign
+defaults never reference the mock: `WHISPER_API_URL` is blank and
+`PROVIDER_MODE` falls back to `sarvam` (the config live-mode default).
+To wire the mock in, the operator must explicitly set all of:
+
+- `PROVIDER_MODE=whisper`
+- `WHISPER_API_URL=http://sancho-inference-mock:8000/v1/audio/transcriptions`
+- a non-blank `WHISPER_API_KEY` in the local operator env (the whisper
+  lane is configured only when key and URL are both non-blank; the mock
+  ignores the key — never commit a real value for this)
+
+together with `--profile mock-inference` (or `--profile mock`) on the
+compose command. Pointing `WHISPER_API_URL` at a real operator-run
+OpenAI-compatible ASR endpoint uses the same two env vars without the
+profile. `scripts/check-config-env.mjs` guards the no-mock-default rule
+(`PROVIDER_MODE` sarvam fallback, blank whisper URL by default, mock
+loopback + `MOCK` label in the compose text).
+
+There is deliberately **no KMS-mock service**: key management on this
+base is the dev-file/managed provider concern (`SANCHO_CMEK_ENABLED` and
+the KMS drill above), not a container to fake. This port was validated
+with compose config renders only — no container was started, so mock
+HTTP behaviour (fixed reply, content type) is asserted from the compose
+text/render, not from a live request.

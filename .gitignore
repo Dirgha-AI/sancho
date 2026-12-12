@@ -7,6 +7,7 @@ test-results/
 .env
 .env.*
 !.env.example
+!.env.sovereign.example
 *.log
 tests/results/
 __pycache__/
@@ -21,3 +22,4 @@ apps/web/android/local.properties
 *.jks
 *.keystore
 .vc-wt/
+backups/
