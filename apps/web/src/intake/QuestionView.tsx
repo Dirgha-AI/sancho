@@ -177,14 +177,14 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
         {hintText ? <p className="mt-2 text-sm text-muted-foreground">{hintText}</p> : null}
         {promptResolved.notReviewed && !pathwayQuestion ? (
           <p className="mt-2 text-xs text-muted-foreground">
-            {labelText("notice.notReviewed", state.language, "Shown in reviewed fallback language")}
+            {labelText("notice.notReviewed", state.language, "This question is shown in another language for now.")}
           </p>
         ) : null}
         {recording ? (
           <p role="status" className="mt-3 text-sm text-muted-foreground">
             {isHindi
-              ? `आवाज़ स्तर ${Math.round(level * 100)}% · पूरा होने पर “जवाब सहेजें” दबाएँ।`
-              : `Level ${Math.round(level * 100)}% · tap “Save answer” when done.`}
+              ? "आपकी आवाज़ आ रही है — पूरा होने पर “जवाब सहेजें” दबाएँ।"
+              : "I can hear you — tap “Save answer” when you finish."}
           </p>
         ) : null}
         <VoiceOrb

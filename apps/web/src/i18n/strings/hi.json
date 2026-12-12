@@ -95,7 +95,7 @@
     "clinical": null
   },
   "notice.notReviewed": {
-    "text": "आपकी भाषा में अभी समीक्षा नहीं हुई है",
+    "text": "यह सवाल अभी दूसरी भाषा में दिखाया गया है।",
     "review": "machine_draft",
     "clinical": null
   },
@@ -850,12 +850,12 @@
     "clinical": null
   },
   "receipt.verified": {
-    "text": "हस्ताक्षर ऑफ़लाइन सत्यापित",
+    "text": "सत्यापित",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.notVerified": {
-    "text": "सत्यापित नहीं हो सका",
+    "text": "सत्यापित नहीं हुआ",
     "review": "machine_draft",
     "clinical": null
   },
@@ -875,7 +875,7 @@
     "clinical": null
   },
   "receipt.offlineNote": {
-    "text": "BLAKE3 हैश और Ed25519 हस्ताक्षर आपके ब्राउज़र में दोबारा जाँचे जाते हैं।",
+    "text": "यह जाँच इसी डिवाइस पर होती है। कोई नेटवर्क इस्तेमाल नहीं होता।",
     "review": "machine_draft",
     "clinical": null
   },

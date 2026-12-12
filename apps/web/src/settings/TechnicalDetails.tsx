@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { apiPath, CapabilitiesResponseSchema, type CapabilitiesResponse } from "@sancho/core";
 import { browserStorage } from "../i18n/prefs";
-import { getModelPackState, MODEL_PACKS, removeModelPack, setModelPackState, type ModelPackState } from "../models/registry";
+import {
+  getModelPackState,
+  MODEL_PACKS,
+  removeModelPack,
+  setModelPackState,
+  type ModelPackInstallState,
+  type ModelPackState,
+} from "../models/registry";
 import { SanchoAlarms, type NativeAlarmReadiness } from "../native/SanchoAlarms";
 import { SanchoAudio, type NativeAudioReadiness } from "../native/SanchoAudio";
 import { SanchoVault, type NativeVaultReadiness } from "../native/SanchoVault";
@@ -9,18 +16,69 @@ import { formatBytes, readDiagnostics, type Diagnostics } from "../pwa/diagnosti
 import { requestPersistence } from "../store/persist";
 import { Button } from "../ui/button";
 
+type ProviderRoute = CapabilitiesResponse["supportedLanguages"][number]["capabilities"][number];
+type CapabilityStatus = "checking" | "available" | "unavailable";
+type PermissionState = "checking" | Diagnostics["persistentStorage"];
+
+/** Plain words for internal capability codes; raw codes never reach the patient. */
+const CAPABILITY_LABELS: Readonly<Record<ProviderRoute, { readonly en: string; readonly hi: string }>> = {
+  asr: { en: "speech to text", hi: "आवाज़ को लिखना" },
+  translate: { en: "translation", hi: "अनुवाद" },
+  tts: { en: "text to speech", hi: "लिखा हुआ बोलना" },
+  ocr: { en: "reading photos", hi: "फ़ोटो पढ़ना" },
+  extract: { en: "picking key details", hi: "ज़रूरी जानकारी निकालना" },
+  lid: { en: "language detection", hi: "भाषा पहचानना" },
+};
+
+/** Plain words for pack install states; snake_case values never reach the patient. */
+const PACK_STATE_LABELS: Readonly<Record<ModelPackInstallState, { readonly en: string; readonly hi: string }>> = {
+  not_installed: { en: "Not downloaded yet", hi: "अभी डाउनलोड नहीं हुआ" },
+  installed: { en: "Downloaded", hi: "डाउनलोड हो गया" },
+  removing: { en: "Being removed", hi: "हटाया जा रहा है" },
+  failed: { en: "Download did not work", hi: "डाउनलोड नहीं हो पाया" },
+};
+
+function permissionStateLabel(value: PermissionState, isHindi: boolean): string {
+  switch (value) {
+    case "granted":
+      return isHindi ? "इस फ़ोन में सहेजा गया" : "Saved on this phone";
+    case "denied":
+      return isHindi ? "स्थायी रूप से नहीं सहेजा गया" : "Not saved permanently";
+    case "unsupported":
+      return isHindi ? "यहाँ उपलब्ध नहीं" : "Not supported here";
+    default:
+      return isHindi ? "जाँच रहे हैं…" : "Checking…";
+  }
+}
+
+/** Plain words for permission-support enums ("supported" / "unsupported" / "checking"). */
+function supportLabel(value: string | undefined, isHindi: boolean): string {
+  if (value === "supported") return isHindi ? "उपलब्ध है" : "Available";
+  if (value === "unsupported") return isHindi ? "उपलब्ध नहीं है" : "Not available";
+  return isHindi ? "जाँच रहे हैं…" : "Checking…";
+}
+
 export function TechnicalDetails({ language }: { readonly language: string }): React.JSX.Element {
+  const isHindi = language === "hi" || language.startsWith("hi-");
+  const t = (en: string, hi: string): string => (isHindi ? hi : en);
   const storage = browserStorage();
-  const [persist, setPersist] = useState("checking");
+  const [persist, setPersist] = useState<PermissionState>("checking");
   const [diagnostics, setDiagnostics] = useState<Diagnostics>();
   const [packStates, setPackStates] = useState<readonly ModelPackState[]>(() =>
     MODEL_PACKS.map((pack) => getModelPackState(pack.id, storage ?? undefined)),
   );
   const [capabilities, setCapabilities] = useState<CapabilitiesResponse | null>(null);
-  const [capabilityStatus, setCapabilityStatus] = useState("checking");
+  const [capabilityStatus, setCapabilityStatus] = useState<CapabilityStatus>("checking");
   const [audioReadiness, setAudioReadiness] = useState<NativeAudioReadiness>();
   const [alarmReadiness, setAlarmReadiness] = useState<NativeAlarmReadiness>();
   const [vaultReadiness, setVaultReadiness] = useState<NativeVaultReadiness>();
+
+  const capabilityStatusLabel =
+    capabilityStatus === "available"
+      ? t("Connected", "जुड़ा हुआ है")
+      : capabilityStatus === "unavailable"
+        ? t("Not connected right now", "अभी जुड़ा नहीं है")
+        : t("Checking…", "जाँच रहे हैं…");
 
   useEffect(() => {
     let alive = true;
@@ -40,7 +98,7 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
       .catch(() => {
         if (alive) {
           setCapabilities(null);
-          setCapabilityStatus("offline or unavailable");
+          setCapabilityStatus("unavailable");
         }
       });
     void Promise.all([SanchoAudio.readiness(), SanchoAlarms.readiness(), SanchoVault.readiness()])
@@ -74,21 +132,41 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
   return (
     <div className="grid gap-6 pt-5">
       <section aria-labelledby="model-heading" className="grid gap-3">
-        <h2 id="model-heading" className="font-semibold">On-device speech packs</h2>
-        <p className="text-sm text-muted-foreground">Optional offline speech packs. Audio recording continues to work even without model packs.</p>
+        <h2 id="model-heading" className="font-semibold">{t("Speech packs on this phone", "इस फ़ोन पर आवाज़ पैक")}</h2>
+        <p className="text-sm text-muted-foreground">
+          {t(
+            "Optional offline speech packs. Audio recording continues to work even without model packs.",
+            "वैकल्पिक ऑफ़लाइन आवाज़ पैक। पैक न होने पर भी रिकॉर्डिंग चलती रहती है।",
+          )}
+        </p>
         {MODEL_PACKS.map((pack) => {
           const state = packStates.find((item) => item.packId === pack.id)?.state ?? "not_installed";
           const supported = pack.languages.includes(language) || pack.languages.includes(language.split("-")[0] ?? "");
           return (
             <article key={pack.id} className="grid gap-2 rounded border border-border p-3">
               <h3 className="font-medium">{pack.name}</h3>
-              <p className="text-sm">Language: {supported ? language : "audio recording only"}</p>
-              <p className="text-sm">Size: {formatBytes(pack.sizeBytes)} · {pack.licence}</p>
-              <p className="text-sm">Status: {state}</p>
+              <p className="text-sm">
+                {t("Language", "भाषा")}:{" "}
+                {supported
+                  ? language
+                  : t("Recording only (no speech pack for this language)", "केवल रिकॉर्डिंग (इस भाषा के लिए आवाज़ पैक नहीं है)")}
+              </p>
+              <p className="text-sm">
+                {t("Size", "आकार")}: {formatBytes(pack.sizeBytes)} · {t("Free to use licence", "मुफ़्त इस्तेमाल का लाइसेंस")}
+              </p>
+              <p className="text-sm">
+                {t("Status", "स्थिति")}: {isHindi ? PACK_STATE_LABELS[state].hi : PACK_STATE_LABELS[state].en}
+              </p>
               <div className="flex gap-2">
-                {state === "not_installed"
-                  ? <Button type="button" onClick={() => changePack(pack.id, "install")}>Enable offline pack metadata</Button>
-                  : <Button type="button" variant="outline" onClick={() => changePack(pack.id, "remove")}>Remove pack</Button>}
+                {state === "not_installed" ? (
+                  <Button type="button" onClick={() => changePack(pack.id, "install")}>
+                    {t("Download the offline language pack", "ऑफ़लाइन भाषा पैक डाउनलोड करें")}
+                  </Button>
+                ) : (
+                  <Button type="button" variant="outline" onClick={() => changePack(pack.id, "remove")}>
+                    {t("Remove pack", "पैक हटाएँ")}
+                  </Button>
+                )}
               </div>
             </article>
           );
@@ -96,13 +174,16 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
       </section>
 
       <section aria-labelledby="capabilities-heading" className="grid gap-3">
-        <h2 id="capabilities-heading" className="font-semibold">Clinic gateway status</h2>
-        <p role="status" className="text-sm">Clinic connection: {capabilityStatus}</p>
+        <h2 id="capabilities-heading" className="font-semibold">{t("Clinic connection", "क्लिनिक कनेक्शन")}</h2>
+        <p role="status" className="text-sm">
+          {t("Clinic connection", "क्लिनिक कनेक्शन")}: {capabilityStatusLabel}
+        </p>
         {capabilities ? (
           <ul className="grid gap-2">
             {capabilities.supportedLanguages.map((item) => (
               <li key={item.bcp47} className="rounded border border-border p-3 text-sm">
-                <strong lang={item.bcp47}>{item.bcp47}</strong> · {item.capabilities.join(", ")}
+                <strong lang={item.bcp47}>{item.bcp47}</strong> ·{" "}
+                {item.capabilities.map((code) => (isHindi ? CAPABILITY_LABELS[code].hi : CAPABILITY_LABELS[code].en)).join(", ")}
               </li>
             ))}
           </ul>
@@ -110,25 +191,52 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
       </section>
 
       <section aria-labelledby="native-heading" className="grid gap-3">
-        <h2 id="native-heading" className="font-semibold">Device readiness</h2>
+        <h2 id="native-heading" className="font-semibold">{t("This phone", "यह फ़ोन")}</h2>
         <dl className="grid gap-2 text-sm">
-          <div><dt className="font-medium">Microphone recording</dt><dd>{audioReadiness?.foregroundAudio ? "ready" : "browser audio"}</dd></div>
-          <div><dt className="font-medium">Medicine reminders</dt><dd>{alarmReadiness?.exactAlarms ? "exact alarms ready" : "in-app reminders"} · Notifications: {alarmReadiness?.notifications ? "granted" : "not granted"}</dd></div>
-          <div><dt className="font-medium">Local storage protection</dt><dd>{vaultReadiness?.available ? "encrypted vault ready" : "browser encrypted storage"}</dd></div>
+          <div>
+            <dt className="font-medium">{t("Microphone recording", "माइक्रोफ़ोन रिकॉर्डिंग")}</dt>
+            <dd>{audioReadiness?.foregroundAudio ? t("Ready", "तैयार है") : t("Works in the browser", "ब्राउज़र में चलेगा")}</dd>
+          </div>
+          <div>
+            <dt className="font-medium">{t("Medicine reminders", "दवाई की याद")}</dt>
+            <dd>
+              {alarmReadiness?.exactAlarms
+                ? t("Reminders will sound even if the app is closed", "ऐप बंद होने पर भी याद दिलाया जाएगा")
+                : t("Reminders inside the app", "ऐप के अंदर याद दिलाया जाएगा")}{" "}
+              · {t("Notifications", "सूचनाएँ")}:{" "}
+              {alarmReadiness?.notifications ? t("allowed", "अनुमति है") : t("not allowed", "अनुमति नहीं है")}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">{t("Local storage protection", "फ़ोन में सहेजी जानकारी की सुरक्षा")}</dt>
+            <dd>
+              {vaultReadiness?.available
+                ? t("Protected storage ready", "सुरक्षित भंडारण तैयार है")
+                : t("Browser protected storage", "ब्राउज़र का सुरक्षित भंडारण")}
+            </dd>
+          </div>
         </dl>
       </section>
 
       <section aria-labelledby="diagnostics-heading">
-        <h2 id="diagnostics-heading" className="font-semibold">Storage and connection</h2>
+        <h2 id="diagnostics-heading" className="font-semibold">{t("Storage and connection", "भंडारण और कनेक्शन")}</h2>
         <dl className="mt-3 grid grid-cols-1 gap-2 break-words text-sm sm:grid-cols-2">
-          <dt>Storage used</dt><dd>{formatBytes(diagnostics?.storage.usage)}</dd>
-          <dt>Storage quota</dt><dd>{formatBytes(diagnostics?.storage.quota)}</dd>
-          <dt>Persistent storage</dt><dd>{diagnostics?.persistentStorage ?? persist}</dd>
-          <dt>Microphone</dt><dd>{diagnostics?.microphone ?? "checking"}</dd>
-          <dt>Camera</dt><dd>{diagnostics?.camera ?? "checking"}</dd>
-          <dt>Notifications</dt><dd>{diagnostics?.notifications ?? "checking"}</dd>
-          <dt>Connection</dt><dd>{diagnostics ? (diagnostics.online ? "online" : "offline") : "checking"}</dd>
-          <dt>App version</dt><dd>{diagnostics?.version ?? "checking"}</dd>
+          <dt>{t("Storage used", "इस्तेमाल हुआ भंडारण")}</dt>
+          <dd>{formatBytes(diagnostics?.storage.usage)}</dd>
+          <dt>{t("Storage space", "भंडारण जगह")}</dt>
+          <dd>{formatBytes(diagnostics?.storage.quota)}</dd>
+          <dt>{t("Saved permanently on this phone", "इस फ़ोन में स्थायी रूप से सहेजा गया")}</dt>
+          <dd>{permissionStateLabel(diagnostics?.persistentStorage ?? persist, isHindi)}</dd>
+          <dt>{t("Microphone", "माइक्रोफ़ोन")}</dt>
+          <dd>{supportLabel(diagnostics?.microphone, isHindi)}</dd>
+          <dt>{t("Camera", "कैमरा")}</dt>
+          <dd>{supportLabel(diagnostics?.camera, isHindi)}</dd>
+          <dt>{t("Notifications", "सूचनाएँ")}</dt>
+          <dd>{supportLabel(diagnostics?.notifications, isHindi)}</dd>
+          <dt>{t("Connection", "कनेक्शन")}</dt>
+          <dd>{diagnostics ? (diagnostics.online ? t("Online", "ऑनलाइन") : t("Offline", "ऑफ़लाइन")) : t("Checking…", "जाँच रहे हैं…")}</dd>
+          <dt>{t("App version", "ऐप संस्करण")}</dt>
+          <dd>{diagnostics?.version ?? t("Checking…", "जाँच रहे हैं…")}</dd>
         </dl>
       </section>
     </div>
