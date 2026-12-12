@@ -12,8 +12,11 @@ const SECRET_RULES = Object.freeze([
   { rule: "private-key-block", pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
   { rule: "aws-access-key-id", pattern: /\bAKIA[0-9A-Z]{16}\b/ },
   { rule: "github-token", pattern: /\b(?:ghp|github_pat)_[A-Za-z0-9_]{20,}\b/ },
-  { rule: "provider-key-assignment", pattern: /\b(?:SARVAM_API_KEY|API_KEY)\s*[:=]\s*["']?[A-Za-z0-9_/-]{16,}/i },
-  { rule: "bearer-token-assignment", pattern: /\bAuthorization\s*[:=]\s*["']?Bearer\s+[A-Za-z0-9._~-]{20,}/i },
+  // Horizontal whitespace only around `=`/`:` — `\s*` would eat newlines and
+  // match the NEXT blank assignment's key name (false positive on blank
+  // example values, e.g. `SARVAM_API_KEY=\nSMALLEST_API_KEY=`).
+  { rule: "provider-key-assignment", pattern: /\b(?:SARVAM_API_KEY|API_KEY)[ \t]*[:=][ \t]*["']?[A-Za-z0-9_/-]{16,}/i },
+  { rule: "bearer-token-assignment", pattern: /\bAuthorization[ \t]*[:=][ \t]*["']?Bearer\s+[A-Za-z0-9._~-]{20,}/i },
 ]);
 
 const FORBIDDEN_TELEMETRY_KEYS = [
