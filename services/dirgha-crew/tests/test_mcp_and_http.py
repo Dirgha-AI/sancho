@@ -227,6 +227,7 @@ def test_http_health_crew_run_and_tools_call() -> None:
                 "clinical_brief",
             ],
             "rule14": True,
+            "guardrail": "ok",
         }
 
         # POST /v1/crew/run -- emergency chest-pain short-circuit.
@@ -287,12 +288,13 @@ def test_http_health_crew_run_and_tools_call() -> None:
             "POST", "/v1/tools/call", {"name": "diagnose", "arguments": {"text": "fever"}}
         )
         assert status == 403
-        assert body == {
-            "refused": True,
-            "tool": "diagnose",
-            "verdict": "DENY",
-            "reason": "rule14_prohibited",
-        }
+        assert body["refused"] is True
+        assert body["tool"] == "diagnose"
+        assert body["verdict"] == "DENY"
+        assert body["reason"] == "rule14_prohibited"
+        # Additive guard keys (PR2): twin also refuses the prohibited stem.
+        assert body["guardDecision"] == "refuse"
+        assert body["guardReasons"][0] == "prohibited_action"
 
         status, body = request(
             "POST",

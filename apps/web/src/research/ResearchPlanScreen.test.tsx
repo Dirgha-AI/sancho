@@ -48,4 +48,65 @@ describe("ResearchPlanScreen (consent off by default)", () => {
     expect(markup).toContain('type="checkbox"');
     expect(markup).not.toContain('checked=""');
   });
+
+  it("shows the honest unavailable-board state for the replay fixture (no boardId, no fake board)", () => {
+    expect(markup).toContain('data-testid="evidence-board-unavailable"');
+    expect(markup).toContain("research.board.unavailableReplayTitle");
+    expect(markup).toContain("research.board.step4Title");
+  });
+});
+
+describe("ResearchPlanScreen (board wiring)", () => {
+  it("renders a released board panel when the brief response carries a boardId", () => {
+    const markup = renderToStaticMarkup(
+      <ResearchPlanScreen
+        text={(key) => key}
+        languageTag="en"
+        boardTier="clinician"
+        brief={{
+          status: "released",
+          boardId: "board-lab-0123456789abcdef",
+          claims: [
+            {
+              id: "claim-1",
+              claim: "Structured review improved follow-up attendance in the fictional cohort.",
+              grade: "B",
+              status: "supported",
+              citations: ["syn-trial-003"],
+              counterexamples: ["Single fictional cohort."],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(markup).toContain("Structured review improved follow-up attendance");
+    expect(markup).toContain('data-testid="evidence-board-grade-distribution"');
+    expect(markup).toContain('data-testid="evidence-board-stance-counts"');
+    expect(markup).not.toContain('data-testid="evidence-board-unavailable"');
+    expect(markup).not.toContain("<mark");
+  });
+
+  it("shows the withheld empty state, with no claims, for a withheld brief", () => {
+    const markup = renderToStaticMarkup(
+      <ResearchPlanScreen
+        text={(key) => key}
+        languageTag="en"
+        brief={{
+          status: "withheld_instability",
+          claims: [
+            {
+              id: "claim-1",
+              claim: "SECRETCLAIMTEXT must never render",
+              grade: "A",
+              status: "supported",
+              citations: ["syn-trial-003"],
+              counterexamples: [],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(markup).toContain('data-testid="evidence-board-withheld"');
+    expect(markup).not.toContain("SECRETCLAIMTEXT");
+  });
 });

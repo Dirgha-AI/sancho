@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   DEMO_ORGANIZATION_ID,
+  DEMO_SUBJECT_ID,
   DEMO_TENANT_CONTEXT,
   authorizeTenantAction,
+  hasDemoCapability,
   type TenantContext,
 } from "../src/index.js";
 
@@ -28,6 +30,27 @@ describe("E09 tenant authorization contract", () => {
         reason: "cross_tenant",
       });
     }
+  });
+
+  it("grants a demo capability only to a demo context that carries it", () => {
+    const demoSupport: TenantContext = {
+      organizationId: "org-a",
+      subjectId: DEMO_SUBJECT_ID,
+      roles: ["support_readonly"],
+      demo: true,
+      demoCapabilities: ["case_write"],
+    };
+    expect(hasDemoCapability(demoSupport, "case_write")).toBe(true);
+    expect(hasDemoCapability(demoSupport, "export")).toBe(false);
+    expect(authorizeTenantAction(demoSupport, "case_write", "org-a").allowed).toBe(true);
+    expect(authorizeTenantAction(demoSupport, "export", "org-a").allowed).toBe(false);
+    // A live context can never gain the capability by carrying the field.
+    const live: TenantContext = { ...demoSupport, demo: false };
+    expect(hasDemoCapability(live, "case_write")).toBe(false);
+    expect(authorizeTenantAction(live, "case_write", "org-a").allowed).toBe(false);
+    // A demo capability never crosses the organization boundary.
+    expect(authorizeTenantAction(demoSupport, "case_write", "org-b").reason).toBe("cross_tenant");
+    expect(DEMO_TENANT_CONTEXT.subjectId).toBe(DEMO_SUBJECT_ID);
   });
 
   it("makes support_readonly read-only and requires a separate break-glass path", () => {

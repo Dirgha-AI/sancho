@@ -16,12 +16,35 @@ export interface CmekEnvelope {
   readonly algorithm: "AES-256-GCM";
 }
 
+/**
+ * KMS refusal kinds surfaced to the audit sink (E5 PR3, design §1.6): an
+ * inactive key refuses encrypt (`kms_key_unavailable`) and decrypt of a
+ * revoked key (`kms_key_revoked`). The callback receives only the kind enum —
+ * never the key id, which is a string and stays out of audit rows.
+ */
+export type KmsRefusalKind = "encrypt_denied" | "decrypt_denied";
+
+export type KmsRefusalSink = (kind: KmsRefusalKind) => void | Promise<void>;
+
 export class CmekManager {
-  constructor(private readonly kms: KmsKeyProvider) {}
+  constructor(
+    private readonly kms: KmsKeyProvider,
+    private readonly onRefusal?: KmsRefusalSink,
+  ) {}
+
+  /** Fail-open audit hook: a throwing sink never changes the refusal below. */
+  private async reportRefusal(kind: KmsRefusalKind): Promise<void> {
+    try {
+      await this.onRefusal?.(kind);
+    } catch {
+      // The encryption/decryption refusal is the security decision.
+    }
+  }
 
   async encrypt(keyId: string, plaintext: Buffer | string): Promise<CmekEnvelope> {
     const active = await this.kms.isKeyActive(keyId);
     if (!active) {
+      await this.reportRefusal("encrypt_denied");
       throw new ApiError("unauthenticated");
     }
 
@@ -52,6 +75,7 @@ export class CmekManager {
 
     const active = await this.kms.isKeyActive(envelope.keyId);
     if (!active) {
+      await this.reportRefusal("decrypt_denied");
       throw new ApiError("tenant_access_denied");
     }
 

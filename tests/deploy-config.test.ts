@@ -16,6 +16,7 @@ function copyLines(content: string): string[] {
 
 const rootDockerfile = readRepoFile("Dockerfile");
 const crewDockerfile = readRepoFile("services/dirgha-crew/Dockerfile");
+const composeManifest = readRepoFile("docker-compose.yml");
 const cloudRunManifest = readRepoFile("deploy/cloudrun-sancho.yaml");
 
 const sensitiveKeys = ["GEMINI_API_KEY", "AUTH_JWT_SECRET", "CLINICIAN_TRUSTED_KEYS"];
@@ -60,8 +61,16 @@ describe("deployment artifacts", () => {
     expect(cloudRunManifest).toMatch(/containerPort:\s*4000\b/);
   });
 
+  it("keeps demo mode explicit and off in production-shaped configs", () => {
+    // The image and the Cloud Run manifest are live by default; demo is opt-in only via compose.
+    expect(rootDockerfile).toMatch(/^ENV\s+DEMO_MODE=false\s*$/m);
+    expect(rootDockerfile).not.toMatch(/^ENV\s+DEMO_MODE=true\s*$/m);
+    expect(cloudRunManifest).toMatch(/- name:\s*DEMO_MODE\s*\n\s+value:\s*"false"/);
+    expect(composeManifest).toMatch(/DEMO_MODE:\s*"true"/);
+  });
+
   it("sets non-secret env config, keeping telemetry free of PHI", () => {
-    expect(cloudRunManifest).toMatch(/- name:\s*DEMO_MODE\s*\n\s+value:\s*"(?:true|false)"/);
+    expect(cloudRunManifest).toMatch(/- name:\s*DEMO_MODE\s*\n\s+value:\s*"false"/);
     expect(cloudRunManifest).toMatch(/- name:\s*PROVIDER_MODE\s*\n\s+value:\s*gemini\s*$/m);
     expect(cloudRunManifest).toMatch(/- name:\s*GEMINI_MODEL\s*\n\s+value:\s*gemini-2\.5-flash\s*$/m);
     expect(cloudRunManifest).toMatch(/- name:\s*SANCHO_TELEMETRY_NO_PHI\s*\n\s+value:\s*"true"/);

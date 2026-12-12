@@ -1,17 +1,19 @@
 import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { CaseRecord, type AuditEvent, type Prescription } from "@sancho/core";
+import { CaseRecord, ConsentRecord, type AuditEvent, type Prescription } from "@sancho/core";
 import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
 import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
+  consentRecordMatches,
   mergeCaseRecord,
   type CaseListFilter,
   type CaseListPage,
   type CaseStore,
+  type ConsentCheckOptions,
 } from "./case-store.js";
 
 const SCHEMA = `
@@ -20,6 +22,7 @@ const SCHEMA = `
     id TEXT PRIMARY KEY,
     record_json TEXT NOT NULL,
     organization_id TEXT,
+    subject_id TEXT,
     created_at TEXT NOT NULL,
     clinician_status TEXT NOT NULL CHECK (clinician_status IN ('draft', 'needs_review', 'approved'))
   );
@@ -80,6 +83,13 @@ function storedOrganization(row: Record<string, SQLInputValue> | undefined): str
   return organization;
 }
 
+function storedSubject(row: Record<string, SQLInputValue> | undefined): string | undefined {
+  const subject = row?.subject_id;
+  if (subject === undefined || subject === null) return undefined;
+  if (typeof subject !== "string" || subject.length === 0) throw invalidDatabase();
+  return subject;
+}
+
 function isUniqueViolation(error: unknown): boolean {
   return error instanceof Error && error.message.includes("UNIQUE constraint failed");
 }
@@ -96,6 +106,12 @@ export class SqliteCaseStore implements CaseStore {
     this.db.exec("PRAGMA synchronous = FULL");
     this.db.exec("PRAGMA busy_timeout = 5000");
     this.db.exec(SCHEMA);
+    // Databases created before subject binding have no `subject_id` column; add it (existing rows stay unbound).
+    const columns = this.db.prepare("PRAGMA table_info(cases)").all() as Record<string, SQLInputValue>[];
+    if (!columns.some((column) => column.name === "subject_id")) {
+      this.db.exec("ALTER TABLE cases ADD COLUMN subject_id TEXT");
+    }
+    this.db.exec("CREATE INDEX IF NOT EXISTS cases_subject_idx ON cases (organization_id, subject_id);");
     if (location !== ":memory:") chmodSync(location, 0o600);
   }
 
@@ -120,7 +136,7 @@ export class SqliteCaseStore implements CaseStore {
   }
 
   private caseRow(id: string): Record<string, SQLInputValue> | undefined {
-    return this.db.prepare("SELECT record_json, organization_id FROM cases WHERE id = ?").get(id);
+    return this.db.prepare("SELECT record_json, organization_id, subject_id FROM cases WHERE id = ?").get(id);
   }
 
   async get(id: string): Promise<CaseRecord | undefined> {
@@ -142,6 +158,10 @@ export class SqliteCaseStore implements CaseStore {
       );
       parameters.push(filter.organizationId);
     }
+    if (filter.subjectId !== undefined) {
+      conditions.push("subject_id = ?");
+      parameters.push(filter.subjectId);
+    }
     const where = conditions.length === 0 ? "" : `WHERE ${conditions.join(" AND ")}`;
     const rows = this.db
       .prepare(`SELECT record_json FROM cases ${where} ORDER BY created_at DESC, id DESC`)
@@ -161,7 +181,11 @@ export class SqliteCaseStore implements CaseStore {
       : { items };
   }
 
-  async upsert(record: CaseRecord, organizationId?: string): Promise<{ readonly created: boolean }> {
+  async upsert(
+    record: CaseRecord,
+    organizationId?: string,
+    subjectId?: string,
+  ): Promise<{ readonly created: boolean }> {
     return this.transaction(() => {
         const row = this.caseRow(record.id);
         const existing = storedRecord(row);
@@ -172,9 +196,12 @@ export class SqliteCaseStore implements CaseStore {
         const merged = mergeCaseRecord(existing, record);
         const json = JSON.stringify(merged);
         if (existing === undefined) {
+          // Subject binding is written only here, in the creating transaction; updates below never touch it.
           this.db
-            .prepare("INSERT INTO cases (id, record_json, organization_id, created_at, clinician_status) VALUES (?, ?, ?, ?, ?)")
-            .run(record.id, json, organizationId ?? null, record.createdAtISO, record.clinicianStatus);
+            .prepare(
+              "INSERT INTO cases (id, record_json, organization_id, subject_id, created_at, clinician_status) VALUES (?, ?, ?, ?, ?, ?)",
+            )
+            .run(record.id, json, organizationId ?? null, subjectId ?? null, record.createdAtISO, record.clinicianStatus);
         } else {
           this.db
             .prepare("UPDATE cases SET record_json = ?, organization_id = ?, clinician_status = ? WHERE id = ?")
@@ -201,6 +228,10 @@ export class SqliteCaseStore implements CaseStore {
 
   async organizationFor(id: string): Promise<string | undefined> {
     return storedOrganization(this.caseRow(id));
+  }
+
+  async subjectFor(id: string): Promise<string | undefined> {
+    return storedSubject(this.caseRow(id));
   }
 
   async appendAudit(id: string, event: AuditEvent): Promise<void> {
@@ -304,6 +335,7 @@ export class SqliteCaseStore implements CaseStore {
     consentId: string,
     kind: "microphone" | "camera" | "cloud_processing",
     organizationId?: string,
+    options: ConsentCheckOptions = {},
   ): Promise<boolean> {
     const parameters: SQLInputValue[] = [consentId, kind, 1];
     let owner = "";
@@ -311,16 +343,31 @@ export class SqliteCaseStore implements CaseStore {
       owner = "AND cases.organization_id = ?";
       parameters.push(organizationId);
     }
-    const row = this.db
+    if (options.caseId !== undefined) {
+      owner += " AND consents.case_id = ?";
+      parameters.push(options.caseId);
+    }
+    const rows = this.db
       .prepare(
-        `SELECT 1 FROM consents JOIN cases ON cases.id = consents.case_id
-         WHERE consents.id = ? AND consents.kind = ? AND consents.granted = ? ${owner} LIMIT 1`,
+        `SELECT consents.record_json AS record_json FROM consents JOIN cases ON cases.id = consents.case_id
+         WHERE consents.id = ? AND consents.kind = ? AND consents.granted = ? ${owner}`,
       )
-      .get(...parameters);
-    return Promise.resolve(row !== undefined);
+      .all(...parameters);
+    const matched = rows.some((row) => {
+      const json = (row as Record<string, SQLInputValue>).record_json;
+      if (typeof json !== "string") throw invalidDatabase();
+      let consent;
+      try {
+        consent = ConsentRecord.parse(JSON.parse(json) as unknown);
+      } catch {
+        throw invalidDatabase();
+      }
+      return consentRecordMatches(consent, kind, options);
+    });
+    return Promise.resolve(matched);
   }
 
-  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
-    return this.hasConsent(consentId, "cloud_processing", organizationId);
+  hasCloudConsent(consentId: string, organizationId?: string, options: ConsentCheckOptions = {}): Promise<boolean> {
+    return this.hasConsent(consentId, "cloud_processing", organizationId, options);
   }
 }

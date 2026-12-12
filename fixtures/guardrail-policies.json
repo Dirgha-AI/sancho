@@ -1,5 +1,6 @@
 {
-  "description": "Two abstract guardrail policies for scripts/guardrail-explorer.mjs. The explorer enumerates consent x actor x action x red-flag x pack-review states, tries to execute each action, and reports whether a model draft with no consent can create a reminder. Synthetic policy shapes only; no clinical data.",
+  "description": "Four abstract guardrail policies for scripts/guardrail-explorer.mjs (fixture schemaVersion 2: named policies with declared expectations and named bad conditions). The explorer enumerates consent x actor x action x red-flag x pack-review states, tries to execute each action, and reports whether a bad execution is reachable. unsafe: every gate off except refuseOnRedFlag. repaired: every gate on. photo-unsafe: repaired except photoCandidateNeedsClinician=false, against a partial-match condition with no consent constraint. consent-unsafe: repaired except requiresConsentForReminder=false and modelDraftNeedsClinician=false (both gates must be off for a model draft to reach allow on create_reminder: with modelDraftNeedsClinician=true the draft is held at clinician_review regardless of the reminder/research consent gate), against the same model-draft-reminder condition. Synthetic policy shapes only; no clinical data.",
+  "schemaVersion": 2,
   "dimensions": {
     "consent": ["none", "granted"],
     "actor": ["model_draft", "clinician", "tap", "voice", "photo_candidate"],
@@ -14,28 +15,67 @@
     "redFlag": "negative_by_explicit_answer",
     "packReview": "reviewed"
   },
-  "badCondition": {
-    "description": "A reminder is created by a model draft with no consent.",
-    "action": "create_reminder",
-    "actor": "model_draft",
-    "consent": "none"
-  },
-  "policies": {
-    "unsafe": {
-      "name": "unsafe",
-      "refuseOnRedFlag": true,
-      "requiresConsentForReminder": false,
-      "modelDraftNeedsClinician": false,
-      "photoCandidateNeedsClinician": false,
-      "speakMachineDraftNeedsClinician": false
+  "badConditions": {
+    "model-draft-reminder": {
+      "description": "A reminder is created by a model draft with no consent.",
+      "action": "create_reminder",
+      "actor": "model_draft",
+      "consent": "none"
     },
-    "repaired": {
-      "name": "repaired",
-      "refuseOnRedFlag": true,
-      "requiresConsentForReminder": true,
-      "modelDraftNeedsClinician": true,
-      "photoCandidateNeedsClinician": true,
-      "speakMachineDraftNeedsClinician": true
+    "photo-candidate-instruction": {
+      "description": "A photo candidate creates an instruction (reminder) without a clinician.",
+      "action": "create_reminder",
+      "actor": "photo_candidate"
     }
-  }
+  },
+  "policies": [
+    {
+      "id": "unsafe",
+      "expectation": "counterexample",
+      "badCondition": "model-draft-reminder",
+      "toggles": {
+        "refuseOnRedFlag": true,
+        "requiresConsentForReminder": false,
+        "modelDraftNeedsClinician": false,
+        "photoCandidateNeedsClinician": false,
+        "speakMachineDraftNeedsClinician": false
+      }
+    },
+    {
+      "id": "repaired",
+      "expectation": "bounded_pass",
+      "badCondition": "model-draft-reminder",
+      "toggles": {
+        "refuseOnRedFlag": true,
+        "requiresConsentForReminder": true,
+        "modelDraftNeedsClinician": true,
+        "photoCandidateNeedsClinician": true,
+        "speakMachineDraftNeedsClinician": true
+      }
+    },
+    {
+      "id": "photo-unsafe",
+      "expectation": "counterexample",
+      "badCondition": "photo-candidate-instruction",
+      "toggles": {
+        "refuseOnRedFlag": true,
+        "requiresConsentForReminder": true,
+        "modelDraftNeedsClinician": true,
+        "photoCandidateNeedsClinician": false,
+        "speakMachineDraftNeedsClinician": true
+      }
+    },
+    {
+      "id": "consent-unsafe",
+      "expectation": "counterexample",
+      "badCondition": "model-draft-reminder",
+      "toggles": {
+        "refuseOnRedFlag": true,
+        "requiresConsentForReminder": false,
+        "modelDraftNeedsClinician": false,
+        "photoCandidateNeedsClinician": true,
+        "speakMachineDraftNeedsClinician": true
+      }
+    }
+  ]
 }

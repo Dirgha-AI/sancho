@@ -17,7 +17,7 @@
 
 <p align="center">
   Built for outpatient clinics where patients may not read forms and Wi-Fi cannot be trusted.<br/>
-  Adapters/config for <strong>Wispr Flow / Sarvam / Gemini</strong> (live calls require credentials - see Honest scope) · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>SCIM 2.0</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
+  Adapters/config for <strong>Wispr Flow / Sarvam / Gemini</strong> (live calls require credentials - see Honest scope) · <strong>Google ADK + MCP/HTTP</strong> · <strong>Capacitor 8 Android</strong> · <strong>HL7 FHIR R4</strong> · <strong>OIDC-only provisioning via the clinic IdP</strong> · <strong>PostgreSQL RLS</strong> · <strong>Offline PWAs</strong> · <strong>Docker / Cloud Run</strong>
 </p>
 
 ---
@@ -49,7 +49,7 @@ Hospital portals and paper intake forms assume literacy, fast connectivity, and 
 4. **Quote-anchored clinician briefs (no diagnosis).** Every drafted item stays labelled *AI-drafted*, displays the original spoken transcript beside any translation, keeps unconfirmed items flagged (including medicine-strip OCR candidates), and rejects `diagnosis`, `assessment`, `plan`, `triage`, and `urgency` at schema validation.
 5. **Human sign-off with cryptographic proof.** `POST /v1/cases/:id/approve` verifies the clinician's signature against pinned `trustedPublicKeys` (`403` fail-closed otherwise), automatically seals a seven-field BLAKE3 + Ed25519 receipt across Memory/JSON/SQLite/Postgres stores, and lets any browser verify or detect a 1-byte tamper offline via WebCrypto at `/receipt`.
 6. **Governed Gemini + Google ADK + MCP/HTTP bridge.** A direct Gemini adapter (`apps/api/src/providers/gemini.ts`, `PROVIDER_MODE=gemini`, `GEMINI_API_KEY` via the `x-goog-api-key` header only, `gemini-2.5-flash` extract/OCR/chat) sits alongside the four-agent ADK crew; the Node gateway bridges to the crew sidecar via `POST /v1/crew/run` behind `DIRGHA_CREW_URL`, rate limiting, tenant auth, and `requireCloudConsent`.
-7. **Enterprise-oriented tenancy & interoperability controls.** Includes SCIM 2.0 user provisioning (`/v1/scim/v2/Users`), Envelope KMS/CMEK abstractions with fail-closed startup guards, PostgreSQL row-level security (`PostgresRlsCaseStore`), HL7 FHIR R4 document Bundle export (with `MedicationRequest` gated on clinician approval), and Docker / Cloud Run deployment config; production identity provider, managed KMS and external validation remain deployment prerequisites.
+7. **Enterprise-oriented tenancy & interoperability controls.** Includes OIDC-only provisioning (the clinic IdP owns users, groups, passwords and lifecycle; Sancho consumes verified `sub`/`organizationId`/`roles` claims and stores no user directory), Envelope KMS/CMEK abstractions with fail-closed startup guards, PostgreSQL row-level security (`PostgresRlsCaseStore`), HL7 FHIR R4 document Bundle export (with `MedicationRequest` gated on clinician approval), and Docker / Cloud Run deployment config; production identity provider, managed KMS and external validation remain deployment prerequisites.
 
 ---
 
@@ -63,7 +63,7 @@ Hospital portals and paper intake forms assume literacy, fast connectivity, and 
 | **Arniko Structured DPDP Redaction** | Aadhaar, PAN, phone, and e-mail scrubbing before cloud dispatch/logs | `packages/governance/src/redact.ts`, `dirgha_crew/redact.py` |
 | **Gemini Adapter + Google ADK Crew + MCP/HTTP Bridge** | Direct Gemini adapter (`PROVIDER_MODE=gemini`, `x-goog-api-key` header, `gemini-2.5-flash`); 4-agent `SequentialAgent` (`frontline_voice -> safety_supervisor -> privacy_redaction -> clinical_brief`); MCP stdio server and HTTP sidecar (`GET /health`, `POST /v1/crew/run`, `POST /v1/tools/call`) bridged from the gateway behind `DIRGHA_CREW_URL` + rate limit + tenant auth + `requireCloudConsent` | `apps/api/src/providers/gemini.ts`, `apps/api/src/routes/crew.ts`, `services/dirgha-crew/` |
 | **Hono API + Approval Receipts + HL7 FHIR R4** | Tenant RBAC, pinned-key Ed25519 approval gate (`403` fail-closed), automatic 7-field BLAKE3 + Ed25519 receipt issuance, offline browser `/receipt` verifier, FHIR R4 Bundle with `MedicationRequest` gated on approval, Memory/JSON/SQLite/Postgres RLS stores | `apps/api/`, `packages/governance/`, `packages/core/src/fhir.ts` |
-| **Enterprise, Container & Cloud Run** | SCIM 2.0 (`org_admin`), CMEK envelope helper, Postgres RLS, fail-closed startup guards; `docker-compose.yml`, `services/dirgha-crew/Dockerfile`, `deploy/cloudrun-sancho.yaml` | [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) |
+| **Enterprise, Container & Cloud Run** | OIDC-only provisioning (IdP owns lifecycle), CMEK envelope helper, Postgres RLS, fail-closed startup guards; `docker-compose.yml`, `services/dirgha-crew/Dockerfile`, `deploy/cloudrun-sancho.yaml` | [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) |
 | **ASR & Live LLM Providers** | Pluggable `AsrProvider` + model configuration; tests and demos default to deterministic offline fixtures (`DEMO_MODE=true`) | `packages/cloud-adapters/`, `apps/api/src/providers/` |
 
 > **Honest scope:** Repository fixtures, speaker audio stubs, and demo keys are **synthetic** (`synthetic: true`, zero real patient data); CI demos run offline on fixtures. Live Gemini/ASR calls require configured `GEMINI_API_KEY`/ASR credentials (server-secret only). Clinical sensitivity/specificity on real clinic populations, real-world ASR WER/CER, native-speaker review of the bundled phrase packs (all currently `machine_draft`: `en`, `hi`, `hi-Latn`, `ta`, `ar`, `fr`, `es`), live voice clinical validation, and third-party HAPI FHIR server validation require clinical pilot deployment with reviewed phrase packs and configured provider credentials. Container/Cloud Run manifests are ready config in-repo — not a claim of a live public deployment.
@@ -132,7 +132,7 @@ flowchart LR
     P["Patient (Voice / Tap UI)<br/>Capacitor 8 Android shell"] --> UI["React PWA<br/>Offline queue · separate mic/camera/cloud consent"]
     UI --> RF["Deterministic Red Flags<br/>@sancho/core + safety.py (0 I/O)"]
     RF -->|"Chest pain / breathing flag"| E["Emergency Route<br/>tel:112 · Short-circuit"]
-    RF -->|"Clear / unclear -> queue"| GW["Hono API Gateway<br/>RBAC · SCIM · RLS · POST /v1/crew/run bridge"]
+    RF -->|"Clear / unclear -> queue"| GW["Hono API Gateway<br/>RBAC · OIDC claims · RLS · POST /v1/crew/run bridge"]
     GW --> GEM["Gemini Adapter<br/>gemini-2.5-flash · x-goog-api-key"]
     GW --> ADK["Google ADK SequentialAgent<br/>voice -> safety -> redact -> brief<br/>MCP / HTTP sidecar"]
     ADK -->|"before_tool_callback"| R14["LOKAHI WASM Rule 14 Gate + Arniko DPDP<br/>@sancho/governance/lokahi-wasm"]
@@ -193,7 +193,7 @@ npm run e2e
 
 - [`AGENTS.md`](AGENTS.md) — Coding-agent guide: module ownership, when to use what, safety invariants, and gates
 - [`SUBMISSION.md`](SUBMISSION.md) — Executive project summary, architecture walkthrough, and scope disclosures
-- [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) — RBAC, SCIM 2.0, CMEK, Postgres RLS, DPDP, and deployment controls
+- [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md) — RBAC, OIDC-only provisioning, CMEK, Postgres RLS, DPDP, and deployment controls
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — In-process cryptography, redaction, and API latency benchmarks
 - [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) — Detective/Guard/Bridge guardrail design, hard rules, tradeoff table, and what is not claimed
 - [`docs/PERSONAL-RESEARCH-PLAN.md`](docs/PERSONAL-RESEARCH-PLAN.md) — The personalised research plan at `/research`: thesis, consent/snapshot/brief flow, and LIVE/REPLAY/ROADMAP status

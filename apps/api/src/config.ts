@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import type { CspMode } from "./middleware/security-headers.js";
 
 export type CaseStoreKind = "json" | "file" | "memory" | "sqlite" | "postgres";
 export type ProviderMode = "demo" | "gemini" | "sarvam" | "whisper" | "wisprflow";
@@ -26,15 +27,29 @@ export interface ApiConfig {
   readonly authJwtIssuer: string;
   /** True when DATABASE_URL (or SANCHO_DATABASE_URL) is set to a non-blank value. The URL itself is never stored. */
   readonly databaseUrlPresent: boolean;
+  /** True only when SANCHO_DELETION_STORE is exactly "postgres": the deletion register must use Postgres. */
+  readonly deletionStorePostgresRequested: boolean;
+  /** True when SANCHO_DELETION_PG_CONNECTION_STRING is set to a non-blank value. The URL itself is never stored. */
+  readonly deletionPostgresConnectionStringPresent: boolean;
   /** True only when SANCHO_CMEK_ENABLED is exactly "true". A switch, never a secret. */
   readonly cmekEnabled: boolean;
   /** Base URL of the optional dirgha-crew sidecar, e.g. http://127.0.0.1:8100. Undefined when unset. */
   readonly dirghaCrewUrl?: string;
   /** True when DIRGHA_CREW_URL is set to a non-blank value. The URL itself carries no credentials. */
   readonly dirghaCrewUrlPresent: boolean;
+  /** CSP rollout mode. Defaults to report-only in demo mode and enforce in live mode. */
+  readonly cspMode: CspMode;
+  /** Bare IdP origin for the app-shell CSP connect-src placeholder. Undefined when unset. */
+  readonly cspIdpOrigin?: string;
 }
 
 export class ConfigError extends Error {}
+
+/** Env var selecting the Postgres deletion register (only value accepted when set: "postgres"). */
+export const DELETION_STORE_ENV = "SANCHO_DELETION_STORE" as const;
+
+/** Env var carrying the deletion register's Postgres connection string. A credential: validated, never stored or logged. */
+export const DELETION_PG_CONNECTION_STRING_ENV = "SANCHO_DELETION_PG_CONNECTION_STRING" as const;
 
 const DEFAULT_API_PORT = 8787;
 const CANONICAL_PORT = /^[1-9][0-9]*$/;
@@ -47,18 +62,28 @@ const DEFAULT_JWT_ISSUER = "sancho";
 /**
  * Reads the API configuration from an environment object.
  *
- * DEMO_MODE is false only when its trimmed, lower-cased value is "false".
- * Any other value, including unset, means demo mode.
+ * DEMO_MODE is fail-closed: unset or blank means live mode (false). Only the
+ * trimmed, lower-cased value "true" enables demo mode deliberately; "false"
+ * means live mode. Any other value is a ConfigError naming DEMO_MODE.
  * API_PORT unset gives 8787. Otherwise it must be a canonical decimal integer from 1 to 65535.
  * WEB_ORIGIN unset gives http://127.0.0.1:5173. Otherwise it must be a bare origin with no path.
  * CASE_STORE is `json` (default), `file`, `memory`, `sqlite` or `postgres`. DATA_DIR overrides the JSON folder and
  * SQLITE_PATH overrides the SQLite database. `postgres` requires a valid DATABASE_URL (SANCHO_DATABASE_URL is
- * accepted as a fallback alias) and fails closed without one. SANCHO_CMEK_ENABLED must be "true" or "false" when
+ * accepted as a fallback alias) and fails closed without one. SANCHO_DELETION_STORE selects the Postgres
+ * deletion register: unset keeps the case-store-derived memory/JSON register, "postgres" requires a valid
+ * SANCHO_DELETION_PG_CONNECTION_STRING (fail closed without one), any other value is rejected. The connection
+ * string itself is never stored in the returned config. SANCHO_CMEK_ENABLED must be "true" or "false" when
  * set. Live mode requires AUTH_JWT_SECRET. DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
- * endpoint without credentials, query or fragment.
+ * endpoint without credentials, query or fragment. SANCHO_CSP_MODE must be enforce or report-only when set
+ * (default: report-only in demo, enforce in live). SANCHO_CSP_IDP_ORIGIN, when set, must be a bare https
+ * origin (http only on loopback) and is used only as the app-shell CSP connect-src placeholder.
  */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
-  const demoMode = (env.DEMO_MODE ?? "true").trim().toLowerCase() !== "false";
+  const rawDemoMode = (env.DEMO_MODE ?? "").trim().toLowerCase();
+  if (rawDemoMode !== "" && rawDemoMode !== "true" && rawDemoMode !== "false") {
+    throw new ConfigError("DEMO_MODE must be true or false");
+  }
+  const demoMode = rawDemoMode === "true";
 
   const rawPort = env.API_PORT;
   let apiPort = DEFAULT_API_PORT;
@@ -97,6 +122,24 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     }
     if (!isPostgresUrl(databaseUrl.trim())) {
       throw new ConfigError("DATABASE_URL must be a postgres:// or postgresql:// URL");
+    }
+  }
+
+  const deletionStoreRaw = (env[DELETION_STORE_ENV] ?? "").trim();
+  if (deletionStoreRaw !== "" && deletionStoreRaw !== "postgres") {
+    throw new ConfigError(`${DELETION_STORE_ENV} must be postgres when set`);
+  }
+  const deletionStorePostgresRequested = deletionStoreRaw === "postgres";
+  const deletionPgConnectionString = (env[DELETION_PG_CONNECTION_STRING_ENV] ?? "").trim();
+  const deletionPostgresConnectionStringPresent = deletionPgConnectionString.length > 0;
+  if (deletionStorePostgresRequested) {
+    if (!deletionPostgresConnectionStringPresent) {
+      throw new ConfigError(
+        `${DELETION_PG_CONNECTION_STRING_ENV} is required when ${DELETION_STORE_ENV}=postgres`,
+      );
+    }
+    if (!isPostgresUrl(deletionPgConnectionString)) {
+      throw new ConfigError(`${DELETION_PG_CONNECTION_STRING_ENV} must be a postgres:// or postgresql:// URL`);
     }
   }
 
@@ -146,6 +189,21 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const cmekEnabled = rawCmekEnabled === "true";
 
+  const rawCspMode = (env.SANCHO_CSP_MODE ?? "").trim().toLowerCase();
+  if (rawCspMode !== "" && rawCspMode !== "enforce" && rawCspMode !== "report-only") {
+    throw new ConfigError("SANCHO_CSP_MODE must be enforce or report-only");
+  }
+  const cspMode: CspMode = rawCspMode === "" ? (demoMode ? "report-only" : "enforce") : rawCspMode;
+
+  const rawCspIdpOrigin = (env.SANCHO_CSP_IDP_ORIGIN ?? "").trim();
+  let cspIdpOrigin: string | undefined;
+  if (rawCspIdpOrigin.length > 0) {
+    if (!isSecureBareOrigin(rawCspIdpOrigin)) {
+      throw new ConfigError("SANCHO_CSP_IDP_ORIGIN must be a bare https origin (loopback http allowed)");
+    }
+    cspIdpOrigin = rawCspIdpOrigin;
+  }
+
   return {
     demoMode,
     apiPort,
@@ -162,10 +220,29 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     authJwtSecretPresent,
     authJwtIssuer,
     databaseUrlPresent,
+    deletionStorePostgresRequested,
+    deletionPostgresConnectionStringPresent,
     cmekEnabled,
     dirghaCrewUrl: dirghaCrewUrl.length > 0 ? dirghaCrewUrl : undefined,
     dirghaCrewUrlPresent: dirghaCrewUrl.length > 0,
+    cspMode,
+    cspIdpOrigin,
   };
+}
+
+function isSecureBareOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const loopback = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1" || url.hostname === "[::1]";
+    return (
+      url.origin === value &&
+      url.username.length === 0 &&
+      url.password.length === 0 &&
+      (url.protocol === "https:" || (url.protocol === "http:" && loopback))
+    );
+  } catch {
+    return false;
+  }
 }
 
 function isBareOrigin(value: string): boolean {

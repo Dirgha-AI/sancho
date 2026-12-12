@@ -1,0 +1,187 @@
+# Sancho sovereign (production-shaped) deployment — subset port.
+#
+#   cp .env.sovereign.example .env   # then set every blank secret
+#   docker compose -f docker-compose.sovereign.yml up --build
+#
+# Subset scope (T7.1 contract base, T7.7 mock profile): two always-on
+# services — `sancho-postgres` and `sancho` (runtime-prod target) on the
+# `sancho-internal` network, both published on loopback — plus the
+# labelled `sancho-inference-mock` service behind the `mock-inference`
+# profile (`mock` is accepted as a short alias for the same profile).
+# The mock is off by default and sovereign defaults here never point at
+# it: `WHISPER_API_URL` is blank and `PROVIDER_MODE` defaults to `sarvam`
+# (the config default in live mode) unless the operator explicitly sets
+# both — together with the profile — to wire the mock in (see the env
+# block below). There is deliberately no KMS-mock container: KMS on this
+# base is a key file / managed provider concern, not a service to fake.
+# Env names are limited to the subset actually read by the public API
+# config/server on this base (`scripts/check-config-env.mjs` enforces
+# it): the OIDC/JWKS block, dev-KMS key-file vars, and the
+# lokahi/meter/swarm/twin-gate feature vars have no landed parser on this
+# base and are deliberately absent — they land with their owning epics,
+# not as dead names here. `PROVIDER_MODE` landed with the mock seam
+# (config.ts reads it; blank in the operator env falls back to `sarvam`
+# via `:-`, never to the mock). The crew-service URL seam is kept out of
+# this subset.
+#
+# HONESTY NOTES — read before describing this deployment to anyone:
+# - The API runs on Postgres (`CASE_STORE: "postgres"`). The schema is
+#   applied to a fresh volume by the postgres image init scripts
+#   (01-schema.sql as the admin/owner role, then 10-app-role.sql creating
+#   the restricted `sancho_app` login role, NOSUPERUSER NOBYPASSRLS); the
+#   API connects as `sancho_app` (SANCHO_DATABASE_URL built below from the
+#   POSTGRES_* vars). On an EXISTING volume the init scripts do not
+#   re-run: apply schema updates as the owner with the operator
+#   migration tooling instead. The API runs no DDL at boot.
+# - Known gaps on this base, stated honestly: (1) the `pg` driver is not
+#   yet an apps/api dependency, so a freshly built image fails closed at
+#   boot until it is added; (2) the committed postgres-schema.sql on this
+#   base is the older policy-less schema without the SECURITY DEFINER
+#   tenant-routing helpers — the EXECUTE grants in 10-app-role.sql fail
+#   closed at init until the RLS schema lands. Compose contract
+#   validation (`docker compose ... config`) does not need either.
+# - Secrets fail closed: POSTGRES_PASSWORD, POSTGRES_APP_PASSWORD,
+#   AUTH_JWT_SECRET and WEB_ORIGIN use ${VAR:?} syntax and there are no
+#   default passwords or secrets. POSTGRES_APP_PASSWORD must be URL-safe
+#   (no `@`, `:`, `/`, `?`, `#`): compose interpolates it verbatim into
+#   the API's SANCHO_DATABASE_URL.
+# - DATABASE_URL precedence: config.ts checks DATABASE_URL before
+#   SANCHO_DATABASE_URL. It is blank below, so the built
+#   SANCHO_DATABASE_URL always wins under this compose file. Provider
+#   *_KEY / *_PEM passthroughs use ${VAR-} (blank when unset), never a
+#   `:-` fallback default.
+services:
+  sancho-postgres:
+    image: postgres:16-alpine
+    container_name: sancho-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-sancho_enterprise}"
+      POSTGRES_USER: "${POSTGRES_USER:-sancho_admin}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set (see .env.sovereign.example)}"
+      POSTGRES_APP_PASSWORD: "${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD must be set for the restricted sancho_app role (see .env.sovereign.example)}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./apps/api/src/store/postgres-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/postgres-init/10-app-role.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sancho_admin} -d ${POSTGRES_DB:-sancho_enterprise}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sancho-internal
+
+  sancho:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime-prod
+    container_name: sancho
+    restart: unless-stopped
+    depends_on:
+      sancho-postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: "production"
+      DEMO_MODE: "false"
+      API_PORT: "4000"
+      HOST: "0.0.0.0"
+      WEB_ORIGIN: "${WEB_ORIGIN:?WEB_ORIGIN must be set to the bare public origin}"
+      CASE_STORE: "postgres"
+      # Built from the POSTGRES_* vars for the restricted sancho_app role
+      # (created by docker/postgres-init/10-app-role.sql on first init).
+      # SQLITE_PATH below is read by config but unused while
+      # CASE_STORE=postgres (DATA_DIR is its data directory role on disk).
+      SANCHO_DATABASE_URL: "postgres://sancho_app:${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD must be set}@sancho-postgres:5432/${POSTGRES_DB:-sancho_enterprise}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      DATA_DIR: "/app/data"
+      SQLITE_PATH: "/app/data/sancho.db"
+      AUTH_JWT_ISSUER: "${AUTH_JWT_ISSUER:-sancho}"
+      AUTH_JWT_SECRET: "${AUTH_JWT_SECRET:?AUTH_JWT_SECRET must be set}"
+      SANCHO_CMEK_ENABLED: "${SANCHO_CMEK_ENABLED:-}"
+      # Public-base names for the clinician-trust and receipt-signing
+      # surfaces (the SANCHO_RECEIPT_* / SANCHO_CLINICIAN_* spellings have
+      # no reader on this base and are not used here).
+      CLINICIAN_TRUSTED_KEYS: "${CLINICIAN_TRUSTED_KEYS:-}"
+      RECEIPT_SIGNING_PRIVATE_KEY_PEM: "${RECEIPT_SIGNING_PRIVATE_KEY_PEM-}"
+      # Provider passthroughs: blank = that provider is unavailable and
+      # the API falls back per its config defaults. PROVIDER_MODE lands
+      # with the T7.7 mock seam: unset/blank in the operator env gives
+      # `sarvam` (the config live-mode default), never the mock. To use
+      # the labelled mock instead, the operator must explicitly set all
+      # three of: `--profile mock-inference` (or `--profile mock`) on the
+      # compose command, PROVIDER_MODE=whisper, and
+      # WHISPER_API_URL=http://sancho-inference-mock:8000/v1/audio/transcriptions
+      # (plus a non-blank WHISPER_API_KEY locally — the whisper lane is
+      # only configured when both key and URL are non-blank; the mock
+      # itself ignores the key and performs no transcription). There is
+      # no mock default: WHISPER_API_URL stays blank above unless the
+      # operator sets it.
+      PROVIDER_MODE: "${PROVIDER_MODE:-sarvam}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
+      SARVAM_API_KEY: "${SARVAM_API_KEY-}"
+      SMALLEST_API_KEY: "${SMALLEST_API_KEY-}"
+      WHISPER_API_KEY: "${WHISPER_API_KEY-}"
+      WHISPER_API_URL: "${WHISPER_API_URL:-}"
+    volumes:
+      - sancho_data:/app/data
+    ports:
+      # Loopback by default: put a TLS-terminating reverse proxy in front,
+      # or change this binding explicitly for your deployment topology.
+      - "127.0.0.1:4000:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/v1/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - sancho-internal
+
+  # MOCK ONLY: fixed labelled reply, no transcription. Wiring tests only.
+  # Enable with:
+  #   docker compose -f docker-compose.sovereign.yml --profile mock-inference up
+  # (`--profile mock` enables the same service.) The API reaches it only
+  # when the operator explicitly sets PROVIDER_MODE=whisper and
+  # WHISPER_API_URL=http://sancho-inference-mock:8000/v1/audio/transcriptions
+  # (see the sancho env block); with defaults the mock is not started
+  # and nothing points at it. Loopback-published like every service here.
+  sancho-inference-mock:
+    image: python:3.11-slim
+    container_name: sancho-inference-mock
+    restart: unless-stopped
+    profiles:
+      - mock-inference
+      - mock
+    command: >
+      bash -c "cat << 'EOF' > server.py
+      import http.server, json
+      class H(http.server.BaseHTTPRequestHandler):
+          def do_POST(self):
+              self.send_response(200)
+              self.send_header('Content-Type', 'application/json')
+              self.end_headers()
+              self.wfile.write(json.dumps({'transcript': 'MOCK transcription (sancho-inference-mock): no real ASR was performed'}).encode())
+          def log_message(self, *args):
+              pass
+      http.server.HTTPServer(('0.0.0.0', 8000), H).serve_forever()
+      EOF
+      python3 server.py"
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - sancho-internal
+
+volumes:
+  postgres_data:
+    driver: local
+  sancho_data:
+    driver: local
+
+networks:
+  sancho-internal:
+    driver: bridge

@@ -179,7 +179,21 @@ export const ChatRequestSchema = z.strictObject({
 });
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
 
-export const ChatResponseSchema = providerResponse(z.strictObject({ text: z.string() }));
+/**
+ * Chat result. `guard` is an additive optional label (E4-T1 PR1): the guardrail decision that governed a
+ * live-mode send. It is absent in demo mode and on unguarded paths, so existing readers are unaffected.
+ */
+export const ChatResponseSchema = providerResponse(
+  z.strictObject({
+    text: z.string(),
+    guard: z
+      .strictObject({
+        decision: z.enum(["allow", "clamp", "clinician_review", "refuse"]),
+        reasons: z.array(z.string()),
+      })
+      .optional(),
+  }),
+);
 export type ChatResponse = z.infer<typeof ChatResponseSchema>;
 
 /** Save a completed consultation transcript to a case. Messages are the full conversation history. */

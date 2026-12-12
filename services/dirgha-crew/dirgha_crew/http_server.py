@@ -2,13 +2,22 @@
 
 Exposes the offline governed crew for the Node gateway / Docker Compose:
 
-- ``GET  /health``        liveness + the four agent names + Rule 14 on
+- ``GET  /health``        liveness + the four agent names + Rule 14 on + guardrail table state
 - ``POST /v1/crew/run``   ``runner.run_offline(...)`` as structured JSON
-- ``POST /v1/tools/call`` ``tools.call_tool(...)`` behind the same Rule 14 gate
+- ``POST /v1/tools/call`` ``tools.call_tool(...)`` behind the same Rule 14 + guardrail gate
 
 Nothing here bypasses :func:`dirgha_crew.tools.call_tool`. Approval state and
 trusted public keys are server configuration only -- they are never accepted
-from the request payload, so a caller cannot approve its own action.
+from the request payload, so a caller cannot approve its own action. The
+guardrail context is server configuration on the same terms
+(``create_server(..., guard_context=...)`` -> ``server.guard_context``): payload
+fields such as ``guard_context``/``consent``/claimed pack review, tool arguments,
+and case/consent refs in the request are never read as guard attestations (the
+crew process has no case/consent store to look them up in, so they cannot upgrade
+anything). Absent a server context the fail-closed tightened default applies:
+consequential tools are refused and draft tools run annotated. A crew/run whose
+internal draft steps are guard-refused (e.g. table missing) surfaces the same
+typed 403 body as tools/call instead of a draft.
 """
 
 from __future__ import annotations
@@ -19,7 +28,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Mapping, Sequence
 from urllib.parse import urlparse
 
-from . import runner, tools
+from . import guardrail, runner, tools
 from .runner import ProposedAction
 
 MAX_BODY_BYTES = 256 * 1024
@@ -30,6 +39,29 @@ HEALTH_PAYLOAD: dict[str, Any] = {
     "agents": list(AGENT_NAMES),
     "rule14": True,
 }
+
+
+def _guard_table_ok() -> bool:
+    """True only when the canonical guardrail decision table loads and verifies."""
+    try:
+        guardrail._load_table()  # same-package loader; raises on missing/stale/ambiguous
+    except Exception:
+        return False
+    return True
+
+
+def _refusal_body(refused: tools.ToolRefused) -> dict[str, Any]:
+    """Typed 403 refusal body: existing verdict/reason plus additive guard keys."""
+    decision = refused.decision
+    guard = refused.guard
+    return {
+        "refused": True,
+        "tool": decision.tool,
+        "verdict": decision.verdict,
+        "reason": decision.reason,
+        "guardDecision": guard.decision if guard is not None else None,
+        "guardReasons": list(guard.reasons) if guard is not None else [],
+    }
 
 
 def _crew_run_to_dict(run: runner.CrewRun) -> dict[str, Any]:
@@ -131,7 +163,12 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         if path == "/health":
-            self._send_json(200, HEALTH_PAYLOAD)
+            # The sidecar stays up but refuses every tool when the table is bad;
+            # that state must be visible here without reading logs.
+            table_ok = bool(getattr(self.server, "guardrail_table_ok", False))
+            self._send_json(
+                200, {**HEALTH_PAYLOAD, "guardrail": "ok" if table_ok else "refuse_all"}
+            )
             return
         self._send_json(404, {"error": "not_found", "message": "unknown route"})
 
@@ -149,8 +186,13 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
         if payload is None:
             return
         # Server-configured trust anchors only; never payload-supplied ones.
+        # `guard_context` likewise: the payload's consent/case refs, claimed
+        # screen/pack fields, and any `guard_context` key are not attestations
+        # (no case/consent store exists crew-side to verify them against). The
+        # runner tightens this server floor against its locally re-run screen.
         trusted_public_keys = getattr(self.server, "trusted_public_keys", ())
         approval = getattr(self.server, "approval", None)
+        guard_context = getattr(self.server, "guard_context", None)
         try:
             transcript = payload.get("transcript", payload.get("text"))
             if not isinstance(transcript, str):
@@ -186,7 +228,13 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
                 answers=dict(answers) if answers is not None else None,
                 pack=dict(pack) if pack is not None else None,
                 screen=dict(screen) if screen is not None else None,
+                guard_context=guard_context,
             )
+        except tools.ToolRefused as refused:
+            # Guard refused the runner's own draft steps (e.g. table missing):
+            # fail closed with the typed refusal, never a partial draft.
+            self._send_json(403, _refusal_body(refused))
+            return
         except ValueError as exc:
             self._bad_request(str(exc))
             return
@@ -198,6 +246,9 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
             return
         trusted_public_keys = getattr(self.server, "trusted_public_keys", ())
         approval = getattr(self.server, "approval", None)
+        # Server-side guard context only; never payload/args consent, screen,
+        # pack-review, or provenance claims (see module docstring).
+        guard_context = getattr(self.server, "guard_context", None)
         name = payload.get("name") or payload.get("tool")
         args = payload.get("arguments", payload.get("args", {}))
         if args is None:
@@ -214,18 +265,10 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
                 dict(args),
                 approval=approval,
                 trusted_public_keys=tuple(trusted_public_keys),
+                guard_context=guard_context,
             )
         except tools.ToolRefused as refused:
-            decision = refused.decision
-            self._send_json(
-                403,
-                {
-                    "refused": True,
-                    "tool": decision.tool,
-                    "verdict": decision.verdict,
-                    "reason": decision.reason,
-                },
-            )
+            self._send_json(403, _refusal_body(refused))
             return
         except ValueError as exc:
             self._bad_request(str(exc))
@@ -254,17 +297,27 @@ def create_server(
     *,
     trusted_public_keys: Sequence[str] = (),
     approval: Any = None,
+    guard_context: Any = None,
 ) -> ThreadingHTTPServer:
     """Build (but do not start) the HTTP server.
 
     ``port=0`` binds an ephemeral port for tests; ``port=None`` falls back to
     ``DIRGHA_CREW_PORT`` (default 8100).
+
+    ``guard_context`` is server configuration (a `GuardContext` or server-set
+    mapping), stored beside the approval/trust anchors and passed to both
+    routes on every request; it is never accepted from a payload. The guardrail
+    table is loaded/verified once here and recorded as
+    ``server.guardrail_table_ok`` for `/health` (the table still fails closed
+    per call if it becomes unavailable).
     """
     if port is None:
         port = _default_port()
     server = ThreadingHTTPServer((host, port), DirghaCrewHandler)
     server.trusted_public_keys = tuple(trusted_public_keys)  # type: ignore[attr-defined]
     server.approval = approval  # type: ignore[attr-defined]
+    server.guard_context = guard_context  # type: ignore[attr-defined]
+    server.guardrail_table_ok = _guard_table_ok()  # type: ignore[attr-defined]
     return server
 
 

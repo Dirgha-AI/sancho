@@ -154,24 +154,23 @@ describe("POST /v1/crew/run", () => {
       );
     };
 
+    // E4-T1 PR2: this case (`not_screened`, machine-draft pack) is `clinician_review` on the
+    // guarded live path and no longer forwards — see crew-guardrail.test.ts. The forwarding
+    // plumbing is exercised on the demo path, where the guard is skipped exactly as in PR1.
     const harness = await setup({
-      demoMode: false,
+      demoMode: true,
       dirghaCrewUrl: "http://127.0.0.1:8100/",
       fetch: mockFetch,
     });
 
-    const res = await postCrew(
-      harness.app,
-      {
-        consentId: harness.consentId,
-        caseId: harness.caseId,
-        languageTag: "hi-Latn",
-        transcript: TRANSCRIPT,
-        answers: { chest_pain: "no" },
-        spans: [{ start: 0, end: 9 }],
-      },
-      AUTHORIZATION,
-    );
+    const res = await postCrew(harness.app, {
+      consentId: harness.consentId,
+      caseId: harness.caseId,
+      languageTag: "hi-Latn",
+      transcript: TRANSCRIPT,
+      answers: { chest_pain: "no" },
+      spans: [{ start: 0, end: 9 }],
+    });
 
     expect(res.status).toBe(200);
     expect(seenUrl).toBe("http://127.0.0.1:8100/v1/crew/run");

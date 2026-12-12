@@ -1,0 +1,2188 @@
+{
+  "schemaVersion": "WER-CORPUS-1",
+  "status": "synthetic_script_bank_full60_pending_native_review",
+  "synthetic": true,
+  "containsPHI": false,
+  "languageTag": "hi",
+  "scriptBankVersion": "wer-corpus-pr1pr2-v1-2026-12-12",
+  "wave": "Wave 1 primary",
+  "plannedScriptsPerLanguage": 60,
+  "deliveredScripts": 60,
+  "remainingScripts": 0,
+  "sourceDesign": "/root/E6-wer-eval-design-2026-12-12.md section 1.3",
+  "created": "2026-12-12",
+  "counts": {
+    "total": 60,
+    "negationBearing": 31,
+    "entityBearing": 57,
+    "numberBearing": 34,
+    "minimalPairs": 12,
+    "codeSwitchSpans": 32,
+    "entitiesTotal": 75,
+    "numbersTotal": 47
+  },
+  "notes": "Synthetic acted-audio scripts (text only, no audio recorded in PR1/PR2). Fictional entities/doses; demo generic drug names follow PR1 conventions. Native-speaker review and adjudication required before any recording or freeze. Speaker slots S1-S8 are planning placeholders, not real speakers.",
+  "scripts": [
+    {
+      "id": "hi-wer-001",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मुझे सीने में दर्द है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सीने में दर्द",
+          "canonical": "सीने में दर्द"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP01",
+        "concept": "chest_pain",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-002"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-002",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "मुझे सीने में दर्द नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सीने में दर्द",
+          "canonical": "सीने में दर्द"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "सीने में दर्द",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP01",
+        "concept": "chest_pain",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-001"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-003",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "मुझे साँस लेने में कठिनाई होती है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "साँस लेने में कठिनाई",
+          "canonical": "साँस लेने में कठिनाई"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP02",
+        "concept": "breathing_difficulty",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-004"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-004",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "मुझे साँस लेने में कठिनाई नहीं होती है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "साँस लेने में कठिनाई",
+          "canonical": "साँस लेने में कठिनाई"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "साँस लेने में कठिनाई",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP02",
+        "concept": "breathing_difficulty",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-003"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-005",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "मुझे तीन दिन से बुखार है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "बुखार",
+          "canonical": "बुखार"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "तीन",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP03",
+        "concept": "fever",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-006"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-006",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "मुझे तीन दिन से बुखार नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "बुखार",
+          "canonical": "बुखार"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "बुखार",
+      "numbers": [
+        {
+          "spokenForm": "तीन",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP03",
+        "concept": "fever",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-005"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-007",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "मुझे खाँसी है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "खाँसी",
+          "canonical": "खाँसी"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP04",
+        "concept": "cough",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-008"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-008",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "मुझे खाँसी नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "खाँसी",
+          "canonical": "खाँसी"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "खाँसी",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP04",
+        "concept": "cough",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-007"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-009",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मुझे सिर में दर्द है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सिर में दर्द",
+          "canonical": "सिर में दर्द"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP05",
+        "concept": "headache",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-010"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-010",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "मुझे सिर में दर्द नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सिर में दर्द",
+          "canonical": "सिर में दर्द"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "सिर में दर्द",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP05",
+        "concept": "headache",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-009"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-011",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मुझे पेनिसिलिन से एलर्जी है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पेनिसिलिन",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "पेनिसिलिन से एलर्जी",
+          "canonical": "penicillin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "पेनिसिलिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-NP06",
+        "concept": "penicillin_allergy",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-012"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-012",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "मुझे पेनिसिलिन से एलर्जी नहीं है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पेनिसिलिन",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "पेनिसिलिन से एलर्जी",
+          "canonical": "penicillin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "पेनिसिलिन से एलर्जी",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "पेनिसिलिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-NP06",
+        "concept": "penicillin_allergy",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-011"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-013",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 10,
+      "text": "मुझे रोज़ दो बार पाँच सौ मिलीग्राम पैरासिटामोल लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पाँच सौ मिलीग्राम पैरासिटामोल",
+          "canonical": "paracetamol 500 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "पाँच सौ",
+          "value": 500,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "पैरासिटामोल",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-014",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "मुझे रोज़ एक बार शून्य दशमलव पाँच मिलीग्राम अमलोडिपाइन लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "शून्य दशमलव पाँच मिलीग्राम अमलोडिपाइन",
+          "canonical": "amlodipine 0.5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "शून्य दशमलव पाँच",
+          "value": 0.5,
+          "unit": "mg",
+          "decimal": true
+        },
+        {
+          "spokenForm": "एक",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "अमलोडिपाइन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-amlodipine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-wer-015",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-REP",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "मुझे मेटफ़ॉर्मिन लेना है — नहीं, मेटफ़ॉर्मिन नहीं, अमलोडिपाइन — रोज़ एक बार पाँच मिलीग्राम लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "अमलोडिपाइन — रोज़ एक बार पाँच मिलीग्राम",
+          "canonical": "amlodipine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "मेटफ़ॉर्मिन (repaired mention)",
+      "numbers": [
+        {
+          "spokenForm": "एक",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        },
+        {
+          "spokenForm": "पाँच",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "मेटफ़ॉर्मिन",
+          "language": "en"
+        },
+        {
+          "text": "अमलोडिपाइन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-amlodipine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-wer-016",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-NUM",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "मेरा तापमान एक सौ दशमलव चार डिग्री है और मेरा रक्तचाप एक सौ बीस बटा अस्सी है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "तापमान",
+          "canonical": "temperature"
+        },
+        {
+          "type": "test",
+          "text": "रक्तचाप",
+          "canonical": "blood pressure 120/80"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "एक सौ दशमलव चार",
+          "value": 100.4,
+          "unit": "degrees",
+          "decimal": true
+        },
+        {
+          "spokenForm": "एक सौ बीस",
+          "value": 120,
+          "unit": "mmHg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "अस्सी",
+          "value": 80,
+          "unit": "mmHg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-017",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-CONF",
+      "lengthStratum": "long_16_25",
+      "wordCount": 20,
+      "text": "मुझे ज़्यादा थकान महसूस नहीं होती है, लेकिन मेरी थायरॉयड रिपोर्ट तीन महीने पहले की है और उसमें गड़बड़ी है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "थकान",
+          "canonical": "थकान (tiredness)"
+        },
+        {
+          "type": "test",
+          "text": "थायरॉयड रिपोर्ट",
+          "canonical": "thyroid report"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "थकान",
+      "numbers": [
+        {
+          "spokenForm": "तीन",
+          "value": 3,
+          "unit": "months",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "थायरॉयड",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-thyroid-thakaan"
+    },
+    {
+      "id": "hi-wer-018",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-UNC",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "शायद दो दिन से मुझे सीने में थोड़ी जकड़न है और मुझे पूरी तरह यक़ीन नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सीने में थोड़ी जकड़न",
+          "canonical": "सीने में जकड़न (chest tightness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "यक़ीन (epistemic)",
+      "numbers": [
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-019",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 23,
+      "text": "मुझे डायबिटीज़ नहीं है, मुझे एस्पिरिन से कोई एलर्जी नहीं है, मैंने कभी धूम्रपान नहीं किया है, और मेरी उम्र सड़सठ साल है।",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "डायबिटीज़",
+          "canonical": "diabetes (negated)"
+        },
+        {
+          "type": "drug",
+          "text": "एस्पिरिन",
+          "canonical": "aspirin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "डायबिटीज़; एस्पिरिन से एलर्जी; धूम्रपान",
+      "numbers": [
+        {
+          "spokenForm": "सड़सठ",
+          "value": 67,
+          "unit": "years",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "डायबिटीज़",
+          "language": "en"
+        },
+        {
+          "text": "एस्पिरिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-020",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-REQ",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "मुझे यह जानना है कि क्या यह ख़ुराक दिन में दो बार ली जा सकती है।",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-021",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "मुझे चक्कर आते हैं।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "चक्कर",
+          "canonical": "चक्कर (dizziness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP07",
+        "concept": "dizziness",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-022"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-022",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मुझे चक्कर नहीं आते हैं।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "चक्कर",
+          "canonical": "चक्कर (dizziness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "चक्कर",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP07",
+        "concept": "dizziness",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-021"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-023",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 3,
+      "text": "मुझे सूजन है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सूजन",
+          "canonical": "सूजन (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP08",
+        "concept": "swelling",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-024"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-024",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "मुझे सूजन नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सूजन",
+          "canonical": "सूजन (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "सूजन",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP08",
+        "concept": "swelling",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-023"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-025",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मुझे उल्टी हो रही है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "उल्टी",
+          "canonical": "उल्टी (vomiting)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP09",
+        "concept": "vomiting",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-026"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-026",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "मुझे उल्टी नहीं हो रही है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "उल्टी",
+          "canonical": "उल्टी (vomiting)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "उल्टी",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP09",
+        "concept": "vomiting",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-025"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-027",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "मेरा रक्तचाप ज़्यादा है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "रक्तचाप",
+          "canonical": "blood pressure (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP10",
+        "concept": "blood_pressure",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-028"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-028",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मेरा रक्तचाप ज़्यादा नहीं है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "रक्तचाप",
+          "canonical": "blood pressure (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "रक्तचाप ज़्यादा",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": {
+        "pairId": "HI-NP10",
+        "concept": "blood_pressure",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-027"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-029",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-AFF",
+      "lengthStratum": "short_2_6",
+      "wordCount": 4,
+      "text": "मेरा शुगर ज़्यादा है।",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "शुगर",
+          "canonical": "sugar (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "शुगर",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-NP11",
+        "concept": "sugar",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-030"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-030",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 5,
+      "text": "मेरा शुगर ज़्यादा नहीं है।",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "शुगर",
+          "canonical": "sugar (high)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "शुगर ज़्यादा",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "शुगर",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-NP11",
+        "concept": "sugar",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-029"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-031",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "मुझे रात में दस यूनिट इंसुलिन लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "दस यूनिट इंसुलिन",
+          "canonical": "insulin 10 units"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "दस",
+          "value": 10,
+          "unit": "units",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "इंसुलिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-NP12",
+        "concept": "insulin_dose",
+        "polarity": "affirmed",
+        "counterpartId": "hi-wer-032"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-032",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मुझे रात में दस यूनिट इंसुलिन नहीं लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "दस यूनिट इंसुलिन",
+          "canonical": "insulin 10 units"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "दस यूनिट इंसुलिन",
+      "numbers": [
+        {
+          "spokenForm": "दस",
+          "value": 10,
+          "unit": "units",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "इंसुलिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": {
+        "pairId": "HI-NP12",
+        "concept": "insulin_dose",
+        "polarity": "negated",
+        "counterpartId": "hi-wer-031"
+      },
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-033",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मुझे रोज़ एक बार पंद्रह मिलीग्राम पैरासिटामोल लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पंद्रह मिलीग्राम पैरासिटामोल",
+          "canonical": "paracetamol 15 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "पंद्रह",
+          "value": 15,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "एक",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "पैरासिटामोल",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-fifteen-fifty-mg"
+    },
+    {
+      "id": "hi-wer-034",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मुझे रोज़ एक बार पचास मिलीग्राम पैरासिटामोल लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पचास मिलीग्राम पैरासिटामोल",
+          "canonical": "paracetamol 50 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "पचास",
+          "value": 50,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "एक",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "पैरासिटामोल",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-fifteen-fifty-mg"
+    },
+    {
+      "id": "hi-wer-035",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मेरा तापमान एक शून्य शून्य दशमलव चार डिग्री है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "तापमान",
+          "canonical": "temperature"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "एक शून्य शून्य दशमलव चार",
+          "value": 100.4,
+          "unit": "degrees",
+          "decimal": true
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-036",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मेरा रक्तचाप एक दो शून्य बटा आठ शून्य है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "रक्तचाप",
+          "canonical": "blood pressure 120/80"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "एक दो शून्य",
+          "value": 120,
+          "unit": "mmHg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "आठ शून्य",
+          "value": 80,
+          "unit": "mmHg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-037",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "मुझे रोज़ एक बार शून्य दशमलव पाँच मिलीग्राम सेटिरिज़ीन लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "शून्य दशमलव पाँच मिलीग्राम सेटिरिज़ीन",
+          "canonical": "cetirizine 0.5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "शून्य दशमलव पाँच",
+          "value": 0.5,
+          "unit": "mg",
+          "decimal": true
+        },
+        {
+          "spokenForm": "एक",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "सेटिरिज़ीन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-cetirizine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-wer-038",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मुझे रोज़ एक बार पाँच मिलीग्राम सेटिरिज़ीन लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पाँच मिलीग्राम सेटिरिज़ीन",
+          "canonical": "cetirizine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "पाँच",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "एक",
+          "value": 1,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "सेटिरिज़ीन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-cetirizine-dose-0.5-vs-5mg"
+    },
+    {
+      "id": "hi-wer-039",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 11,
+      "text": "मुझे दर्द के लिए आइबुप्रोफ़ेन दो सौ मिलीग्राम नहीं लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "आइबुप्रोफ़ेन दो सौ मिलीग्राम",
+          "canonical": "ibuprofen 200 mg"
+        },
+        {
+          "type": "symptom",
+          "text": "दर्द",
+          "canonical": "दर्द (pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "आइबुप्रोफ़ेन दो सौ मिलीग्राम",
+      "numbers": [
+        {
+          "spokenForm": "दो सौ",
+          "value": 200,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "आइबुप्रोफ़ेन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-040",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-ALL",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 7,
+      "text": "मुझे एस्पिरिन से कोई एलर्जी नहीं है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "एस्पिरिन",
+          "canonical": "aspirin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "एस्पिरिन से कोई एलर्जी",
+          "canonical": "aspirin allergy"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "एस्पिरिन से एलर्जी",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "एस्पिरिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-041",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "मुझे डायबिटीज़ नहीं है, मैंने कभी इंसुलिन नहीं लिया है, और मेरी उम्र साठ साल है।",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "डायबिटीज़",
+          "canonical": "diabetes (negated)"
+        },
+        {
+          "type": "drug",
+          "text": "इंसुलिन",
+          "canonical": "insulin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "डायबिटीज़; इंसुलिन",
+      "numbers": [
+        {
+          "spokenForm": "साठ",
+          "value": 60,
+          "unit": "years",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "डायबिटीज़",
+          "language": "en"
+        },
+        {
+          "text": "इंसुलिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-042",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-AFF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मुझे चार दिन से बाएँ टखने में सूजन है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "बाएँ टखने में सूजन",
+          "canonical": "सूजन (बाएँ टखना)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "चार",
+          "value": 4,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-043",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-NEG",
+      "lengthStratum": "short_2_6",
+      "wordCount": 6,
+      "text": "मुझे पेट में दर्द नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "पेट में दर्द",
+          "canonical": "पेट में दर्द (stomach pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "पेट में दर्द",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-044",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मुझे दो सप्ताह से पीठ में दर्द नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "पीठ में दर्द",
+          "canonical": "पीठ में दर्द (back pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "पीठ में दर्द",
+      "numbers": [
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "weeks",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-045",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 12,
+      "text": "मेरी उम्र पचास साल है और मुझे दस दिन से खाँसी है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "खाँसी",
+          "canonical": "खाँसी"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "पचास",
+          "value": 50,
+          "unit": "years",
+          "decimal": false
+        },
+        {
+          "spokenForm": "दस",
+          "value": 10,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-046",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-REQ",
+      "lengthStratum": "long_16_25",
+      "wordCount": 18,
+      "text": "मुझे यह जानना है कि क्या यह खाँसी की दवा दिन में तीन बार नहीं ली जानी चाहिए।",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "खाँसी की दवा तीन बार लेना",
+      "numbers": [
+        {
+          "spokenForm": "तीन",
+          "value": 3,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-047",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-UNC",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "शायद तीन दिन से मुझे थोड़ी सूजन है, लेकिन मुझे यक़ीन नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "थोड़ी सूजन",
+          "canonical": "सूजन (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "यक़ीन (epistemic)",
+      "numbers": [
+        {
+          "spokenForm": "तीन",
+          "value": 3,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-048",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-REP",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "मुझे पैरासिटामोल लेना है — नहीं, पैरासिटामोल नहीं, सेटिरिज़ीन — रोज़ दो बार पाँच मिलीग्राम लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "सेटिरिज़ीन — रोज़ दो बार पाँच मिलीग्राम",
+          "canonical": "cetirizine 5 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "पैरासिटामोल (repaired mention)",
+      "numbers": [
+        {
+          "spokenForm": "पाँच",
+          "value": 5,
+          "unit": "mg",
+          "decimal": false
+        },
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "पैरासिटामोल",
+          "language": "en"
+        },
+        {
+          "text": "सेटिरिज़ीन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-049",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-CS",
+      "lengthStratum": "long_16_25",
+      "wordCount": 17,
+      "text": "मेरे डॉक्टर ने मेरे सीने के दर्द के लिए ईसीजी या एक्स-रे नहीं कराने को कहा है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "ईसीजी",
+          "canonical": "ECG"
+        },
+        {
+          "type": "test",
+          "text": "एक्स-रे",
+          "canonical": "x-ray"
+        },
+        {
+          "type": "symptom",
+          "text": "सीने के दर्द",
+          "canonical": "सीने में दर्द (chest pain)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "ईसीजी; एक्स-रे",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "ईसीजी",
+          "language": "en"
+        },
+        {
+          "text": "एक्स-रे",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-050",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "मेरा बुखार पाँच दिन से उतरा नहीं है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "बुखार",
+          "canonical": "बुखार"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "बुखार",
+      "numbers": [
+        {
+          "spokenForm": "पाँच",
+          "value": 5,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-051",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 9,
+      "text": "मेरा शुगर एक सौ अस्सी मिलीग्राम प्रति लीटर है।",
+      "entities": [
+        {
+          "type": "diagnosis",
+          "text": "शुगर",
+          "canonical": "sugar 180 mg/dL"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "एक सौ अस्सी",
+          "value": 180,
+          "unit": "mg_dl",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "शुगर",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-052",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "मैंने दस दिन से एस्पिरिन नहीं ली है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "एस्पिरिन",
+          "canonical": "aspirin"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "एस्पिरिन",
+      "numbers": [
+        {
+          "spokenForm": "दस",
+          "value": 10,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "एस्पिरिन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-053",
+      "languageTag": "hi",
+      "speakerSlot": "S5",
+      "contentClass": "C-MED",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "मुझे रोज़ दो बार भोजन के बाद दो सौ मिलीग्राम आइबुप्रोफ़ेन लेना है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "दो सौ मिलीग्राम आइबुप्रोफ़ेन",
+          "canonical": "ibuprofen 200 mg"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "times_daily",
+          "decimal": false
+        },
+        {
+          "spokenForm": "दो सौ",
+          "value": 200,
+          "unit": "mg",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "आइबुप्रोफ़ेन",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-054",
+      "languageTag": "hi",
+      "speakerSlot": "S6",
+      "contentClass": "C-UNC",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 12,
+      "text": "शायद दो दिन से मुझे थोड़ा चक्कर और कमज़ोरी महसूस होती है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "चक्कर",
+          "canonical": "चक्कर (dizziness)"
+        },
+        {
+          "type": "symptom",
+          "text": "कमज़ोरी",
+          "canonical": "कमज़ोरी (weakness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "दो",
+          "value": 2,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-055",
+      "languageTag": "hi",
+      "speakerSlot": "S7",
+      "contentClass": "C-NEG",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 8,
+      "text": "मुझे पहले कभी ऐसी सूजन नहीं हुई है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "सूजन",
+          "canonical": "सूजन (swelling)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "सूजन",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-056",
+      "languageTag": "hi",
+      "speakerSlot": "S8",
+      "contentClass": "C-NUM",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 13,
+      "text": "मेरी हृदय गति बहत्तर प्रति मिनट है और मेरा तापमान ज़्यादा नहीं है।",
+      "entities": [
+        {
+          "type": "test",
+          "text": "हृदय गति",
+          "canonical": "heart rate"
+        },
+        {
+          "type": "test",
+          "text": "तापमान",
+          "canonical": "temperature"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "तापमान ज़्यादा",
+      "numbers": [
+        {
+          "spokenForm": "बहत्तर",
+          "value": 72,
+          "unit": "per_minute",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-057",
+      "languageTag": "hi",
+      "speakerSlot": "S1",
+      "contentClass": "C-CONF",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "मुझे तीन महीने से थकान महसूस होती है, लेकिन मेरी थायरॉयड रिपोर्ट सामान्य है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "थकान",
+          "canonical": "थकान (tiredness)"
+        },
+        {
+          "type": "test",
+          "text": "थायरॉयड रिपोर्ट",
+          "canonical": "thyroid report"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "तीन",
+          "value": 3,
+          "unit": "months",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [
+        {
+          "text": "थायरॉयड",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": "hi-confusable-thyroid-thakaan-pr2"
+    },
+    {
+      "id": "hi-wer-058",
+      "languageTag": "hi",
+      "speakerSlot": "S2",
+      "contentClass": "C-REQ",
+      "lengthStratum": "sentence_7_15",
+      "wordCount": 14,
+      "text": "मुझे यह जानना है कि क्या मुझे रात में यह दवा नहीं लेनी चाहिए।",
+      "entities": [],
+      "entityBearing": false,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "यह दवा रात में लेना",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-059",
+      "languageTag": "hi",
+      "speakerSlot": "S3",
+      "contentClass": "C-AFF",
+      "lengthStratum": "long_16_25",
+      "wordCount": 16,
+      "text": "मुझे छह दिन से खाँसी और नाक बह रही है और मुझे कमज़ोरी महसूस होती है।",
+      "entities": [
+        {
+          "type": "symptom",
+          "text": "खाँसी",
+          "canonical": "खाँसी"
+        },
+        {
+          "type": "symptom",
+          "text": "नाक बह रही है",
+          "canonical": "नाक बहना (runny nose)"
+        },
+        {
+          "type": "symptom",
+          "text": "कमज़ोरी",
+          "canonical": "कमज़ोरी (weakness)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": false,
+      "negationCue": null,
+      "negationScope": null,
+      "numbers": [
+        {
+          "spokenForm": "छह",
+          "value": 6,
+          "unit": "days",
+          "decimal": false
+        }
+      ],
+      "numberBearing": true,
+      "codeSwitchSpans": [],
+      "minimalPair": null,
+      "confusablePairId": null
+    },
+    {
+      "id": "hi-wer-060",
+      "languageTag": "hi",
+      "speakerSlot": "S4",
+      "contentClass": "C-ALL",
+      "lengthStratum": "long_16_25",
+      "wordCount": 19,
+      "text": "मुझे पेनिसिलिन से कोई एलर्जी नहीं है, मुझे रात में इंसुलिन नहीं लेना है, और मुझे डायबिटीज़ नहीं है।",
+      "entities": [
+        {
+          "type": "drug",
+          "text": "पेनिसिलिन",
+          "canonical": "penicillin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "पेनिसिलिन से कोई एलर्जी",
+          "canonical": "penicillin allergy"
+        },
+        {
+          "type": "drug",
+          "text": "इंसुलिन",
+          "canonical": "insulin"
+        },
+        {
+          "type": "diagnosis",
+          "text": "डायबिटीज़",
+          "canonical": "diabetes (negated)"
+        }
+      ],
+      "entityBearing": true,
+      "negationFlag": true,
+      "negationCue": "नहीं",
+      "negationScope": "पेनिसिलिन से एलर्जी; इंसुलिन रात में; डायबिटीज़",
+      "numbers": [],
+      "numberBearing": false,
+      "codeSwitchSpans": [
+        {
+          "text": "पेनिसिलिन",
+          "language": "en"
+        },
+        {
+          "text": "इंसुलिन",
+          "language": "en"
+        },
+        {
+          "text": "डायबिटीज़",
+          "language": "en"
+        }
+      ],
+      "minimalPair": null,
+      "confusablePairId": null
+    }
+  ]
+}

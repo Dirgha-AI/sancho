@@ -2,15 +2,32 @@ import {
   CaseRecord,
   CaseStatus,
   Prescription,
+  bundledRedFlagPack,
   createApprovedInstruction,
   createAuditId,
+  evaluateRedFlags,
+  routeRedFlags,
   toFhirR4Bundle,
   type AuditEvent,
+  type ConsentRecord as ConsentRecordType,
+  type RedFlagAnswer,
+  type ReportedFact,
+  type TenantContext,
 } from "@sancho/core";
 import { generateSigningKeyPair, type SigningKeyPair } from "@sancho/governance";
 import type { Hono } from "hono";
 import type { Context } from "hono";
 import { ApiError, issuePaths } from "../errors.js";
+import {
+  caseAuditEventToLedgerDraft,
+  platformEventToLedgerDraft,
+  type AuditLedgerStore,
+} from "../audit/audit-ledger.js";
+import {
+  createPlatformAuditEvent,
+  sanitizeRoute,
+  type PlatformAuditSink,
+} from "../audit/platform-audit.js";
 import { approvalSignatureValid } from "../governance/approval-signature.js";
 import { issueApprovalReceipt } from "../governance/receipt-issuance.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
@@ -21,8 +38,67 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const LIST_PAGE_SIZE = 20;
 const QUERY_KEYS: ReadonlySet<string> = new Set(["status", "cursor"]);
 
+/** Server-derived consent lifetime on live upsert (F-02): one year from the server clock, never client-supplied. */
+export const SERVER_CONSENT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Audit actor for the verified caller (E5 PR1). Core's `AuditEvent.actorType` has no
+ * `org_admin`/`support` value (design §0), so those map lossily — clinician-like roles to
+ * `clinician`, patient/caregiver to `patient`, everything else (support_readonly) to
+ * `system` — while `actorId` always stays the real verified subject. It is never taken
+ * from the request body.
+ */
+function auditActor(context: TenantContext): Pick<AuditEvent, "actorType" | "actorId"> {
+  const actorType = context.roles.some((role) => role === "clinician" || role === "org_admin")
+    ? "clinician"
+    : context.roles.some((role) => role === "patient" || role === "caregiver")
+      ? "patient"
+      : "system";
+  return { actorType, actorId: context.subjectId };
+}
+
+type ConsentKindName = "microphone" | "camera" | "cloud_processing";
+const CONSENT_KINDS: readonly ConsentKindName[] = ["microphone", "camera", "cloud_processing"];
+
+/** Latest granted state per kind (last record for a kind wins), or undefined when the kind never appears. */
+function latestConsentByKind(
+  consents: CaseRecord["consents"],
+): Readonly<Partial<Record<ConsentKindName, boolean>>> {
+  const latest: Partial<Record<ConsentKindName, boolean>> = {};
+  for (const consent of consents) {
+    latest[consent.kind] = consent.granted;
+  }
+  return latest;
+}
+
+/**
+ * Consent transitions between the previously stored record and the incoming upsert
+ * (E5 design §1.3; there is no dedicated consent endpoint in this tree — consent records
+ * arrive inside `POST /v1/cases`). Grant = latest state becomes true; withdrawal = latest
+ * state was true and is now false or the kind's record disappeared entirely. Idempotent
+ * re-POSTs produce no transition. Only kind names leave this function, never consent
+ * text/version/provider values.
+ */
+function consentTransitions(
+  prior: CaseRecord | undefined,
+  next: CaseRecord,
+): { readonly granted: readonly ConsentKindName[]; readonly withdrawn: readonly ConsentKindName[] } {
+  const before = latestConsentByKind(prior?.consents ?? []);
+  const after = latestConsentByKind(next.consents);
+  const granted: ConsentKindName[] = [];
+  const withdrawn: ConsentKindName[] = [];
+  for (const kind of CONSENT_KINDS) {
+    if (before[kind] !== true && after[kind] === true) {
+      granted.push(kind);
+    } else if (before[kind] === true && after[kind] !== true) {
+      withdrawn.push(kind);
+    }
+  }
+  return { granted, withdrawn };
 }
 
 function requireUuid(value: string, field: string): string {
@@ -30,6 +106,71 @@ function requireUuid(value: string, field: string): string {
     throw new ApiError("invalid_request", [field]);
   }
   return value;
+}
+
+/**
+ * Recomputes the red-flag screen server-side from the submitted answers and transcript with the bundled pack
+ * (P0-2). The client-sent `redFlagState`/`redFlagEvidence` are never stored as current state; the derived
+ * result is. With the bundled pack every phrase list is `machine_draft`, so spoken phrases never trigger or
+ * clear here — only explicit tap answers drive the result (`evaluateRedFlags` precedence), and a draft pack can
+ * never produce `negative_by_explicit_answer`. Answers are used verbatim as evidence input and never mutated.
+ * Duplicate question IDs resolve last-wins, mirroring the web intake machine.
+ */
+function deriveServerRedFlags(record: {
+  readonly answers: readonly { readonly questionId: string; readonly answer: RedFlagAnswer }[];
+  readonly languageDetected?: string;
+  readonly languagesSpoken: readonly string[];
+  readonly transcriptOriginal?: string;
+}): ReturnType<typeof evaluateRedFlags> {
+  const explicit: Record<string, RedFlagAnswer> = {};
+  for (const answer of record.answers) {
+    explicit[answer.questionId] = answer.answer;
+  }
+  return evaluateRedFlags({
+    language: record.languageDetected ?? record.languagesSpoken[0] ?? "en",
+    languagesSpoken: record.languagesSpoken,
+    transcript: record.transcriptOriginal,
+    answers: explicit,
+    pack: bundledRedFlagPack,
+  });
+}
+
+/**
+ * Strips client-asserted trust escalation from facts arriving on case-create (P0-2/P0-3 seam): a fact claiming
+ * `source: "clinician"`, `confirmed: true`, or a confirmed/edited review status is downgraded server-side to an
+ * unconfirmed patient-reported candidate (`confirmed: false`, `reviewStatus: "drafted"`, no clinician value).
+ * A downgraded clinician fact becomes `patient_text` when it already carries evidence, otherwise `caregiver`;
+ * either way it gains `originalText` (its own value, else its key) so the stored fact stays schema-valid.
+ * Facts are otherwise preserved verbatim. Server-side writes that bypass this route (demo seeds, store-direct
+ * fixtures) are unaffected — this route is the enforcement point for client input.
+ */
+function downgradeClientFacts(facts: readonly ReportedFact[]): ReportedFact[] {
+  return facts.map((fact) => {
+    const escalated =
+      fact.source === "clinician" ||
+      fact.confirmed ||
+      fact.reviewStatus === "confirmed" ||
+      fact.reviewStatus === "edited";
+    if (!escalated) {
+      return fact;
+    }
+    const { clinicianValue: _clinicianValue, ...kept } = fact;
+    const source =
+      fact.source === "clinician"
+        ? fact.evidenceRef !== undefined
+          ? "patient_text"
+          : "caregiver"
+        : fact.source;
+    const originalText =
+      fact.originalText ?? (fact.source === "clinician" ? (fact.value.trim().length > 0 ? fact.value : fact.key) : undefined);
+    return {
+      ...kept,
+      source,
+      confirmed: false,
+      reviewStatus: "drafted",
+      ...(originalText === undefined ? {} : { originalText }),
+    };
+  });
 }
 
 /**
@@ -43,9 +184,94 @@ export function registerCaseRoutes(
   auth: TenantAuthOptions,
   trustedClinicianKeys: readonly string[] = [],
   receiptSigningKeys: SigningKeyPair = generateSigningKeyPair(),
+  platformAudit?: PlatformAuditSink,
+  auditLedger?: AuditLedgerStore,
+  /**
+   * Configured server provider identity stamped onto live cloud-processing consents (F-02), derived server-side from
+   * the provider mode. Unused in demo mode, where consents pass through unstamped so the demo flow is unchanged.
+   * Trailing so audit's positional (platformAudit, auditLedger) wiring keeps its order.
+   */
+  serverConsentProvider: string = "sarvam",
 ): void {
   function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
+  }
+
+  const now = (): number => (auth.now ?? Date.now)();
+
+  /**
+   * PHI-free case-bound event (E5 PR1): server id + server timestamp, verified actor,
+   * boolean/number metadata only. Never `before`/`after`/`factKey`, never clinical text.
+   * Appends through `store.appendAudit`, which preserves `clinicianStatus` (verified in
+   * all three stores — they share `appendApprovalToRecord` with no prescription).
+   */
+  function caseAuditEvent(
+    context: TenantContext,
+    caseId: string,
+    action: string,
+    metadata: Readonly<Record<string, number | boolean>>,
+  ): AuditEvent {
+    return {
+      id: createAuditId(),
+      atISO: new Date(now()).toISOString(),
+      ...auditActor(context),
+      action,
+      caseId,
+      metadata: { ...metadata },
+    };
+  }
+
+  /**
+   * Mirrors a just-stored case-bound event into the tenant audit ledger by reference
+   * (E5 PR2): the ledger entry carries the event id plus actor/action/case/metadata —
+   * never clinical content, and never a second copy of the case trail. Runs after the
+   * case-bound append, so a mirror failure still fails the request closed (500, no 2xx)
+   * without leaving a ledger reference to an event that was never stored.
+   */
+  async function mirrorCaseEvent(context: TenantContext, event: AuditEvent): Promise<void> {
+    if (auditLedger === undefined) return;
+    await auditLedger.append(caseAuditEventToLedgerDraft(event, context.organizationId));
+  }
+
+  /**
+   * `approval_refused` (E5 PR3, design §1.3): case-bound + ledger-mirrored like
+   * the approval it shadows, with exactly one failure boolean. Fail-open: this
+   * is a rejection, so a throwing append/mirror is swallowed and the original
+   * 403/422 stands. `requireCase` has already passed, so the case is
+   * same-tenant and a case-bound row cannot pollute another tenant's trail.
+   */
+  async function refuseApproval(
+    context: TenantContext,
+    caseId: string,
+    metadata: { readonly bad_signature: true } | { readonly incomplete: true },
+  ): Promise<void> {
+    try {
+      const event = caseAuditEvent(context, caseId, "approval_refused", metadata);
+      await store.appendAudit(caseId, event);
+      await mirrorCaseEvent(context, event);
+    } catch {
+      // Fail open for rejections (PR1/PR2 posture).
+    }
+  }
+
+  /**
+   * Subject scoping applies in live mode to every role except clinician/org_admin, who keep tenant-wide queue
+   * access. Demo mode is never scoped: its synthetic context already spans every demo role.
+   */
+  function isSubjectScoped(context: ReturnType<typeof contextFor>): boolean {
+    return (
+      !demoMode &&
+      !context.roles.includes("clinician") &&
+      !context.roles.includes("org_admin")
+    );
+  }
+
+  /** Fails closed with the same 404 as a nonexistent case when the stored subject binding is not the caller's. */
+  async function requireSubjectAccess(context: ReturnType<typeof contextFor>, id: string): Promise<void> {
+    if (!isSubjectScoped(context)) return;
+    if ((await store.subjectFor(id)) !== context.subjectId) {
+      throw new ApiError("not_found");
+    }
   }
 
   async function requireCase(
@@ -61,8 +287,71 @@ export function registerCaseRoutes(
       return context;
     }
     requireTenantAction(context, action, organizationId);
+    await requireSubjectAccess(context, id);
     return context;
   }
+
+  /**
+   * Server-binds consent fields on a live upsert (F-02). Mirrors the approve route's server-overwrite pattern for
+   * `clinicianId`/`approvedAtISO` and the fabrication rejection above it:
+   * - a client-supplied provider that is not the configured server provider is refused (`invalid_request`);
+   * - a client-supplied subject other than the verified caller is refused (`invalid_request`);
+   * - `recordedAtISO`, `expiresAtISO` and `withdrawnAtISO` are always derived from the server clock
+   *   (`withdrawnAtISO` only for a declined consent), so a forged expiry or backdated grant is overwritten;
+   * - for a consent id that is already stored, its server-bound fields are preserved verbatim.
+   * Demo mode passes consents through unstamped: it is the synthetic single-tenant harness, and the shipped demo
+   * flow (including the `"DEMO_MODE"` provider label) must keep working there unchanged.
+   */
+  function bindConsentsToServer(
+    data: CaseRecord,
+    subjectId: string,
+    existing: CaseRecord | undefined,
+  ): CaseRecord {
+    if (demoMode) return data;
+    const nowMs = (auth.now ?? Date.now)();
+    const nowISO = new Date(nowMs).toISOString();
+    const expiresAtISO = new Date(nowMs + SERVER_CONSENT_TTL_MS).toISOString();
+    const consents: ConsentRecordType[] = data.consents.map((consent) => {
+      const stored = existing?.consents.find((item) => item.id === consent.id);
+      if (stored !== undefined) {
+        return {
+          id: consent.id,
+          kind: consent.kind,
+          granted: consent.granted,
+          language: consent.language,
+          ...(consent.textVersion === undefined ? {} : { textVersion: consent.textVersion }),
+          recordedAtISO: stored.recordedAtISO,
+          ...(stored.cloudProvider === undefined ? {} : { cloudProvider: stored.cloudProvider }),
+          ...(stored.subjectId === undefined ? {} : { subjectId: stored.subjectId }),
+          ...(stored.expiresAtISO === undefined ? {} : { expiresAtISO: stored.expiresAtISO }),
+          ...(stored.withdrawnAtISO === undefined ? {} : { withdrawnAtISO: stored.withdrawnAtISO }),
+        };
+      }
+      if (
+        consent.cloudProvider !== undefined &&
+        consent.cloudProvider !== serverConsentProvider
+      ) {
+        throw new ApiError("invalid_request", ["consents"]);
+      }
+      if (consent.subjectId !== undefined && consent.subjectId !== subjectId) {
+        throw new ApiError("invalid_request", ["consents"]);
+      }
+      return {
+        id: consent.id,
+        kind: consent.kind,
+        granted: consent.granted,
+        language: consent.language,
+        ...(consent.textVersion === undefined ? {} : { textVersion: consent.textVersion }),
+        recordedAtISO: nowISO,
+        ...(consent.kind === "cloud_processing" ? { cloudProvider: serverConsentProvider } : {}),
+        subjectId,
+        expiresAtISO,
+        ...(consent.granted ? {} : { withdrawnAtISO: nowISO }),
+      };
+    });
+    return { ...data, consents };
+  }
+
   app.post("/v1/cases", async (c) => {
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     const parsed = CaseRecord.safeParse(body);
@@ -83,12 +372,76 @@ export function registerCaseRoutes(
     const context = contextFor(c);
     requireTenantAction(context, "case_write", context.organizationId);
     const owner = await store.organizationFor(parsed.data.id);
-    if (owner === undefined && !demoMode && (await store.get(parsed.data.id)) !== undefined) {
+    // One read serves the tenant guard below, the P0-1 subject check, and the F-02 stored-consent lookup.
+    const existingRecord = await store.get(parsed.data.id);
+    if (owner === undefined && !demoMode && existingRecord !== undefined) {
       throw new ApiError("not_found");
     }
     if (owner !== undefined) requireTenantAction(context, "case_write", owner);
-    const { created } = await store.upsert(parsed.data, context.organizationId);
-    return c.json(parsed.data, created ? 201 : 200);
+    // A subject-scoped caller may only update a case already bound to them; an unbound legacy case cannot be
+    // claimed this way. New cases are stamped with the caller's authenticated subject inside `upsert`.
+    if (existingRecord !== undefined) {
+      await requireSubjectAccess(context, parsed.data.id);
+    }
+    // P0-2: the server derives red-flag state from the submitted answers; the client's value is never stored as
+    // current state. `not_screened` is the placeholder every existing builder sends before a screen runs, so it
+    // is overwritten with the derived value in both modes. Any other client claim that disagrees with the
+    // derivation is a forgery signal in live mode and is rejected (400, same server-owned pattern as the
+    // prescriptions/audit rejection above); in demo mode the derived value wins silently so hand-set demo
+    // fixtures keep working. This runs after the tenant/subject checks so a mismatch response cannot oracle
+    // a foreign case's existence.
+    const derived = deriveServerRedFlags(parsed.data);
+    if (
+      !demoMode &&
+      parsed.data.redFlagState !== "not_screened" &&
+      parsed.data.redFlagState !== derived.state
+    ) {
+      throw new ApiError("invalid_request", ["redFlagState"]);
+    }
+    // F-02: bind consents to the server (provider, subject, server-clock timestamps) after the tenant,
+    // subject and red-flag checks above, so a forged-provider/subject rejection cannot oracle a foreign
+    // case either. Stored consent ids keep their stored server-bound fields verbatim inside the binder.
+    const consentBound = bindConsentsToServer(parsed.data, context.subjectId, existingRecord);
+    const routing = routeRedFlags(derived);
+    const serverRecord = {
+      ...consentBound,
+      facts: downgradeClientFacts(consentBound.facts),
+      redFlagState: derived.state,
+      redFlagEvidence: [...routing.evidence],
+    };
+    const { created } = await store.upsert(serverRecord, context.organizationId, context.subjectId);
+    // Audit emission is part of the state change (E5 PR1, fail-closed per design §0):
+    // appended before the response, so a failed append returns no 2xx. Consent kinds are
+    // derived by diffing the previously stored record against the stored (server-bound) one.
+    const transitions = consentTransitions(existingRecord, serverRecord);
+    const events: AuditEvent[] = [
+      caseAuditEvent(context, parsed.data.id, created ? "case_created" : "case_updated", { created }),
+    ];
+    if (transitions.granted.length > 0) {
+      events.push(
+        caseAuditEvent(
+          context,
+          parsed.data.id,
+          "consent_granted",
+          Object.fromEntries(transitions.granted.map((kind) => [kind, true])),
+        ),
+      );
+    }
+    if (transitions.withdrawn.length > 0) {
+      events.push(
+        caseAuditEvent(
+          context,
+          parsed.data.id,
+          "consent_withdrawn",
+          Object.fromEntries(transitions.withdrawn.map((kind) => [kind, true])),
+        ),
+      );
+    }
+    for (const event of events) {
+      await store.appendAudit(parsed.data.id, event);
+      await mirrorCaseEvent(context, event);
+    }
+    return c.json((await store.get(parsed.data.id)) ?? serverRecord, created ? 201 : 200);
   });
 
   app.get("/v1/cases/:id", async (c) => {
@@ -113,9 +466,15 @@ export function registerCaseRoutes(
 
   app.get("/v1/cases/:id/fhir", async (c) => {
     const id = requireUuid(c.req.param("id"), "id");
-    await requireCase(c, id, "export");
+    const context = await requireCase(c, id, "export");
     const record = await store.get(id);
     if (record === undefined) throw new ApiError("not_found");
+    // Disclosure audit before the bundle leaves (fail-closed, design §0/§1.2): a failed
+    // append returns 500 and no FHIR document. The bundle is built from the pre-append
+    // snapshot, so its content is unchanged by the audit write itself.
+    const exportEvent = caseAuditEvent(context, id, "export_fhir", { export_fhir: true });
+    await store.appendAudit(id, exportEvent);
+    await mirrorCaseEvent(context, exportEvent);
     return c.body(JSON.stringify(toFhirR4Bundle(record)), 200, { "content-type": "application/fhir+json" });
   });
 
@@ -150,13 +509,33 @@ export function registerCaseRoutes(
       limit: LIST_PAGE_SIZE,
       organizationId: context.organizationId,
       includeUnowned: demoMode,
+      ...(isSubjectScoped(context) ? { subjectId: context.subjectId } : {}),
     });
     return c.json({ items: page.items, ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }) });
   });
 
   app.delete("/v1/cases/:id", async (c) => {
     const id = requireUuid(c.req.param("id"), "id");
-    await requireCase(c, id, "delete");
+    const context = await requireCase(c, id, "delete");
+    // A case-bound event would be erased with the case, so `case_deleted` goes to the
+    // platform sink first (design §1.2/§3.3). Fail-closed: a throwing sink aborts the
+    // deletion and the case remains. Exactly once: in `createApp` the platform sink
+    // already writes the ledger entry; the direct ledger append is only the fallback
+    // for a caller that wires a ledger without a platform sink.
+    const platformEvent = createPlatformAuditEvent({
+      now,
+      ...auditActor(context),
+      action: "case_deleted",
+      organizationId: context.organizationId,
+      caseId: id,
+      route: sanitizeRoute(c.req.method, c.req.path),
+      metadata: { case_deleted: true },
+    });
+    if (platformAudit !== undefined) {
+      await platformAudit(platformEvent);
+    } else if (auditLedger !== undefined) {
+      await auditLedger.append(platformEventToLedgerDraft(platformEvent));
+    }
     await store.delete(id);
     return c.body(null, 204);
   });
@@ -178,6 +557,7 @@ export function registerCaseRoutes(
     if (trustedClinicianKeys.length > 0) {
       const signature = isRecord(body) ? body.signature : undefined;
       if (!approvalSignatureValid(signature, { caseId: id, prescription: input }, trustedClinicianKeys)) {
+        await refuseApproval(context, id, { bad_signature: true });
         throw new ApiError("approval_signature_invalid");
       }
     }
@@ -188,12 +568,14 @@ export function registerCaseRoutes(
       approvedAtISO: new Date((auth.now ?? Date.now)()).toISOString(),
     });
     if (!approval.ok) {
+      await refuseApproval(context, id, { incomplete: true });
       throw new ApiError("incomplete_approval", approval.missing);
     }
 
     const { prescriptionId, ...fields } = approval.value;
     const prescription = Prescription.safeParse({ id: prescriptionId, ...fields });
     if (!prescription.success) {
+      await refuseApproval(context, id, { incomplete: true });
       throw new ApiError("incomplete_approval", ["prescription"]);
     }
 
@@ -204,6 +586,10 @@ export function registerCaseRoutes(
       actorId: approval.value.clinicianId,
       action: "approve_instruction",
       caseId: id,
+      // The signed receipt reuses this event's id (below); the metadata boolean
+      // is the catalogue's receipt marker — never a second receipt event with
+      // a second id (design §1.3 `receipt_issued`).
+      metadata: { receipt_issued: true },
     };
     // Signed before the store write, so a signing failure stores no approval and no receipt.
     const receipt = issueApprovalReceipt({
@@ -213,6 +599,7 @@ export function registerCaseRoutes(
       keys: receiptSigningKeys,
     });
     await store.approve(id, prescription.data, event, receipt);
+    await mirrorCaseEvent(context, event);
     return c.json({ ...approval.value, receipt });
   });
 }

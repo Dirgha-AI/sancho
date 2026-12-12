@@ -104,5 +104,13 @@ def test_runner_unknown_screen_state_fails_closed_to_review() -> None:
 
 def test_runner_allows_a_read_only_action() -> None:
     run = run_offline("routine follow-up", actions=[ProposedAction("read_case", {"id": "case-1"})])
-    assert run.allowed == ({"tool": "read_case", "verdict": policy.ALLOW, "reason": "read_only"},)
+    # Additive guard keys (PR2): derived context is not_screened/unclear, so the
+    # draft-classed read runs under clinician_review, labelled in the record.
+    assert len(run.allowed) == 1
+    record = run.allowed[0]
+    assert record["tool"] == "read_case"
+    assert record["verdict"] == policy.ALLOW
+    assert record["reason"] == "read_only"
+    assert record["guardDecision"] == "clinician_review"
+    assert "red_flag_unclear_requires_clinician_review" in record["guardReasons"]
     assert run.refused == ()

@@ -7,6 +7,14 @@ import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
 import { requireCloudConsent } from "../middleware/consent.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 import type { CaseStore } from "../store/case-store.js";
+import type { AuditLedgerStore } from "../audit/audit-ledger.js";
+import {
+  actorForContext,
+  emitCatalogueEvent,
+  providerFailedMetadata,
+  type CatalogueAuditDeps,
+} from "../audit/catalogue-audit.js";
+import { sanitizeRoute, type PlatformAuditSink } from "../audit/platform-audit.js";
 
 export interface LiveKitOptions {
   /** Where the server talks to LiveKit. `ws://` or `wss://`. */
@@ -49,8 +57,12 @@ export function registerVoiceRoutes(
   livekit: LiveKitOptions | null,
   demoMode: boolean,
   auth: TenantAuthOptions,
+  platformAudit?: PlatformAuditSink,
+  auditLedger?: AuditLedgerStore,
+  now?: () => number,
 ): void {
   const requireCloud = requireCloudConsent(store);
+  const auditDeps: CatalogueAuditDeps = { platformAudit, auditLedger, now };
 
   app.get("/v1/voice/status", (c) => {
     readTenantContext(c, demoMode, auth);
@@ -69,15 +81,47 @@ export function registerVoiceRoutes(
     if (!parsed.success) {
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
+    const context = readTenantContext(c, demoMode, auth);
     if (livekit === null) {
+      // Voice provider failure (E5 PR3): fail-open rejection row; no token,
+      // no room, and no provider call exists to spy on.
+      await emitCatalogueEvent(auditDeps, {
+        ...actorForContext(context),
+        action: "voice_failed",
+        organizationId: context.organizationId,
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: providerFailedMetadata("provider_unconfigured", false),
+        posture: "fail_open",
+      });
       throw new ApiError("provider_unconfigured");
     }
-    const context = readTenantContext(c, demoMode, auth);
     requireTenantAction(context, "case_write", context.organizationId);
 
     const request = parsed.data;
-    await requireCloud(request.consentId, context.organizationId);
-    if (!(await store.hasConsent(request.microphoneConsentId, "microphone", context.organizationId))) {
+    // F-02 binding (P0): both consents must belong to this case/subject at the server clock.
+    const binding = { caseId: request.caseId, subjectId: context.subjectId, now: auth.now?.() };
+    try {
+      await requireCloud(request.consentId, context.organizationId, binding);
+    } catch (error) {
+      await emitCatalogueEvent(auditDeps, {
+        ...actorForContext(context),
+        action: "consent_refused",
+        organizationId: context.organizationId,
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: { cloud_processing: true },
+        posture: "fail_open",
+      });
+      throw error;
+    }
+    if (!(await store.hasConsent(request.microphoneConsentId, "microphone", context.organizationId, binding))) {
+      await emitCatalogueEvent(auditDeps, {
+        ...actorForContext(context),
+        action: "consent_refused",
+        organizationId: context.organizationId,
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: { microphone: true },
+        posture: "fail_open",
+      });
       throw new ApiError("consent_required");
     }
 
@@ -115,6 +159,17 @@ export function registerVoiceRoutes(
       expiresAtISO: new Date(Date.now() + TOKEN_TTL_SECONDS * 1000).toISOString(),
       model: "local-scripted",
     };
+    // Token issuance is a disclosure/state change: audit before the token
+    // leaves (fail-closed), outcome metadata only — never the token/room.
+    await emitCatalogueEvent(auditDeps, {
+      ...actorForContext(context),
+      action: "voice_session_issued",
+      organizationId: context.organizationId,
+      caseId: request.caseId,
+      route: sanitizeRoute(c.req.method, c.req.path),
+      metadata: { ttl_seconds: TOKEN_TTL_SECONDS, provider_configured: true },
+      posture: "fail_closed",
+    });
     return c.json(response);
   });
 }

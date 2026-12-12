@@ -9,6 +9,7 @@ export const ERROR_CODES = [
   "not_found",
   "conflict",
   "consent_required",
+  "guardrail_refused",
   "payload_too_large",
   "unsupported_language",
   "incomplete_approval",
@@ -19,6 +20,7 @@ export const ERROR_CODES = [
   "provider_unconfigured",
   "tenant_context_required",
   "tenant_access_denied",
+  "origin_not_allowed",
   "internal_error",
 ] as const;
 
@@ -32,6 +34,7 @@ const STATUS: Readonly<Record<ErrorCode, ErrorStatus>> = {
   not_found: 404,
   conflict: 409,
   consent_required: 403,
+  guardrail_refused: 403,
   payload_too_large: 413,
   unsupported_language: 422,
   incomplete_approval: 422,
@@ -42,6 +45,7 @@ const STATUS: Readonly<Record<ErrorCode, ErrorStatus>> = {
   provider_unconfigured: 503,
   tenant_context_required: 403,
   tenant_access_denied: 403,
+  origin_not_allowed: 403,
   internal_error: 500,
 };
 
@@ -51,6 +55,8 @@ const MESSAGES: Readonly<Record<ErrorCode, string>> = {
   not_found: "The requested item was not found.",
   conflict: "The change conflicts with data that is already stored.",
   consent_required: "Cloud processing consent is required before this request.",
+  // `fields` carries fixed guardrail reason codes only (design §1.4/E4 §2.1).
+  guardrail_refused: "The guardrail refused this request.",
   payload_too_large: "The request body is too large.",
   unsupported_language: "This language is not supported for this step.",
   incomplete_approval: "The prescription is missing fields needed for approval.",
@@ -61,6 +67,7 @@ const MESSAGES: Readonly<Record<ErrorCode, string>> = {
   provider_unconfigured: "No speech or language provider is configured.",
   tenant_context_required: "A tenant context is required for this request.",
   tenant_access_denied: "The tenant context cannot access this resource.",
+  origin_not_allowed: "The request origin is not allowed.",
   internal_error: "The gateway could not complete the request.",
 };
 

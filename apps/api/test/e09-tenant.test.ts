@@ -2,7 +2,6 @@ import { createCaseId, type TenantRole } from "@sancho/core";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { signJwtForTests } from "../src/middleware/auth.js";
-import { InMemoryScimUserDirectory } from "../src/routes/scim.js";
 import { MemoryCaseStore } from "../src/store/case-store.js";
 import { makeSyntheticCase } from "./helpers/synthetic-case.js";
 
@@ -158,57 +157,22 @@ describe("E09 JWT authentication and tenant isolation", () => {
     expect(read.status).toBe(200);
   });
 
-  it("denies SCIM to non-admin tenants and reports unconfigured to an org_admin", async () => {
-    const { app } = setup();
-
-    const patientList = await app.request("/v1/scim/v2/Users", { headers: headers("org-a", "patient") });
-    expect(patientList.status).toBe(403);
-    expect(await patientList.json()).toEqual(
-      expect.objectContaining({ error: expect.objectContaining({ code: "tenant_access_denied" }) }),
-    );
-
-    const clinicianList = await app.request("/v1/scim/v2/Users", { headers: headers("org-a", "clinician") });
-    expect(clinicianList.status).toBe(403);
-
-    const adminList = await app.request("/v1/scim/v2/Users", { headers: headers("org-a", "org_admin") });
-    expect(adminList.status).toBe(503);
-    expect(await adminList.json()).toEqual(
-      expect.objectContaining({ error: expect.objectContaining({ code: "provider_unconfigured" }) }),
-    );
-
-    expect((await app.request("/v1/scim/v2/Users")).status).toBe(401);
-  });
-
-  it("isolates SCIM provisioning to the verified tenant of each org_admin", async () => {
-    const app = createApp(
-      { demoMode: false, jwtSecret: SECRET },
-      { store: new MemoryCaseStore(), scimDirectory: new InMemoryScimUserDirectory() },
-    );
-    const adminA = headers("org-a", "org_admin");
-
-    const created = await app.request("/v1/scim/v2/Users", {
-      method: "POST",
-      headers: adminA,
-      body: JSON.stringify({
-        userName: "dr.sharma@hospital.org",
-        emails: [{ value: "dr.sharma@hospital.org", primary: true }],
-        roles: [{ value: "clinician", primary: true }],
-        active: true,
-      }),
-    });
-    expect(created.status).toBe(201);
-    const provisioned = (await created.json()) as { id: string };
-
-    const listB = await app.request("/v1/scim/v2/Users", { headers: headers("org-b", "org_admin") });
-    expect(listB.status).toBe(200);
-    expect(await listB.json()).toMatchObject({ totalResults: 0 });
-
-    const crossRead = await app.request(`/v1/scim/v2/Users/${provisioned.id}`, {
-      headers: headers("org-b", "org_admin"),
-    });
-    expect(crossRead.status).toBe(404);
-
-    const patientList = await app.request("/v1/scim/v2/Users", { headers: headers("org-a", "patient") });
-    expect(patientList.status).toBe(403);
+  it("returns 404 for the removed provisioning routes on both bases, all methods, live and demo", async () => {
+    const live = setup().app;
+    const demo = createApp({ demoMode: true }, { store: new MemoryCaseStore() });
+    for (const app of [live, demo]) {
+      for (const base of ["/v1/scim/v2/Users", "/scim/v2/Users"]) {
+        for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
+          const response = await app.request(`${base}/synthetic-user`, {
+            method,
+            headers: headers("org-a", "org_admin"),
+          });
+          expect(response.status).toBe(404);
+          expect(await response.json()).toEqual(
+            expect.objectContaining({ error: expect.objectContaining({ code: "not_found" }) }),
+          );
+        }
+      }
+    }
   });
 });

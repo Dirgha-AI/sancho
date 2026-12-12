@@ -2,12 +2,26 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
-import { serveStatic } from "@hono/node-server/serve-static";
 import type { SigningKeyPair } from "@sancho/governance";
-import { createApp } from "./app.js";
-import { ConfigError, loadConfig, loadDotEnv } from "./config.js";
+import { JsonFileAuditLedgerStore, type AuditLedgerStore } from "./audit/audit-ledger.js";
+import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js";
+import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
+import {
+  ConfigError,
+  DELETION_PG_CONNECTION_STRING_ENV,
+  loadConfig,
+  loadDotEnv,
+} from "./config.js";
+import { securityHeadersFor } from "./middleware/security-headers.js";
+import { registerWebShell } from "./web-shell.js";
 import { signingKeyPairFromPrivateKeyPem } from "./governance/receipt-issuance.js";
 import { JsonFileCaseStore, MemoryCaseStore, type CaseStore } from "./store/case-store.js";
+import {
+  JsonFileDeletionRequestStore,
+  MemoryDeletionRequestStore,
+  type DeletionRequestStore,
+} from "./store/deletion-store.js";
+import { createPgPool, type PgPoolHandle } from "./store/pg-pool-factory.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
 
 // apps/api/src and apps/api/dist are both three levels below the repository root.
@@ -18,6 +32,9 @@ try {
   config = loadConfig(process.env);
 } catch (error) {
   if (error instanceof ConfigError) {
+    // E5 PR3 `boot_refused`: structured startup line (reason enum + booleans
+    // only, never the config value/error text) preceding the fail-closed exit.
+    console.error(bootRefusedLogLine("config_invalid", { config_invalid: true }));
     console.error(error.message);
     process.exit(1);
   }
@@ -46,6 +63,7 @@ function receiptSigningKeyPair(): SigningKeyPair | undefined {
   try {
     return signingKeyPairFromPrivateKeyPem(raw);
   } catch {
+    console.error(bootRefusedLogLine("receipt_key_invalid", { receipt_key_invalid: true }));
     console.error("RECEIPT_SIGNING_PRIVATE_KEY_PEM must be a valid Ed25519 private key");
     process.exit(1);
   }
@@ -59,13 +77,16 @@ if (receiptSigningKeys === undefined) {
 }
 
 let store: CaseStore;
+let auditLedger: AuditLedgerStore | undefined;
+let deletionStore: DeletionRequestStore | undefined;
+let deletionPgPool: PgPoolHandle | undefined;
 try {
-  // DATABASE_URL was already validated in loadConfig. This build ships no PostgreSQL
-  // driver, so selecting postgres must fail closed here rather than silently fall
-  // back to a memory or file store. Embedders supply a pool through AppDeps instead.
+  // DATABASE_URL was already validated in loadConfig. Case-store Postgres still has no driver path in this
+  // build, so selecting it must fail closed here rather than silently fall back to a memory or file store.
+  // Embedders supply a case pool through AppDeps instead. The deletion register is separate (below).
   if (config.caseStore === "postgres") {
     throw new Error(
-      "CASE_STORE=postgres requires a PostgreSQL pool configured by the embedding application; this server build has no PostgreSQL driver",
+      "CASE_STORE=postgres requires a PostgreSQL pool configured by the embedding application; this server build has no PostgreSQL case-store driver",
     );
   }
   store =
@@ -74,7 +95,44 @@ try {
       : config.caseStore === "json" || config.caseStore === "file"
         ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")))
         : new MemoryCaseStore();
+  // PR2 ledger durability follows the case store kind: JSON mode gets a sibling
+  // ledger file. Memory/SQLite modes leave `auditLedger` undefined, so createApp
+  // uses its in-memory ledger; a Postgres/SQLite ledger table is deferred.
+  if (config.caseStore === "json" || config.caseStore === "file") {
+    auditLedger = new JsonFileAuditLedgerStore(pathToFileURL(join(config.dataDir, "audit-ledger.json")));
+  }
+  if (config.deletionStorePostgresRequested) {
+    // SANCHO_DELETION_STORE=postgres (validated in loadConfig): build the register's pool via the dynamic
+    // pg loader and hand it to createApp as AppDeps.deletionPostgresPool. The operator must have applied
+    // deploy/db/deletion-requests.sql first (boot runs no DDL). Missing/invalid env or a missing driver
+    // fails startup closed here — never a silent fallback to the memory/JSON register. The connection
+    // string is read from the environment at this point only (config never stores it) and is never logged.
+    const connectionString = (process.env[DELETION_PG_CONNECTION_STRING_ENV] ?? "").trim();
+    if (connectionString === "") {
+      throw new Error(`${DELETION_PG_CONNECTION_STRING_ENV} is required when SANCHO_DELETION_STORE=postgres`);
+    }
+    deletionPgPool = await createPgPool(connectionString);
+  } else {
+    // The deletion register is a sidecar beside the case data, never inside the case file. Persistent case stores
+    // (json/file/sqlite) get the JSON register; the memory case store gets the memory register. An unreadable
+    // register file fails startup here, in the same fail-closed block as the case store.
+    deletionStore =
+      config.caseStore === "memory"
+        ? new MemoryDeletionRequestStore()
+        : new JsonFileDeletionRequestStore(pathToFileURL(join(config.dataDir, "deletion-requests.json")));
+  }
+  // NOTE (step 9): the deletion purge scheduler is deliberately NOT started
+  // here — it needs a fixed tenant list at construction and the CaseStore
+  // interface exposes no tenant enumeration (source PR6a deferral, PR6b).
+  // Embedders start `createDeletionWorkerScheduler` themselves; there is no
+  // shutdown-hook pattern in this server to stop it from yet.
 } catch (error) {
+  // E5 PR3 `boot_refused` for the store/postgres startup refusals.
+  console.error(
+    config.caseStore === "postgres" || config.deletionStorePostgresRequested
+      ? bootRefusedLogLine("postgres_store_unavailable", { postgres_store: true, store_unavailable: true })
+      : bootRefusedLogLine("store_unavailable", { store_unavailable: true }),
+  );
   // The store error names the problem only. It never includes the file contents.
   console.error(error instanceof Error ? error.message : "case store could not start");
   process.exit(1);
@@ -84,16 +142,25 @@ try {
 // to start instead of silently storing payloads unencrypted. Embedders wire a
 // KMS provider or CmekManager through AppDeps (see createApp).
 if (config.cmekEnabled) {
+  console.error(bootRefusedLogLine("cmek_provider_missing", { cmek_enabled: true, kms_unavailable: true }));
   console.error(
     "SANCHO_CMEK_ENABLED requires a KMS provider; none is configured in this server build",
   );
   process.exit(1);
 }
 
+// Exactly one deletion-register dep reaches createApp: the env-selected
+// Postgres pool when requested, otherwise the derived memory/JSON store.
+const deletionRegisterDeps: Pick<AppDeps, "deletionStore" | "deletionPostgresPool"> =
+  deletionPgPool !== undefined
+    ? { deletionPostgresPool: deletionPgPool }
+    : { deletionStore: deletionStore as DeletionRequestStore };
+
 const app = createApp(
   {
     demoMode: config.demoMode,
     webOrigin: config.webOrigin,
+    cspMode: config.cspMode,
     jwtSecret: process.env.AUTH_JWT_SECRET,
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,
@@ -119,9 +186,29 @@ const app = createApp(
     geminiModel: config.geminiModel,
     dirghaCrewUrl: config.dirghaCrewUrl,
     store,
+    auditLedger,
+    ...deletionRegisterDeps,
     logSink: (line) => console.log(line),
   },
 );
+
+// E5 PR3 `config_applied`: non-secret boot posture booleans to the ledger's
+// sentinel partition (fail-open; see startup-audit.ts).
+const bootLedger = auditLedgerFor(app);
+if (bootLedger !== undefined) {
+  void emitConfigApplied(bootLedger, Date.now, {
+    demoMode: config.demoMode,
+    cmekEnabled: config.cmekEnabled,
+    caseStore: config.caseStore,
+    databaseUrlPresent: config.databaseUrlPresent,
+    sarvamKeyPresent: config.sarvamKeyPresent,
+    whisperKeyPresent: config.whisperKeyPresent,
+    wisprflowKeyPresent: config.wisprflowKeyPresent,
+    geminiKeyPresent: config.geminiKeyPresent,
+    authJwtSecretPresent: config.authJwtSecretPresent,
+    dirghaCrewUrlPresent: config.dirghaCrewUrlPresent,
+  });
+}
 
 // Serve the built web app from the same origin when it exists, so a single
 // container (Docker / production) serves both the UI and the /v1 API. In dev the
@@ -135,11 +222,15 @@ try {
   indexHtml = null;
 }
 if (indexHtml !== null) {
-  const shell = indexHtml;
-  app.use("*", serveStatic({ root: webDist }));
-  // Client-side routes (e.g. /intake, /clinician) fall back to the SPA shell.
-  // Unknown /v1 paths still return the JSON 404 from createApp.
-  app.get("*", (c) => (c.req.path.startsWith("/v1/") ? c.notFound() : c.html(shell)));
+  registerWebShell(app, {
+    webDist,
+    indexHtml,
+    headers: securityHeadersFor("app", {
+      mode: config.cspMode,
+      idpOrigin: config.cspIdpOrigin,
+      deployedHttps: config.webOrigin.startsWith("https://"),
+    }),
+  });
 }
 
 const hostname = process.env.HOST ?? "127.0.0.1";

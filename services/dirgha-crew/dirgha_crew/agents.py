@@ -4,10 +4,14 @@ Graph: frontline voice intake → safety supervisor → DPDP privacy/redaction �
 clinical brief & FHIR handoff.
 
 Every tool call passes `governance_gate`, a `before_tool_callback` that applies
-Rule 14 before the tool runs: it returns `None` to allow the call, or a refusal
-dictionary to skip it. The tool functions additionally route through
-`tools.call_tool`, so the gate holds even if an agent is ever wired without the
-callback.
+Rule 14 composed with the guardrail twin (`tools.adjudicate`) before the tool runs:
+it returns `None` when the call may run (including a draft tool under guard
+clamp/clinician_review, which `call_tool` annotates), or a refusal dictionary
+carrying the guard decision/reasons additively. The tool functions additionally
+route through `tools.call_tool`, so the gate holds even if an agent is ever wired
+without the callback. The wrappers receive no ADK tool context, so they run under
+`call_tool`'s fail-closed default — draft tools still run (annotated) and no
+consequential tool is on any agent's tool list.
 
 Model names come from the environment and default to a fixture-friendly value; the
 offline runner in `runner.py` exercises the same tools with no model at all.
@@ -22,12 +26,13 @@ from google.adk.agents.llm_agent import Agent
 from google.adk.agents.sequential_agent import SequentialAgent
 
 from . import tools
-from .policy import ALLOW, evaluate_tool_call
 
 DEFAULT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-flash-latest")
 TRUSTED_KEYS_STATE = "trusted_public_keys"
 APPROVAL_STATE = "clinician_approval"
 REDACTED_STATE = "redacted_transcript"
+# Server-set guardrail context (GuardContext or mapping); never from model args.
+GUARD_CONTEXT_STATE = "guard_context"
 
 
 # --- tools: plain functions the agents may call ---------------------------------
@@ -84,19 +89,33 @@ def export_fhir_bundle(case: dict[str, Any] | None = None) -> dict[str, Any]:
 def governance_gate(tool: Any, args: dict[str, Any], tool_context: Any) -> dict[str, Any] | None:
     """Return `None` to run the tool, or a refusal dict to skip it.
 
-    The trust anchor and any clinician approval are read from session state, never
-    from the model's arguments, so a model cannot approve its own action.
+    The trust anchor, any clinician approval, and the guardrail context are read
+    from session state, never from the model's arguments, so a model cannot
+    approve its own action or attest its own consent/provenance. Adjudication is
+    the shared Rule 14 + guardrail composition in `tools.adjudicate` (the same
+    seam `call_tool` uses); refusal dicts gain additive `guardDecision` /
+    `guardReasons` keys.
     """
     state = getattr(tool_context, "state", {}) or {}
     try:
         trusted = list(state.get(TRUSTED_KEYS_STATE) or [])
         approval = state.get(APPROVAL_STATE)
+        guard_context = state.get(GUARD_CONTEXT_STATE)
     except AttributeError:
-        trusted, approval = [], None
-    decision = evaluate_tool_call(str(getattr(tool, "name", "")), dict(args or {}), approval, trusted)
-    if decision.verdict == ALLOW:
+        trusted, approval, guard_context = [], None, None
+    refusal, guard, _annotate = tools.adjudicate(
+        str(getattr(tool, "name", "")), dict(args or {}), approval, trusted, guard_context
+    )
+    if refusal is None:
         return None
-    return {"refused": True, "tool": decision.tool, "verdict": decision.verdict, "reason": decision.reason}
+    return {
+        "refused": True,
+        "tool": refusal.tool,
+        "verdict": refusal.verdict,
+        "reason": refusal.reason,
+        "guardDecision": guard.decision,
+        "guardReasons": list(guard.reasons),
+    }
 
 
 # --- the four agents ------------------------------------------------------------

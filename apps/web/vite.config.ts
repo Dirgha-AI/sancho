@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
+import { securityHeadersFor, type CspMode, type SecurityHeadersOptions } from "../api/src/middleware/security-headers.js";
 import { ROUTES } from "./src/ui/routes";
 
 if (process.argv.includes("build")) {
@@ -20,6 +21,24 @@ const DEFAULT_API_PORT = 8787;
 /** The dev proxy target. The API listens on loopback only (design D6). */
 export function proxyTarget(apiPort: number): string {
   return `http://127.0.0.1:${apiPort}`;
+}
+
+/** App-shell headers for Vite dev/preview, from the same builder the API uses. */
+export function viteSecurityHeaders(
+  apiPort: number,
+  opts: { readonly mode?: CspMode; readonly idpOrigin?: string } = {},
+): Record<string, string> {
+  const apiOrigins =
+    Number.isInteger(apiPort) && apiPort >= 1 && apiPort <= 65535
+      ? [`http://127.0.0.1:${apiPort}`, `http://localhost:${apiPort}`]
+      : [];
+  const builderOpts: SecurityHeadersOptions = {
+    mode: opts.mode ?? "report-only",
+    idpOrigin: opts.idpOrigin,
+    apiOrigins,
+    deployedHttps: false,
+  };
+  return securityHeadersFor("app", builderOpts);
 }
 
 /** Writes one HTML entry per static route, so every link resolves on a plain static host. */
@@ -41,9 +60,18 @@ function routeEntries(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // Only API_-prefixed variables are read here, so no secret reaches the client bundle.
-  const env = loadEnv(mode, repoRoot, "API_");
+  // Only API_- and SANCHO_CSP_-prefixed variables are read here; no secret reaches the client bundle.
+  const env = loadEnv(mode, repoRoot, ["API_", "SANCHO_CSP_"]);
   const apiPort = Number(env.API_PORT || DEFAULT_API_PORT);
+  const rawCspMode = (process.env.SANCHO_CSP_MODE ?? env.SANCHO_CSP_MODE ?? "").trim().toLowerCase();
+  if (rawCspMode !== "" && rawCspMode !== "enforce" && rawCspMode !== "report-only") {
+    throw new Error("SANCHO_CSP_MODE must be enforce or report-only");
+  }
+  const cspIdpOrigin = (process.env.SANCHO_CSP_IDP_ORIGIN ?? env.SANCHO_CSP_IDP_ORIGIN ?? "").trim() || undefined;
+  const securityHeaders = viteSecurityHeaders(apiPort, {
+    mode: rawCspMode === "enforce" ? "enforce" : "report-only",
+    idpOrigin: cspIdpOrigin,
+  });
 
   return {
     root: appRoot,
@@ -63,11 +91,13 @@ export default defineConfig(({ mode }) => {
       host: "0.0.0.0",
       strictPort: true,
       allowedHosts: true,
+      headers: securityHeaders,
       proxy: {
         "/v1": { target: proxyTarget(apiPort) },
       },
     },
     preview: {
+      headers: securityHeaders,
       proxy: {
         "/v1": { target: proxyTarget(apiPort) },
       },

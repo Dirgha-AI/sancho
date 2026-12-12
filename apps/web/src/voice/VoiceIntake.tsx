@@ -8,6 +8,13 @@ import { buildCaseRecord } from "@/intake/caseBuilder";
 import { setAppLanguage } from "@/i18n/useStrings";
 import type { IntakeAnswer, IntakeState } from "@/intake/machine";
 import { routePath } from "@/ui/routes";
+import {
+  aggregateSpanConfidence,
+  decideVoiceCommand,
+  voiceEmergencyGuard,
+  voiceGuardConsent,
+  voiceGuardRecord,
+} from "./guardVoice";
 
 type Phase = "idle" | "connecting" | "live" | "escalated" | "done" | "unavailable";
 
@@ -24,6 +31,8 @@ interface SpanEvent {
   readonly answer: string;
   readonly startMs: number;
   readonly endMs: number;
+  /** ASR confidence in [0,1] when the agent provides it; absent today, so the guard abstains (null). */
+  readonly confidence?: number | null;
 }
 
 interface TranscriptEvent {
@@ -36,6 +45,7 @@ interface TranscriptEvent {
   readonly recordingStartedAt?: string | null;
   readonly spans?: readonly SpanEvent[];
   readonly dialTarget?: string;
+  readonly confidence?: number | null;
 }
 
 export interface VoiceIntakeProps {
@@ -83,6 +93,16 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
         onNavigate(escalated ? routePath("emergency") : routePath("intake"));
         return;
       }
+      // Consent is re-read from stored records at finish (never the values captured at start, never
+      // hardcoded): a revocation during the visit must refuse the submit below.
+      const records = await store.listConsents();
+      const latestGranted = (kind: ConsentKind) => records.filter((record) => record.kind === kind).at(-1)?.granted === true;
+      const consent = voiceGuardConsent({
+        microphone: latestGranted("microphone"),
+        camera: latestGranted("camera"),
+        cloud: latestGranted("cloud_processing"),
+      });
+      const asrConfidence = aggregateSpanConfidence(spans.map((span) => span.confidence));
       const answers: IntakeAnswer[] = spans.map((span) => ({
         questionId: span.questionId,
         value: span.answer === "yes" || span.answer === "no" || span.answer === "unsure" ? span.answer : "missing",
@@ -90,25 +110,60 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
         transcriptStatus: "done",
         transcriptOriginal: span.text,
       }));
+      const savedConsent = { microphone: consent.mic, camera: consent.camera, cloud: consent.cloud };
+      // Red-flag arbitration first: an agent escalation has already routed here. The guard only records
+      // the emergency-route allow; answers are kept as evidence under a triggered state, never as screened.
+      if (escalated) {
+        const guard = voiceEmergencyGuard({ consent, languageTag: language.bcp47, asrConfidence });
+        const state: IntakeState = {
+          caseId: caseIdRef.current,
+          language,
+          questions: [],
+          step: { kind: "emergency" },
+          answers,
+          redFlag: { state: "triggered", evidence: [] },
+          triggered: true,
+          micAvailable: true,
+          consent: savedConsent,
+          queueState: "queued",
+          guard: { command: "submit", decision: guard.decision, reasons: guard.reasons, draft: false },
+        };
+        await store.saveActiveIntake(state);
+        onNavigate(routePath("emergency"));
+        return;
+      }
+      const outcome = decideVoiceCommand({
+        command: "submit",
+        consent,
+        redFlagState: "unclear",
+        languageTag: language.bcp47,
+        asrConfidence,
+      });
+      if (outcome.kind === "blocked") {
+        // Refused: never saved as screened, never navigated onward. Stay put with a plain-language reason.
+        setNotice(text(outcome.reasonKey));
+        setPhase("idle");
+        return;
+      }
+      // clinician_review downgrades the submit to the intake review screen (answers held queued on this
+      // device, not sent as final); allow proceeds as today; clamp keeps the case local-only as a draft.
       const state: IntakeState = {
         caseId: caseIdRef.current,
         language,
         questions: [],
-        step: escalated ? { kind: "emergency" } : { kind: "summary" },
+        step: { kind: "summary" },
         answers,
-        redFlag: {
-          state: escalated ? "triggered" : "unclear",
-          evidence: [],
-        },
-        triggered: escalated,
+        redFlag: { state: "unclear", evidence: [] },
+        triggered: false,
         micAvailable: true,
-        consent: { microphone: true, camera: false, cloud: true },
-        queueState: "queued",
+        consent: savedConsent,
+        queueState: outcome.kind === "execute_draft" ? "local_only" : "queued",
+        guard: voiceGuardRecord(outcome),
       };
       await store.saveActiveIntake(state);
-      onNavigate(escalated ? routePath("emergency") : routePath("intake"));
+      onNavigate(routePath("intake"));
     },
-    [onNavigate],
+    [onNavigate, text],
   );
 
   const handleData = useCallback(
@@ -136,6 +191,7 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
               answer: event.answer ?? "missing",
               startMs: 0,
               endMs: 0,
+              confidence: event.confidence ?? null,
             },
           ];
           setPartial(event.text ?? "");

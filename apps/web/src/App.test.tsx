@@ -74,6 +74,9 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/voice": /Loading voice/,
   "/receipt": /Loading receipt/,
   "/research": /Loading research plan/,
+  // PR4 mounted surfaces: default session is the patient stub, so both render the plain denied screen.
+  "/regulator": /Not available/,
+  "/developer": /Not available/,
 };
 
 describe("routes and links", () => {
