@@ -120,7 +120,15 @@ describe("GET /v1/cases", () => {
     const record = makeCase();
     await app.request("/v1/cases", post(record));
 
-    expect(await (await app.request(`/v1/cases/${record.id}`)).json()).toEqual(record);
+    // P0-2: `not_screened` is a placeholder, not a claim; the server stores its derived state (`unclear`
+    // for a case with no answers) instead of the client-sent value. The server also appends its own audit
+    // events on create (E5 PR1); everything else echoes the record.
+    const received = await (await app.request(`/v1/cases/${record.id}`)).json();
+    expect(received.auditEvents.map((event: { action: string }) => event.action)).toEqual([
+      "case_created",
+      "consent_granted",
+    ]);
+    expect({ ...received, auditEvents: [] }).toEqual({ ...record, redFlagState: "unclear", auditEvents: [] });
     expect((await app.request(`/v1/cases/${createCaseId()}`)).status).toBe(404);
     expect((await app.request("/v1/cases/not-a-uuid")).status).toBe(400);
   });
@@ -159,14 +167,15 @@ describe("POST /v1/cases/:id/approve", () => {
     const stored = await store.get(record.id);
     expect(stored?.prescriptions).toHaveLength(1);
     expect(stored?.clinicianStatus).toBe("approved");
-    expect(stored?.auditEvents).toEqual([
+    expect(stored?.auditEvents).toHaveLength(3);
+    expect(stored?.auditEvents).toContainEqual(
       expect.objectContaining({
         actorType: "clinician",
         actorId: "demo-synthetic-subject",
         action: "approve_instruction",
         atISO: "2026-11-30T12:00:00.000Z",
       }),
-    ]);
+    );
   });
 
   it("returns 422 with the missing field names and appends nothing when the prescription is incomplete", async () => {
@@ -188,7 +197,14 @@ describe("POST /v1/cases/:id/approve", () => {
     });
     const stored = await store.get(record.id);
     expect(stored?.prescriptions).toEqual([]);
-    expect(stored?.auditEvents).toEqual([]);
+    // Create/consent emission already happened; a refused approval now adds
+    // an `approval_refused` row (E5 PR3) but stores no prescription.
+    expect(stored?.auditEvents.map((event) => event.action)).toEqual([
+      "case_created",
+      "consent_granted",
+      "approval_refused",
+    ]);
+    expect(stored?.auditEvents.at(-1)?.metadata).toEqual({ incomplete: true });
   });
 
   it("refuses a machine draft that a clinician has not acknowledged", async () => {
@@ -290,7 +306,9 @@ describe("approval receipts", () => {
     expect(stored?.prescriptions).toHaveLength(1);
     const prescription = stored?.prescriptions[0];
     if (prescription === undefined) throw new Error("stored prescription is missing");
-    expect(body.receipt.receipt.receiptId).toBe(stored?.auditEvents[0]?.id);
+    expect(body.receipt.receipt.receiptId).toBe(
+      stored?.auditEvents.find((event) => event.action === "approve_instruction")?.id,
+    );
     expect(
       verifyReceiptBinding(body.receipt, approvalReceiptPayload(record.id, prescription), APPROVAL_RECEIPT_POLICY),
     ).toBe(true);
@@ -325,7 +343,10 @@ describe("approval receipts", () => {
     const second = await (await app.request(`/v1/cases/${record.id}/approve`, post({ prescription: input }))).json();
 
     expect(second.receipt.receipt.receiptId).not.toBe(first.receipt.receipt.receiptId);
-    expect(second.receipt.receipt.receiptId).toBe((await store.get(record.id))?.auditEvents[1]?.id);
+    const storedEvents = (await store.get(record.id))?.auditEvents ?? [];
+    expect(second.receipt.receipt.receiptId).toBe(
+      [...storedEvents].reverse().find((event) => event.action === "approve_instruction")?.id,
+    );
     expect(verifyReceipt(second.receipt)).toBe(true);
     expect(await (await app.request(`/v1/cases/${record.id}/receipt`)).json()).toEqual(second.receipt);
   });

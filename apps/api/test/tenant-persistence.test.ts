@@ -9,8 +9,8 @@ import { makeSyntheticCase } from "./helpers/synthetic-case.js";
 
 const SECRET = "synthetic-jwt-secret-0123456789abcdef";
 
-function bearer(organizationId: string): string {
-  return `Bearer ${signJwtForTests({ secret: SECRET, organizationId })}`;
+function bearer(organizationId: string, subjectId?: string): string {
+  return `Bearer ${signJwtForTests({ secret: SECRET, organizationId, subjectId })}`;
 }
 
 describe("durable SQLite tenant ownership", () => {
@@ -45,6 +45,17 @@ describe("durable SQLite tenant ownership", () => {
       expect(denied.status).toBe(403);
       const list = await app.request("/v1/cases", { headers: { authorization: bearer("org-b") } });
       expect(await list.json()).toEqual({ items: [] });
+
+      // The creating-subject binding also survives the reopen: another patient in the same
+      // tenant gets the generic 404 and an empty list.
+      const otherSubject = await app.request(`/v1/cases/${record.id}`, {
+        headers: { authorization: bearer("org-a", "synthetic-other-subject") },
+      });
+      expect(otherSubject.status).toBe(404);
+      const otherList = await app.request("/v1/cases", {
+        headers: { authorization: bearer("org-a", "synthetic-other-subject") },
+      });
+      expect(await otherList.json()).toEqual({ items: [] });
     } finally {
       second.close();
       rmSync(directory, { recursive: true, force: true });

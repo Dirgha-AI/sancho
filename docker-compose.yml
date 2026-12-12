@@ -1,11 +1,12 @@
-# Sancho single-container demo appliance.
+# Sancho single-container demo appliance (explicit demo opt-in).
 #
 #   docker compose up --build
 #
 # Builds the web app + API and serves the full app on http://localhost:4000
 # using synthetic demo data only. No API keys, network services or patient data
-# are used. DEMO_MODE defaults to true and CASE_STORE is in-memory, so nothing
-# is written to disk.
+# are used. This service deliberately sets DEMO_MODE=true (and an in-memory
+# CASE_STORE) below; the image itself defaults to live mode (DEMO_MODE=false),
+# so running the image without this compose file never starts in demo.
 services:
   sancho:
     build:
@@ -14,6 +15,7 @@ services:
     container_name: sancho
     restart: unless-stopped
     environment:
+      # Explicit demo opt-in for this compose service only: zero-key, synthetic data.
       DEMO_MODE: "true"
       API_PORT: "4000"
       HOST: "0.0.0.0"

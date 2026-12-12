@@ -1,14 +1,16 @@
-import { CaseRecord, OrganizationId, type AuditEvent, type Prescription } from "@sancho/core";
+import { CaseRecord, ConsentRecord, OrganizationId, type AuditEvent, type Prescription } from "@sancho/core";
 import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
 import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
+  consentRecordMatches,
   mergeCaseRecord,
   type CaseListFilter,
   type CaseListPage,
   type CaseStore,
+  type ConsentCheckOptions,
 } from "./case-store.js";
 
 export interface PostgresQueryResult<R = Record<string, unknown>> {
@@ -30,14 +32,18 @@ export const POSTGRES_RLS_SCHEMA = `
   CREATE TABLE IF NOT EXISTS cases (
     id UUID PRIMARY KEY,
     organization_id TEXT NOT NULL CHECK (organization_id ~ '^[a-z0-9][a-z0-9_-]{2,127}$'),
+    subject_id TEXT,
     record_json JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL,
     clinician_status TEXT NOT NULL CHECK (clinician_status IN ('draft', 'needs_review', 'approved')),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
+  ALTER TABLE cases ADD COLUMN IF NOT EXISTS subject_id TEXT;
+
   CREATE INDEX IF NOT EXISTS cases_created_at_idx ON cases (created_at DESC, id DESC);
   CREATE INDEX IF NOT EXISTS cases_organization_idx ON cases (organization_id);
+  CREATE INDEX IF NOT EXISTS cases_subject_idx ON cases (organization_id, subject_id);
   CREATE INDEX IF NOT EXISTS cases_status_idx ON cases (organization_id, clinician_status, created_at DESC, id DESC);
 
   CREATE TABLE IF NOT EXISTS prescriptions (
@@ -142,6 +148,11 @@ export class PostgresRlsCaseStore implements CaseStore {
         params.push(filter.status);
       }
 
+      if (filter.subjectId !== undefined) {
+        conditions.push(`subject_id = $${paramIndex++}`);
+        params.push(filter.subjectId);
+      }
+
       if (filter.cursor !== undefined) {
         const parts = filter.cursor.split("|");
         if (parts.length === 2 && parts[0] && parts[1]) {
@@ -183,7 +194,11 @@ export class PostgresRlsCaseStore implements CaseStore {
     });
   }
 
-  async upsert(record: CaseRecord, organizationId?: string): Promise<{ readonly created: boolean }> {
+  async upsert(
+    record: CaseRecord,
+    organizationId?: string,
+    subjectId?: string,
+  ): Promise<{ readonly created: boolean }> {
     const org = organizationId ? OrganizationId.parse(organizationId) : undefined;
     return this.withTenant(org, async (client) => {
       const existingRes = await client.query<{ record_json: string | object; organization_id: string }>(
@@ -212,10 +227,11 @@ export class PostgresRlsCaseStore implements CaseStore {
         throw new ApiError("tenant_context_required");
       }
 
+      // Subject binding is written only on insert, in the creating transaction; the update branch never touches it.
       await client.query(
-        `INSERT INTO cases (id, organization_id, record_json, created_at, clinician_status)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [record.id, org, JSON.stringify(record), record.createdAtISO, record.clinicianStatus],
+        `INSERT INTO cases (id, organization_id, record_json, created_at, clinician_status, subject_id)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [record.id, org, JSON.stringify(record), record.createdAtISO, record.clinicianStatus, subjectId ?? null],
       );
 
       for (const rx of record.prescriptions) {
@@ -242,6 +258,14 @@ export class PostgresRlsCaseStore implements CaseStore {
       [id],
     );
     return res.rows[0]?.organization_id;
+  }
+
+  async subjectFor(id: string): Promise<string | undefined> {
+    const res = await this.pool.query<{ subject_id: string | null }>(
+      "SELECT subject_id FROM cases WHERE id = $1",
+      [id],
+    );
+    return res.rows[0]?.subject_id ?? undefined;
   }
 
   async appendAudit(id: string, event: AuditEvent): Promise<void> {
@@ -375,17 +399,31 @@ export class PostgresRlsCaseStore implements CaseStore {
     consentId: string,
     kind: "microphone" | "camera" | "cloud_processing",
     organizationId?: string,
+    options: ConsentCheckOptions = {},
   ): Promise<boolean> {
     return this.withTenant(organizationId, async (client) => {
-      const res = await client.query<{ granted: boolean }>(
-        "SELECT granted FROM consents WHERE id = $1 AND kind = $2",
-        [consentId, kind],
+      const params: unknown[] = [consentId, kind];
+      let caseFilter = "";
+      if (options.caseId !== undefined) {
+        caseFilter = " AND case_id = $3";
+        params.push(options.caseId);
+      }
+      const res = await client.query<{ granted: boolean; record_json?: unknown }>(
+        `SELECT granted, record_json FROM consents WHERE id = $1 AND kind = $2${caseFilter}`,
+        params,
       );
-      return res.rows.length > 0 && Boolean(res.rows[0]?.granted);
+      return res.rows.some((row) => {
+        if (!Boolean(row.granted)) return false;
+        // Rows written by older code may carry no usable record_json; fall back to the granted column.
+        if (row.record_json === undefined || row.record_json === null) return true;
+        const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+        const consent = ConsentRecord.safeParse(raw);
+        return consent.success ? consentRecordMatches(consent.data, kind, options) : Boolean(row.granted);
+      });
     });
   }
 
-  hasCloudConsent(consentId: string, organizationId?: string): Promise<boolean> {
-    return this.hasConsent(consentId, "cloud_processing", organizationId);
+  hasCloudConsent(consentId: string, organizationId?: string, options: ConsentCheckOptions = {}): Promise<boolean> {
+    return this.hasConsent(consentId, "cloud_processing", organizationId, options);
   }
 }

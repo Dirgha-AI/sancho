@@ -12,11 +12,22 @@ import {
   TranslateResponseSchema,
   TtsRequestSchema,
   TtsResponseSchema,
+  bundledRedFlagPack,
   createUuidV4,
+  isLanguageReviewed,
+  resolvePhraseLanguage,
   type ApiRoute,
+  type CaseRecord,
+  type ConsentKind,
   type LanguageEntry,
   type Provenance as ProvenanceRecord,
+  type TenantContext,
 } from "@sancho/core";
+import {
+  guardAction,
+  type GuardActionInput,
+  type GuardResult,
+} from "@sancho/governance";
 import type { Context, Hono } from "hono";
 import type { ZodType } from "zod";
 import { toReportedFacts } from "../extract.js";
@@ -32,6 +43,18 @@ import { selectLanguage, type Route } from "../providers/router.js";
 import { withTimeout } from "../providers/timeout.js";
 import type { ProviderCall, ProviderSetOptions } from "../providers/types.js";
 import type { CaseStore } from "../store/case-store.js";
+import type { AuditLedgerStore } from "../audit/audit-ledger.js";
+import {
+  actorForContext,
+  emitCatalogueEvent,
+  providerFailedAction,
+  providerFailedMetadata,
+  providerFailureKey,
+  providerInvokedAction,
+  providerInvokedMetadata,
+  type CatalogueAuditDeps,
+} from "../audit/catalogue-audit.js";
+import { sanitizeRoute, type PlatformAuditSink } from "../audit/platform-audit.js";
 
 /** Fields every provider request carries. The router reads `languageTag`, and the consent check reads `consentId`. */
 interface ProviderRequestBody {
@@ -74,6 +97,10 @@ export interface ProviderRouteDeps {
   readonly demoMode: boolean;
   readonly tenantDemoMode: boolean;
   readonly auth: TenantAuthOptions;
+  /** E5 PR3 catalogue sink (ledger-mirrored by createApp). Absent = no provider audit rows. */
+  readonly platformAudit?: PlatformAuditSink;
+  readonly auditLedger?: AuditLedgerStore;
+  readonly now?: () => number;
 }
 
 const RETENTION_DEMO = "Demo fixture. No provider was called and nothing left this machine.";
@@ -97,6 +124,12 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
   const started = Date.now();
   let status = 500;
   const detail: { provider?: string; model?: string; language?: string; consentFlags?: Record<string, boolean> } = {};
+  // E5 PR3 audit tracking: actor known only after tenant read; case reference
+  // only after the same-tenant case check passes (never a cross-tenant probe).
+  const auditDeps: CatalogueAuditDeps = deps;
+  let auditContext: TenantContext | undefined;
+  let auditCaseId: string | undefined;
+  let invokedEmissionAttempted = false;
 
   try {
     const raw = await readBoundedJson(c.req.raw, spec.limit);
@@ -112,15 +145,10 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
     }
 
     const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
-    await requireCloudConsent(deps.store)(
-      body.consentId,
-      deps.tenantDemoMode ? undefined : context.organizationId,
-    );
-    detail.consentFlags = { cloud_processing: true };
+    auditContext = context;
 
-    const language = selectLanguage(deps.registry, spec.route, body.languageTag);
-    detail.language = language.bcp47;
-
+    // A named case is resolved before the consent check (as in the crew route): a missing or cross-tenant case
+    // answers 404/403 there, and only then does the case-bound consent check (F-02) decide `consent_required`.
     if (body.caseId !== undefined) {
       const owner = await deps.store.organizationFor(body.caseId);
       if (owner === undefined) {
@@ -130,7 +158,35 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
         requireTenantAction(context, "case_write", owner);
       }
       if ((await deps.store.get(body.caseId)) === undefined) throw new ApiError("not_found");
+      auditCaseId = body.caseId;
     }
+
+    try {
+      await requireCloudConsent(deps.store)(body.consentId, deps.tenantDemoMode ? undefined : context.organizationId, {
+        caseId: body.caseId,
+        subjectId: context.subjectId,
+        now: deps.auth.now?.(),
+      });
+    } catch (error) {
+      // Consent refusal (design §1.3): fail-open rejection row, before any
+      // provider call. The case reference (when the same-tenant check above
+      // passed) follows the crew-route pattern; a cross-tenant probe never
+      // reaches this point and so never attaches a foreign case id.
+      await emitCatalogueEvent(auditDeps, {
+        ...actorForContext(context),
+        action: "consent_refused",
+        organizationId: context.organizationId,
+        ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: { cloud_processing: true },
+        posture: "fail_open",
+      });
+      throw error;
+    }
+    detail.consentFlags = { cloud_processing: true };
+
+    const language = selectLanguage(deps.registry, spec.route, body.languageTag);
+    detail.language = language.bcp47;
 
     const providers = deps.providers;
     if (providers === undefined || providers[spec.route] === undefined) {
@@ -155,6 +211,20 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       await deps.store.appendProvenance(body.caseId, provenance);
     }
 
+    // Provider egress succeeded: audit before the result leaves (fail-closed
+    // disclosure, design §0). Route + configured/outcome booleans only —
+    // provider/model names stay in provenance and the PHI-free log line.
+    invokedEmissionAttempted = true;
+    await emitCatalogueEvent(auditDeps, {
+      ...actorForContext(context),
+      action: providerInvokedAction(spec.route),
+      organizationId: context.organizationId,
+      ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+      route: sanitizeRoute(c.req.method, c.req.path),
+      metadata: providerInvokedMetadata(true),
+      posture: "fail_closed",
+    });
+
     const response = spec.response.safeParse({ result: output.result, provenance });
     if (!response.success) {
       throw new ApiError("provider_error");
@@ -164,10 +234,116 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
     return c.json(response.data, 200);
   } catch (error) {
     status = error instanceof ApiError ? statusFor(error.code) : 500;
+    const failure = providerFailureKey(error);
+    if (!invokedEmissionAttempted && failure !== undefined && auditContext !== undefined) {
+      await emitCatalogueEvent(auditDeps, {
+        ...actorForContext(auditContext),
+        action: providerFailedAction(spec.route),
+        organizationId: auditContext.organizationId,
+        ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: providerFailedMetadata(
+          failure,
+          failure !== "provider_unconfigured" && deps.providers?.[spec.route] !== undefined,
+        ),
+        posture: "fail_open",
+      });
+    }
     throw error;
   } finally {
     deps.logger.log({ route: spec.template, status, durationMs: Date.now() - started, ...detail });
   }
+}
+
+/**
+ * Guard action for the consult send (E4-T1 PR1). The word `cloud` makes the guard require verified cloud
+ * consent; the name is not a prohibited, research, reminder or consequential action, so a model draft is
+ * clamped (labelled draft) rather than automatically escalated for reasons unrelated to the send.
+ */
+export const CHAT_GUARD_ACTION = "send_consult_message_to_cloud";
+
+/** Guard reasons that mean a required consent is missing or declined on a stored record. */
+const CONSENT_REFUSAL_REASONS: ReadonlySet<string> = new Set([
+  "mic_consent_missing_or_declined",
+  "camera_consent_missing_or_declined",
+  "cloud_consent_missing_or_declined",
+  "research_consent_missing_or_declined",
+  "reminder_consent_missing_or_declined",
+]);
+
+/** How `/v1/chat` must act on a guard decision. `proceed_labelled` is the `clamp` branch. */
+export type ChatGuardOutcome =
+  | "proceed"
+  | "proceed_labelled"
+  | "degrade_scripted"
+  | "consent_required"
+  | "guardrail_refused";
+
+/**
+ * Builds the guard input for one live `/v1/chat` send from verified server-side sources only. The client
+ * supplies ids to look up (`consentId`, optional `caseId`); it asserts no consent, red-flag or pack fact.
+ * Cloud consent is the stored-record lookup the caller verified. Microphone/camera come from the
+ * tenant-checked case record when a case was named. Research consent is always false here: no
+ * `research_personal` consent kind exists yet, so the guard fails closed for research actions (this
+ * action is not one). Without a case, red-flag state defaults to `not_screened` and the pack to
+ * `machine_draft` — both only tighten. Speech confidence is `null`: the chat request carries no audio
+ * confidence, and the guard ignores it for a model-draft source in any case.
+ */
+export function buildChatGuardInput(args: {
+  readonly cloudGranted: boolean;
+  readonly caseRecord?: CaseRecord;
+  readonly languageTag: string;
+}): GuardActionInput {
+  const granted = (kind: ConsentKind): boolean =>
+    args.caseRecord?.consents.some((consent) => consent.kind === kind && consent.granted) ?? false;
+  const packReview =
+    args.caseRecord === undefined
+      ? "machine_draft"
+      : isLanguageReviewed(
+            bundledRedFlagPack,
+            resolvePhraseLanguage(bundledRedFlagPack, args.languageTag),
+          )
+        ? "reviewed"
+        : "machine_draft";
+  return {
+    action: CHAT_GUARD_ACTION,
+    source: "model_draft",
+    consent: {
+      mic: granted("microphone"),
+      camera: granted("camera"),
+      cloud: args.cloudGranted,
+      research: false,
+    },
+    redFlagState: args.caseRecord?.redFlagState ?? "not_screened",
+    packReview,
+    asrConfidence: null,
+  };
+}
+
+/**
+ * Maps a guard decision to the chat outcome (design §2.0, brief PR1): consent-caused refusals keep the
+ * existing `consent_required` code; other refusals become `guardrail_refused` with the guard's closed
+ * reason codes as `fields` (category codes only, never message content); `clinician_review` degrades to
+ * the scripted demo provider; `clamp` proceeds live with a labelled draft guard field.
+ */
+export function decideChatGuard(input: GuardActionInput): {
+  readonly outcome: ChatGuardOutcome;
+  readonly decision: GuardResult;
+} {
+  const decision = guardAction(input);
+  if (decision.decision === "refuse") {
+    const outcome: ChatGuardOutcome = decision.reasons.some((reason) => CONSENT_REFUSAL_REASONS.has(reason))
+      ? "consent_required"
+      : "guardrail_refused";
+    return { outcome, decision };
+  }
+  if (decision.decision === "clinician_review") {
+    return { outcome: "degrade_scripted", decision };
+  }
+  if (decision.decision === "clamp") {
+    return { outcome: "proceed_labelled", decision };
+  }
+  return { outcome: "proceed", decision };
 }
 
 /**
@@ -307,6 +483,10 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
     const started = Date.now();
     let status = 500;
     const detail: { provider?: string; model?: string; language?: string; consentFlags?: Record<string, boolean> } = {};
+    const auditDeps: CatalogueAuditDeps = deps;
+    let auditContext: TenantContext | undefined;
+    let auditCaseId: string | undefined;
+    let invokedEmissionAttempted = false;
 
     try {
       const raw = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
@@ -321,15 +501,11 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       }
 
       const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
-      await requireCloudConsent(deps.store)(
-        body.consentId,
-        deps.tenantDemoMode ? undefined : context.organizationId,
-      );
-      detail.consentFlags = { cloud_processing: true };
+      auditContext = context;
 
-      const language = selectLanguage(deps.registry, "chat", body.languageTag);
-      detail.language = language.bcp47;
-
+      // Same order as the provider routes above: a named case is resolved (404/403) before the consent check.
+      // The resolved record also feeds the guard input below (mic/camera/red-flag/pack facts).
+      let caseRecord: CaseRecord | undefined;
       if (body.caseId !== undefined) {
         const owner = await deps.store.organizationFor(body.caseId);
         if (owner === undefined) {
@@ -338,14 +514,84 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         } else {
           requireTenantAction(context, "case_write", owner);
         }
-        if ((await deps.store.get(body.caseId)) === undefined) throw new ApiError("not_found");
+        caseRecord = await deps.store.get(body.caseId);
+        if (caseRecord === undefined) throw new ApiError("not_found");
+        auditCaseId = body.caseId;
       } else {
         requireTenantAction(context, "case_write", context.organizationId);
       }
 
+      // E4-T1 PR1: the guard applies to the live provider path only. Demo (fixture) mode keeps its
+      // pre-guard behaviour exactly — stored-consent check first, scripted provider, no guard field —
+      // so existing demo chat behaviour and tests are unchanged. Both branches carry the F-02
+      // binding (P0): consent must belong to this case/subject at the server clock.
+      const guardApplies = !deps.demoMode;
+      const consentBinding = { caseId: body.caseId, subjectId: context.subjectId, now: deps.auth.now?.() };
+      let cloudGranted = true;
+      if (guardApplies) {
+        cloudGranted = await deps.store.hasCloudConsent(
+          body.consentId,
+          deps.tenantDemoMode ? undefined : context.organizationId,
+          consentBinding,
+        );
+        if (cloudGranted) detail.consentFlags = { cloud_processing: true };
+      } else {
+        try {
+          await requireCloudConsent(deps.store)(
+            body.consentId,
+            deps.tenantDemoMode ? undefined : context.organizationId,
+            consentBinding,
+          );
+        } catch (error) {
+          await emitCatalogueEvent(auditDeps, {
+            ...actorForContext(context),
+            action: "consent_refused",
+            organizationId: context.organizationId,
+            ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+            route: sanitizeRoute(c.req.method, c.req.path),
+            metadata: { cloud_processing: true },
+            posture: "fail_open",
+          });
+          throw error;
+        }
+        detail.consentFlags = { cloud_processing: true };
+      }
+
+      const language = selectLanguage(deps.registry, "chat", body.languageTag);
+      detail.language = language.bcp47;
+
       const liveChat = deps.providers?.chat ?? (deps.openrouterKey ? createNemotronChatProvider({ apiKey: deps.openrouterKey }) : undefined);
-      const provider = liveChat ?? createDemoChatProvider();
-      const isLiveChat = !deps.demoMode && (deps.providers?.chat !== undefined || Boolean(deps.openrouterKey));
+      let provider = liveChat ?? createDemoChatProvider();
+      let guardDecision: GuardResult | undefined;
+      let usedLiveChat = false;
+      if (guardApplies) {
+        const decided = decideChatGuard(
+          buildChatGuardInput({ cloudGranted, caseRecord, languageTag: language.bcp47 }),
+        );
+        guardDecision = decided.decision;
+        if (decided.outcome === "consent_required") {
+          // Live-path consent refusal is decided by the guard; audit it exactly once
+          // (fail-open) before the throw, mirroring the demo consent_refused row above.
+          await emitCatalogueEvent(auditDeps, {
+            ...actorForContext(context),
+            action: "consent_refused",
+            organizationId: context.organizationId,
+            ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+            route: sanitizeRoute(c.req.method, c.req.path),
+            metadata: { cloud_processing: true },
+            posture: "fail_open",
+          });
+          throw new ApiError("consent_required");
+        }
+        if (decided.outcome === "guardrail_refused") {
+          throw new ApiError("guardrail_refused", [...decided.decision.reasons]);
+        }
+        if (decided.outcome === "degrade_scripted") {
+          provider = createDemoChatProvider();
+        } else {
+          usedLiveChat = liveChat !== undefined;
+        }
+      }
       const output = await withTimeout((signal) =>
         provider.chat({
           messages: body.messages,
@@ -361,16 +607,51 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         language: language.bcp47,
         consentId: body.consentId,
         timestamp: new Date().toISOString(),
-        retentionNote: isLiveChat ? RETENTION_LIVE : RETENTION_DEMO,
+        // Live retention only when a live provider actually answered. Demo and scripted-degraded
+        // replies (and the no-provider demo fallback) keep the demo retention note, as before.
+        retentionNote: usedLiveChat ? RETENTION_LIVE : RETENTION_DEMO,
       };
       if (body.caseId !== undefined) {
         await deps.store.appendProvenance(body.caseId, provenance);
       }
 
+      // Chat egress audit before the reply leaves (fail-closed). The demo/degraded
+      // fallback reports `provider_configured: false` (usedLiveChat); messages never audit.
+      invokedEmissionAttempted = true;
+      await emitCatalogueEvent(auditDeps, {
+        ...actorForContext(context),
+        action: "chat_invoked",
+        organizationId: context.organizationId,
+        ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: providerInvokedMetadata(usedLiveChat),
+        posture: "fail_closed",
+      });
+
+      const result =
+        guardDecision === undefined
+          ? { text: output.text }
+          : {
+              text: output.text,
+              guard: { decision: guardDecision.decision, reasons: [...guardDecision.reasons] },
+            };
+
       status = 200;
-      return c.json({ result: { text: output.text }, provenance }, 200);
+      return c.json({ result, provenance }, 200);
     } catch (error) {
       status = error instanceof ApiError ? statusFor(error.code) : 500;
+      const failure = providerFailureKey(error);
+      if (!invokedEmissionAttempted && failure !== undefined && auditContext !== undefined) {
+        await emitCatalogueEvent(auditDeps, {
+          ...actorForContext(auditContext),
+          action: "chat_failed",
+          organizationId: auditContext.organizationId,
+          ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+          route: sanitizeRoute(c.req.method, c.req.path),
+          metadata: providerFailedMetadata(failure, failure !== "provider_unconfigured"),
+          posture: "fail_open",
+        });
+      }
       throw error;
     } finally {
       deps.logger.log({ route: "/v1/chat", status, durationMs: Date.now() - started, ...detail });

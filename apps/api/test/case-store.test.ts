@@ -196,12 +196,16 @@ describe.each(harnesses)("%s case store", (_name, open) => {
     ).rejects.toMatchObject({ code: "conflict" });
   });
 
-  it("refuses an upsert that drops a stored audit event", async () => {
+  it("preserves stored audit events across an upsert that carries none (server-owned)", async () => {
     const record = makeCase();
     await harness.store.upsert(record);
-    await harness.store.appendAudit(record.id, makeAudit(record.id));
+    const event = makeAudit(record.id);
+    await harness.store.appendAudit(record.id, event);
 
-    await expect(harness.store.upsert({ ...record, auditEvents: [] })).rejects.toMatchObject({ code: "conflict" });
+    // Legitimate re-POSTs carry `auditEvents: []` (the HTTP layer rejects client events);
+    // the server-emitted trail must survive instead of conflicting.
+    await harness.store.upsert({ ...record, auditEvents: [] });
+    expect((await harness.store.get(record.id))?.auditEvents).toEqual([event]);
   });
 
   it("approves once per call and appends an audit event each time", async () => {
@@ -381,6 +385,40 @@ describe.each(harnesses)("%s case store", (_name, open) => {
     expect(await harness.store.hasCloudConsent(consentId, "org-a")).toBe(true);
     expect(await harness.store.hasCloudConsent(consentId, "org-b")).toBe(false);
     expect(await harness.store.list({ limit: 20, organizationId: "org-b" })).toEqual({ items: [] });
+  });
+
+  it("binds a case to the subject stamped at creation and never rebinds it", async () => {
+    const record = makeCase();
+    await harness.store.upsert(record, "org-a", "patient-a");
+
+    expect(await harness.store.subjectFor(record.id)).toBe("patient-a");
+    // A later upsert carrying a different subject does not rebind the case.
+    await harness.store.upsert({ ...record, transcriptEnglish: "Synthetic text" }, "org-a", "patient-b");
+    expect(await harness.store.subjectFor(record.id)).toBe("patient-a");
+
+    // Approval (a clinician write in the same stores) preserves the binding as well.
+    await harness.store.approve(record.id, makePrescription(), makeAudit(record.id));
+    expect(await harness.store.subjectFor(record.id)).toBe("patient-a");
+
+    const owned = await harness.store.list({ limit: 20, organizationId: "org-a", subjectId: "patient-a" });
+    expect(owned.items.map((item) => item.id)).toEqual([record.id]);
+    await expect(
+      harness.store.list({ limit: 20, organizationId: "org-a", subjectId: "patient-b" }),
+    ).resolves.toEqual({ items: [] });
+    // Without a subject filter the tenant-wide list is unchanged.
+    const tenantWide = await harness.store.list({ limit: 20, organizationId: "org-a" });
+    expect(tenantWide.items.map((item) => item.id)).toEqual([record.id]);
+
+    // A case written without a subject stays unbound and matches no subject filter.
+    const legacy = makeCase();
+    await harness.store.upsert(legacy, "org-a");
+    expect(await harness.store.subjectFor(legacy.id)).toBeUndefined();
+    const ownedAfterLegacy = await harness.store.list({
+      limit: 20,
+      organizationId: "org-a",
+      subjectId: "patient-a",
+    });
+    expect(ownedAfterLegacy.items.map((item) => item.id)).toEqual([record.id]);
   });
 
   it("finds only granted cloud-processing consents", async () => {

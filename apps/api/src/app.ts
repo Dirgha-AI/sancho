@@ -5,18 +5,57 @@ import { generateSigningKeyPair, type SigningKeyPair } from "@sancho/governance"
 import { ApiError, errorBody, statusFor } from "./errors.js";
 import { ConfigError, type ProviderMode } from "./config.js";
 import { createLogger } from "./logger.js";
+import {
+  createLedgerPlatformAuditSink,
+  InMemoryAuditLedgerStore,
+  type AuditLedgerStore,
+} from "./audit/audit-ledger.js";
+import { createPlatformAuditEvent, type PlatformAuditEvent, type PlatformAuditSink } from "./audit/platform-audit.js";
 import { requireTenantContext } from "./middleware/tenant.js";
+import { createOriginGuard } from "./middleware/origin-guard.js";
+import {
+  createSecurityHeadersMiddleware,
+  type CspMode,
+} from "./middleware/security-headers.js";
 import { createRateLimiter } from "./middleware/rate-limit.js";
 import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
+import { registerDeletionRoutes } from "./routes/deletions.js";
+import {
+  JsonFileDeletionRequestStore,
+  MemoryDeletionRequestStore,
+  type DeletionRequestStore,
+} from "./store/deletion-store.js";
+import { PostgresDeletionRequestStore } from "./store/postgres-deletion-request-store.js";
 import { registerCrewRoutes } from "./routes/crew.js";
 import { registerProviderRoutes } from "./routes/providers.js";
 import { registerVoiceRoutes, type LiveKitOptions } from "./routes/voice.js";
-import { CmekManager, type CmekEnvelope, type KmsKeyProvider } from "./crypto/cmek-manager.js";
-import { registerScimRoutes } from "./routes/scim.js";
-import { ScimListener, type ScimUserDirectory } from "./scim/scim-listener.js";
+import { registerResearchRoutes } from "./routes/research.js";
+import type { EvidenceBoardStore } from "./lab/board.js";
+import { registerLabRoutes } from "./lab/routes.js";
+import type { LabEngineDeps } from "./lab/service.js";
+import {
+  FileTraceSource,
+  registerRegulatorRoutes,
+  type AuditSink,
+  type TraceSource,
+} from "./routes/regulator.js";
+import {
+  JsonlAuditSink,
+  createJsonlPlatformAuditSink,
+  createLedgerFirstAuditSink,
+} from "./regulator/ledger-sink.js";
+import { loadPinnedBundleKey, type GuardrailDecisionTable } from "./regulator/bundle.js";
+import {
+  CmekManager,
+  type CmekEnvelope,
+  type KmsKeyProvider,
+  type KmsRefusalSink,
+} from "./crypto/cmek-manager.js";
+import { MemoryAppointmentStore, type AppointmentStore } from "./appointments/store.js";
+import { registerAppointmentRoutes } from "./appointments/routes.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { PostgresRlsCaseStore, type PostgresPool } from "./store/postgres-rls-store.js";
 
@@ -24,6 +63,10 @@ export interface AppOptions {
   readonly demoMode: boolean;
   /** The one browser origin allowed by CORS. Defaults to the local web dev server. */
   readonly webOrigin?: string;
+  /** CSP rollout mode for the API header class. Defaults to report-only in demo, enforce in live. */
+  readonly cspMode?: CspMode;
+  /** Send HSTS. Defaults to whether webOrigin is https. */
+  readonly deployedHttps?: boolean;
   readonly jwtSecret?: string;
   readonly jwtIssuer?: string;
   readonly providerMode?: ProviderMode;
@@ -56,12 +99,21 @@ export interface AppDeps {
   readonly store?: CaseStore;
   /** Postgres pool used to build a PostgresRlsCaseStore when no explicit store is supplied. Cannot combine with `store`. */
   readonly postgresPool?: PostgresPool;
-  /** Directory backing SCIM provisioning. Without one (or a listener) the SCIM routes report `provider_unconfigured`. */
-  readonly scimDirectory?: ScimUserDirectory;
-  /** Pre-built SCIM listener. Cannot be combined with `scimDirectory` or `onUserDeactivated`. */
-  readonly scimListener?: ScimListener;
-  /** Called when SCIM provisioning deactivates or deletes a user. Only applies with `scimDirectory`. */
-  readonly onUserDeactivated?: (tenantId: string, userId: string) => Promise<void>;
+  /** The appointment store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
+  readonly appointments?: AppointmentStore;
+  /**
+   * The deletion-request register. Defaults to an in-memory store, so nothing is written to disk unless the caller
+   * passes one or a `deletionStoreFile`. Cannot combine with `deletionStoreFile`.
+   */
+  readonly deletionStore?: DeletionRequestStore;
+  /** JSON file backing the deletion-request register when no explicit `deletionStore` is supplied. Cannot combine with it. */
+  readonly deletionStoreFile?: URL;
+  /**
+   * Postgres pool used to build a `PostgresDeletionRequestStore` when no explicit `deletionStore` is supplied.
+   * Cannot combine with `deletionStore` or `deletionStoreFile`. The pool's database must already carry
+   * `deploy/db/deletion-requests.sql` (FORCE RLS keyed on the `app.tenant_id` GUC this store sets).
+   */
+  readonly deletionPostgresPool?: PostgresPool;
   /** KMS provider for the CMEK envelope helper. Requires `cmekKeyId` and cannot combine with `cmek`. */
   readonly kms?: KmsKeyProvider;
   /** Pre-built CMEK manager. Requires `cmekKeyId` and cannot combine with `kms`. */
@@ -80,11 +132,62 @@ export interface AppDeps {
   readonly geminiModel?: string;
   /** Base URL of the optional dirgha-crew sidecar used by `POST /v1/crew/run`. */
   readonly dirghaCrewUrl?: string;
+  /**
+   * Synthetic Lab engine overrides for `POST /v1/lab/brief` (retriever, corpus,
+   * twin decider/threshold, snapshot builder). Supplying this (or
+   * `labPseudonymSecret`) configures the route; with neither, the route reports
+   * `provider_unconfigured` after tenant auth, like the crew route.
+   */
+  readonly labEngine?: Partial<LabEngineDeps>;
+  /**
+   * Pseudonym secret for Lab briefs. Resolution in the route: `labEngine.pseudonymSecret`,
+   * then this field, then `SANCHO_LAB_PSEUDONYM_SECRET`. Configured-but-blank
+   * fails closed with 500; there is no JWT-secret fallback.
+   */
+  readonly labPseudonymSecret?: string;
+  /**
+   * Ed25519 key pair signing Lab evidence packs on released briefs. When unset
+   * and the Lab is configured (`labEngine` or `labPseudonymSecret` supplied), an
+   * ephemeral pair is generated for this app instance — packs verify under it
+   * while the app lives, but the signing identity does not survive a restart.
+   * Pin this in real deployments, like `receiptSigningKeyPair`.
+   */
+  readonly labPackKeyPair?: SigningKeyPair;
+  /**
+   * Store for Lab evidence-board records. Defaults to a process-local in-memory
+   * store created by the Lab route registration when unset.
+   */
+  readonly labBoardStore?: EvidenceBoardStore;
   readonly now?: () => number;
   /** Replaces the demo fixtures. The default is the synthetic set in `fixtures/api`. */
   readonly fixtures?: DemoFixtures;
   /** Receives one JSON line per provider call. The default drops the lines. */
   readonly logSink?: (line: string) => void;
+  /**
+   * Receives platform audit events that have no surviving case-bound trail (`authn_failed`,
+   * `case_deleted`, and the E5 PR3 catalogue rows). Every such event is also written to the audit ledger first
+   * (see `auditLedger`); this sink is the legacy notification/collector half. Defaults to
+   * an in-memory collector readable via `platformAuditEventsFor(app)`.
+   */
+  readonly platformAudit?: PlatformAuditSink;
+  /**
+   * Dual-Surface regulator endpoints override. When unset, regulator trace
+   * events ride the unified ledger-first platform sink above (single
+   * emission path); supplying this replaces that adapter (test/embedder seam).
+   */
+  readonly auditSink?: AuditSink;
+  /** Trace source for `GET /v1/regulator/trace`. Defaults: env file dir, else labelled synthetic fixture. */
+  readonly traceSource?: TraceSource;
+  /** Decision table for signed regulator bundles. Defaults to the bundled synthetic fixture table. */
+  readonly guardrailDecisionTable?: GuardrailDecisionTable;
+  readonly regulatorBundleKeyPair?: SigningKeyPair;
+  readonly regulatorBundleKeyLabel?: string;
+  /**
+   * Per-tenant hash-chained audit ledger (E5 PR2). Defaults to an in-memory ledger
+   * readable via `auditLedgerFor(app)`; embedders pass e.g. `JsonFileAuditLedgerStore`
+   * for durability. A Postgres ledger backend is deferred (see audit-ledger.ts).
+   */
+  readonly auditLedger?: AuditLedgerStore;
 }
 
 const DEFAULT_WEB_ORIGIN = "http://127.0.0.1:5173";
@@ -104,6 +207,23 @@ export function getCmekHelper(app: Hono): CmekEnvelopeHelper | undefined {
   return cmekHelpers.get(app);
 }
 
+const platformAuditCollectors = new WeakMap<object, PlatformAuditEvent[]>();
+
+/**
+ * Platform audit events collected by the default in-memory sink for an app created by
+ * `createApp`. Empty when a custom `platformAudit` sink was supplied (events went there).
+ */
+export function platformAuditEventsFor(app: Hono): readonly PlatformAuditEvent[] {
+  return platformAuditCollectors.get(app) ?? [];
+}
+
+const auditLedgers = new WeakMap<object, AuditLedgerStore>();
+
+/** The audit ledger wired into an app created by `createApp`, or undefined for a foreign app object. */
+export function auditLedgerFor(app: Hono): AuditLedgerStore | undefined {
+  return auditLedgers.get(app);
+}
+
 export function resolveCaseStore(deps: Pick<AppDeps, "store" | "postgresPool">): CaseStore {
   if (deps.store !== undefined && deps.postgresPool !== undefined) {
     throw new ConfigError("Provide either a case store or a Postgres pool, not both");
@@ -113,24 +233,32 @@ export function resolveCaseStore(deps: Pick<AppDeps, "store" | "postgresPool">):
   return new MemoryCaseStore();
 }
 
-export function resolveScimListener(
-  deps: Pick<AppDeps, "scimDirectory" | "scimListener" | "onUserDeactivated">,
-): ScimListener | null {
-  if (deps.scimListener !== undefined && deps.scimDirectory !== undefined) {
-    throw new ConfigError("Provide either a SCIM listener or a SCIM directory, not both");
+export function resolveAppointmentStore(deps: Pick<AppDeps, "appointments">): AppointmentStore {
+  if (deps.appointments !== undefined) return deps.appointments;
+  return new MemoryAppointmentStore();
+}
+
+export function resolveDeletionRequestStore(
+  deps: Pick<AppDeps, "deletionStore" | "deletionStoreFile" | "deletionPostgresPool">,
+): DeletionRequestStore {
+  if (deps.deletionStore !== undefined && deps.deletionStoreFile !== undefined) {
+    throw new ConfigError("Provide either a deletion request store or a deletion store file, not both");
   }
-  if (deps.scimListener !== undefined && deps.onUserDeactivated !== undefined) {
-    throw new ConfigError("onUserDeactivated requires a SCIM directory, not a pre-built listener");
+  if (deps.deletionStore !== undefined && deps.deletionPostgresPool !== undefined) {
+    throw new ConfigError("Provide either a deletion request store or a Postgres pool, not both");
   }
-  if (deps.scimListener !== undefined) return deps.scimListener;
-  if (deps.scimDirectory !== undefined) {
-    return new ScimListener({ directory: deps.scimDirectory, onUserDeactivated: deps.onUserDeactivated });
+  if (deps.deletionStoreFile !== undefined && deps.deletionPostgresPool !== undefined) {
+    throw new ConfigError("Provide either a deletion store file or a Postgres pool, not both");
   }
-  return null;
+  if (deps.deletionStore !== undefined) return deps.deletionStore;
+  if (deps.deletionStoreFile !== undefined) return new JsonFileDeletionRequestStore(deps.deletionStoreFile);
+  if (deps.deletionPostgresPool !== undefined) return new PostgresDeletionRequestStore(deps.deletionPostgresPool);
+  return new MemoryDeletionRequestStore();
 }
 
 export function resolveCmekHelper(
   deps: Pick<AppDeps, "cmek" | "kms" | "cmekKeyId">,
+  onKmsRefusal?: KmsRefusalSink,
 ): CmekEnvelopeHelper | undefined {
   if (deps.cmek !== undefined && deps.kms !== undefined) {
     throw new ConfigError("Provide either a CMEK manager or a KMS provider, not both");
@@ -145,7 +273,10 @@ export function resolveCmekHelper(
   if (keyId.length > 0 && deps.cmek === undefined && deps.kms === undefined) {
     throw new ConfigError("CMEK_KEY_ID requires a CMEK manager or KMS provider");
   }
-  const manager = deps.cmek ?? (deps.kms !== undefined ? new CmekManager(deps.kms) : undefined);
+  // A pre-built `cmek` manager carries its own refusal sink; the app-level
+  // KMS catalogue sink (E5 PR3) applies to a manager built here from `kms`.
+  const manager =
+    deps.cmek ?? (deps.kms !== undefined ? new CmekManager(deps.kms, onKmsRefusal) : undefined);
   if (manager === undefined) return undefined;
   return {
     keyId,
@@ -168,8 +299,45 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     now: deps.now,
   };
   const store = resolveCaseStore(deps);
-  const scimListener = resolveScimListener(deps);
-  const cmekHelper = resolveCmekHelper(deps);
+  const appointments = resolveAppointmentStore(deps);
+  const deletionStore = resolveDeletionRequestStore(deps);
+  // Audit sink/ledger first (E5 PR3): the CMEK helper's KMS refusal kinds are
+  // catalogue platform events (`kms_key_unavailable`/`kms_key_revoked`),
+  // ledger-mirrored by the same PR2 sink composition as every other row.
+  const auditLedger: AuditLedgerStore = deps.auditLedger ?? new InMemoryAuditLedgerStore();
+  auditLedgers.set(app, auditLedger);
+  const collectedPlatformAudit: PlatformAuditEvent[] = [];
+  // Step-8 sink unification: SANCHO_AUDIT_LEDGER_PATH (env, read at creation)
+  // makes the JSONL journal the legacy half of this ONE ledger-first
+  // composition (explicit deps.platformAudit still wins). Regulator trace
+  // events emit through createLedgerFirstAuditSink over `platformAudit`
+  // below — never a second sink. Unset env keeps the in-memory collector.
+  const auditLedgerPath = process.env.SANCHO_AUDIT_LEDGER_PATH?.trim() ?? "";
+  const legacyPlatformAudit: PlatformAuditSink =
+    deps.platformAudit ??
+    (auditLedgerPath !== ""
+      ? createJsonlPlatformAuditSink(new JsonlAuditSink(auditLedgerPath))
+      : (event) => {
+          collectedPlatformAudit.push(event);
+        });
+  platformAuditCollectors.set(app, collectedPlatformAudit);
+  // PR2: the ledger is written first (system of record), then the PR1 sink is notified.
+  const platformAudit: PlatformAuditSink = createLedgerPlatformAuditSink(auditLedger, legacyPlatformAudit);
+  const serverNow = (): number => (deps.now ?? Date.now)();
+  const cmekHelper = resolveCmekHelper(deps, async (kind) => {
+    await platformAudit(
+      createPlatformAuditEvent({
+        now: serverNow,
+        actorType: "system",
+        actorId: "sancho-cmek",
+        action: kind === "encrypt_denied" ? "kms_key_unavailable" : "kms_key_revoked",
+        metadata: {
+          encrypt_denied: kind === "encrypt_denied",
+          decrypt_denied: kind === "decrypt_denied",
+        },
+      }),
+    );
+  });
   if (cmekHelper !== undefined) {
     cmekHelpers.set(app, cmekHelper);
   }
@@ -195,15 +363,42 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/*",
     cors({
       origin: (origin) => (origin === webOrigin ? origin : null),
+      credentials: false,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
       allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization"],
+      exposeHeaders: [],
+      maxAge: 600,
     }),
   );
 
-  const requireTenant = requireTenantContext(options.demoMode, auth);
+  // Order is part of the design: CORS -> security headers -> origin guard -> tenant auth.
+  const cspMode: CspMode = options.cspMode ?? (options.demoMode ? "report-only" : "enforce");
+  const deployedHttps = options.deployedHttps ?? webOrigin.startsWith("https://");
+  const apiSecurityHeaders = createSecurityHeadersMiddleware("api", { mode: cspMode, deployedHttps });
+  app.use("/v1/*", apiSecurityHeaders);
+  app.use("/v1/*", createOriginGuard(webOrigin));
+
+  const requireTenant = requireTenantContext(options.demoMode, auth, async (reason, route) => {
+    await platformAudit(
+      createPlatformAuditEvent({
+        now: serverNow,
+        actorType: "system",
+        actorId: "unauthenticated",
+        action: "authn_failed",
+        route,
+        metadata: { expired: reason === "expired", bad_signature: reason === "bad_signature", wrong_issuer: reason === "wrong_issuer", malformed: reason === "malformed" },
+      }),
+    );
+  });
   for (const path of [
+    "/v1/appointments",
+    "/v1/appointments/*",
     "/v1/cases",
     "/v1/cases/*",
+    "/v1/deletion-requests",
+    "/v1/deletion-requests/*",
+    "/v1/deletions",
+    "/v1/deletions/*",
     "/v1/asr",
     "/v1/lid",
     "/v1/translate",
@@ -214,10 +409,12 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/crew/run",
     "/v1/voice/status",
     "/v1/voice/session",
-    "/v1/scim/v2",
-    "/v1/scim/v2/*",
-    "/scim/v2",
-    "/scim/v2/*",
+    "/v1/research/briefs",
+    "/v1/lab/brief",
+    "/v1/lab/boards/*",
+    "/v1/audit/events",
+    "/v1/regulator/trace",
+    "/v1/regulator/bundle",
   ]) {
     app.use(path, requireTenant);
   }
@@ -243,7 +440,6 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     }),
   );
 
-  registerScimRoutes(app, scimListener, options.demoMode, auth);
   registerCaseRoutes(
     app,
     store,
@@ -251,8 +447,29 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     auth,
     options.trustedClinicianKeys ?? [],
     options.receiptSigningKeyPair ?? generateSigningKeyPair(),
+    platformAudit,
+    auditLedger,
+    mode,
   );
-  registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth);
+  registerDeletionRoutes(app, store, deletionStore, options.demoMode, auth, {
+    platformAudit,
+    auditLedger,
+    now: serverNow,
+  });
+  registerAppointmentRoutes(app, appointments, options.demoMode, auth, {
+    platformAudit,
+    auditLedger,
+    now: serverNow,
+  });
+  registerVoiceRoutes(app, store, options.livekit ?? null, options.demoMode, auth, platformAudit, auditLedger, serverNow);
+  registerResearchRoutes(app, {
+    store,
+    demoMode: options.demoMode,
+    auth,
+    platformAudit,
+    auditLedger,
+    now: serverNow,
+  });
   const rateLimit = createRateLimiter();
   const logger = createLogger(deps.logSink ?? (() => undefined));
   registerProviderRoutes(app, {
@@ -264,6 +481,9 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     demoMode: mode === "demo",
     tenantDemoMode: options.demoMode,
     auth,
+    platformAudit,
+    auditLedger,
+    now: serverNow,
   });
   registerCrewRoutes(app, {
     store,
@@ -276,6 +496,53 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     tenantDemoMode: options.demoMode,
     auth,
     fetch: deps.fetch,
+    platformAudit,
+    auditLedger,
+    now: serverNow,
+  });
+  // Lab routes registered after the research-briefs route (and crew, whose
+  // rate limiter they share); audit sinks threaded like every integrated route.
+  const labConfigured = deps.labEngine !== undefined || deps.labPseudonymSecret !== undefined;
+  registerLabRoutes(app, {
+    store,
+    auth,
+    tenantDemoMode: options.demoMode,
+    rateLimit,
+    now: serverNow,
+    pseudonymSecret: deps.labPseudonymSecret,
+    engine: deps.labEngine,
+    configured: labConfigured,
+    // Ephemeral per-instance pack pair when the Lab is configured (mirrors the
+    // governance receipt pair above); undefined when the Lab is not configured.
+    packKeyPair: deps.labPackKeyPair ?? (labConfigured ? generateSigningKeyPair() : undefined),
+    // PR5 receipt key labelling: pinned only when the deployer supplied the pair.
+    packKeyOrigin: !labConfigured ? undefined : deps.labPackKeyPair !== undefined ? "pinned" : "ephemeral",
+    boardStore: deps.labBoardStore,
+    platformAudit,
+    auditLedger,
+  });
+  // Dual-Surface regulator endpoints (step 8): trace events emit through the
+  // unified ledger-first platform sink above (explicit deps.auditSink wins as
+  // the embedder/test seam). Env seams read at creation: trace-log dir and
+  // pinned bundle key; unset env keeps labelled synthetic/ephemeral defaults.
+  const traceLogDir = process.env.SANCHO_TRACE_LOG_DIR?.trim() ?? "";
+  const bundleKeyPath = process.env.SANCHO_BUNDLE_SIGNING_KEY_PATH?.trim() ?? "";
+  registerRegulatorRoutes(app, {
+    demoMode: options.demoMode,
+    auth,
+    auditSink: deps.auditSink ?? createLedgerFirstAuditSink(platformAudit),
+    ...(deps.traceSource !== undefined
+      ? { traceSource: deps.traceSource }
+      : traceLogDir !== ""
+        ? { traceSource: new FileTraceSource(traceLogDir) }
+        : {}),
+    ...(deps.guardrailDecisionTable !== undefined ? { decisionTable: deps.guardrailDecisionTable } : {}),
+    ...(deps.regulatorBundleKeyPair !== undefined ? { bundleKeyPair: deps.regulatorBundleKeyPair } : {}),
+    ...(deps.regulatorBundleKeyLabel !== undefined ? { bundleKeyLabel: deps.regulatorBundleKeyLabel } : {}),
+    ...(deps.regulatorBundleKeyPair === undefined && bundleKeyPath !== ""
+      ? { bundleSigning: () => loadPinnedBundleKey(bundleKeyPath) }
+      : {}),
+    now: serverNow,
   });
 
   app.onError((error, c) => {

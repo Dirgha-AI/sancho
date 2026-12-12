@@ -3,7 +3,7 @@ import { FirstAidKit, Heartbeat, PhoneCall, WarningCircle } from "@phosphor-icon
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/ui/button";
 import { EmergencyScreen } from "@/emergency/EmergencyScreen";
-import { makeConsent, type ConsentKind } from "@/consent/consent";
+import { makeConsent, mintedCloudProvider, type ConsentKind } from "@/consent/consent";
 import { openLocalStore, createPendingWrites, type LocalStore } from "@/store/local";
 import { buildCaseRecord } from "./caseBuilder";
 import { LanguagePicker } from "./LanguagePicker";
@@ -228,7 +228,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
 
   const setConsent = async (kind: ConsentKind, granted: boolean) => {
     if (!language) return;
-    const record = makeConsent(kind, granted, language.bcp47, kind === "cloud_processing" ? "DEMO_MODE" : undefined);
+    const record = makeConsent(kind, granted, language.bcp47, mintedCloudProvider(kind, import.meta.env.VITE_DEMO_MODE !== "false"));
     if (store) await store.saveConsent(record);
     setConsentRecords((current) => [...current, record]);
     setConsents((current) => ({ ...current, [kind === "cloud_processing" ? "cloud" : kind]: granted }));
