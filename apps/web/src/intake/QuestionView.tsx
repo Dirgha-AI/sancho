@@ -279,7 +279,7 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             <Microphone size={18} weight="duotone" aria-hidden="true" />
             <span>{labelText("intake.speakAnswer", state.language, "Speak your answer")}</span>
           </Button>
-          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" onClick={() => onEvent({ type: "continue" })}>
+          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" disabled={recording} onClick={() => onEvent({ type: "continue" })}>
             <Check size={18} weight="duotone" aria-hidden="true" />
             <span>{isHindi ? "अगला सवाल" : "Next question"}</span>
           </Button>
