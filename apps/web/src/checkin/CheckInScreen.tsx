@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as React from "react";
+import "./strings";
 import { EmergencyScreen } from "@/emergency/EmergencyScreen";
 import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
 import { RAMESH_DEMO_CONTEXT, type PatientContext } from "./fixture";
