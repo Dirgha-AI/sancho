@@ -207,6 +207,7 @@ brief → approval → receipt + FHIR + reminder.
 
 Diagrams in the repo: [system architecture](docs/assets/sancho-architecture.svg) ·
 [safety boundaries](docs/assets/sancho-boundaries.svg).
+System overview and flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ### The five flows, in brief
 
