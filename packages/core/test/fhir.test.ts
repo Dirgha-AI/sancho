@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  AppointmentRecordV1,
   CaseRecord,
   createAuditId,
   createCaseId,
   createConsentId,
   createUuidV4,
+  toFhirAppointment,
   toFhirR4Bundle,
   validateFhirR4Bundle,
   type FhirR4Bundle,
@@ -210,5 +212,65 @@ describe("validateFhirR4Bundle", () => {
   it("rejects a non-document bundle and a non-object", () => {
     expect(validateFhirR4Bundle({ resourceType: "Bundle", type: "collection", entry: [] }).length).toBeGreaterThan(0);
     expect(validateFhirR4Bundle(null)).toEqual([{ path: "bundle", message: "not an object" }]);
+  });
+
+  // The Appointment serializer (appointments/fhir.ts) is library-only in this PR:
+  // it is not added to toFhirR4Bundle output, so wrap it behind a Composition here
+  // to exercise the validator's Appointment case.
+  function bundleWithAppointment(appointment: Record<string, unknown>) {
+    const bundle = toFhirR4Bundle(makeRecord());
+    const entry = [...bundle.entry, { fullUrl: `urn:uuid:${String(appointment.id)}`, resource: appointment as FhirResource }];
+    return { ...bundle, total: entry.length, entry };
+  }
+
+  function validAppointment(): Record<string, unknown> {
+    const record = AppointmentRecordV1.parse({
+      id: createUuidV4(),
+      tenantId: "org-a",
+      patientSubjectId: "synthetic-patient",
+      clinicianSubjectId: "synthetic-clinician",
+      startsAt: "2026-12-20T10:00:00.000Z",
+      endsAt: "2026-12-20T10:30:00.000Z",
+      status: "confirmed",
+      source: "api",
+      createdBy: "synthetic-patient",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    return { ...toFhirAppointment(record) };
+  }
+
+  it("accepts a serialized Appointment with a valid status, interval and actor references", () => {
+    const bundle = bundleWithAppointment(validAppointment());
+    expect(bundle.entry.some((entry) => entry.resource.resourceType === "Appointment")).toBe(true);
+    expect(validateFhirR4Bundle(bundle)).toEqual([]);
+  });
+
+  it("rejects an Appointment with a bad status", () => {
+    const bundle = bundleWithAppointment({ ...validAppointment(), status: "confirmed" });
+    const appointmentIndex = bundle.entry.findIndex((entry) => entry.resource.resourceType === "Appointment");
+    const paths = validateFhirR4Bundle(bundle).map((problem) => problem.path);
+    expect(paths).toContain(`entry[${appointmentIndex}].resource.status`);
+  });
+
+  it("rejects an Appointment whose end is not after its start", () => {
+    const bundle = bundleWithAppointment({ ...validAppointment(), end: "2026-12-20T10:00:00.000Z" });
+    const appointmentIndex = bundle.entry.findIndex((entry) => entry.resource.resourceType === "Appointment");
+    const paths = validateFhirR4Bundle(bundle).map((problem) => problem.path);
+    expect(paths).toContain(`entry[${appointmentIndex}].resource.end`);
+  });
+
+  it("rejects an Appointment missing a participant actor reference", () => {
+    const bundle = bundleWithAppointment({ ...validAppointment(), participant: [{ status: "accepted" }] });
+    const appointmentIndex = bundle.entry.findIndex((entry) => entry.resource.resourceType === "Appointment");
+    const paths = validateFhirR4Bundle(bundle).map((problem) => problem.path);
+    expect(paths).toContain(`entry[${appointmentIndex}].resource.participant[0].actor`);
+  });
+
+  it("rejects an Appointment with no participants", () => {
+    const bundle = bundleWithAppointment({ ...validAppointment(), participant: [] });
+    const appointmentIndex = bundle.entry.findIndex((entry) => entry.resource.resourceType === "Appointment");
+    const paths = validateFhirR4Bundle(bundle).map((problem) => problem.path);
+    expect(paths).toContain(`entry[${appointmentIndex}].resource.participant`);
   });
 });

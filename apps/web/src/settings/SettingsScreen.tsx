@@ -19,8 +19,18 @@ import { Link } from "../ui/router";
 import { routePath } from "../ui/routes";
 import type { CaseSummary, LocalStore } from "../store/local";
 import type { ZipEntry } from "../export/zip";
+import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalendarFlag";
 
 const TechnicalDetails = lazy(() => import("./TechnicalDetails").then((m) => ({ default: m.TechnicalDetails })));
+// PR-6a dark gate: the Google section chunk is only ever loaded when the
+// build flag is exactly "true"; unset/false leaves Settings untouched and
+// the PR-2 quick-add/.ics paths as the only calendar integration.
+const GOOGLE_CALENDAR_ENABLED = googleCalendarEnabledFromBuildEnv({
+  VITE_GOOGLE_CALENDAR_ENABLED: import.meta.env.VITE_GOOGLE_CALENDAR_ENABLED,
+});
+const GoogleCalendarSection = lazy(() =>
+  import("./GoogleCalendarSection").then((m) => ({ default: m.GoogleCalendarSection })),
+);
 
 const CONSENT_LABELS_EN: Record<string, string> = {
   microphone: "Microphone",
@@ -97,9 +107,29 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
     if (!activeStore) return;
     setDataBusy(true); setDataMessage("");
     try {
+      // PR-6a: revoke the Google grant BEFORE the purge wipes the sealed
+      // token rows (a failed revoke never blocks the local delete; the
+      // success note then points at Google Account permissions instead).
+      let revokeFailed = false;
+      if (GOOGLE_CALENDAR_ENABLED) {
+        try {
+          const google = await import("../appointments/googleCalendar");
+          const googleVault = await google.openGoogleCalendarVault();
+          revokeFailed = !(await google.revokeStoredGoogleTokens(googleVault)).ok;
+        } catch {
+          revokeFailed = false;
+        }
+      }
       await activeStore.deleteEverything();
       setCaseCount(0); setConsents([]);
-      setDataMessage(isHindi ? "इस फ़ोन से सारा डेटा हटा दिया गया।" : "All data on this device was deleted.");
+      setDataMessage(
+        (isHindi ? "इस फ़ोन से सारा डेटा हटा दिया गया।" : "All data on this device was deleted.") +
+          (revokeFailed
+            ? isHindi
+              ? " Google से संपर्क नहीं हो सका — अपने Google Account की अनुमतियों में साँचो की पहुँच हटा दें।"
+              : " Google could not be reached to remove Sancho's access — please remove it in your Google Account permissions."
+            : ""),
+      );
     } catch {
       setDataMessage(isHindi ? "डेटा हट नहीं सका। कुछ भी बदला नहीं है।" : "Delete failed. Nothing was removed; try again.");
     } finally { setDataBusy(false); setConfirmDelete(false); }
@@ -228,6 +258,12 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
           {isHindi ? "अनुमतियाँ देखें या बदलें" : "Review permissions"}
         </Link>
       </section>
+
+      {GOOGLE_CALENDAR_ENABLED ? (
+        <Suspense fallback={null}>
+          <GoogleCalendarSection />
+        </Suspense>
+      ) : null}
 
       <section aria-labelledby="data-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
         <div className="flex items-center justify-between gap-2">

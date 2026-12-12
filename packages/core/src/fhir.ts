@@ -236,6 +236,20 @@ const COMPOSITION_STATUSES: ReadonlySet<string> = new Set([
   "entered-in-error",
 ]);
 
+// FHIR R4 Appointment.status enumeration. `toFhirAppointment` (appointments/fhir.ts)
+// emits only the subset it maps to (proposed/booked/cancelled/fulfilled/no-show).
+const APPOINTMENT_STATUSES: ReadonlySet<string> = new Set([
+  "proposed",
+  "pending",
+  "booked",
+  "arrived",
+  "fulfilled",
+  "entered-in-error",
+  "cancelled",
+  "no-show",
+  "checked-in",
+]);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -320,6 +334,32 @@ export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
         }
         if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
         break;
+      case "Appointment": {
+        if (!APPOINTMENT_STATUSES.has(String(resource.status))) {
+          problems.push({ path: `${path}.status`, message: "must be an Appointment status" });
+        }
+        if (typeof resource.start !== "string") {
+          problems.push({ path: `${path}.start`, message: "missing" });
+        }
+        if (typeof resource.end !== "string") {
+          problems.push({ path: `${path}.end`, message: "missing" });
+        } else if (typeof resource.start === "string" && !(Date.parse(resource.end) > Date.parse(resource.start))) {
+          problems.push({ path: `${path}.end`, message: "must be after start" });
+        }
+        if (!Array.isArray(resource.participant) || resource.participant.length === 0) {
+          problems.push({ path: `${path}.participant`, message: "missing participant" });
+        } else {
+          resource.participant.forEach((participant, participantIndex) => {
+            if (!isRecord(participant) || !hasReference(participant.actor)) {
+              problems.push({
+                path: `${path}.participant[${participantIndex}].actor`,
+                message: "missing actor reference",
+              });
+            }
+          });
+        }
+        break;
+      }
       default:
         break;
     }

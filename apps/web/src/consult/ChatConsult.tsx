@@ -20,7 +20,16 @@ import {
   type ConsultationSave,
 } from "@sancho/core";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { formatAppointmentDate, loadAppointment, type ClinicAppointment } from "@/appointments/store";
+import {
+  bookAppointment,
+  formatAppointmentDate,
+  loadAppointment,
+  nextAppointment,
+  parseLegacyAppointment,
+  sanitizeAppointmentForLive,
+  type ClinicAppointment,
+} from "@/appointments/store";
+import type { AppointmentVault } from "@/appointments/vault";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
@@ -78,8 +87,76 @@ export function ChatConsult({
   const [activeId, setActiveId] = useState<string>(() => threads[0]?.id ?? "thread-new");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const [appointment, setAppointment] = useState<ClinicAppointment>(() => loadAppointment(storage));
+  const demoMode = import.meta.env.VITE_DEMO_MODE !== "false";
+
+  // Live mode must never surface the synthetic fixture doctor: the
+  // loadAppointment fallback (and any legacy record) carries
+  // "Dr. Meera Verma", so live appointments are sanitized at entry. Demo
+  // mode (`VITE_DEMO_MODE` unset/true) keeps the synthetic default unchanged.
+  const [appointment, setAppointment] = useState<ClinicAppointment>(() => {
+    const loaded = loadAppointment(storage);
+    return demoMode ? loaded : sanitizeAppointmentForLive(loaded);
+  });
+  // Seed the list only from a real legacy record — never persist the synthetic
+  // default appointment into the vault as if it were a booking.
+  const [appointmentList, setAppointmentList] = useState<readonly ClinicAppointment[]>(() => {
+    const legacy = parseLegacyAppointment(storage);
+    if (!legacy) return [];
+    return [demoMode ? legacy : sanitizeAppointmentForLive(legacy)];
+  });
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const appointmentVaultRef = useRef<AppointmentVault | null>(null);
+  const appointmentListRef = useRef(appointmentList);
+
+  const applyAppointmentList = (list: readonly ClinicAppointment[]) => {
+    appointmentListRef.current = list;
+    setAppointmentList(list);
+    const next = nextAppointment(list);
+    if (next) setAppointment(next);
+  };
+
+  const persistAppointmentList = (list: readonly ClinicAppointment[]) => {
+    // Strip synthetic fixture names in live mode before they reach state or
+    // the sealed vault, so a booking can never persist them from live chat.
+    // Demo mode keeps its synthetic default.
+    const clean = demoMode ? list : list.map(sanitizeAppointmentForLive);
+    applyAppointmentList(clean);
+    const vault = appointmentVaultRef.current;
+    if (vault) void vault.saveAll(clean).catch(() => undefined);
+  };
+
+  // Encrypted multi-appointment vault: open once in live mode, migrate any
+  // legacy plaintext appointment into the vault (scrubbing the old key only
+  // after the sealed save succeeds), then keep the primary appointment in
+  // sync with the next upcoming entry. Demo mode stays in-memory only.
+  useEffect(() => {
+    if (demoMode) return;
+    let alive = true;
+    void import("@/appointments/vault")
+      .then(async ({ migrateLegacyAppointments, openAppointmentVault }) => {
+        const vault = await openAppointmentVault();
+        appointmentVaultRef.current = vault;
+        const migrated = await migrateLegacyAppointments(storage ?? null, vault);
+        if (!alive) return;
+        // Preserve any booking made in-memory before the vault finished opening.
+        let merged = migrated;
+        for (const appt of appointmentListRef.current) {
+          if (!merged.some((item) => item.id === appt.id)) merged = bookAppointment(merged, appt);
+        }
+        // A pre-fix vault/legacy entry may still carry the synthetic doctor
+        // name — clean it and persist the cleaned list so the fixture does
+        // not survive hydration.
+        const cleanMerged = merged.map(sanitizeAppointmentForLive);
+        const sanitized = cleanMerged.some((appt, index) => appt !== merged[index]);
+        if (merged !== migrated || sanitized) await vault.saveAll(cleanMerged).catch(() => undefined);
+        if (alive) applyAppointmentList(cleanMerged);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoMode]);
 
   const [consultationSaved, setConsultationSaved] = useState(false);
   const [input, setInput] = useState("");
@@ -88,7 +165,6 @@ export function ChatConsult({
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [error, setError] = useState("");
-  const demoMode = import.meta.env.VITE_DEMO_MODE !== "false";
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Patients never enter a service key: the clinic key lives on the clinic
@@ -692,9 +768,8 @@ export function ChatConsult({
             open={calendarOpen}
             isHindi={isHindi}
             languageTag={languageTag}
-            storage={storage}
             appointment={appointment}
-            onBooked={(next) => setAppointment(next)}
+            onBooked={(next) => persistAppointmentList(bookAppointment(appointmentListRef.current, next))}
             onClose={() => setCalendarOpen(false)}
           />
         </Suspense>
