@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type * as React from "react";
 import { useStrings } from "@/i18n/useStrings";
+import "../strings";
 import { buildCaseBrief } from "../model/clinicianBrief";
 import {
   BriefPlaybackController,

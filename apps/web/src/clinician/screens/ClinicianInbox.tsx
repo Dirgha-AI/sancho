@@ -1,4 +1,5 @@
 import { useStrings } from "@/i18n/useStrings";
+import "../strings";
 import {
   countsPill,
   groupCases,

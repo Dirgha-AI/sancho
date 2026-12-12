@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type { PatientAnswer, ReaskItem } from "../model/disputeStore";
+import "../strings";
 
 /**
  * Patient-side re-ask panel (inbox PR3).

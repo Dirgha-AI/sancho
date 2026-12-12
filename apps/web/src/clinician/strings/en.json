@@ -1,0 +1,137 @@
+{
+  "clinicianInbox.title": {
+    "text": "Clinician inbox",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "Emergency",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "Needs review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "Routine",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "No emergencies.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "No unclear cases.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "No routine cases.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "Play brief",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "Open case",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "Approve",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "Play the approval back",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "I have read it",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "Confirm",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "Confirm by voice",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "Mark fact wrong",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "parts",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "Confirmed",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "This approval time has expired",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "fact to re-check",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "facts to re-check",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "Yes, it is correct",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "Something changed",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "Answer by voice",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "Nothing to check right now",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "This area is for clinicians.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "part",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "The brief could not be read aloud.",
+    "review": "reviewed",
+    "clinical": null
+  }
+}

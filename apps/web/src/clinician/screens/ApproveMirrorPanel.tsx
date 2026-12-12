@@ -10,6 +10,7 @@ import {
   type MirrorPath,
 } from "../model/approveMirror";
 import type { DisputeStore } from "../model/disputeStore";
+import "../strings";
 
 /**
  * Approve-by-voice mirror panel (clinician inbox PR2).
