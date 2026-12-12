@@ -18,11 +18,17 @@ async function allowAllConsents(page: Page): Promise<void> {
     await expect(toggles.nth(index)).toHaveAttribute("aria-pressed", "true");
   }
 }
-test("[R2.1] clinician queue opens the deterministic synthetic case", async ({ page }) => {
+test("[R2.1] clinician inbox opens the emergency demo case in place (mirror approve)", async ({ page }) => {
   const requests = recordRequests(page); await page.goto("/clinician");
-  await expect(page.getByText("Clinician queue")).toBeVisible(); await page.getByRole("button", { name: "Demo case" }).click();
-  await expect(page.getByText("AI-drafted intake brief")).toBeVisible(); expect(new URL(page.url()).pathname).toBe(CASE_PATH);
-  expect(requests.some((url) => /Cough|Test Medicine|Paracetamol/.test(url))).toBe(false);
+  // Clinbox PR4: /clinician is the inbox home; the emergency demo case opens
+  // in place via its card (detail workspace remains at CASE_PATH, covered by
+  // clinician.spec's direct-navigation tests).
+  await expect(page.getByText("Clinician inbox")).toBeVisible();
+  await expect(page.getByTestId("inbox-pill")).toContainText("Emergency 1");
+  await page.locator('article[data-case-id="demo-emergency-1"]').getByRole("button", { name: "Asha demo" }).click();
+  await expect(page.getByTestId("approve-action")).toContainText("Approve reminder tomorrow morning for Asha demo");
+  expect(new URL(page.url()).pathname).toBe("/clinician");
+  expect(requests.some((url) => /Cough|Test Medicine|Paracetamol|chest pain/i.test(url))).toBe(false);
 });
 test("[R2.4] approval requires the explicit confirmation action", async ({ page }) => {
   await page.goto(CASE_PATH); const approve = page.getByRole("button", { name: "Approve and create reminder" }); await expect(approve).toBeEnabled(); await approve.click();
