@@ -3,7 +3,9 @@ import {
   Bell,
   CalendarBlank,
   ChatCircleText,
+  MagnifyingGlass,
   Microphone,
+  PlayCircle,
   PhoneCall,
   ShieldCheck,
   SpeakerHigh,
@@ -299,6 +301,25 @@ export function PatientDashboard(): React.JSX.Element {
                 <span>{text("dashboard.startIntakeAction")}</span>
                 <span className="sr-only"> — {text("dashboard.startIntake")}</span>
               </Link>
+
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href={routePath("demoV5")}
+                  onClick={() => playChime("tap")}
+                  className={`press inline-flex min-h-14 items-center gap-2 rounded-full border border-primary/30 bg-canvas px-5 text-base font-semibold text-primary transition-colors hover:bg-surface ${FOCUS_RING}`}
+                >
+                  <PlayCircle size={18} weight="duotone" aria-hidden="true" />
+                  <span>{isHindi ? "कमला डेमो देखें" : "Watch Kamla demo"}</span>
+                </Link>
+                <Link
+                  href={routePath("research")}
+                  onClick={() => playChime("tap")}
+                  className={`press inline-flex min-h-14 items-center gap-2 rounded-full border border-border/40 bg-canvas px-5 text-base font-semibold text-ink transition-colors hover:bg-surface ${FOCUS_RING}`}
+                >
+                  <MagnifyingGlass size={18} weight="duotone" aria-hidden="true" />
+                  <span>{isHindi ? "रिसर्च डेमो" : "Research demo"}</span>
+                </Link>
+              </div>
 
               <ul className="grid grid-cols-1 gap-2 pt-2 text-xs text-ink-muted sm:grid-cols-3" aria-label={isHindi ? "सुरक्षा नियम" : "Safety architecture"}>
                 <li className="rounded-xl border border-border/20 bg-surface px-3 py-2 font-medium">
