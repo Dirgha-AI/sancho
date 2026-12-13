@@ -9,6 +9,7 @@ import { createNebiusProviderSet } from "./nebius.js";
 import { createOpenRouterProviderSet } from "./openrouter.js";
 import { createOpenRouterAsrProviderSet } from "./openrouter-audio.js";
 import { createElevenLabsProviderSet } from "./elevenlabs.js";
+import { createSubqProviderSet } from "./subq.js";
 import { createHeyGenTtsProviderSet } from "./heygen-tts.js";
 import { createSanchoSpeechProviderSet } from "./sancho-speech.js";
 import type { ProviderSetOptions } from "./types.js";
@@ -104,6 +105,9 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     model: input.nebiusModel,
     fetch,
   });
+  // SubQ Savant chat when SUBQ_API_KEY is set in the server env; merged
+  // after Nebius so SubQ wins chat whenever its key is present.
+  const subqProviders = createSubqProviderSet({ fetch });
   // Real-speech ASR over the same OpenRouter key (recorder tier). Branch
   // slices merged later still win: wisprflow/whisper ASR in their branches
   // (this slice goes first there), Sarvam in the sarvam branch, and the
@@ -154,6 +158,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       openRouterAsrProviders,
       serverTtsProviders,
       nebiusProviders,
+      subqProviders,
       sanchoSpeechProviders,
     );
     return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
@@ -169,6 +174,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       openRouterAsrProviders,
       serverTtsProviders,
       nebiusProviders,
+      subqProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -187,6 +193,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
       nebiusProviders,
+      subqProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -206,6 +213,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
       nebiusProviders,
+      subqProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -220,6 +228,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       openRouterAsrProviders,
       serverTtsProviders,
       nebiusProviders,
+      subqProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -236,6 +245,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     openRouterAsrProviders,
     serverTtsProviders,
     nebiusProviders,
+      subqProviders,
     geminiProviders,
     createSarvamProviders({ apiKey: key, fetch }),
     createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
