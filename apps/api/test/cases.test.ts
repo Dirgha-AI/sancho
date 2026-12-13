@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { createCaseId, createConsentId, createUuidV4, type CaseRecord } from "@sancho/core";
-import { generateSigningKeyPair, verifyReceipt, verifyReceiptBinding } from "@sancho/governance";
+import { createReceipt, generateSigningKeyPair, verifyReceipt, verifyReceiptBinding } from "@sancho/governance";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import {
@@ -372,16 +372,31 @@ describe("approval receipts", () => {
       authorization: `Bearer ${token(organizationId)}`,
     });
     const store = new MemoryCaseStore();
+    // R3: live approvals must be signed — pin a synthetic clinician key and sign the payload.
+    const clinicianKeys = generateSigningKeyPair();
     const app = createApp(
-      { demoMode: false, jwtSecret: secret },
+      { demoMode: false, jwtSecret: secret, trustedClinicianKeys: [clinicianKeys.publicKeyPem] },
       { store, now: () => Date.parse("2026-11-30T12:00:00.000Z") },
     );
     const record = makeCase();
     expect((await app.request("/v1/cases", { method: "POST", headers: headers("org-a"), body: JSON.stringify(record) })).status).toBe(201);
+    const prescription = prescriptionInput();
+    const signature = createReceipt(
+      {
+        receiptId: createUuidV4(),
+        timestamp: "2026-11-30T12:00:00.000Z",
+        actor: { type: "clinician", id: "synthetic-clinician" },
+        action: "approve_instruction",
+        payload: { caseId: record.id, prescription },
+        policy: { name: "lokahi", version: 1, rule: "14" },
+        verdict: "ALLOW",
+      },
+      clinicianKeys,
+    );
     const approved = await app.request(`/v1/cases/${record.id}/approve`, {
       method: "POST",
       headers: headers("org-a"),
-      body: JSON.stringify({ prescription: prescriptionInput() }),
+      body: JSON.stringify({ prescription, signature }),
     });
     expect(approved.status).toBe(200);
     const receipt = (await approved.json()).receipt;

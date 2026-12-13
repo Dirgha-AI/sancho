@@ -11,6 +11,7 @@ import {
   type CaseRecord,
   type TenantRole,
 } from "@sancho/core";
+import { createReceipt, generateSigningKeyPair } from "@sancho/governance";
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { auditLedgerFor, createApp, platformAuditEventsFor } from "../src/app.js";
@@ -368,11 +369,29 @@ function prescriptionInput(): Record<string, unknown> {
   };
 }
 
+// R3: live approvals must be signed — pin one synthetic clinician key for this harness.
+const CLINICIAN_KEYS = generateSigningKeyPair();
+
+function signApproval(caseId: string, prescription: Record<string, unknown>) {
+  return createReceipt(
+    {
+      receiptId: createUuidV4(),
+      timestamp: NOW_ISO,
+      actor: { type: "clinician", id: "synthetic-clinician" },
+      action: "approve_instruction",
+      payload: { caseId, prescription },
+      policy: { name: "lokahi", version: 1, rule: "14" },
+      verdict: "ALLOW",
+    },
+    CLINICIAN_KEYS,
+  );
+}
+
 function setup(ledger: InMemoryAuditLedgerStore = new InMemoryAuditLedgerStore()) {
   const store = new MemoryCaseStore();
   const platform: PlatformAuditEvent[] = [];
   const app = createApp(
-    { demoMode: false, jwtSecret: SECRET },
+    { demoMode: false, jwtSecret: SECRET, trustedClinicianKeys: [CLINICIAN_KEYS.publicKeyPem] },
     {
       store,
       now: () => NOW_MS,
@@ -392,9 +411,14 @@ describe("app integration: PR1 events reach the ledger exactly once", () => {
 
     expect((await app.request("/v1/cases", post(record))).status).toBe(201);
     expect((await app.request(`/v1/cases/${record.id}/fhir`, { headers: headers(["clinician"]) })).status).toBe(200);
+    const prescription = prescriptionInput();
     expect(
-      (await app.request(`/v1/cases/${record.id}/approve`, post({ prescription: prescriptionInput() }, ["clinician"])))
-        .status,
+      (
+        await app.request(
+          `/v1/cases/${record.id}/approve`,
+          post({ prescription, signature: signApproval(record.id, prescription) }, ["clinician"]),
+        )
+      ).status,
     ).toBe(200);
 
     const storedActions = (await store.get(record.id))?.auditEvents.map((event) => event.action);

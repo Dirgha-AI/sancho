@@ -600,9 +600,13 @@ export function registerCaseRoutes(
       throw new ApiError("not_found");
     }
 
-    // With trusted clinician keys configured, the approval must be signed. Stripping
-    // the signature is refused before any prescription is stored.
-    if (trustedClinicianKeys.length > 0) {
+    // Server-side approval enforcement (R3): with trusted clinician keys configured the approval must be
+    // signed by one of them; in live mode (demoMode=false) a valid signature is required even when no
+    // keys are configured — `approvalSignatureValid` can never verify against an empty key list, so an
+    // unsigned (or unverifiable) live approval is refused fail-closed until the operator pins
+    // CLINICIAN_TRUSTED_KEYS. Demo mode with no keys keeps the historic unsigned demo path. Stripping
+    // or altering the signature is refused before any prescription is stored.
+    if (trustedClinicianKeys.length > 0 || !demoMode) {
       const signature = isRecord(body) ? body.signature : undefined;
       if (!approvalSignatureValid(signature, { caseId: id, prescription: input }, trustedClinicianKeys)) {
         await refuseApproval(context, id, { bad_signature: true });

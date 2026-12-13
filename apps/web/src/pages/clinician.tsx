@@ -4,8 +4,10 @@ import { matchClinicianRoute } from "../clinician/model/routes";
 import { routePath } from "../ui/routes";
 
 const LazyCasePage = lazy(() => import("../clinician/screens/ClinicianScreens").then((m) => ({ default: m.CasePage })));
-// Lazy home surface (Q94 size fix): inbox/mirror/reask + demo data stay out
-// of the initial bundle until /clinician actually renders.
+// Lazy home surface (Q94 size fix): inbox/mirror/reask stay out of the
+// initial bundle until /clinician actually renders. Demo builds render the
+// labelled static demo cases; live builds read the inbox from the case
+// store (ClinicianHome defaults, R3) — no props needed here either way.
 const LazyClinicianHome = lazy(() =>
   import("../clinician/screens/ClinicianHome").then((m) => ({ default: m.ClinicianHome })),
 );

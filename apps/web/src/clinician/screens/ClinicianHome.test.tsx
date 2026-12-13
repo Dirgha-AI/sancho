@@ -41,6 +41,30 @@ describe("ClinicianHome role gate", () => {
     expect(markup).not.toContain("chest pain");
   });
 
+  it("live mode (demoMode=false) shows the store-loading state, never the static demo cases", () => {
+    const markup = renderToStaticMarkup(<ClinicianHome role="clinician" demoMode={false} nowISO={NOW_ISO} />);
+    expect(markup).toContain('data-testid="clinician-inbox-loading"');
+    expect(markup).not.toContain("Asha demo");
+    expect(markup).not.toContain("Emergency 1");
+    expect(markup).not.toContain("Play brief");
+  });
+
+  it("an injected case source also reads from the store, not the demo fixtures", () => {
+    const markup = renderToStaticMarkup(
+      <ClinicianHome
+        role="clinician"
+        nowISO={NOW_ISO}
+        caseSource={{
+          listNeedsReview: async () => [],
+          get: async () => undefined,
+          save: async () => {},
+        }}
+      />,
+    );
+    expect(markup).toContain('data-testid="clinician-inbox-loading"');
+    expect(markup).not.toContain("Asha demo");
+  });
+
   it("clinician role renders the inbox with demo cases and a counts pill", () => {
     const markup = renderToStaticMarkup(<ClinicianHome role="clinician" nowISO={NOW_ISO} />);
     expect(markup).toContain("Emergency 1");

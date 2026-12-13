@@ -1,4 +1,5 @@
-import type { CaseRecord, FhirR4Bundle, TenantRole } from "@sancho/core";
+import { createUuidV4, type CaseRecord, type FhirR4Bundle, type TenantRole } from "@sancho/core";
+import { createReceipt, generateSigningKeyPair } from "@sancho/governance";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { signJwtForTests } from "../src/middleware/auth.js";
@@ -63,7 +64,12 @@ describe("GET /v1/cases/:id/fhir", () => {
     const store = new MemoryCaseStore();
     const record = makeSyntheticCase();
     await store.upsert(record, "org-a");
-    const app = createApp({ demoMode: false, jwtSecret: SECRET }, { store });
+    // R3: live approvals must be signed — pin a synthetic clinician key.
+    const clinicianKeys = generateSigningKeyPair();
+    const app = createApp(
+      { demoMode: false, jwtSecret: SECRET, trustedClinicianKeys: [clinicianKeys.publicKeyPem] },
+      { store },
+    );
     const prescription = {
       id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
       clinicianId,
@@ -79,10 +85,22 @@ describe("GET /v1/cases/:id/fhir", () => {
       instructionReview: "reviewed",
       acknowledgedUnreviewed: false,
     };
+    const signature = createReceipt(
+      {
+        receiptId: createUuidV4(),
+        timestamp: prescription.approvedAtISO,
+        actor: { type: "clinician", id: clinicianId },
+        action: "approve_instruction",
+        payload: { caseId: record.id, prescription },
+        policy: { name: "lokahi", version: 1, rule: "14" },
+        verdict: "ALLOW",
+      },
+      clinicianKeys,
+    );
     const approval = await app.request(`/v1/cases/${record.id}/approve`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: authorization(["clinician"]) },
-      body: JSON.stringify({ clinicianId, prescription }),
+      body: JSON.stringify({ clinicianId, prescription, signature }),
     });
     expect(approval.status).toBe(200);
 

@@ -5,9 +5,12 @@ import { bootRefusedLogLine } from "./audit/startup-audit.js";
  * accepted for clinician approvals.
  *
  * Fail-closed contract:
- * - Blank/unset keeps the historic demo behaviour (no trusted keys, so
- *   approval signature verification stays disabled) but emits one loud
- *   warning line so the posture is never silent.
+ * - Blank/unset keeps the historic demo behaviour (no trusted keys; unsigned
+ *   approvals stay allowed in demo mode only) but emits one loud warning
+ *   line so the posture is never silent. In live mode no signature can
+ *   verify against an empty key list, so approvals are refused there until
+ *   keys are pinned (R3) — startup itself still succeeds, so the sovereign
+ *   compose blank default keeps booting.
  * - A non-blank but invalid value (malformed JSON, a non-array, or an array
  *   with a non-string element) refuses startup instead of silently dropping
  *   to no trusted keys: the operator meant to pin keys, and a typo must not
@@ -17,7 +20,7 @@ import { bootRefusedLogLine } from "./audit/startup-audit.js";
  */
 
 export const CLINICIAN_TRUSTED_KEYS_BLANK_WARNING =
-  "WARNING: CLINICIAN_TRUSTED_KEYS is blank or unset; no clinician public keys are trusted and approval signature verification is disabled (demo behaviour). Set CLINICIAN_TRUSTED_KEYS to a JSON array of PEM public keys to enforce it." as const;
+  "WARNING: CLINICIAN_TRUSTED_KEYS is blank or unset; no clinician public keys are trusted, so no approval signature can verify (unsigned approvals are allowed only in demo mode and are refused in live mode). Set CLINICIAN_TRUSTED_KEYS to a JSON array of PEM public keys to enable signed clinician approvals." as const;
 
 export type TrustedClinicianKeysInvalidReason = "malformed_json" | "non_array" | "non_string_element";
 

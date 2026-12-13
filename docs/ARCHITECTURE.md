@@ -16,8 +16,12 @@ research-plan screen is the `/research` route
 Scope honesty, up front:
 
 - The shipped clinician page demonstrates the review and approval flow
-  against a local demo case. A gateway-backed path is implemented in the
-  API and client libraries but is not the path the demo page uses.
+  against a local demo case in demo builds. Live (non-demo) builds read
+  the clinician inbox from the gateway case store
+  (`GET /v1/cases?status=needs_review`) instead of the static demo
+  cases, and live approvals refuse unsigned submissions server-side
+  (R3). There is no OIDC identity provider wired yet — see the OIDC
+  integration point in §8.
 - The research-plan screen is a labelled replay of a synthetic example,
   not a live literature run.
 - The bundled red-flag pack is machine-drafted, so phrase-based emergency
@@ -250,7 +254,8 @@ to a clinician. Supplying a reviewed pack enables the fuller behaviour.
 
 Fact confirmation, a two-step approval with a reminder preview, audit
 entries, and an FHIR export. The shipped page demonstrates this flow on a
-local demo case; the gateway-backed variant is implemented alongside it.
+local demo case in demo builds; live builds read the inbox from the
+gateway case store (R3), and gateway approval is enforced server-side.
 
 ```mermaid
 flowchart TD
@@ -264,7 +269,7 @@ flowchart TD
         D7 --> D8["Register instruction and schedule native alarms"]
         D7 --> D9["Download local FHIR bundle"]
     end
-    subgraph GW["Gateway path - implemented, not used by demo page"]
+    subgraph GW["Gateway path - live builds (R3)"]
         G1["Gateway case source - needs-review list"] --> G2["Submit approval to gateway"]
         G2 --> G3["Tenant and clinician-approval check"]
         G3 --> G4["Signature check when trusted keys configured"]
@@ -295,8 +300,18 @@ prescription backed by a matching clinician approval audit entry.
   fields are confirmed, and unreviewed instruction text is acknowledged;
   confirmation then requires a valid reminder preview.
 - Gateway approval requires tenant authority for the clinician-approval
-  action, and deployments should configure trusted clinician keys so the
-  signature check applies.
+  action. Server-side (R3): when trusted clinician keys are configured
+  (`CLINICIAN_TRUSTED_KEYS`) an approval must carry a valid signature from
+  one of them over the exact payload, and in **live mode** unsigned or
+  unverifiable approvals are refused even when no keys are configured
+  (`403 approval_signature_invalid`, no prescription stored) — pin keys
+  to enable signed live approvals. Demo mode with no keys keeps the
+  unsigned demo path (`apps/api/src/routes/cases.ts`).
+- The clinician inbox in live builds reads stored needs-review cases
+  through the gateway case source and maps them in
+  `apps/web/src/clinician/model/storeInbox.ts`; a failed read shows an
+  error state, never the demo fixtures. Demo builds keep the labelled
+  static demo cases (and the R1 demo badge).
 - Stores are append-only: a write that would drop or alter a stored
   prescription or audit entry conflicts instead of overwriting.
 - Reminder scheduling stops at the first exact-alarm permission refusal
@@ -304,8 +319,10 @@ prescription backed by a matching clinician approval audit entry.
 
 **Current limits.** Demo-path reminders live in memory, so they are not
 reconstructed after a reload; durable on-device reminder persistence is
-planned. The FHIR gateway fetch and the gateway case source exist in the
-client library but are not wired to the shipped clinician page.
+planned. The gateway case source now feeds the shipped clinician inbox
+in live builds (R3); the individual case workspace page still opens the
+labelled demo case, and clinician identity still comes from the tenant
+JWT claims (no OIDC provider yet — §8).
 
 **Key files.**
 
@@ -609,6 +626,42 @@ base enables none), as are subject-isolation hardening and store-level
 encryption wiring for the standalone stores; the encryption helper is
 available to embedders today. Postgres list pagination through the API is a
 known limitation planned for alignment with the other stores.
+
+### Clinician identity — OIDC integration point (not yet wired)
+
+There is **no OIDC provider in this tree today** — no Keycloak/Auth0
+client, no discovery or JWKS fetch, and no HPR (Healthcare Professionals
+Registry) lookup. This section names the exact seam where one plugs in,
+so a later integration does not redesign the auth boundary:
+
+- **What exists.** In live mode the gateway verifies a bearer JWT in
+  `apps/api/src/middleware/auth.ts` (signature, algorithm, expiry,
+  issuer, not-before, against the configured `AUTH_JWT_SECRET` /
+  `AUTH_JWT_ISSUER`) and builds the tenant context from verified claims
+  only in `apps/api/src/middleware/tenant.ts` — subject, organization,
+  and roles (including `clinician`) — never from client headers. The
+  approve route then requires the `clinician_approval` action for that
+  organization and, per R3, a signature verifiable against
+  `CLINICIAN_TRUSTED_KEYS` (operator-pinned PEM public keys). Demo mode
+  short-circuits all of this to one synthetic tenant/subject; that is a
+  demo harness, never an identity.
+- **Integration point.** An external identity provider — Keycloak or
+  Auth0 for a hospital deployment, or an ABDM/HPR-backed issuer later —
+  would issue OIDC access/ID tokens whose verified claims map onto the
+  same tenant-context fields (`sub` → subject, organization claim →
+  organization, roles claim → roles) in `tenant.ts`. Token validation
+  would move from the shared-secret check to the IdP's published keys
+  (discovery/JWKS) at that same middleware boundary; routes, the case
+  store, and the approval signature check would not change shape.
+  Clinician **approval-signing** keys are a separate concern from login
+  tokens: today they are pinned PEMs; a future step is to publish/rotate
+  them from the IdP or HPR professional credential instead of editing
+  server env.
+- **Fail-closed until then.** Without a wired IdP, live mode still
+  requires a correctly signed app-issued JWT (`AUTH_JWT_SECRET`), and
+  live approvals without a verifiable clinician signature are refused
+  (Flow 3). Do not present the clinician page's role prop or the demo
+  tenant as identity assurance.
 
 **Key files.**
 

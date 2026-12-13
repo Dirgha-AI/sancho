@@ -104,7 +104,10 @@ export interface AppOptions {
   readonly livekit?: LiveKitOptions | null;
   /**
    * Ed25519 public keys trusted to sign clinician approvals. When this is non-empty, an
-   * approval must carry a valid signature over the exact payload, or it is refused.
+   * approval must carry a valid signature over the exact payload, or it is refused. In live
+   * mode (`demoMode: false`) a valid signature is required even when this list is empty —
+   * no signature can verify against an empty list, so live approvals fail closed until keys
+   * are pinned (R3). Demo mode with an empty list keeps the unsigned demo path.
    */
   readonly trustedClinicianKeys?: readonly string[];
   /**
