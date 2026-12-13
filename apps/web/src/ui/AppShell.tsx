@@ -47,9 +47,8 @@ function readInitialTheme(storage: Pick<Storage, "getItem"> | undefined): ThemeM
   } catch {
     // Ignore restricted storage access.
   }
-  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
-  }
+  // Demo default is the v5 light theme: the phone OS dark mode must not
+  // hijack the jury demo (manual toggle still persists a dark choice).
   return "light";
 }
 
