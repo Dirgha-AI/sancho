@@ -13,7 +13,7 @@ can create a reminder or a prescription. The computer never diagnoses.
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/unit_tests-2195_passing-lightgrey.svg" alt="2,195 Vitest tests passing, measured 2026-12-13 (5 live-PostgreSQL tests skipped); run npm run gates on your tree">
   <img src="https://img.shields.io/badge/e2e_tests-59_of_59-lightgrey.svg" alt="59 end-to-end tests passing in 9 files, measured 2026-12-13">
-  <img src="https://img.shields.io/badge/initial_route-193.60_KiB-lightgrey.svg" alt="Initial route 193.60 KiB, plain build, measured 2026-12-13">
+  <img src="https://img.shields.io/badge/initial_route-192.55_KiB-lightgrey.svg" alt="Initial route 192.55 KiB, plain build, measured 2026-12-13">
 </p>
 
 <p align="center">
@@ -37,8 +37,8 @@ can create a reminder or a prescription. The computer never diagnoses.
 
 **New here?** Start with the [personal research plan](#the-personal-research-plan) below, then [Architecture & flows](docs/ARCHITECTURE.md).
 
-Measured on this tree (tagged `v0.2.0`, 2026-12-13): initial route **193.60 KiB**
-gzip for a plain build (budget under 200 KiB; **195.12 KiB** for the
+Measured on this tree (tagged `v0.2.0`, 2026-12-13): initial route **192.55 KiB**
+gzip for a plain build (budget under 200 KiB; **194.12 KiB** for the
 e2e-mode build with `VITE_DEMO_MODE=true` and `VITE_DESIGN_GALLERY=true`).
 Vitest: **2,195 passing** across the workspaces plus the root tests/scripts
 config (5 live-PostgreSQL tests skipped). Playwright e2e: **59/59 passing**
@@ -413,7 +413,7 @@ label, in the open.
 | :--- | :--- |
 | Unit tests | **2,195 passing** (Vitest, workspaces + root config; 5 live-PostgreSQL tests skipped) |
 | End-to-end (e2e) tests | **59/59 passing** (Playwright, 9 spec files, demo-mode build) |
-| Initial-route bundle size | **193.60 KiB** plain build (**195.12 KiB** e2e-mode build), under the 200 KiB budget |
+| Initial-route bundle size | **192.55 KiB** plain build (**194.12 KiB** e2e-mode build), under the 200 KiB budget |
 | Android APK | Not published with this release (Android shell source only; see Option D) |
 | Guardrail explorer | Bounded pass over **240 states**; shortest bad path printed under the unsafe policy; monotone property + 9,600-row decision table tested |
 | Offline demo | **0 external network calls** |
