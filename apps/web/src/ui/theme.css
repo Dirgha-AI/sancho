@@ -118,6 +118,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes acoustic-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
 @layer base {
   body {
     background-color: var(--color-canvas);
@@ -149,6 +154,7 @@
   .press { transition: transform .1s var(--ease-calm); }
   .press:active { transform: translateY(1px) scale(.985); }
   .voice-ring { animation: voice-breathe 2.8s ease-in-out infinite; }
+  .acoustic-bar { animation: acoustic-bar 0.9s ease-in-out infinite; transform-origin: center; }
   .calm-enter { animation: calm-enter .22s var(--ease-calm) both; }
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
@@ -162,7 +168,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-lift, .press, .voice-ring, .calm-enter { transition: none; animation: none; }
+  .card-lift, .press, .voice-ring, .calm-enter, .acoustic-bar { transition: none; animation: none; }
   .card-lift:hover { transform: none; }
   html { scroll-behavior: auto; }
 }

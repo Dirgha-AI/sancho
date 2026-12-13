@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CalendarBlank,
   ChatCircleText,
+  Check,
   CheckCircle,
   FloppyDisk,
   PaperPlaneTilt,
@@ -29,12 +30,13 @@ import {
   type ClinicAppointment,
 } from "@/appointments/store";
 import type { AppointmentVault } from "@/appointments/vault";
-import { speakTextBilingual, stopSpeech } from "@/audio/tts";
+import { estimateSpeechDurationMs, speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
 import { InfoTip } from "@/ui/InfoTip";
 import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
 import { createVoiceTransport, type VoiceTransport, type VoiceTransportErrorKind } from "@/voice/transport";
+import { AcousticWave } from "@/voice/AcousticWave";
 import { playChime } from "@/ui/sound";
 import { cn } from "@/ui/utils";
 import {
@@ -164,6 +166,7 @@ export function ChatConsult({
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const [karaokeCount, setKaraokeCount] = useState(0);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -461,6 +464,49 @@ export function ChatConsult({
           ? "बोलने के लिए गोले पर दबाएँ, या लिखें"
           : "Tap the orb to speak, or type";
 
+  // Karaoke caption reveal while TTS plays an assistant reply. The speech
+  // engine exposes no word-boundary events, so words advance on a timer
+  // derived from the same duration estimate TTS uses — an approximation
+  // tied to the speaking state, deliberately not claimed as sync-accurate.
+  const speakingText = speakingIdx !== null ? (messages[speakingIdx]?.content ?? "") : "";
+  useEffect(() => {
+    if (speakingIdx === null || speakingText.trim() === "") {
+      setKaraokeCount(0);
+      return;
+    }
+    const words = speakingText.trim().split(/\s+/).filter(Boolean).length;
+    if (words === 0) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setKaraokeCount(words);
+      return;
+    }
+    setKaraokeCount(0);
+    const stepMs = Math.max(90, Math.round(estimateSpeechDurationMs(speakingText) / words));
+    const timer = setInterval(() => {
+      setKaraokeCount((count) => (count >= words ? count : count + 1));
+    }, stepMs);
+    return () => clearInterval(timer);
+  }, [speakingIdx, speakingText]);
+
+  const renderSpokenText = (text: string, spokenCount: number): React.ReactNode => {
+    let wordIndex = -1;
+    return text.split(/(\s+)/).map((part, index) => {
+      if (part === "" || /^\s+$/.test(part)) return <span key={index}>{part}</span>;
+      wordIndex += 1;
+      const className =
+        wordIndex < spokenCount
+          ? "font-semibold text-primary"
+          : wordIndex === spokenCount
+            ? "font-semibold text-primary underline decoration-primary/40 underline-offset-4"
+            : "opacity-45";
+      return (
+        <span key={index} className={className}>
+          {part}
+        </span>
+      );
+    });
+  };
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between gap-4 bg-surface p-4">
       <div className="flex flex-col gap-3 overflow-hidden">
@@ -583,7 +629,7 @@ export function ChatConsult({
         <header className="sticky top-0 z-20 border-b border-border/20 bg-canvas/95 backdrop-blur-md">
           <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3">
             <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" onClick={onClose} className="min-h-14 gap-1.5 rounded-xl text-base">
+              <Button type="button" variant="outline" onClick={onClose} className="min-h-14 gap-1.5 rounded-full text-base">
                 <ArrowLeft size={16} weight="bold" aria-hidden="true" />
                 <span>{isHindi ? "होम" : "Back"}</span>
               </Button>
@@ -594,7 +640,7 @@ export function ChatConsult({
                   playChime("tap");
                   setDrawerOpen(true);
                 }}
-                className="min-h-14 gap-1.5 rounded-xl text-base md:hidden"
+                className="min-h-14 gap-1.5 rounded-full text-base md:hidden"
                 aria-label={isHindi ? "बातचीत — पिछली बातचीत" : "Chats — chat history"}
               >
                 <SidebarSimple size={16} weight="duotone" aria-hidden="true" />
@@ -640,7 +686,7 @@ export function ChatConsult({
                 }
                 aria-pressed={autoSpeak}
                 className={cn(
-                  "inline-flex min-h-14 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors",
+                  "inline-flex min-h-14 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors",
                   autoSpeak
                     ? "border-primary/30 bg-[var(--color-pastel-mint)] text-primary"
                     : "border-border/35 bg-canvas text-ink-muted",
@@ -652,12 +698,12 @@ export function ChatConsult({
                 </span>
               </button>
               {!consultationSaved && !sending ? (
-                <Button type="button" onClick={() => void saveConsultation()} className="min-h-14 gap-1.5 rounded-xl px-4 text-base">
+                <Button type="button" onClick={() => void saveConsultation()} className="min-h-14 gap-1.5 rounded-full px-4 text-base">
                   <FloppyDisk size={16} weight="duotone" aria-hidden="true" />
                   <span>{isHindi ? "डॉक्टर के लिए सहेजें" : "Save for doctor"}</span>
                 </Button>
               ) : consultationSaved ? (
-                <Button type="button" variant="outline" onClick={onClose} className="min-h-14 gap-1.5 rounded-xl px-4 text-base">
+                <Button type="button" variant="outline" onClick={onClose} className="min-h-14 gap-1.5 rounded-full px-4 text-base">
                   <CheckCircle size={16} weight="duotone" className="text-primary" aria-hidden="true" />
                   <span>{isHindi ? "सहेजा गया" : "Saved"}</span>
                 </Button>
@@ -689,10 +735,12 @@ export function ChatConsult({
                     "max-w-[85%] rounded-3xl px-4 py-3.5 text-base leading-relaxed shadow-xs",
                     m.role === "user"
                       ? "rounded-tr-md bg-primary text-primary-foreground"
-                      : "rounded-tl-md border border-border/20 bg-[var(--color-pastel-mint)] text-ink",
+                      : "rounded-tl-md border border-border/20 bg-[var(--color-pastel-mint)] font-display text-[17px] text-ink",
                   )}
                 >
-                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{m.content}</p>
+                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                    {m.role === "assistant" && speakingIdx === i ? renderSpokenText(m.content, karaokeCount) : m.content}
+                  </p>
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <p
                       className={cn(
@@ -810,6 +858,30 @@ export function ChatConsult({
 
         <div className="border-t border-border/20 bg-canvas/95 backdrop-blur-md">
           <div className="mx-auto max-w-2xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {listening || speakingIdx !== null || sending || voiceProcessing ? (
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <AcousticWave state={listening ? "listening" : speakingIdx !== null ? "speaking" : "processing"} level={listening ? voiceLevel : null} />
+                {speakingIdx !== null ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-14 shrink-0 gap-2 rounded-full px-5 text-base"
+                    onClick={() => {
+                      stopSpeech();
+                      setSpeakingIdx(null);
+                    }}
+                  >
+                    <X size={18} weight="bold" aria-hidden="true" />
+                    <span>{isHindi ? "रोकें" : "Interrupt"}</span>
+                  </Button>
+                ) : listening ? (
+                  <Button type="button" className="min-h-14 shrink-0 gap-2 rounded-full px-5 text-base" onClick={() => handleSpeak()}>
+                    <Check size={18} weight="bold" aria-hidden="true" />
+                    <span>{isHindi ? "बोलना पूरा" : "Done speaking"}</span>
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
             <div className="flex items-center gap-3">
               <VoiceOrb
                 state={orbState}
@@ -843,7 +915,7 @@ export function ChatConsult({
                 type="button"
                 onClick={() => void sendMessage(input)}
                 disabled={chatNotConfigured || sending || !input.trim()}
-                className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-2xl px-4 text-base sm:px-5"
+                className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-4 text-base sm:px-5"
               >
                 <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
                 <span>{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
