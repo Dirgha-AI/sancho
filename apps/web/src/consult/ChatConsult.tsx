@@ -521,6 +521,13 @@ export function ChatConsult({
   // surface actionable recovery actions and never disable the composer.
   const handleSpeak = async () => {
     if (voiceProcessing) return;
+    // Mic tap while Sancho is speaking only stops playback — never start
+    // recognition over the reply (it would transcribe Sancho's own voice).
+    if (speakingIdx !== null) {
+      stopSpeech();
+      setSpeakingIdx(null);
+      return;
+    }
     if (listening) {
       void transportRef.current?.stop();
       return;
@@ -1040,8 +1047,8 @@ export function ChatConsult({
                       onClick={() => handleSpeak()}
                       disabled={chatNotConfigured || sending || voiceProcessing}
                       aria-pressed={listening}
-                      aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
-                      className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base"
+                      aria-label={speakingIdx !== null ? (isHindi ? "बोलना बंद करें" : "Stop speaking") : listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
+                      className={`min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base${listening ? " ring-4 ring-primary/30 motion-safe:animate-pulse" : ""}`}
                     >
                       <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
                     </Button>
