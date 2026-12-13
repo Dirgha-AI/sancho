@@ -83,13 +83,67 @@ export function stopSpeech(): void {
   }
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
-      window.speechSynthesis.cancel();
+      // Only cancel when something is actually queued/speaking: a bare
+      // cancel() immediately before speak() swallows the next utterance
+      // on Android Chrome engines.
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
     } catch {
       // Ignore synthesis cancel errors in restricted environments
     }
   }
   activeCleanup?.();
   activeCleanup = null;
+}
+
+let speechUnlocked = false;
+let sharedAudioContext: AudioContext | null = null;
+const ttsDebugLog: string[] = [];
+
+export function pushTtsDebug(line: string): void {
+  ttsDebugLog.push(line);
+  if (ttsDebugLog.length > 40) ttsDebugLog.splice(0, ttsDebugLog.length - 40);
+}
+
+export function getTtsDiagnostics(): readonly string[] {
+  return ttsDebugLog;
+}
+
+/**
+ * Gesture unlock: call from the first pointerdown. Resumes one shared
+ * AudioContext and speaks a silent utterance so later auto-speak (after
+ * async chat fetches) is allowed by Chrome's activation rules.
+ */
+export function primeSpeechUnlock(): void {
+  try {
+    if (typeof window === "undefined") return;
+    if (!sharedAudioContext && typeof AudioContext !== "undefined") {
+      sharedAudioContext = new AudioContext();
+    }
+    if (sharedAudioContext && sharedAudioContext.state === "suspended") {
+      void sharedAudioContext.resume();
+    }
+  } catch {
+    // Ignore restricted environments.
+  }
+  if (speechUnlocked) return;
+  speechUnlocked = true;
+  try {
+    if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      const silent = new SpeechSynthesisUtterance(" ");
+      silent.volume = 0;
+      synth.speak(silent);
+    }
+  } catch {
+    // Ignore restricted environments.
+  }
+}
+
+export function isSpeechUnlocked(): boolean {
+  return speechUnlocked;
 }
 
 function waitForVoices(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
@@ -383,6 +437,9 @@ async function tryServerTts(options: ServerTtsOptions, token: number): Promise<b
     if (!parsed.success || token !== activeToken || options.signal?.aborted) {
       return false;
     }
+    // Demo-fixture audio is a silent placeholder, never audible speech.
+    if (parsed.data.provenance.provider === "demo-fixture") return false;
+    pushTtsDebug(`server-tts provider=${parsed.data.provenance.provider}`);
     const source = createAudioSource(parsed.data.result.audioBase64);
     if (!source) return false;
     return await playTtsAudio(source, token, options.onStart, options.onEnd);
@@ -410,7 +467,7 @@ function tryWebSpeech(
   voice: SpeechSynthesisVoice | null,
   token: number,
   onStart: () => void,
-): Promise<"ended" | "failed" | "stopped"> {
+): Promise<"ended" | "failed" | "stopped" | "blocked"> {
   return new Promise((resolve) => {
     let settled = false;
     let started = false;
@@ -441,7 +498,7 @@ function tryWebSpeech(
       utterance.onerror = null;
     };
 
-    const finish = (outcome: "ended" | "failed" | "stopped") => {
+    const finish = (outcome: "ended" | "failed" | "stopped" | "blocked") => {
       if (settled) return;
       settled = true;
       cleanup();
@@ -460,7 +517,7 @@ function tryWebSpeech(
         }
         finish(token !== activeToken ? "stopped" : "failed");
       }
-    }, 3000);
+    }, 8000);
 
     safetyTimer = setTimeout(() => {
       finish(token !== activeToken ? "stopped" : started ? "ended" : "failed");
@@ -492,22 +549,30 @@ function tryWebSpeech(
       finish("ended");
     };
 
-    utterance.onerror = () => {
+    utterance.onerror = (event) => {
       if (token !== activeToken) {
         finish("stopped");
+        return;
+      }
+      if (event.error === "not-allowed" && !started) {
+        finish("blocked");
         return;
       }
       finish(started ? "ended" : "failed");
     };
 
-    try {
-      // Android Chrome can leave the synthesiser paused after a cancelled
-      // utterance; every later speak() is then silently dropped.
-      if (synth.paused) synth.resume();
-      synth.speak(utterance);
-    } catch {
-      finish("failed");
-    }
+    // Defer speaks a tick after any cancel(): cancelling and speaking in
+    // the same task is swallowed by Android Chrome engines (silent fail).
+    // Also resume a paused synthesiser: later speak() calls are dropped.
+    setTimeout(() => {
+      if (settled) return;
+      try {
+        if (synth.paused) synth.resume();
+        synth.speak(utterance);
+      } catch {
+        finish("failed");
+      }
+    }, 30);
   });
 }
 
@@ -558,6 +623,7 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
       // No matched voice but voices still loading (empty list): a lang-only
       // utterance lets the browser's default voice try before server TTS.
       // Voices loaded with no locale match skip straight to server TTS.
+      pushTtsDebug(`locale=${locale} voices=${voices.length} matched=${matched ? `${matched.lang}:${matched.name}` : "none"}`);
       if (matched !== null || voices.length === 0) {
         let outcome = await tryWebSpeech(synth, text, locale, matched, token, notifyStart);
         if (outcome === "failed" && matched !== null && token === activeToken && !ended) {
@@ -565,7 +631,14 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
           // with the browser default voice for this language.
           outcome = await tryWebSpeech(synth, text, locale, null, token, notifyStart);
         }
+        pushTtsDebug(`web-speech outcome=${outcome}`);
         if (outcome === "ended") {
+          finish();
+          return;
+        }
+        if (outcome === "blocked") {
+          // No user activation for speech: never pretend to speak. The
+          // Listen button (a tap) is the audible path in this state.
           finish();
           return;
         }
@@ -595,12 +668,10 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
   );
   if (playedServerTts || token !== activeToken || ended) return;
 
-  notifyStart();
-  playChime("calm");
-  activeTimer = setTimeout(() => {
-    activeTimer = null;
-    finish();
-  }, estimateSpeechDurationMs(text));
+  // No audible path (no device voice, no real server TTS): finish WITHOUT
+  // claiming speech — the text stays readable and Listen can be retried.
+  pushTtsDebug("no-audible-path: silent finish (no speaking state)");
+  finish();
 }
 
 export function speakText(options: SpeakOptions): Promise<void>;

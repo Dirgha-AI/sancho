@@ -216,6 +216,24 @@ describe("voice transport fallback chain", () => {
     transport.dispose();
   });
 
+  it("interim-only speech is delivered when Chrome ends the session on its own", async () => {
+    vi.stubGlobal("window", { SpeechRecognition: FakeSpeechRecognition });
+    FakeSpeechRecognition.behavior = "ok";
+    const { transport, transcripts, errors } = setup(asrFetch("never"));
+
+    await transport.start();
+    const rec = FakeSpeechRecognition.instances[0]!;
+    rec.onresult?.({
+      resultIndex: 0,
+      results: [[{ transcript: "my fever started yesterday", isFinal: false }]],
+    });
+    rec.onend?.();
+
+    expect(transcripts).toEqual(["my fever started yesterday"]);
+    expect(errors).toEqual([]);
+    transport.dispose();
+  });
+
   it("ASR failure after capture surfaces an unavailable error (composer stays usable)", async () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("MediaRecorder", FakeMediaRecorder);

@@ -20,7 +20,7 @@ export type VoiceTransportErrorKind = "denied" | "unavailable" | "consent" | "fa
 
 export interface VoiceTransportCallbacks {
   /** Final transcript text (Tier 2 result or Tier 3 ASR), never interim. `tier` says which path produced it. */
-  onTranscript: (transcript: string, tier: VoiceTransportTier | null) => void;
+  onTranscript: (transcript: string, tier: VoiceTransportTier | null, autoSend: boolean) => void;
   /** Live interim display text (SR tier): finals so far + current interim words. */
   onInterim?: (text: string) => void;
   onState?: (state: VoiceTransportState) => void;
@@ -122,14 +122,14 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     callbacks.onError?.(kind);
   };
 
-  const deliver = (transcript: string): void => {
+  const deliver = (transcript: string, autoSend?: boolean): void => {
     clearSrSilenceTimer();
     const deliveredTier = tier;
     tier = null;
     recognition = null;
     take = null;
     setPhase("idle");
-    callbacks.onTranscript(transcript, deliveredTier);
+    callbacks.onTranscript(transcript, deliveredTier, autoSend ?? deliveredTier === "sr");
   };
 
   const startRecorder = async (token: number): Promise<void> => {
@@ -256,6 +256,12 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
         deliver(heard);
         return;
       }
+      const heardInterim = srInterimText.trim();
+      if (heardInterim) {
+        srInterimText = "";
+        deliver(heardInterim);
+        return;
+      }
       // Permission-denied breaks Tier 2 only; Tier 3 asks for the mic itself
       // and reports its own denial if that also fails. Never dead-end here.
       fallbackToRecorder(token);
@@ -270,10 +276,9 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
         deliver(transcript);
         return;
       }
-      // No final segment: if the user already finished (manual stop, idle,
-      // or the silence window elapsed) their interim words are the turn.
-      const silenceElapsed = Date.now() - srLastActivityMs >= SR_SILENCE_MS;
-      if (srHeardSpeech && srInterimText && (cancelRequested || phase === "idle" || silenceElapsed)) {
+      // No final segment but words were heard: they are the user's turn
+      // (Chrome ended the session on its own — never discard them).
+      if (srHeardSpeech && srInterimText.trim()) {
         const interim = srInterimText;
         srInterimText = "";
         deliver(interim);
@@ -356,8 +361,10 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
         fetch: options.fetchFn,
       });
       if (disposed || token !== session) return;
-      if (outcome.ok) {
-        deliver(outcome.value.transcript);
+      if (outcome.ok && outcome.value.transcript.trim()) {
+        // Real ASR (Whisper etc.) auto-sends like SR; the demo fixture's
+        // canned transcript must never be sent as the patient's words.
+        deliver(outcome.value.transcript, outcome.provenance.provider !== "demo-fixture");
       } else {
         fail(outcome.reason === "consent" ? "consent" : outcome.reason === "unavailable" ? "unavailable" : "failed");
       }

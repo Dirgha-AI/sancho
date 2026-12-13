@@ -29,7 +29,7 @@ import {
   type ClinicAppointment,
 } from "@/appointments/store";
 import type { AppointmentVault } from "@/appointments/vault";
-import { estimateSpeechDurationMs, speakTextBilingual, stopSpeech } from "@/audio/tts";
+import { estimateSpeechDurationMs, getTtsDiagnostics, primeSpeechUnlock, speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
 import { AcousticWave } from "@/voice/AcousticWave";
@@ -192,6 +192,7 @@ export function ChatConsult({
   // Patients never enter a service key: the clinic key lives on the clinic
   // server. In a live (non-demo) build, clinic chat is only available when the
   // clinic has configured it server-side; otherwise say so plainly.
+  const debugVoice = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("debug");
   const chatNotConfigured = !demoMode;
   const notConfiguredText = isHindi
     ? "क्लिनिक चैट अभी चालू नहीं है। कृपया बाद में फिर कोशिश करें।"
@@ -465,6 +466,14 @@ export function ChatConsult({
     return () => window.removeEventListener("online", onOnline);
   }, []);
 
+  // First tap anywhere unlocks speech (AudioContext resume + silent
+  // utterance) so later auto-spoken replies are allowed by Chrome.
+  useEffect(() => {
+    const prime = () => primeSpeechUnlock();
+    window.addEventListener("pointerdown", prime, { once: true });
+    return () => window.removeEventListener("pointerdown", prime);
+  }, []);
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -513,7 +522,7 @@ export function ChatConsult({
     const transport = createVoiceTransport(
       { languageTag: synthLang, consentId: caseId, caseId },
       {
-        onTranscript: (text, tier) => {
+        onTranscript: (text, tier, autoSend) => {
           setListening(false);
           setVoiceProcessing(false);
           setVoiceLevel(null);
@@ -522,7 +531,7 @@ export function ChatConsult({
           // Voice-to-voice turn: a finished on-device (browser SR) transcript
           // sends immediately and the reply is spoken back (autoSpeak).
           // Recorder/ASR transcripts land in the composer for review first.
-          if (tier === "sr" && text.trim()) {
+          if ((tier === "sr" || autoSend) && text.trim()) {
             setInput("");
             void sendMessage(text);
           } else {
@@ -966,6 +975,11 @@ export function ChatConsult({
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
+              {debugVoice ? (
+                <pre data-testid="voice-debug" className="max-h-28 overflow-auto rounded-xl border border-border/40 bg-surface px-3 py-2 text-left text-[11px] leading-snug text-ink-muted">
+                  {getTtsDiagnostics().join("\n") || "voice debug: no speech yet"}
+                </pre>
+              ) : null}
               <div className="flex items-center gap-2 sm:gap-3">
                 <Button
                   type="button"

@@ -7,6 +7,8 @@ import { createSmallestProviderSet } from "./smallest.js";
 import { createHeyGenProviderSet } from "./heygen.js";
 import { createNebiusProviderSet } from "./nebius.js";
 import { createOpenRouterProviderSet } from "./openrouter.js";
+import { createOpenRouterAsrProviderSet } from "./openrouter-audio.js";
+import { createElevenLabsProviderSet } from "./elevenlabs.js";
 import { createSanchoSpeechProviderSet } from "./sancho-speech.js";
 import type { ProviderSetOptions } from "./types.js";
 import { createWhisperAsrProvider } from "./whisper-http.js";
@@ -101,6 +103,18 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     model: input.nebiusModel,
     fetch,
   });
+  // Real-speech ASR over the same OpenRouter key (recorder tier). Branch
+  // slices merged later still win: wisprflow/whisper ASR in their branches
+  // (this slice goes first there), Sarvam in the sarvam branch, and the
+  // self-hosted sancho-speech slice last in every branch.
+  const openRouterAsrProviders = createOpenRouterAsrProviderSet({
+    apiKey: input.openrouterKey ?? "",
+    fetch,
+  });
+  // Real server-side speech (ElevenLabs) when ELEVENLABS_API_KEY is set in
+  // the server env; merged before sancho-speech so self-hosted speech still
+  // wins when configured, and after the demo fixture so replies are audible.
+  const elevenLabsProviders = createElevenLabsProviderSet({ fetch });
 
   // Demo mode stays purely fixture-first: Gemini is not merged here, so demo
   // extract/ocr/chat keep returning the synthetic fixtures. When SANCHO_SPEECH_URL
@@ -112,6 +126,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       { chat: createDemoChatProvider() },
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
+      openRouterAsrProviders,
+      elevenLabsProviders,
       nebiusProviders,
       sanchoSpeechProviders,
     );
@@ -125,6 +141,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
+      openRouterAsrProviders,
+      elevenLabsProviders,
       nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
@@ -137,6 +155,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       return { providers: undefined, configured: false, mode, supportedRoutes: WISPRFLOW_ROUTES };
     }
     const providers = mergeProviders(
+      openRouterAsrProviders,
+      elevenLabsProviders,
       { asr: createWisprFlowAsrProvider({ apiKey: key, apiUrl: input.wisprflowApiUrl, fetch }) },
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
@@ -154,6 +174,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       return { providers: undefined, configured: false, mode, supportedRoutes: WHISPER_ROUTES };
     }
     const providers = mergeProviders(
+      openRouterAsrProviders,
+      elevenLabsProviders,
       { asr: createWhisperAsrProvider({ apiKey: key, apiUrl: url, fetch }) },
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
@@ -170,6 +192,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
+      openRouterAsrProviders,
+      elevenLabsProviders,
       nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
@@ -184,6 +208,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
   // primary for every route it serves.
   const providers = mergeProviders(
     openRouterProviders,
+    openRouterAsrProviders,
+    elevenLabsProviders,
     nebiusProviders,
     geminiProviders,
     createSarvamProviders({ apiKey: key, fetch }),
