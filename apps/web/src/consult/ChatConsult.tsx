@@ -39,6 +39,7 @@ import { cn } from "@/ui/utils";
 import {
   deriveThreadTitle,
   loadThreads,
+  pendingResendConversation,
   saveThreads,
   welcomeMessage,
   type ChatThread,
@@ -166,6 +167,19 @@ export function ChatConsult({
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  // A user bubble whose delivery failed (offline send, or a provider error).
+  // The bubble stays in the thread; this marker lets the Retry button and the
+  // browser `online` event resend it exactly once — no duplicate bubble.
+  const pendingSendRef = useRef<{ readonly threadId: string; readonly text: string } | null>(null);
+  const [hasPendingSend, setHasPendingSend] = useState(false);
+  const markPendingSend = (threadId: string, text: string) => {
+    pendingSendRef.current = { threadId, text };
+    setHasPendingSend(true);
+  };
+  const clearPendingSend = () => {
+    pendingSendRef.current = null;
+    setHasPendingSend(false);
+  };
 
   // Patients never enter a service key: the clinic key lives on the clinic
   // server. In a live (non-demo) build, clinic chat is only available when the
@@ -229,10 +243,12 @@ export function ChatConsult({
     setConsultationSaved(false);
     setDrawerOpen(false);
     setError("");
+    clearPendingSend();
   };
 
   const deleteThread = (id: string) => {
     playChime("tap");
+    if (pendingSendRef.current?.threadId === id) clearPendingSend();
     const remaining = threads.filter((t) => t.id !== id);
     if (remaining.length === 0) {
       const fresh: ChatThread = {
@@ -328,6 +344,8 @@ export function ChatConsult({
       });
 
       if (!response.ok) {
+        // Keep the bubble deliverable: Retry (or reconnect) resends it once.
+        markPendingSend(activeThread.id, text.trim());
         if (response.status === 401) {
           setError(notConfiguredText);
         } else if (response.status === 403) {
@@ -338,6 +356,7 @@ export function ChatConsult({
         return;
       }
 
+      clearPendingSend();
       const data: ChatResponse = await response.json();
       const assistantMsg: ChatThreadMessage = {
         role: "assistant",
@@ -356,11 +375,88 @@ export function ChatConsult({
         });
       }
     } catch {
+      // Offline (or dropped) send: the bubble stays in the thread and is
+      // marked pending so reconnect/Retry can deliver it exactly once.
+      markPendingSend(activeThread.id, text.trim());
       setError(isHindi ? "नेटवर्क त्रुटि। कृपया अपना इंटरनेट जांचें।" : "Network error. Please check your connection and try again.");
     } finally {
       setSending(false);
     }
   };
+
+  /** Resend the pending failed bubble once, without adding a duplicate. */
+  const resendPending = async (): Promise<void> => {
+    const pending = pendingSendRef.current;
+    if (!pending || sending || chatNotConfigured) return;
+    const thread = threads.find((t) => t.id === pending.threadId);
+    const conversation = thread ? pendingResendConversation(thread.messages, pending.text) : null;
+    if (!thread || !conversation) {
+      clearPendingSend();
+      return;
+    }
+    setSending(true);
+    setError("");
+    try {
+      const response = await fetch(apiPath("/v1/chat", {}), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          consentId: caseId,
+          languageTag,
+          messages: conversation.map((m) => ({ role: m.role, content: m.content })),
+        } satisfies ChatRequest),
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          setError(notConfiguredText);
+        } else if (response.status === 403) {
+          setError(isHindi ? "बातचीत भेजने के लिए सेटिंग्स में अनुमति चालू करें।" : "Consent required. Please allow clinic sharing in Settings.");
+        } else {
+          setError(isHindi ? "सहायक से संपर्क नहीं हो सका। कृपया फिर प्रयास करें।" : "Could not reach the clinic guide. Please try again.");
+        }
+        return;
+      }
+      clearPendingSend();
+      const data: ChatResponse = await response.json();
+      const assistantMsg: ChatThreadMessage = {
+        role: "assistant",
+        content: data.result.text,
+        timestamp: formatTime(),
+      };
+      const spokenIdx = conversation.length;
+      setThreads((prev) =>
+        prev.map((t) => (t.id === pending.threadId ? { ...t, messages: [...t.messages, assistantMsg] } : t)),
+      );
+      playChime("calm");
+      if (autoSpeak) {
+        void speakTextBilingual({
+          text: data.result.text,
+          languageTag,
+          onStart: () => setSpeakingIdx(spokenIdx),
+          onEnd: () => setSpeakingIdx((curr) => (curr === spokenIdx ? null : curr)),
+        });
+      }
+    } catch {
+      setError(isHindi ? "नेटवर्क त्रुटि। कृपया अपना इंटरनेट जांचें।" : "Network error. Please check your connection and try again.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const resendRef = useRef(resendPending);
+  useEffect(() => {
+    resendRef.current = resendPending;
+  });
+
+  // Reconnect delivery: when the browser comes back online, deliver the
+  // pending bubble once instead of leaving it stuck under an error.
+  useEffect(() => {
+    const onOnline = () => {
+      void resendRef.current();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, []);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -717,7 +813,18 @@ export function ChatConsult({
         {error && (
           <div className="mx-auto mb-4 w-full max-w-2xl px-4">
             <div role="alert" className="rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger">
-              {error}
+              <p>{error}</p>
+              {hasPendingSend && pendingSendRef.current?.threadId === activeThread.id ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={sending}
+                  onClick={() => void resendPending()}
+                  className="mt-2 min-h-10 rounded-xl px-4 text-sm"
+                >
+                  {isHindi ? "फिर प्रयास करें" : "Retry"}
+                </Button>
+              ) : null}
             </div>
           </div>
         )}
