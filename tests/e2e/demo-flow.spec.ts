@@ -1,23 +1,48 @@
 import { expect, test, type Page } from "@playwright/test";
 import { recordRequests } from "./helpers";
 const CASE_PATH = "/clinician/cases/10000000-0000-4000-8000-000000000001";
-const START = /^(Start questions|सवाल शुरू करें)$/;
-/** Progress text is localised: "Question 1 of 7" (en) / "… सवाल 1" (hi). */
-const QUESTION_ONE = /(Question 1 of|सवाल 1)/;
-/** Intake opens with the language picker; consent is one toggle per permission on the same screen. */
-async function openControlledIntake(page: Page): Promise<void> {
+/** Hindi starter chip 1 (ChatConsult.tsx:58-60), shown only on a fresh thread (:895). */
+const HINDI_FEVER_CHIP = "कल रात से चक्कर और हल्का बुखार आ रहा है";
+/** Demo Hindi fever reply substring (apps/api/src/providers/demo.ts:230-234). */
+const HINDI_FEVER_REPLY = "यह बुखार या चक्कर कब से है";
+/** Typed emergency turn: साँस matches the demo emergency regex (demo.ts:218). */
+const EMERGENCY_TEXT = "मुझे साँस लेने में तकलीफ़ हो रही है";
+/** Demo Hindi emergency reply substring (demo.ts:224). */
+const EMERGENCY_REPLY_112 = "112 पर कॉल करें";
+/**
+ * /intake aliases ChatPage/ChatConsult (pages/chat.tsx, ui/screens.tsx):
+ * no language picker or consent toggles — preseed vc.lang instead
+ * (dashboard.spec.ts:21 pattern, guarded as in workflows-personas openChat).
+ */
+async function openChat(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    if (!window.localStorage.getItem("vc.lang")) window.localStorage.setItem("vc.lang", "hi");
+  });
   await page.goto("/intake");
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  await page.reload();
 }
-/** Toggle each permission on, in order, and wait for the state to stick. */
-async function allowAllConsents(page: Page): Promise<void> {
-  const toggles = page.locator("button[aria-pressed]");
-  for (let index = 0; index < 3; index += 1) {
-    await toggles.nth(index).click();
-    await expect(toggles.nth(index)).toHaveAttribute("aria-pressed", "true");
-  }
+interface ChatUploads { chat: number; consultation: number; consultationCaseId: string | null; }
+/** Count SUCCESSFUL uploads only: the offline attempt never reaches the server (workflows-personas G-A). */
+function recordChatUploads(page: Page): ChatUploads {
+  const uploads: ChatUploads = { chat: 0, consultation: 0, consultationCaseId: null };
+  page.on("response", (response) => {
+    const request = response.request();
+    if (request.method() !== "POST" || !response.ok()) return;
+    const pathname = new URL(request.url()).pathname;
+    if (pathname === "/v1/chat") uploads.chat += 1;
+    const consultation = /^\/v1\/cases\/([^/]+)\/consultation$/.exec(pathname);
+    if (consultation) { uploads.consultationCaseId = consultation[1] ?? null; uploads.consultation += 1; }
+  });
+  return uploads;
 }
+/** Threads persist to localStorage on every change (consult/threads.ts:18, ChatConsult.tsx:224-226) — poll as reload barrier. */
+async function expectThreadSaved(page: Page, text: string): Promise<void> {
+  await expect.poll(
+    async () => (await page.evaluate(() => window.localStorage.getItem("sancho.chat.threads.v1") ?? "")).includes(text),
+    { timeout: 5_000 },
+  ).toBe(true);
+}
+// Chat legs need headroom on loaded hosts (cf. workflows-personas.spec.ts).
+test.beforeEach(async ({}, testInfo) => { testInfo.setTimeout(90_000); });
 test("[R2.1] clinician inbox opens the emergency demo case in place (mirror approve)", async ({ page }) => {
   const requests = recordRequests(page); await page.goto("/clinician");
   // Clinbox PR4: /clinician is the inbox home; the emergency demo case opens
@@ -37,30 +62,85 @@ test("[R2.4] approval requires the explicit confirmation action", async ({ page 
 test("[R2.2] emergency route exposes tel:112 without network access", async ({ page, context }) => {
   await page.goto("/emergency"); await context.setOffline(true); await expect(page.getByRole("link", { name: "Call 112" })).toHaveAttribute("href", "tel:112");
 });
-test("[R2.1] full Hindi/Hinglish consent-gated offline capture and reload", async ({ page, context }) => {
-  await openControlledIntake(page);
-  await page.getByRole("button", { name: /Hinglish/ }).click();
-  await allowAllConsents(page);
+test("[R2.1] full Hindi chat: offline emergency capture delivers on reconnect, saves a clinician case, and survives reload", async ({ page, context }) => {
+  const uploads = recordChatUploads(page);
+  await openChat(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  // No picker/consent gate: a fresh chat offers starter chips immediately (ChatConsult.tsx:895-916).
+  await expect(page.getByRole("button", { name: new RegExp(HINDI_FEVER_CHIP) })).toBeVisible();
+
   await context.setOffline(true);
-  await page.getByRole("button", { name: START }).click();
-  await expect(page.getByText(QUESTION_ONE)).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(QUESTION_ONE)).toBeVisible();
-  await expect(page.getByText(/Microphone is not available/)).toHaveCount(0);
-});
-test("[R2.3] offline capture uploads exactly once when connectivity returns", async ({ page, context }) => {
-  let uploads = 0;
-  page.on("request", (request) => { if (request.method() === "POST" && new URL(request.url()).pathname === "/v1/cases") uploads += 1; });
-  await openControlledIntake(page);
-  await page.getByRole("button", { name: /Hinglish/ }).click();
-  await allowAllConsents(page);
-  await context.setOffline(true);
-  await page.getByRole("button", { name: START }).click();
-  await expect(page.getByText(QUESTION_ONE)).toBeVisible();
-  await page.reload();
+  // Textarea aria-label, hi branch (ChatConsult.tsx:1033); Send aria-label "भेजें" (:1059).
+  await page.getByLabel("अपनी परेशानी लिखें").fill(EMERGENCY_TEXT);
+  await page.getByRole("button", { name: "भेजें" }).click();
+
+  // Offline send: bubble stays, fetch fails -> Hindi network-error alert (:396-400); no reply fabricated.
+  await expect(page.getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
+  await expect(page.locator("main")).not.toContainText(EMERGENCY_REPLY_112);
+  expect(uploads.chat).toBe(0);
+  expect(uploads.consultation).toBe(0);
+
+  // Reconnect: the synthetic `online` event drives resendPending exactly once (:478-484, :408-469).
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect.poll(() => uploads, { timeout: 10000 }).toBe(1);
+  await expect.poll(() => uploads.chat, { timeout: 10_000 }).toBe(1);
+  // Emergency branch wins first in the demo provider (demo.ts:218-225). Assistant text may be
+  // karaoke-split into spans while speaking (:663-680,:855) — assert on main, not getByText.
+  await expect(page.locator("main")).toContainText(EMERGENCY_REPLY_112);
+  // Auto-save after the reply (:384 -> persistConsultation :304-327); banner appears only on POST ok (:319-323).
+  await expect(page.getByRole("status").filter({ hasText: /सहेजी गई/ })).toBeVisible();
+  await expect.poll(() => uploads.consultation, { timeout: 10_000 }).toBe(1);
+  expect(uploads.consultationCaseId).toBeTruthy();
+
+  // Clinician-queue side (API): the consultation POST creates a needs_review case
+  // (routes/cases.ts:667-686) with the formatted transcript (:650-656).
+  const caseResponse = await page.request.get(`/v1/cases/${uploads.consultationCaseId}`);
+  expect(caseResponse.ok()).toBe(true);
+  const savedCase = (await caseResponse.json()) as { clinicianStatus?: string; transcriptOriginal?: string };
+  expect(savedCase.clinicianStatus).toBe("needs_review");
+  expect(savedCase.transcriptOriginal).toContain(EMERGENCY_TEXT);
+
+  // Reload persistence: thread survives via localStorage; no fabricated mic error.
+  await expectThreadSaved(page, EMERGENCY_TEXT);
+  await page.reload();
+  await expect(page.getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main")).toContainText(EMERGENCY_REPLY_112);
+  await expect(page.getByText(/Microphone is not available|आवाज़ उपलब्ध नहीं/)).toHaveCount(0);
+});
+test("[R2.3] offline capture uploads exactly once when connectivity returns", async ({ page, context }) => {
+  const uploads = recordChatUploads(page);
+  await openChat(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(page.getByRole("button", { name: new RegExp(HINDI_FEVER_CHIP) })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.getByRole("button", { name: new RegExp(HINDI_FEVER_CHIP) }).click();
+  // Bubble stays local; the offline fetch fails with a Hindi network-error alert (:396-400).
+  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
+  expect(uploads.chat).toBe(0);
+  expect(uploads.consultation).toBe(0);
+
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => uploads.chat, { timeout: 10_000 }).toBe(1);
+  await expect(page.locator("main")).toContainText(HINDI_FEVER_REPLY);
+  await expect(page.getByRole("status").filter({ hasText: /सहेजी गई/ })).toBeVisible();
+  await expect.poll(() => uploads.consultation, { timeout: 10_000 }).toBe(1);
+
+  // Exactly once each: the old single POST /v1/cases is now POST /v1/chat followed by
+  // POST /v1/cases/:id/consultation. The settle window catches a duplicate resend or
+  // double persist (sendingRef / clearPendingSend guards).
   await page.waitForTimeout(2500);
-  expect(uploads).toBe(1);
+  expect(uploads.chat).toBe(1);
+  expect(uploads.consultation).toBe(1);
+  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+
+  // Reload AFTER delivery: remount must not re-upload (pending marker already consumed).
+  await page.reload();
+  await page.waitForTimeout(1500);
+  expect(uploads.chat).toBe(1);
+  expect(uploads.consultation).toBe(1);
+  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
 });
