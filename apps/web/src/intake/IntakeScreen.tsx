@@ -461,7 +461,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
               {state.answers
                 .filter((a) => a.transcriptOriginal)
                 .map((a) => (
-                  <li key={a.questionId} className="rounded-lg bg-surface px-3 py-2 text-ink">
+                  <li key={a.questionId} className="rounded-lg border-l-[3px] border-primary/60 bg-surface px-3 py-2 text-ink">
                     {a.transcriptOriginal}
                   </li>
                 ))}
@@ -509,11 +509,14 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
           <p className="text-base leading-relaxed text-muted-foreground">
             {pickLangText(activePathway.interimCareDisclaimer, state.language.bcp47)}
           </p>
-          <ul className="grid gap-2.5">
+          <ul className="grid">
             {activePathway.interimCareSteps.map((step, i) => (
-              <li key={i} className="rounded-xl border border-border bg-canvas/70 p-3">
-                <p className="text-base font-semibold text-ink">{pickLangText(step.title, state.language.bcp47)}</p>
-                <p className="mt-1 text-base leading-relaxed text-muted-foreground">{pickLangText(step.detail, state.language.bcp47)}</p>
+              <li key={i} className="key-note flex gap-3 pt-3 first:border-t-0 first:pt-0">
+                <span aria-hidden="true" className="shrink-0 text-base leading-relaxed text-primary">—</span>
+                <span className="min-w-0">
+                  <span className="block text-base font-semibold text-ink">{pickLangText(step.title, state.language.bcp47)}</span>
+                  <span className="mt-1 block text-base leading-relaxed text-muted-foreground">{pickLangText(step.detail, state.language.bcp47)}</span>
+                </span>
               </li>
             ))}
           </ul>

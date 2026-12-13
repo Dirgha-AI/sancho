@@ -607,6 +607,10 @@ export function ChatConsult({
     });
   };
 
+  // Desktop companion rail (lg+ only): the patient's own words from this thread,
+  // restated from existing message data — no summary content is generated here.
+  const sharedPoints = messages.filter((m) => m.role === "user").map((m) => m.content);
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between gap-4 bg-surface p-4">
       <div className="flex flex-col gap-3 overflow-hidden">
@@ -1035,6 +1039,66 @@ export function ChatConsult({
           </div>
         </div>
       </main>
+
+      {/* Desktop companion/summary rail (≥1024px): conversation stays left, summary right.
+          Hidden below lg so the mobile layout is unchanged. Content is restated only. */}
+      <aside
+        aria-label={isHindi ? "सारांश" : "Visit summary"}
+        className="hidden w-80 shrink-0 border-l border-border/20 lg:block"
+      >
+        <div className="scroll-slim flex h-full flex-col gap-5 overflow-y-auto bg-surface/50 p-5">
+          <div className="grid gap-1.5">
+            <p className="text-[11px] font-semibold text-primary">
+              {isHindi ? "सारांश" : "Visit summary"}
+            </p>
+            <p className="font-display text-lg font-semibold leading-snug text-ink">
+              {isHindi ? activeThread.titleHi : activeThread.titleEn}
+            </p>
+            <p className="text-sm text-ink-muted">
+              {isHindi
+                ? `इस बातचीत में संदेश: ${messages.length}`
+                : `Messages in this chat: ${messages.length}`}
+            </p>
+            <p role="status" className="text-sm font-medium text-ink">
+              {consultationSaved
+                ? isHindi
+                  ? "डॉक्टर के लिए सहेजा गया"
+                  : "Saved for doctor"
+                : isHindi
+                  ? "अभी सहेजा नहीं गया"
+                  : "Not saved yet"}
+            </p>
+          </div>
+
+          <section className="grid gap-2.5">
+            <h2 className="text-sm font-semibold text-ink">
+              {isHindi ? "आपने जो बताया" : "What you shared"}
+            </h2>
+            {sharedPoints.length > 0 ? (
+              <ul className="grid">
+                {sharedPoints.map((point, i) => (
+                  <li key={i} className="key-note flex gap-3 pt-3 text-sm leading-relaxed text-ink first:border-t-0 first:pt-0">
+                    <span aria-hidden="true" className="shrink-0 text-primary">—</span>
+                    <span className="min-w-0 break-words [overflow-wrap:anywhere]">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm leading-relaxed text-ink-muted">
+                {isHindi
+                  ? "आप जो बताएंगे, वह यहाँ दिखाई देगा।"
+                  : "What you tell Sancho will appear here."}
+              </p>
+            )}
+          </section>
+
+          <p className="key-note mt-auto pt-3 text-xs leading-relaxed text-ink-muted">
+            {isHindi
+              ? "केवल जानकारी के लिए — गंभीर लक्षणों पर आपातकालीन सेवा को कॉल करें।"
+              : "Guidance only — call emergency services for urgent symptoms."}
+          </p>
+        </div>
+      </aside>
 
       {calendarOpen ? (
         <Suspense fallback={null}>

@@ -6,6 +6,11 @@
  * Light values are the default. Dark values apply under data-theme="dark", and under the
  * prefers-color-scheme block when no data-theme is set. src/ui/contrast.test.ts checks
  * every text (4.5:1) and boundary (3:1) pair in both light and dark modes.
+ *
+ * UI-v2 (this branch keeps only what the rail/callouts need): --color-hairline is the prototype
+ * decorative divider tint (#e7ecea, ~1.2:1 — never text, never a sole boundary; --color-boundary
+ * stays the 3:1 token). --font-serif/.font-editorial alias the self-hosted Literata stack
+ * (prototype Fraunces role) without new font assets. Palette values are owned by the integrator.
  */
 @theme static {
   --color-canvas: #ffffff;
@@ -16,6 +21,7 @@
   --color-action-ink: #ffffff;
   --color-boundary: #587565;
   --color-focus: #0f6b40;
+  --color-hairline: #e7ecea;
   --color-terracotta: #963d2b;
   /* Darkened from #c42b23: danger text sits on the danger/10 tint, where 4.41:1
      failed the 4.5:1 text rule. #b3261e is 5.1:1 on that tint and 6.5:1 on canvas. */
@@ -48,6 +54,8 @@
 
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Literata", Georgia, "Times New Roman", serif;
+  /* Prototype --font-serif role (Fraunces there); mapped to the self-hosted Literata stack. */
+  --font-serif: "Literata", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --radius-md: 0.75rem;
@@ -158,6 +166,11 @@
   .calm-enter { animation: calm-enter .22s var(--ease-calm) both; }
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
+  /* Prototype editorial serif utility (Fraunces there); aliases the Literata stack above. */
+  .font-editorial { font-family: var(--font-serif); font-optical-sizing: auto; }
+  /* Prototype key-note callout separator: hairline rule above a labelled note row.
+     Decorative only — the note text itself always sits on canvas/surface/card. */
+  .key-note { border-top: 1px solid var(--color-hairline); }
   .scroll-slim { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-boundary) 55%, transparent) transparent; }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   .safe-top { padding-top: env(safe-area-inset-top); }
