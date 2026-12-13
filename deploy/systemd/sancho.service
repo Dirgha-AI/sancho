@@ -1,0 +1,30 @@
+[Unit]
+Description=Sancho demo server (Dirgha-AI/sancho v0.2.0)
+After=network.target
+
+[Service]
+Type=simple
+User=sancho
+Group=sancho
+WorkingDirectory=/root/sancho-final
+EnvironmentFile=/etc/sancho/sancho.env
+Environment=HOST=127.0.0.1
+ExecStart=/usr/bin/node apps/api/dist/server.js
+Restart=always
+RestartSec=2
+MemoryMax=512M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+LogsDirectory=sancho
+StandardOutput=append:/var/log/sancho/sancho.log
+StandardError=append:/var/log/sancho/sancho.log
+
+[Install]
+WantedBy=multi-user.target
