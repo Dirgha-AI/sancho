@@ -613,6 +613,29 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
   };
   activeCleanup = localCleanup;
 
+  // Server voice first when the caller supplied a consent id (the chat
+  // voice loop): ElevenLabs/HeyGen mp3 via /v1/tts is audible even when
+  // the phone's own speech engine silently drops utterances (Samsung
+  // engines can fire start/end with no sound). Web Speech remains the
+  // fallback when server playback is unavailable or blocked.
+  const preferServer = Boolean(options.consentId);
+  if (preferServer) {
+    const playedFirst = await tryServerTts(
+      {
+        text,
+        languageTag: options.languageTag,
+        consentId: options.consentId,
+        caseId: options.caseId,
+        fetch: options.fetch,
+        timeoutMs: options.timeoutMs,
+        onStart: notifyStart,
+        onEnd: finish,
+      },
+      token,
+    );
+    if (playedFirst || token !== activeToken || ended) return;
+  }
+
   if (typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
     try {
       const synth = window.speechSynthesis;
@@ -653,20 +676,22 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
 
   if (token !== activeToken || ended) return;
 
-  const playedServerTts = await tryServerTts(
-    {
-      text,
-      languageTag: options.languageTag,
-      consentId: options.consentId,
-      caseId: options.caseId,
-      fetch: options.fetch,
-      timeoutMs: options.timeoutMs,
-      onStart: notifyStart,
-      onEnd: finish,
-    },
-    token,
-  );
-  if (playedServerTts || token !== activeToken || ended) return;
+  if (!preferServer) {
+    const playedServerTts = await tryServerTts(
+      {
+        text,
+        languageTag: options.languageTag,
+        consentId: options.consentId,
+        caseId: options.caseId,
+        fetch: options.fetch,
+        timeoutMs: options.timeoutMs,
+        onStart: notifyStart,
+        onEnd: finish,
+      },
+      token,
+    );
+    if (playedServerTts || token !== activeToken || ended) return;
+  }
 
   // No audible path (no device voice, no real server TTS): finish WITHOUT
   // claiming speech — the text stays readable and Listen can be retried.

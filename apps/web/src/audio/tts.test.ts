@@ -250,6 +250,45 @@ describe("server TTS fallback and speakText playback", () => {
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
+  it("prefers server TTS when a consentId is supplied (chat voice loop)", async () => {
+    const synthSpeak = vi.fn((utterance: MockUtterance) => {
+      utterance.onstart?.();
+      utterance.onend?.();
+    });
+    vi.stubGlobal("window", {
+      speechSynthesis: {
+        getVoices: () => [{ lang: "en-IN", name: "Microsoft Heera - English (India)", localService: true }],
+        speak: synthSpeak,
+        cancel: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    });
+    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+    vi.stubGlobal("Audio", MockAudio);
+    const fetchFn = vi.fn(async () => ttsJsonResponse(WAV_BASE64, "en"));
+    vi.stubGlobal("fetch", fetchFn);
+    const onStart = vi.fn();
+    const onEnd = vi.fn();
+
+    const speakPromise = speakTextBilingual({
+      text: "Hello there",
+      languageTag: "en",
+      consentId: "10000000-0000-4000-8000-000000000001",
+      onStart,
+      onEnd,
+    });
+    await vi.waitFor(() => {
+      expect(MockAudio.instances).toHaveLength(1);
+    });
+    expect(synthSpeak).not.toHaveBeenCalled();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+
+    MockAudio.instances[0]!.emit("ended");
+    await speakPromise;
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
   it("finishes silently without claiming speech when /v1/tts returns 503 or is offline", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("window", undefined);
