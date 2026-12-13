@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { deriveThreadTitle, loadThreads, saveThreads, seedThreads } from "./threads";
+import { deriveThreadTitle, loadThreads, pendingResendConversation, saveThreads, seedThreads, type ChatThreadMessage } from "./threads";
+
+const msg = (role: ChatThreadMessage["role"], content: string): ChatThreadMessage => ({ role, content, timestamp: "12:00" });
 
 describe("chat thread history store", () => {
   it("seeds realistic patient-clinic history threads in EN and HI", () => {
@@ -31,6 +33,26 @@ describe("chat thread history store", () => {
     const loaded = loadThreads(storage, true);
     expect(loaded).toHaveLength(4);
     expect(loaded[3]?.id).toBe("thread-bp");
+  });
+
+  it("offline resend: unanswered last user bubble is the conversation to send", () => {
+    const messages = [msg("assistant", "Hello. I'm Sancho."), msg("user", "Hello offline ZXQ42")];
+    expect(pendingResendConversation(messages, "Hello offline ZXQ42")).toEqual(messages);
+    // Surrounding whitespace in the stored pending text does not matter.
+    expect(pendingResendConversation(messages, "  Hello offline ZXQ42  ")).toEqual(messages);
+  });
+
+  it("offline resend: already-answered or superseded bubbles are never resent", () => {
+    const answered = [msg("user", "Hello"), msg("assistant", "Hello! How can I help?")];
+    expect(pendingResendConversation(answered, "Hello")).toBeNull();
+
+    const superseded = [msg("user", "first failed"), msg("user", "second message")];
+    expect(pendingResendConversation(superseded, "first failed")).toBeNull();
+    expect(pendingResendConversation(superseded, "second message")).toEqual(superseded);
+
+    expect(pendingResendConversation([], "Hello")).toBeNull();
+    expect(pendingResendConversation([msg("assistant", "hi")], "Hello")).toBeNull();
+    expect(pendingResendConversation([msg("user", "Hello")], "   ")).toBeNull();
   });
 
   it("derives concise single-line thread titles from first user message", () => {

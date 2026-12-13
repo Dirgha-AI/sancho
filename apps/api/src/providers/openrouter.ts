@@ -46,6 +46,12 @@ export function createOpenRouterChatProvider(options: OpenRouterChatOptions) {
         temperature: input.temperature ?? 0.3,
         max_tokens: input.maxTokens ?? 512,
         stream: false,
+        // Reasoning models (e.g. meta/muse-ember-1.1:free) otherwise spend the
+        // whole token budget on hidden thinking and return an empty content
+        // field, which surfaces here as a 502 — the same failure mode the
+        // Nemotron provider already guards against (nemotron.ts). Verified
+        // live 2026-12-13: trivial prompts answered, substantive ones 502'd.
+        reasoning: { enabled: false },
       }),
       signal: input.signal,
     });
