@@ -111,11 +111,11 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
   return (
     <div className={hideNav ? "min-h-[100dvh] bg-canvas" : "flex h-[100dvh] flex-col bg-canvas md:h-auto md:min-h-[100dvh]"}>
       {!hideNav ? (
-        <header className="sticky top-0 z-50 shrink-0 border-b border-border/25 bg-canvas/95 backdrop-blur-md">
+        <header className="sticky top-0 z-50 shrink-0 border-b border-hairline bg-canvas/90 backdrop-blur-md">
           <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-3 py-1 sm:px-6">
             <Link
               href={routePath("home")}
-              className="inline-flex min-h-14 shrink-0 items-center font-display text-lg font-semibold tracking-tight text-ink whitespace-nowrap"
+              className="inline-flex min-h-14 shrink-0 items-center font-display text-lg font-medium tracking-tight text-ink whitespace-nowrap sm:text-xl"
             >
               Sancho
             </Link>
@@ -130,10 +130,10 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                     key={t.name}
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-sm leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       active
-                        ? "bg-[var(--color-pastel-mint)] font-semibold text-primary"
-                        : "text-ink-muted hover:bg-surface hover:text-ink"
+                        ? "relative text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h-[2px] after:rounded-full after:bg-primary"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {t.icon}
@@ -149,7 +149,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleLanguage}
                 aria-label={`${isHindi ? "हिन्दी · EN" : "EN · हिन्दी"} — ${isHindi ? "switch to English" : "हिन्दी में बदलें"}`}
                 title={isHindi ? "Switch between Hindi and English" : "हिन्दी और अंग्रेज़ी बदलें"}
-                className="inline-flex min-h-14 items-center gap-1.5 rounded-xl border border-border/35 bg-surface px-3 text-sm font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-14 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 text-sm font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Globe size={15} weight="duotone" className="text-primary" aria-hidden="true" />
                 <span>{isHindi ? "हिन्दी · EN" : "EN · हिन्दी"}</span>
@@ -160,7 +160,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleSound}
                 aria-label={soundOn ? (isHindi ? "आवाज़ बंद करें" : "Mute calm chimes") : (isHindi ? "आवाज़ चालू करें" : "Enable calm chimes")}
                 title={soundOn ? (isHindi ? "मधुर ध्वनि चालू है" : "Calm sound feedback on") : (isHindi ? "ध्वनि बंद है" : "Sound feedback muted")}
-                className="inline-flex size-14 items-center justify-center rounded-xl border border-border/35 bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-14 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {soundOn
                   ? <SpeakerHigh size={16} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -172,7 +172,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleTheme}
                 aria-label={theme === "dark" ? (isHindi ? "दिन मोड चालू करें" : "Switch to light mode") : (isHindi ? "रात मोड चालू करें" : "Switch to dark mode")}
                 title={theme === "dark" ? (isHindi ? "दिन मोड" : "Light mode") : (isHindi ? "रात मोड" : "Dark mode")}
-                className="inline-flex size-14 items-center justify-center rounded-xl border border-border/35 bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-14 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {theme === "dark"
                   ? <Sun size={16} weight="duotone" className="text-primary" aria-hidden="true" />

@@ -386,7 +386,7 @@ export function PatientDashboard(): React.JSX.Element {
             pastelBg="var(--color-pastel-lavender)"
             preview={
               <div className="flex flex-col items-center justify-center gap-2" aria-hidden="true">
-                <svg viewBox="0 0 160 40" className="h-11 w-full" fill="none" stroke="#0f6b40" strokeWidth="5" strokeLinecap="round">
+                <svg viewBox="0 0 160 40" className="h-11 w-full" fill="none" stroke="#0f6e6a" strokeWidth="5" strokeLinecap="round">
                   <path d="M12 24v-8m14 11V13m14 18V9m14 16V15m14 19V6m14 21V13m14 15V16m14 19V8m14 17V14m14 15V10m14 14v-8" />
                 </svg>
                 <span className="text-[11px] font-semibold text-primary">

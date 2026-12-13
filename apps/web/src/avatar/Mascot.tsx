@@ -3,7 +3,7 @@ import { createMouthDriver } from "./mouthDriver";
 import { nextBlinkDelayMs, shouldRenderFrame } from "./mouth";
 import type { MascotProps, MouthSource, Viseme } from "./types";
 
-const COLORS = { body: "#0f6b40", outline: "#0a4a2c", accent: "#8fd6b0", mouth: "#f4efe4", arc: "#8fd6b0" } as const;
+const COLORS = { body: "#0f6e6a", outline: "#0b4f4a", accent: "#8fd6b0", mouth: "#f4efe4", arc: "#8fd6b0" } as const;
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
