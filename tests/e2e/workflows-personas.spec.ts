@@ -77,7 +77,7 @@ test("[workflows-personas] G-A offline chat send: Hindi chip sent offline, exact
 
   // Bubble stays, fetch fails -> Hindi network-error alert (ChatConsult.tsx:396-400);
   // no assistant reply is fabricated offline.
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
   await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
   await expect(page.locator("main")).not.toContainText(HINDI_FEVER_REPLY);
   expect(chatPosts).toBe(0);
@@ -93,11 +93,11 @@ test("[workflows-personas] G-A offline chat send: Hindi chip sent offline, exact
   await page.waitForTimeout(1500);
   expect(chatPosts).toBe(1);
   expect(consultationPosts).toBe(1);
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
 
   await expectThreadsSaved(page);
   await page.reload();
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
   await expect(page.locator("main")).toContainText(HINDI_FEVER_REPLY);
 });
 
@@ -178,7 +178,7 @@ test("[workflows-personas] G-E mid-flow language switch: Hindi chat -> Settings 
   // English chrome on the remounted chat (ChatConsult.tsx:1033 en branch)…
   await expect(page.getByLabel("Type what is bothering you")).toBeVisible();
   // …with the Hindi exchange preserved verbatim.
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
   await expect(page.locator("main")).toContainText(HINDI_FEVER_REPLY);
   await expectNoCatalogKeys(page);
 

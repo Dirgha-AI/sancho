@@ -12,7 +12,7 @@ can create a reminder or a prescription. The computer never diagnoses.
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/unit_tests-2194_passing-lightgrey.svg" alt="2,194 Vitest tests passing, measured 2026-12-13 (5 live-PostgreSQL tests skipped); run npm run gates on your tree">
-  <img src="https://img.shields.io/badge/e2e_tests-see_measured_results-lightgrey.svg" alt="End-to-end test count in Measured results below">
+  <img src="https://img.shields.io/badge/e2e_tests-59_of_59-lightgrey.svg" alt="59 end-to-end tests passing in 9 files, measured 2026-12-13">
   <img src="https://img.shields.io/badge/initial_route-193.60_KiB-lightgrey.svg" alt="Initial route 193.60 KiB, plain build, measured 2026-12-13">
 </p>
 
@@ -41,7 +41,8 @@ Measured on the v0.1.0 tree (2026-12-13): initial route **193.60 KiB**
 gzip for a plain build (budget under 200 KiB; **195.12 KiB** for the
 e2e-mode build with `VITE_DEMO_MODE=true` and `VITE_DESIGN_GALLERY=true`).
 Vitest: **2,194 passing** across the workspaces plus the root tests/scripts
-config (5 live-PostgreSQL tests skipped). How these were measured is in
+config (5 live-PostgreSQL tests skipped). Playwright e2e: **59/59 passing**
+in 9 spec files. How these were measured is in
 [Measured results](#measured-results) below — counts are evidence about
 the code, not proof of clinical safety. Run `npm run gates` on the tree
 you have to reproduce them.
@@ -411,7 +412,7 @@ label, in the open.
 | Check | Result |
 | :--- | :--- |
 | Unit tests | **2,194 passing** (Vitest, workspaces + root config; 5 live-PostgreSQL tests skipped) |
-| End-to-end (e2e) tests | See the e2e row note below |
+| End-to-end (e2e) tests | **59/59 passing** (Playwright, 9 spec files, demo-mode build) |
 | Initial-route bundle size | **193.60 KiB** plain build (**195.12 KiB** e2e-mode build), under the 200 KiB budget |
 | Android APK | Not published in v0.1.0 (Android shell source only; see Option D) |
 | Guardrail explorer | Bounded pass over **240 states**; shortest bad path printed under the unsafe policy; monotone property + 9,600-row decision table tested |

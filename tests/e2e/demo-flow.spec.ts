@@ -75,7 +75,7 @@ test("[R2.1] full Hindi chat: offline emergency capture delivers on reconnect, s
   await page.getByRole("button", { name: "भेजें" }).click();
 
   // Offline send: bubble stays, fetch fails -> Hindi network-error alert (:396-400); no reply fabricated.
-  await expect(page.getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
   await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
   await expect(page.locator("main")).not.toContainText(EMERGENCY_REPLY_112);
   expect(uploads.chat).toBe(0);
@@ -104,7 +104,7 @@ test("[R2.1] full Hindi chat: offline emergency capture delivers on reconnect, s
   // Reload persistence: thread survives via localStorage; no fabricated mic error.
   await expectThreadSaved(page, EMERGENCY_TEXT);
   await page.reload();
-  await expect(page.getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
   await expect(page.locator("main")).toContainText(EMERGENCY_REPLY_112);
   await expect(page.getByText(/Microphone is not available|आवाज़ उपलब्ध नहीं/)).toHaveCount(0);
 });
@@ -117,7 +117,7 @@ test("[R2.3] offline capture uploads exactly once when connectivity returns", as
   await context.setOffline(true);
   await page.getByRole("button", { name: new RegExp(HINDI_FEVER_CHIP) }).click();
   // Bubble stays local; the offline fetch fails with a Hindi network-error alert (:396-400).
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
   await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
   expect(uploads.chat).toBe(0);
   expect(uploads.consultation).toBe(0);
@@ -135,12 +135,12 @@ test("[R2.3] offline capture uploads exactly once when connectivity returns", as
   await page.waitForTimeout(2500);
   expect(uploads.chat).toBe(1);
   expect(uploads.consultation).toBe(1);
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
 
   // Reload AFTER delivery: remount must not re-upload (pending marker already consumed).
   await page.reload();
   await page.waitForTimeout(1500);
   expect(uploads.chat).toBe(1);
   expect(uploads.consultation).toBe(1);
-  await expect(page.getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
+  await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
 });

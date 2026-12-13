@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   SpeakerHigh,
   Stethoscope,
-  UserCircleCheck,
 } from "@phosphor-icons/react";
 import {
   bookAppointment,
@@ -25,7 +24,6 @@ import type { AppointmentVault } from "@/appointments/vault";
 import { DEMO_CASE_ID, clinicianCasePath } from "@/clinician/model/routes";
 import { browserStorage } from "@/i18n/prefs";
 import { useStrings } from "@/i18n/useStrings";
-import { KAMLA_DEMO_ID, KAMLA_DEMO_PATHWAY } from "@/intake/pathwayCards";
 import { InfoTip } from "@/ui/InfoTip";
 import { Link, useNavigate } from "@/ui/router";
 import { routePath } from "@/ui/routes";
@@ -41,8 +39,6 @@ const AppointmentList = lazy(() =>
   import("@/appointments/AppointmentList").then((m) => ({ default: m.AppointmentList })),
 );
 
-const PATHWAY_STORAGE_KEY = "sancho.pathway";
-const DEMO_PRESET_STORAGE_KEY = "sancho.demoPreset";
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 function forcedOffline(): boolean {
@@ -220,13 +216,6 @@ export function PatientDashboard(): React.JSX.Element {
       window.removeEventListener("offline", onStatus);
     };
   }, []);
-
-  const launchKamlaDemoIntake = () => {
-    playChime("calm");
-    storage?.setItem(PATHWAY_STORAGE_KEY, KAMLA_DEMO_PATHWAY);
-    storage?.setItem(DEMO_PRESET_STORAGE_KEY, KAMLA_DEMO_ID);
-    navigate?.(routePath("intake"));
-  };
 
   const listenHero = () => {
     const line = isHindi
@@ -524,15 +513,6 @@ export function PatientDashboard(): React.JSX.Element {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={launchKamlaDemoIntake}
-              className={`press inline-flex min-h-14 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 ${FOCUS_RING}`}
-            >
-              <UserCircleCheck size={18} weight="duotone" aria-hidden="true" />
-              <span>{isHindi ? "कमला देवी डेमो" : "Try demo patient flow"}</span>
-            </button>
-
             <button
               type="button"
               onClick={() => {
