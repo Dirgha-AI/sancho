@@ -276,7 +276,7 @@ function VoiceBar({
   return (
     <div data-testid="developer-voicebar" className="grid gap-2 rounded-2xl border border-border/25 bg-canvas p-4 shadow-soft">
       <div className="flex items-center gap-3">
-        <VoiceOrb state="idle" />
+        <VoiceOrb state="idle" sizeClass="size-12" />
         <span className="sr-only">Developer voice (placeholder)</span>
         <p className="text-sm text-ink-muted">
           Voice input is a placeholder in PR2 — type a command below. Spoken summaries appear under the orb.

@@ -153,6 +153,12 @@
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
   .scroll-slim { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-boundary) 55%, transparent) transparent; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-top { padding-top: env(safe-area-inset-top); }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  [data-voice-orb-disc] { inline-size: 4rem; block-size: 4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

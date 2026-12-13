@@ -1,5 +1,5 @@
 import { createCaseId, bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core";
-import { FirstAidKit, Heartbeat, PhoneCall, WarningCircle } from "@phosphor-icons/react";
+import { Camera, FirstAidKit, Heartbeat, PhoneCall, WarningCircle } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/ui/button";
 import { EmergencyScreen } from "@/emergency/EmergencyScreen";
@@ -368,13 +368,13 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
   if (state.step.kind === "language") {
     const isHindi = language.bcp47 === "hi" || language.bcp47 === "hi-Latn";
     return (
-      <div className="mx-auto grid w-full max-w-2xl gap-2 px-4 pt-6">
+      <div className="mx-auto grid w-full max-w-2xl gap-3 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="rounded-xl border border-border bg-card p-4 shadow-soft">
           <div className="flex items-center gap-2 text-sm font-semibold text-ink">
             <FirstAidKit size={18} weight="duotone" className="text-primary" aria-hidden="true" />
             <span>{isHindi ? "समस्या चुनें (सार्वजनिक स्वास्थ्य प्रोटोकॉल)" : "Health focus (Public-health guide)"}</span>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={isHindi ? "समस्या चुनें (सार्वजनिक स्वास्थ्य प्रोटोकॉल)" : "Health focus (Public-health guide)"}>
+          <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label={isHindi ? "समस्या चुनें (सार्वजनिक स्वास्थ्य प्रोटोकॉल)" : "Health focus (Public-health guide)"}>
             {ILLNESS_PATHWAYS.map((pathway) => (
               <button
                 key={pathway.id}
@@ -382,7 +382,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
                 role="radio"
                 aria-checked={pathway.id === pathwayId}
                 onClick={() => changePathway(pathway.id)}
-                className={`rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`min-h-14 flex-1 rounded-lg border px-4 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none ${
                   pathway.id === pathwayId
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background hover:bg-muted"
@@ -421,7 +421,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
       store && state.queueState === "sent" && state.consent.cloud && state.consent.consentId && online(),
     );
     return (
-      <section className="mx-auto grid max-w-2xl gap-5 p-6">
+      <section className="safe-bottom mx-auto grid w-full max-w-2xl gap-5 px-4 pt-6 pb-8">
         <div className="grid gap-1">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
             {isHindi ? "सारांश और सुरक्षित देखभाल" : "Summary & Interim Care"}
@@ -430,7 +430,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
             {isHindi ? "आपकी जानकारी सहेजी गई है" : "Intake summary"}
           </h1>
           {demoNotice ? <p className="text-sm text-primary">{demoNotice}</p> : null}
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-base leading-relaxed text-muted-foreground">
             {isHindi
               ? QUEUE_STATUS_HI[summaryStatus(state.queueState)]
               : summaryStatus(state.queueState).replaceAll("_", " ")}
@@ -438,14 +438,14 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
         </div>
 
         {state.queueState === "queued" ? (
-          <p role="status" className="rounded-lg border border-border bg-card px-4 py-3 text-sm">
+          <p role="status" className="rounded-lg border border-border bg-card px-4 py-3 text-base leading-relaxed">
             {isHindi
               ? "नेटवर्क मिलने पर डॉक्टर की समीक्षा के लिए भेजा जाएगा।"
               : "Waiting for network. The case will retry automatically when you are online."}
           </p>
         ) : null}
         {state.queueState === "rejected" ? (
-          <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+          <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-base leading-relaxed text-danger">
             {isHindi
               ? "अभी भेजा नहीं जा सका, लेकिन आपके सभी जवाब इस फ़ोन पर सुरक्षित हैं।"
               : "The case could not be uploaded. It remains saved on this phone for clinician review."}
@@ -457,7 +457,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
             <h2 className="font-semibold text-ink">
               {isHindi ? "आपके दर्ज किए गए जवाब" : "Captured responses for clinician review"}
             </h2>
-            <ul className="grid gap-2 text-sm">
+            <ul className="grid gap-2 text-base">
               {state.answers
                 .filter((a) => a.transcriptOriginal)
                 .map((a) => (
@@ -474,6 +474,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
             <Button
               type="button"
               variant="outline"
+              className="min-h-14 w-full text-base"
               disabled={!canRetryTranscription}
               aria-describedby={canRetryTranscription ? undefined : "retry-transcription-reason"}
               onClick={() => void retryTranscriptions()}
@@ -481,7 +482,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
               {isHindi ? "आवाज़ लिखने का फिर प्रयास करें" : "Retry transcription"}
             </Button>
             {!canRetryTranscription ? (
-              <p id="retry-transcription-reason" className="text-sm text-muted-foreground">
+              <p id="retry-transcription-reason" className="text-base leading-relaxed text-muted-foreground">
                 {isHindi
                   ? "आवाज़ लिखने के लिए मामले को भेजना, क्लाउड अनुमति और नेटवर्क ज़रूरी है। तब तक आपकी रिकॉर्डिंग इसी फ़ोन पर रहती है।"
                   : "Transcription needs the case sent, cloud permission and a connection. Until then your recordings stay on this phone."}
@@ -491,7 +492,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
         ) : null}
 
         {(state.ocrCandidates ?? []).map((candidate) => (
-          <p key={candidate.id} className="rounded-lg border border-dashed border-border bg-card px-4 py-3 text-sm">
+          <p key={candidate.id} className="rounded-lg border border-dashed border-border bg-card px-4 py-3 text-base leading-relaxed">
             {isHindi ? "फ़ोटो से पढ़ी गई दवाई (डॉक्टर की पुष्टि बाकी):" : "Unconfirmed tablet candidate from photo:"}{" "}
             <strong>{candidate.text}</strong>
           </p>
@@ -505,18 +506,18 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
               {pickLangText(activePathway.interimCareTitle, state.language.bcp47)}
             </h2>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base leading-relaxed text-muted-foreground">
             {pickLangText(activePathway.interimCareDisclaimer, state.language.bcp47)}
           </p>
           <ul className="grid gap-2.5">
             {activePathway.interimCareSteps.map((step, i) => (
               <li key={i} className="rounded-xl border border-border bg-canvas/70 p-3">
-                <p className="text-sm font-semibold text-ink">{pickLangText(step.title, state.language.bcp47)}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{pickLangText(step.detail, state.language.bcp47)}</p>
+                <p className="text-base font-semibold text-ink">{pickLangText(step.title, state.language.bcp47)}</p>
+                <p className="mt-1 text-base leading-relaxed text-muted-foreground">{pickLangText(step.detail, state.language.bcp47)}</p>
               </li>
             ))}
           </ul>
-          <div className="grid gap-1.5 rounded-xl border border-danger/35 bg-danger/10 p-3.5 text-sm">
+          <div className="grid gap-1.5 rounded-xl border border-danger/35 bg-danger/10 p-3.5 text-base leading-relaxed">
             <p className="flex items-center gap-2 font-semibold text-danger">
               <WarningCircle size={18} weight="duotone" aria-hidden="true" />
               <span>{pickLangText(activePathway.urgentSignsTitle, state.language.bcp47)}</span>
@@ -526,14 +527,14 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
                 <li key={i}>{pickLangText(sign, state.language.bcp47)}</li>
               ))}
             </ul>
-            <a href="tel:112" className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-danger px-4 font-semibold text-white">
+            <a href="tel:112" className="mt-2 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-danger px-4 text-lg font-semibold text-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-danger/50 sm:w-fit">
               <PhoneCall size={16} weight="duotone" aria-hidden="true" />
               <span>{isHindi ? "आपातकाल: 112 पर कॉल करें" : "Call 112"}</span>
             </a>
           </div>
         </div>
 
-        <Button type="button" className="min-h-14" onClick={onBack}>
+        <Button type="button" className="min-h-14 w-full text-base" onClick={onBack}>
           {isHindi ? "होम पर वापस जाएँ" : "Done"}
         </Button>
       </section>
@@ -585,27 +586,32 @@ function PhotoStep({ state, store, onEvent }: { state: IntakeState; store: Local
     }
   };
   return (
-    <section className="mx-auto grid max-w-xl gap-4 p-6">
+    <section className="mx-auto grid w-full max-w-xl gap-4 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <h1 className="font-display text-2xl font-semibold">{isHindi ? "दवाई के पत्ते की फ़ोटो" : "Medicine label"}</h1>
-      <p className="text-muted-foreground">{message}</p>
+      <p className="text-base leading-relaxed text-muted-foreground">{message}</p>
       {state.consent.camera ? (
-        <input
-          id="intake-photo-input"
-          type="file"
-          accept="image/*"
-          capture="environment"
-          aria-label={isHindi ? "दवाई के पत्ते की फ़ोटो चुनें" : "Choose a medicine label photo"}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void onFile(file);
-          }}
-        />
+        <label className="press flex min-h-16 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/50 px-4 text-center text-lg font-semibold text-primary focus-within:outline-none focus-within:ring-3 focus-within:ring-ring/50">
+          <Camera size={22} weight="duotone" aria-hidden="true" />
+          <span>{isHindi ? "दवाई के पत्ते की फ़ोटो चुनें" : "Choose a medicine label photo"}</span>
+          <input
+            id="intake-photo-input"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            aria-label={isHindi ? "दवाई के पत्ते की फ़ोटो चुनें" : "Choose a medicine label photo"}
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void onFile(file);
+            }}
+          />
+        </label>
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base leading-relaxed text-muted-foreground">
           {isHindi ? "कैमरा की अनुमति नहीं दी गई है।" : "Camera consent was not given."}
         </p>
       )}
-      <Button type="button" className="min-h-14" onClick={() => onEvent({ type: "photoDone" })}>
+      <Button type="button" className="min-h-16 w-full text-lg" onClick={() => onEvent({ type: "photoDone" })}>
         {isHindi ? "आगे बढ़ें" : "Continue"}
       </Button>
     </section>

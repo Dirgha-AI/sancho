@@ -60,9 +60,9 @@ export const ROUTES: readonly Route[] = PAGES.map((entry) => ({
   detail: entry.detail,
 }));
 
-const HOME_ALIASES: ReadonlySet<string> = new Set(["", "/home", "/start"]);
+const HOME_ALIASES: ReadonlySet<string> = new Set(["", "/home", "/start", "/app"]);
 
-/** `/start` and `/home` are the same screen as `/`, so one path per destination is canonical. */
+/** `/start`, `/home`, and `/app` (installed-shell start path) are the same screen as `/`, so one path per destination is canonical. */
 export function canonicalPath(pathname: string): string {
   return HOME_ALIASES.has(pathname) ? ROOT : pathname;
 }

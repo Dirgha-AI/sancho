@@ -20,7 +20,20 @@ import {
 
 const HINT = "Mic seems quiet - tap the mic button or move closer";
 
-function markup(state: VoiceOrbState, props: { level?: number | AnalyserLike | null; reducedMotion?: boolean } = {}): string {
+function markup(
+  state: VoiceOrbState,
+  props: {
+    level?: number | AnalyserLike | null;
+    reducedMotion?: boolean;
+    stateLabel?: string;
+    visibleLabel?: string;
+    sizeClass?: string;
+    onToggle?: () => void;
+    toggleLabel?: string;
+    togglePressed?: boolean;
+    toggleDisabled?: boolean;
+  } = {},
+): string {
   return renderToStaticMarkup(<VoiceOrb state={state} stillLevelHint={HINT} {...props} />);
 }
 
@@ -76,13 +89,39 @@ describe("VoiceOrb state rendering", () => {
     expect(html).not.toContain("transform:scale");
   });
 
-  it("pulses gently while processing or speaking without level, stays still while idle or in error", () => {
-    expect(markup("processing")).toContain("animate-pulse");
+  it("breathes with a dashed ring while processing, pulses while speaking without level, stays still while idle or in error", () => {
+    const processing = markup("processing");
+    expect(processing).toContain("voice-ring");
+    expect(processing).toContain("border-dashed");
+    expect(processing).not.toContain("animate-pulse");
     expect(markup("speaking")).toContain("animate-pulse");
     expect(markup("idle")).not.toContain("animate-pulse");
     const error = markup("error");
     expect(error).not.toContain("animate-pulse");
     expect(error).toContain("border-danger");
+  });
+
+  it("renders the hero disc at 96px (112px from sm) by default", () => {
+    const html = markup("idle");
+    expect(html).toContain("size-24");
+    expect(html).toContain("sm:size-28");
+    expect(html).not.toContain("size-12");
+  });
+
+  it("renders the visible state label for sighted users while keeping the sr-only copy", () => {
+    const html = markup("listening", { stateLabel: "Listening…", visibleLabel: "Listening…" });
+    expect(html).toContain("text-base font-semibold");
+    expect(html).toContain("Listening…");
+    expect(html).toContain("sr-only");
+  });
+
+  it("renders as a labelled toggle button when onToggle is provided (chat dock)", () => {
+    const html = markup("listening", { onToggle: () => undefined, toggleLabel: "Voice input", togglePressed: true });
+    expect(html).toContain("<button");
+    expect(html).toContain('aria-label="Voice input"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain("size-24");
+    expect(html).toContain("min-h-14");
   });
 
   it("marks an analyser level source without inventing a numeric scale in static markup", () => {
@@ -141,10 +180,11 @@ describe("VoiceOrb reduced motion", () => {
     expect(html).not.toContain("transform:scale");
   });
 
-  it("keeps the pulse available when reduced motion is off", () => {
+  it("keeps the processing breathing ring available when reduced motion is off", () => {
     const html = markup("processing", { reducedMotion: false });
     expect(html).toContain('data-reduced-motion="false"');
-    expect(html).toContain("animate-pulse");
+    expect(html).toContain("voice-ring");
+    expect(html).not.toContain("animate-pulse");
   });
 });
 
