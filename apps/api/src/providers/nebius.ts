@@ -97,9 +97,21 @@ export function createNebiusChatProvider(options: NebiusChatOptions): ChatProvid
     }
 
     const hasSystem = input.messages.some((message) => message.role === "system");
+    // Explicit language lock (mirrors openrouter.ts): name the reply language
+    // from the selected UI language instead of relying on the generic line.
+    const replyLanguage =
+      lang === "hi-latn"
+        ? "Reply in Hinglish (Hindi written in Latin script)."
+        : isHindi
+          ? "Reply in Hindi using Devanagari script."
+          : (lang?.startsWith("en") ?? false)
+            ? "Reply in English using Latin script."
+            : lang
+              ? `Reply in the language with BCP47 tag ${lang}, using that language's native script.`
+              : "Reply in the exact language and script the patient used.";
     const messages = hasSystem
       ? input.messages
-      : [{ role: "system", content: SYSTEM_PROMPT }, ...input.messages];
+      : [{ role: "system", content: `${SYSTEM_PROMPT} ${replyLanguage}` }, ...input.messages];
     // Mirror the OpenRouter floor: at least 1536 completion tokens by default.
     const maxTokens =
       typeof input.maxTokens === "number" && Number.isFinite(input.maxTokens)

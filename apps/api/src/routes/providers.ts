@@ -157,14 +157,18 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
     // A named case is resolved before the consent check (as in the crew route): a missing or cross-tenant case
     // answers 404/403 there, and only then does the case-bound consent check (F-02) decide `consent_required`.
     if (body.caseId !== undefined) {
+      // Demo appliance: the client mints its case id locally and never registers
+      // it in the store, so an unknown case must not 404 before the demo
+      // auto-consent skip below (recorder->ASR fallback for fresh chats).
+      const demoSyntheticCase = deps.demoMode && deps.demoAutoConsent;
       const owner = await deps.store.organizationFor(body.caseId);
       if (owner === undefined) {
-        if (!deps.tenantDemoMode) throw new ApiError("not_found");
-        requireTenantAction(context, "case_write", context.organizationId);
+        if (!deps.tenantDemoMode && !demoSyntheticCase) throw new ApiError("not_found");
+        if (!demoSyntheticCase) requireTenantAction(context, "case_write", context.organizationId);
       } else {
         requireTenantAction(context, "case_write", owner);
       }
-      if ((await deps.store.get(body.caseId)) === undefined) throw new ApiError("not_found");
+      if (!demoSyntheticCase && (await deps.store.get(body.caseId)) === undefined) throw new ApiError("not_found");
       auditCaseId = body.caseId;
     }
 
@@ -216,7 +220,7 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       timestamp: new Date().toISOString(),
       retentionNote: retentionNoteFor(output.provider),
     };
-    if (body.caseId !== undefined) {
+    if (body.caseId !== undefined && (await deps.store.get(body.caseId)) !== undefined) {
       await deps.store.appendProvenance(body.caseId, provenance);
     }
 

@@ -101,10 +101,10 @@ describe("VoiceOrb state rendering", () => {
     expect(error).toContain("border-danger");
   });
 
-  it("renders the hero disc at 96px (112px from sm) by default", () => {
+  it("renders the disc at 64px (80px from sm) by default", () => {
     const html = markup("idle");
-    expect(html).toContain("size-24");
-    expect(html).toContain("sm:size-28");
+    expect(html).toContain("size-16");
+    expect(html).toContain("sm:size-20");
     expect(html).not.toContain("size-12");
   });
 
@@ -120,7 +120,7 @@ describe("VoiceOrb state rendering", () => {
     expect(html).toContain("<button");
     expect(html).toContain('aria-label="Voice input"');
     expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain("size-24");
+    expect(html).toContain("size-16");
     expect(html).toContain("min-h-14");
   });
 

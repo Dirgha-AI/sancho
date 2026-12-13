@@ -9,6 +9,7 @@ import { setAppLanguage } from "@/i18n/useStrings";
 import type { IntakeAnswer, IntakeState } from "@/intake/machine";
 import { routePath } from "@/ui/routes";
 import { VoiceOrb, type VoiceOrbState } from "./VoiceOrb";
+import { AcousticWave } from "./AcousticWave";
 import {
   aggregateSpanConfidence,
   decideVoiceCommand,
@@ -345,6 +346,13 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
       <div className="flex justify-center">
         <VoiceOrb state={orbState} stateLabel={orbText} visibleLabel={orbText} />
       </div>
+      {/* State-paced wave under the centred orb. The LiveKit lane exposes no level
+          signal here, so AcousticWave runs its honest CSS-paced mode (no level prop). */}
+      {(phase === "connecting" || phase === "live") && (
+        <div className="flex justify-center">
+          <AcousticWave state={phase === "live" ? "listening" : "processing"} />
+        </div>
+      )}
       <p aria-live="polite" className="min-h-20 rounded-md border p-4 text-lg leading-relaxed">
         {partial !== "" ? partial : question !== null ? text(`voice.question.${question}`) : text("voice.waiting")}
       </p>

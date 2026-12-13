@@ -9,6 +9,9 @@
  * every text (4.5:1) and boundary (3:1) pair in both light and dark modes.
  * Fonts stay self-hosted (Literata serif / Instrument Sans / IBM Plex Mono);
  * they fill the same editorial roles as the prototype's Fraunces / Plus Jakarta.
+ * --color-hairline is the prototype decorative divider tint (#e3e9e7, ~1.2:1 —
+ * never text, never a sole boundary; --color-boundary stays the 3:1 token).
+ * --font-serif/.font-editorial alias the self-hosted Literata stack (see utilities below).
  */
 @theme static {
   --color-canvas: #f7f9f8;
@@ -52,6 +55,8 @@
 
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Literata", Georgia, "Times New Roman", serif;
+  /* Prototype --font-serif role (Fraunces there); mapped to the self-hosted Literata stack. */
+  --font-serif: "Literata", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --radius-md: 0.75rem;
@@ -164,6 +169,11 @@
   .calm-enter { animation: calm-enter .22s var(--ease-calm) both; }
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
+  /* Prototype editorial serif utility (Fraunces there); aliases the Literata stack above. */
+  .font-editorial { font-family: var(--font-serif); font-optical-sizing: auto; }
+  /* Prototype key-note callout separator: hairline rule above a labelled note row.
+     Decorative only — the note text itself always sits on canvas/surface/card. */
+  .key-note { border-top: 1px solid var(--color-hairline); }
   .scroll-slim { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-boundary) 55%, transparent) transparent; }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   .safe-top { padding-top: env(safe-area-inset-top); }
