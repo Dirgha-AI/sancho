@@ -8,6 +8,12 @@ export const OPENROUTER_CHAT = {
   model: "nvidia/nemotron-3.5-super-vl:free",
 } as const;
 
+/** Env override for the chat model slug (e.g. SANCHO_OPENROUTER_MODEL=meta/muse-ember-1.1:free). */
+export function openRouterModelFromEnv(env: Readonly<Record<string, string | undefined>> = process.env): string {
+  const v = (env.SANCHO_OPENROUTER_MODEL ?? "").trim();
+  return v.length > 0 ? v : OPENROUTER_CHAT.model;
+}
+
 export interface OpenRouterChatOptions {
   readonly apiKey: string;
   readonly fetch: typeof fetch;
@@ -18,7 +24,7 @@ export interface OpenRouterChatOptions {
 /** One chat completion through OpenRouter Nemotron. Returns assistant text only. */
 export function createOpenRouterChatProvider(options: OpenRouterChatOptions) {
   const base = options.baseUrl ?? OPENROUTER_CHAT.baseUrl;
-  const model = options.model ?? OPENROUTER_CHAT.model;
+  const model = options.model ?? openRouterModelFromEnv();
 
   const chat = async (input: {
     readonly messages: readonly { readonly role: string; readonly content: string }[];
