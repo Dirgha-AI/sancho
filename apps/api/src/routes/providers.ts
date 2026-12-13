@@ -108,6 +108,11 @@ export interface ProviderRouteDeps {
 const RETENTION_DEMO = "Demo fixture. No provider was called and nothing left this machine.";
 const RETENTION_LIVE = "Sent to the provider for this call only. The gateway keeps no copy. Provider terms apply.";
 
+/** The fixture note is reserved for scripted demo output. Any other provider actually answered this call — including on the demo domain, where a live key merges a live chat/speech slice over the fixtures. */
+function retentionNoteFor(provider: string): string {
+  return provider === "demo-fixture" ? RETENTION_DEMO : RETENTION_LIVE;
+}
+
 /** Decodes standard base64 into bytes. The request schema has already checked the text. */
 function decodeBase64(text: string): Uint8Array {
   return new Uint8Array(Buffer.from(text, "base64"));
@@ -209,7 +214,7 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       language: language.bcp47,
       consentId: body.consentId,
       timestamp: new Date().toISOString(),
-      retentionNote: deps.demoMode ? RETENTION_DEMO : RETENTION_LIVE,
+      retentionNote: retentionNoteFor(output.provider),
     };
     if (body.caseId !== undefined) {
       await deps.store.appendProvenance(body.caseId, provenance);
@@ -711,9 +716,10 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         language: language.bcp47,
         consentId: body.consentId,
         timestamp: new Date().toISOString(),
-        // Live retention only when a live provider actually answered. Demo and scripted-degraded
-        // replies (and the no-provider demo fallback) keep the demo retention note, as before.
-        retentionNote: usedLiveChat ? RETENTION_LIVE : RETENTION_DEMO,
+        // The note follows the provider that actually answered (see retentionNoteFor): a live
+        // provider on the demo domain gets the live note; scripted-degraded and demo-fallback
+        // replies answer as demo-fixture and keep the fixture note.
+        retentionNote: retentionNoteFor(output.provider),
       };
       if (body.caseId !== undefined) {
         await deps.store.appendProvenance(body.caseId, provenance);

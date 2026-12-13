@@ -45,7 +45,13 @@ interface Harness {
 
 /** Stores one case with a granted cloud-processing consent. Every route call in these tests uses that consent. */
 async function setup(
-  options: { demoMode?: boolean; sarvamKey?: string; fixtures?: DemoFixtures; fetch?: typeof fetch } = {},
+  options: {
+    demoMode?: boolean;
+    sarvamKey?: string;
+    openrouterKey?: string;
+    fixtures?: DemoFixtures;
+    fetch?: typeof fetch;
+  } = {},
 ): Promise<Harness> {
   const store = new MemoryCaseStore();
   const consentId = createConsentId();
@@ -54,7 +60,14 @@ async function setup(
   const logs: string[] = [];
   const app = createApp(
     { demoMode: options.demoMode ?? true, jwtSecret: options.demoMode === false ? JWT_SECRET : undefined },
-    { store, sarvamKey: options.sarvamKey, fixtures: options.fixtures, fetch: options.fetch, logSink: (line) => logs.push(line) },
+    {
+      store,
+      sarvamKey: options.sarvamKey,
+      openrouterKey: options.openrouterKey,
+      fixtures: options.fixtures,
+      fetch: options.fetch,
+      logSink: (line) => logs.push(line),
+    },
   );
   return { app, store, logs, caseId: record.id, consentId };
 }
@@ -143,6 +156,9 @@ describe("provider routes: provenance", () => {
     );
     expect(body.provenance).toEqual(
       expect.objectContaining({ provider: "demo-fixture", model: "fixture-v1", language: "hi", consentId: harness.consentId }),
+    );
+    expect(body.provenance["retentionNote"]).toBe(
+      "Demo fixture. No provider was called and nothing left this machine.",
     );
 
     const stored = await harness.store.provenanceFor(harness.caseId);
@@ -311,5 +327,57 @@ describe("chat route consent and tenant isolation", () => {
     expect(logObj.status).toBe(200);
     expect(logObj.consentFlags).toEqual({ cloud_processing: true });
     expect(harness.logs[0]).not.toContain("Headache");
+  });
+
+  it("gives a live-provider reply on the demo domain the live retention note, not the fixture note", async () => {
+    const fetchSpy = vi.fn<typeof fetch>(async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "SYNTHETIC-LIVE-REPLY" } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const harness = await setup({ demoMode: true, openrouterKey: "synthetic-test-key", fetch: fetchSpy });
+
+    const response = await post(harness.app, "/v1/chat", {
+      consentId: harness.consentId,
+      caseId: harness.caseId,
+      languageTag: "en",
+      messages: [{ role: "user", content: "Headache since morning" }],
+    });
+
+    expect(response.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const body = (await response.json()) as {
+      result: { text: string };
+      provenance: { provider: string; retentionNote: string };
+    };
+    expect(body.result.text).toBe("SYNTHETIC-LIVE-REPLY");
+    expect(body.provenance.provider).toBe("openrouter");
+    expect(body.provenance.retentionNote).toBe(
+      "Sent to the provider for this call only. The gateway keeps no copy. Provider terms apply.",
+    );
+    expect(body.provenance.retentionNote).not.toBe(
+      "Demo fixture. No provider was called and nothing left this machine.",
+    );
+  });
+
+  it("gives a scripted demo reply the fixture retention note", async () => {
+    const harness = await setup({ demoMode: true });
+
+    const response = await post(harness.app, "/v1/chat", {
+      consentId: harness.consentId,
+      caseId: harness.caseId,
+      languageTag: "en",
+      messages: [{ role: "user", content: "Headache since morning" }],
+    });
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      provenance: { provider: string; retentionNote: string };
+    };
+    expect(body.provenance.provider).toBe("demo-fixture");
+    expect(body.provenance.retentionNote).toBe(
+      "Demo fixture. No provider was called and nothing left this machine.",
+    );
   });
 });
