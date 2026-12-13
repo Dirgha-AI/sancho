@@ -6,6 +6,7 @@ import type { SigningKeyPair } from "@sancho/governance";
 import { JsonFileAuditLedgerStore, type AuditLedgerStore } from "./audit/audit-ledger.js";
 import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js";
 import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
+import { resolveTrustedClinicianKeys } from "./clinician-trusted-keys.js";
 import { loadConfig, loadDotEnv, ConfigError, DELETION_PG_CONNECTION_STRING_ENV } from "./config.js";
 import { seedDemoCases } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
@@ -38,16 +39,22 @@ try {
   throw error;
 }
 
-/** Reads the trusted clinician public keys from the environment. A blank or invalid value yields no trusted keys. */
+/**
+ * Reads the trusted clinician public keys from the environment (W5).
+ * Blank/unset: no trusted keys plus one loud warning line (demo-safe; the
+ * sovereign compose default is blank and must keep booting). Non-blank but
+ * invalid: `boot_refused` line and exit 1, instead of silently yielding no
+ * trusted keys. Parsing lives in clinician-trusted-keys.ts so it is testable.
+ */
 function trustedClinicianKeys(): string[] {
-  const raw = (process.env.CLINICIAN_TRUSTED_KEYS ?? "").trim();
-  if (raw === "") return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
-  } catch {
-    return [];
-  }
+  return resolveTrustedClinicianKeys(process.env.CLINICIAN_TRUSTED_KEYS, {
+    warn: (line) => console.warn(line),
+    refuse: (line, message) => {
+      console.error(line);
+      console.error(message);
+      process.exit(1);
+    },
+  });
 }
 
 /**
@@ -67,6 +74,9 @@ function receiptSigningKeyPair(): SigningKeyPair | undefined {
 }
 
 const receiptSigningKeys = receiptSigningKeyPair();
+// Resolved before any store is opened or demo cases are seeded, so an
+// invalid CLINICIAN_TRUSTED_KEYS refuses startup with no side effects.
+const clinicianTrustedKeys = trustedClinicianKeys();
 if (receiptSigningKeys === undefined) {
   console.log(
     "Receipt signing uses an ephemeral key for this process; set RECEIPT_SIGNING_PRIVATE_KEY_PEM to pin it.",
@@ -183,7 +193,7 @@ const app = createApp(
     // The voice lane remains unavailable until the red-flag pack and prompts
     // have qualified clinical review. It cannot be enabled by environment config.
     livekit: null,
-    trustedClinicianKeys: trustedClinicianKeys(),
+    trustedClinicianKeys: clinicianTrustedKeys,
     receiptSigningKeyPair: receiptSigningKeys,
   },
   {

@@ -21,6 +21,7 @@ import type { AuditLedgerStore } from "./audit-ledger.js";
 export type BootRefusalReason =
   | "config_invalid"
   | "receipt_key_invalid"
+  | "clinician_trusted_keys_invalid"
   | "store_unavailable"
   | "postgres_store_unavailable"
   | "cmek_provider_missing";
