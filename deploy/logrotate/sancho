@@ -1,0 +1,11 @@
+/var/log/sancho/sancho.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0640 sancho sancho
+    su sancho sancho
+}
