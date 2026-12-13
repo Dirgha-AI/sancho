@@ -163,9 +163,9 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
           // Hands-free turn end: once speech has been heard, ~3s of silence
           // finishes the take automatically (no second tap needed, and slow
           // speakers are not cut off mid-request). Threshold is RMS on a
-          // 0..1 byte-domain scale; normal phone speech at arm's length is
-          // often only 0.03-0.06, so 0.08 would never trigger.
-          if (level > 0.03) {
+          // 0..1 byte-domain scale; quiet phone speech can be ~0.02, so
+          // keep the trigger low and rely on the silence window after it.
+          if (level > 0.02) {
             heardSpeech = true;
             silenceSinceMs = null;
           } else if (heardSpeech) {

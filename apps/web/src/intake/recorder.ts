@@ -180,6 +180,9 @@ function beginTake(stream: MediaStream, opts: TakeOptions, store: RecordingSegme
   let captureError: Error | null = null;
   let result: Promise<Take> | undefined;
   const analyserContext = typeof AudioContext === "undefined" ? null : new AudioContext();
+  // Android Chrome can leave a fresh AudioContext suspended: levels would
+  // read silence forever and silence auto-stop would never fire. Resume it.
+  if (analyserContext && analyserContext.state === "suspended") void analyserContext.resume();
   const analyser = analyserContext?.createAnalyser();
   if (analyser) {
     const source = analyserContext!.createMediaStreamSource(stream);
