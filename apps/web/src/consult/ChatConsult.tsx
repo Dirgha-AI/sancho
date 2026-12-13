@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   CalendarBlank,
   ChatCircleText,
-  Check,
   CheckCircle,
   FloppyDisk,
   Microphone,
@@ -34,7 +33,6 @@ import type { AppointmentVault } from "@/appointments/vault";
 import { estimateSpeechDurationMs, speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
-import { InfoTip } from "@/ui/InfoTip";
 import type { VoiceTransport, VoiceTransportErrorKind } from "@/voice/transport";
 
 // Lazy: keeps transport + wave strip out of the initial route bundle
@@ -561,9 +559,7 @@ export function ChatConsult({
         ? isHindi
           ? "साँचो सोच रहा है…"
           : "Sancho is thinking…"
-        : isHindi
-          ? "बोलने के लिए माइक बटन दबाएँ, या लिखें"
-          : "Tap to speak, or type";
+        : "";
 
   // Karaoke caption reveal while TTS plays an assistant reply. The speech
   // engine exposes no word-boundary events, so words advance on a timer
@@ -732,11 +728,10 @@ export function ChatConsult({
       {/* Main chat canvas */}
       <main className="flex min-w-0 flex-1 flex-col bg-canvas">
         <header className="sticky top-0 z-20 border-b border-border/20 bg-canvas/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" onClick={onClose} className="min-h-14 gap-1.5 rounded-full text-base">
-                <ArrowLeft size={16} weight="bold" aria-hidden="true" />
-                <span>{isHindi ? "होम" : "Back"}</span>
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <Button type="button" variant="outline" onClick={onClose} aria-label={isHindi ? "होम" : "Back"} className="min-h-14 min-w-14 shrink-0 rounded-full px-0">
+                <ArrowLeft size={18} weight="bold" aria-hidden="true" />
               </Button>
               <Button
                 type="button"
@@ -745,72 +740,23 @@ export function ChatConsult({
                   playChime("tap");
                   setDrawerOpen(true);
                 }}
-                className="min-h-14 gap-1.5 rounded-full text-base md:hidden"
+                className="min-h-14 min-w-14 shrink-0 rounded-full px-0 md:hidden"
                 aria-label={isHindi ? "बातचीत — पिछली बातचीत" : "Chats — chat history"}
               >
-                <SidebarSimple size={16} weight="duotone" aria-hidden="true" />
-                <span>{isHindi ? "इतिहास" : "Chats"}</span>
+                <SidebarSimple size={18} weight="duotone" aria-hidden="true" />
               </Button>
-              <div className="flex items-center gap-1.5 ps-1">
-                <div className="flex flex-col">
-                  <h1 className="font-display text-sm font-semibold text-ink">
-                    {isHindi ? activeThread.titleHi : activeThread.titleEn}
-                  </h1>
-                  <p className="text-[11px] text-ink-muted">
-                    {isHindi ? "साँचो बातचीत" : "Sancho Consult"} · {languageTag.toUpperCase()}
-                  </p>
-                </div>
-                <InfoTip
-                  label={isHindi ? "बातचीत कैसे काम करती है" : "How guided chat works"}
-                  body={
-                    isHindi
-                      ? "अपनी परेशानी बोलें या लिखें। बाईं सूची में आपकी पिछली बातचीत सुरक्षित रहती है। 'सहेजें' दबाते ही सारांश डॉक्टर के पास जाता है।"
-                      : "Your past chats stay neatly in the sidebar. Tap 'Save for doctor' when ready so a clinician can review your summary."
-                  }
-                />
-              </div>
+              <h1 className="min-w-0 flex-1 truncate text-center font-display text-base font-semibold text-ink">{isHindi ? activeThread.titleHi : activeThread.titleEn}</h1>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !autoSpeak;
-                  setAutoSpeak(next);
-                  if (!next) stopSpeech();
-                  playChime("tap");
-                }}
-                aria-label={
-                  autoSpeak
-                    ? isHindi
-                      ? "आवाज़ चालू — बंद करने के लिए दबाएँ"
-                      : "Voice on — tap to turn off"
-                    : isHindi
-                      ? "आवाज़ बंद — चालू करने के लिए दबाएँ"
-                      : "Voice off — tap to turn on"
-                }
-                aria-pressed={autoSpeak}
-                className={cn(
-                  "inline-flex min-h-14 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors",
-                  autoSpeak
-                    ? "border-primary/30 bg-[var(--color-pastel-mint)] text-primary"
-                    : "border-border/35 bg-canvas text-ink-muted",
-                )}
-              >
-                <SpeakerHigh size={15} weight={autoSpeak ? "duotone" : "regular"} aria-hidden="true" />
-                <span className="hidden sm:inline">
-                  {autoSpeak ? (isHindi ? "आवाज़ चालू" : "Voice on") : (isHindi ? "आवाज़ बंद" : "Voice off")}
-                </span>
-              </button>
+              {/* Voice on/off lives in the dock as an icon — not the banner header. */}
               {!consultationSaved && !sending ? (
-                <Button type="button" onClick={() => void saveConsultation()} className="min-h-14 gap-1.5 rounded-full px-4 text-base">
-                  <FloppyDisk size={16} weight="duotone" aria-hidden="true" />
-                  <span>{isHindi ? "डॉक्टर के लिए सहेजें" : "Save for doctor"}</span>
+                <Button type="button" onClick={() => void saveConsultation()} aria-label={isHindi ? "डॉक्टर के लिए सहेजें" : "Save for doctor"} className="min-h-14 min-w-14 shrink-0 rounded-full px-0">
+                  <FloppyDisk size={18} weight="duotone" aria-hidden="true" />
                 </Button>
               ) : consultationSaved ? (
-                <Button type="button" variant="outline" onClick={onClose} className="min-h-14 gap-1.5 rounded-full px-4 text-base">
-                  <CheckCircle size={16} weight="duotone" className="text-primary" aria-hidden="true" />
-                  <span>{isHindi ? "सहेजा गया" : "Saved"}</span>
+                <Button type="button" variant="outline" onClick={onClose} aria-label={isHindi ? "सहेजा गया" : "Saved"} className="min-h-14 min-w-14 shrink-0 rounded-full px-0">
+                  <CheckCircle size={18} weight="duotone" className="text-primary" aria-hidden="true" />
                 </Button>
               ) : null}
             </div>
@@ -871,15 +817,10 @@ export function ChatConsult({
                             onEnd: () => setSpeakingIdx((curr) => (curr === i ? null : curr)),
                           });
                         }}
-                        aria-label={isHindi ? "संदेश सुनें" : "Listen to message"}
-                        className="inline-flex min-h-14 items-center gap-1.5 rounded-lg border border-primary/25 bg-canvas px-4 py-2 text-sm font-semibold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={speakingIdx === i ? (isHindi ? "बोलना बंद करें" : "Stop message") : isHindi ? "संदेश सुनें" : "Listen to message"}
+                        className="inline-flex min-h-14 min-w-14 items-center justify-center rounded-full border border-primary/25 bg-canvas px-0 py-2 text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <SpeakerHigh size={14} weight="duotone" aria-hidden="true" />
-                        <span>
-                          {speakingIdx === i
-                            ? (isHindi ? "बोल रहे हैं…" : "Speaking…")
-                            : (isHindi ? "सुनें" : "Listen")}
-                        </span>
+                        <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
                       </button>
                     ) : null}
                   </div>
@@ -993,48 +934,80 @@ export function ChatConsult({
                 ) : null}
               </div>
             ) : null}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                onClick={() => handleSpeak()}
-                disabled={chatNotConfigured || sending || voiceProcessing}
-                aria-pressed={listening}
-                aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
-                className="order-3 min-h-14 shrink-0 gap-2 rounded-full px-5 text-base sm:order-1"
-              >
-                <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
-                <span>{listening ? (isHindi ? "सुन रहे हैं… रोकें" : "Listening… tap to stop") : isHindi ? "बोलें" : "Tap to speak"}</span>
-              </Button>
-              <div className="order-1 flex min-w-0 flex-1 flex-col gap-1.5 sm:order-2">
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  aria-label={isHindi ? "अपनी परेशानी लिखें" : "Type what is bothering you"}
-                  placeholder={
-                    chatNotConfigured
-                      ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
-                      : (isHindi ? "अपनी परेशानी यहाँ बोलें या लिखें…" : "Speak or type what is bothering you…")
-                  }
-                  rows={1}
-                  className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={chatNotConfigured || sending}
-                />
-                <p aria-live="polite" className="text-base font-medium text-ink-muted">
-                  {dockStatus}
-                </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="flex items-center gap-3 sm:contents">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:order-2">
+                  <textarea
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    aria-label={isHindi ? "अपनी परेशानी लिखें" : "Type what is bothering you"}
+                    placeholder={
+                      chatNotConfigured
+                        ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
+                        : (isHindi ? "अपनी परेशानी यहाँ बोलें या लिखें…" : "Speak or type what is bothering you…")
+                    }
+                    rows={1}
+                    className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={chatNotConfigured || sending}
+                  />
+                  {dockStatus ? (
+                    <p aria-live="polite" className="text-sm font-medium text-ink-muted">
+                      {dockStatus}
+                    </p>
+                  ) : null}
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => void sendMessage(input)}
+                  disabled={chatNotConfigured || sending || !input.trim()}
+                  aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
+                  className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-0 text-base sm:order-4 sm:px-5"
+                >
+                  <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
+                  <span className="hidden sm:inline">{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
+                </Button>
               </div>
-              <Button
-                type="button"
-                onClick={() => void sendMessage(input)}
-                disabled={chatNotConfigured || sending || !input.trim()}
-                aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
-                className="order-2 min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-0 text-base sm:order-3 sm:px-5"
-              >
-                <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
-                <span className="hidden sm:inline">{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
-              </Button>
+              <div className="flex items-center gap-3 sm:contents">
+                <Button
+                  type="button"
+                  onClick={() => handleSpeak()}
+                  disabled={chatNotConfigured || sending || voiceProcessing}
+                  aria-pressed={listening}
+                  aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
+                  className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base sm:order-1"
+                >
+                  <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !autoSpeak;
+                    setAutoSpeak(next);
+                    if (!next) stopSpeech();
+                    playChime("tap");
+                  }}
+                  aria-label={
+                    autoSpeak
+                      ? isHindi
+                        ? "आवाज़ चालू — बंद करने के लिए दबाएँ"
+                        : "Voice on — tap to turn off"
+                      : isHindi
+                        ? "आवाज़ बंद — चालू करने के लिए दबाएँ"
+                        : "Voice off — tap to turn on"
+                  }
+                  aria-pressed={autoSpeak}
+                  className={cn(
+                    "inline-flex min-h-14 min-w-14 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:order-3",
+                    autoSpeak
+                      ? "border-primary/30 bg-[var(--color-pastel-mint)] text-primary"
+                      : "border-border/35 bg-canvas text-ink-muted",
+                  )}
+                >
+                  <SpeakerHigh size={18} weight={autoSpeak ? "duotone" : "regular"} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

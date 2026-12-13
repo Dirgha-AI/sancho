@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type * as React from "react";
 import "./strings";
 import { EmergencyScreen } from "@/emergency/EmergencyScreen";
-import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
+import { AcousticWave, type AcousticWaveState } from "@/voice/AcousticWave";
 import { RAMESH_DEMO_CONTEXT, type PatientContext } from "./fixture";
 import {
   createInitialState,
@@ -381,7 +381,7 @@ export function CheckInScreen(props: CheckInScreenProps): React.JSX.Element {
     );
   }
 
-  const orbState: VoiceOrbState = voiceSim ? "listening" : state.phase === "opening" ? "idle" : "speaking";
+  const waveState: AcousticWaveState = voiceSim ? "listening" : state.phase === "opening" ? "processing" : "speaking";
   const selectedSlot = context.slots.find((slot) => slot.id === state.selectedSlotId);
 
   return (
@@ -404,15 +404,12 @@ export function CheckInScreen(props: CheckInScreenProps): React.JSX.Element {
           <p data-testid="checkin-line" className="rounded-2xl border bg-card px-4 py-3 text-lg">
             {line}
           </p>
-          <VoiceOrb
-            state={orbState}
-            level={null}
-            stillLevelHint={text("voice.stillLevelHint")}
-            stateLabel={text("checkin.voiceSimulated")}
-          />
-          <p data-testid="voice-simulated-label" className="text-xs font-semibold">
-            {text("checkin.voiceSimulated")}
-          </p>
+          <div className="flex flex-col items-center gap-2">
+            <AcousticWave state={waveState} level={null} />
+            <p data-testid="voice-simulated-label" className="text-xs font-semibold">
+              {text("checkin.voiceSimulated")}
+            </p>
+          </div>
         </>
       )}
 

@@ -113,9 +113,10 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
       {!hideNav ? (
         <header className="sticky top-0 z-50 shrink-0 border-b border-hairline bg-canvas/90 backdrop-blur-md">
           <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-3 py-1 sm:px-6">
+            <span aria-hidden="true" className="size-14 shrink-0 md:hidden" />
             <Link
               href={routePath("home")}
-              className="inline-flex min-h-14 shrink-0 items-center font-display text-lg font-medium tracking-tight text-ink whitespace-nowrap sm:text-xl"
+              className="inline-flex min-h-14 flex-1 items-center justify-center font-display text-lg font-medium tracking-tight whitespace-nowrap text-ink sm:text-xl md:flex-none md:justify-start"
             >
               Sancho
             </Link>
@@ -160,7 +161,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleSound}
                 aria-label={soundOn ? (isHindi ? "आवाज़ बंद करें" : "Mute calm chimes") : (isHindi ? "आवाज़ चालू करें" : "Enable calm chimes")}
                 title={soundOn ? (isHindi ? "मधुर ध्वनि चालू है" : "Calm sound feedback on") : (isHindi ? "ध्वनि बंद है" : "Sound feedback muted")}
-                className="inline-flex size-14 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="hidden size-14 items-center justify-center rounded-full border border-hairline bg-surface md:inline-flex text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {soundOn
                   ? <SpeakerHigh size={16} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -172,21 +173,23 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleTheme}
                 aria-label={theme === "dark" ? (isHindi ? "दिन मोड चालू करें" : "Switch to light mode") : (isHindi ? "रात मोड चालू करें" : "Switch to dark mode")}
                 title={theme === "dark" ? (isHindi ? "दिन मोड" : "Light mode") : (isHindi ? "रात मोड" : "Dark mode")}
-                className="inline-flex size-14 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="hidden size-14 items-center justify-center rounded-full border border-hairline bg-surface md:inline-flex text-ink transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {theme === "dark"
                   ? <Sun size={16} weight="duotone" className="text-primary" aria-hidden="true" />
                   : <Moon size={16} weight="duotone" className="text-primary" aria-hidden="true" />}
               </button>
 
-              <InfoTip
-                label={isHindi ? "साँचो कैसे काम करता है" : "How Sancho works"}
-                body={
-                  isHindi
-                    ? "साँचो आपकी बात बोलकर सुनता है और डॉक्टर के लिए 15 सेकंड का साफ़ सारांश बनाता है। यह निदान नहीं करता — आपातकाल में 112 दबाएँ।"
-                    : "Sancho captures symptoms by voice and prepares a 15-second summary for a doctor. It never diagnoses — for emergencies call 112."
-                }
-              />
+              <span className="hidden md:inline-flex">
+                <InfoTip
+                  label={isHindi ? "साँचो कैसे काम करता है" : "How Sancho works"}
+                  body={
+                    isHindi
+                      ? "साँचो आपकी बात बोलकर सुनता है और डॉक्टर के लिए 15 सेकंड का साफ़ सारांश बनाता है। यह निदान नहीं करता — आपातकाल में 112 दबाएँ।"
+                      : "Sancho captures symptoms by voice and prepares a 15-second summary for a doctor. It never diagnoses — for emergencies call 112."
+                  }
+                />
+              </span>
             </div>
           </div>
         </header>
