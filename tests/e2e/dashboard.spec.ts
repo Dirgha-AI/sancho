@@ -30,6 +30,9 @@ test.describe("E06 patient dashboard", () => {
 
   test("keeps controls keyboard reachable and at least 56px tall", async ({ page }) => {
     await page.goto("/");
+    // min-h-14 controls are exactly 56px at rest but can report 55.99998px
+    // mid-font-swap (sub-pixel transient); measure after fonts settle.
+    await page.evaluate(() => document.fonts.ready);
     const controls = page.locator("main a[href]:visible, main select:visible");
     const count = await controls.count();
     expect(count).toBeGreaterThanOrEqual(6);

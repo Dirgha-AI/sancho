@@ -16,6 +16,9 @@ test.describe("WP11 accessibility", () => {
     // /intake is lazy ChatPage: wait for the real composer, not the fallback
     // (an empty main would pass vacuously with zero controls measured).
     await expect(page.getByLabel("Type what is bothering you")).toBeVisible();
+    // Measure after webfonts settle: min-h-14 controls are exactly 56px at
+    // rest but can report 55.99998px mid-font-swap (sub-pixel transient).
+    await page.evaluate(() => document.fonts.ready);
     const problems = await page.locator("main button:visible, main a[href]:visible, main input:visible").evaluateAll((elements) => elements.map((element) => { const r = element.getBoundingClientRect(); return { label: element.textContent?.trim() || element.getAttribute("aria-label") || element.tagName, width: r.width, height: r.height }; }).filter((item) => item.width < 56 || item.height < 56));
     expect(problems).toEqual([]);
   });
