@@ -1,16 +1,24 @@
+<div align="center">
+
 # Sancho × Dirgha
 
-**Voice-first healthcare intake, in the patient's own language.**
-A patient speaks or taps short answers. Fixed safety rules check them first.
+**Voice-first healthcare intake, in the patient's own language.**<br/>
+A patient speaks or taps short answers. Fixed safety rules check them first.<br/>
 A clinician checks the patient's exact words. Only the clinician's approval
 can create a reminder or a prescription. The computer never diagnoses.
 
+</div>
+
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/Tests-875_(2026-12-12)-green.svg" alt="875 unit tests, measured 2026-12-12">
-  <img src="https://img.shields.io/badge/E2E-54%2F54_(2026-12-12)-green.svg" alt="End-to-end tests 54 of 54, measured 2026-12-12">
-  <img src="https://img.shields.io/badge/Initial_route-186.85_KiB-lightgrey.svg" alt="Initial route 186.59 KiB">
-  <img src="https://img.shields.io/badge/Android_APK-6%2C283%2C662_bytes-lightgrey.svg" alt="Android APK 6,283,662 bytes">
+  <img src="https://img.shields.io/badge/unit_tests-875-green.svg" alt="875 unit tests, measured 2026-12-12">
+  <img src="https://img.shields.io/badge/e2e_tests-54_of_54-green.svg" alt="End-to-end tests 54 of 54, measured 2026-12-12">
+  <img src="https://img.shields.io/badge/initial_route-186.59_KiB-lightgrey.svg" alt="Initial route 186.59 KiB">
+  <img src="https://img.shields.io/badge/android_apk-6283662_bytes-lightgrey.svg" alt="Android APK 6,283,662 bytes">
+</p>
+
+<p align="center">
+  <a href="https://sancho.dirgha.ai"><strong>Live demo: sancho.dirgha.ai</strong></a> · <a href="releases">Android APK</a>
 </p>
 
 > **The whole product in three steps**
