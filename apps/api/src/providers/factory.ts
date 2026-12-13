@@ -6,6 +6,7 @@ import { createSarvamProviders } from "./sarvam.js";
 import { createSmallestProviderSet } from "./smallest.js";
 import { createHeyGenProviderSet } from "./heygen.js";
 import { createOpenRouterProviderSet } from "./openrouter.js";
+import { createSanchoSpeechProviderSet } from "./sancho-speech.js";
 import type { ProviderSetOptions } from "./types.js";
 import { createWhisperAsrProvider } from "./whisper-http.js";
 import { createWisprFlowAsrProvider } from "./wisprflow.js";
@@ -27,6 +28,7 @@ export interface ProviderFactoryInput {
   readonly whisperApiUrl?: string;
   readonly wisprflowKey?: string;
   readonly wisprflowApiUrl?: string;
+  readonly sanchoSpeechUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
   readonly geminiKey?: string;
@@ -69,9 +71,15 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     model: input.geminiModel,
     fetch,
   });
+  const sanchoSpeechUrl = (input.sanchoSpeechUrl ?? process.env.SANCHO_SPEECH_URL ?? "").trim();
+  const sanchoSpeechProviders =
+    sanchoSpeechUrl.length > 0
+      ? createSanchoSpeechProviderSet({ baseUrl: sanchoSpeechUrl, fetch })
+      : undefined;
 
   // Demo mode stays purely fixture-first: Gemini is not merged here, so demo
-  // extract/ocr/chat keep returning the synthetic fixtures.
+  // extract/ocr/chat keep returning the synthetic fixtures. When SANCHO_SPEECH_URL
+  // is set, self-hosted CPU ASR/TTS overrides the demo speech fixtures.
   if (mode === "demo") {
     const fixtures = input.fixtures ?? loadFixtures(DEFAULT_FIXTURE_ROOT);
     const providers = mergeProviders(
@@ -79,6 +87,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       { chat: createDemoChatProvider() },
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      sanchoSpeechProviders,
     );
     return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
   }
@@ -91,6 +100,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
       geminiProviders,
+      sanchoSpeechProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: GEMINI_ROUTES };
   }
@@ -105,6 +115,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
       geminiProviders,
+      sanchoSpeechProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: WISPRFLOW_ROUTES };
   }
@@ -120,6 +131,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
       geminiProviders,
+      sanchoSpeechProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: WHISPER_ROUTES };
   }
@@ -130,6 +142,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
       geminiProviders,
+      sanchoSpeechProviders,
     );
     return { providers, configured: providers !== undefined, mode, supportedRoutes: ALL_ROUTES };
   }
@@ -141,6 +154,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     createSarvamProviders({ apiKey: key, fetch }),
     createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
     createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+    sanchoSpeechProviders,
   );
   return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
 }
