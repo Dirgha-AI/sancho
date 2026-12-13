@@ -19,6 +19,7 @@ import {
   sanitizeAppointmentForLive,
   type ClinicAppointment,
 } from "@/appointments/store";
+import { AppointmentList } from "@/appointments/AppointmentList";
 import type { AppointmentVault } from "@/appointments/vault";
 import { DEMO_CASE_ID, clinicianCasePath } from "@/clinician/model/routes";
 import { browserStorage } from "@/i18n/prefs";
@@ -44,6 +45,21 @@ function forcedOffline(): boolean {
 
 function readOnline(): boolean {
   return forcedOffline() ? false : typeof navigator === "undefined" || navigator.onLine;
+}
+
+/**
+ * Banner appointment: the next upcoming entry from the list, falling back to
+ * the legacy/default appointment only when the list is empty. A non-empty
+ * list with no upcoming entry (e.g. everything cancelled) yields null so the
+ * banner shows the honest "no upcoming appointment" state instead of a
+ * stale cancelled/past appointment.
+ */
+export function bannerAppointmentFor(
+  list: readonly ClinicAppointment[],
+  fallback: ClinicAppointment,
+  baseDate?: Date,
+): ClinicAppointment | null {
+  return nextAppointment(list, baseDate) ?? (list.length === 0 ? fallback : null);
 }
 
 function ActionTile({
@@ -148,6 +164,14 @@ export function PatientDashboard(): React.JSX.Element {
     setAppointmentList(list);
   };
 
+  const handleAppointmentsChange = (next: readonly ClinicAppointment[]) => {
+    applyAppointmentList(next);
+    const upcoming = nextAppointment(next);
+    if (upcoming) setAppointment(upcoming);
+    const vault = appointmentVaultRef.current;
+    if (vault) void vault.saveAll(next).catch(() => undefined);
+  };
+
   // Encrypted multi-appointment vault: migrate any legacy plaintext
   // appointment once, then the banner shows the next upcoming entry from the
   // sealed list. Falls back to the synchronous legacy/default appointment if
@@ -211,6 +235,8 @@ export function PatientDashboard(): React.JSX.Element {
       }),
     );
   };
+
+  const bannerAppointment = bannerAppointmentFor(appointmentList, appointment);
 
   return (
     <main data-testid="patient-dashboard" className="min-h-dvh w-full bg-canvas">
@@ -311,24 +337,39 @@ export function PatientDashboard(): React.JSX.Element {
             <div className="grid gap-0.5">
               <div className="flex items-center gap-1.5">
                 <h2 id="next-appt-heading" className="text-base font-semibold text-ink">
-                  {isHindi
-                    ? `अगला अपॉइंटमेंट: ${formatAppointmentDate(appointment.dateISO, language.bcp47)} · ${appointment.timeSlot}`
-                    : `Next appointment: ${formatAppointmentDate(appointment.dateISO, language.bcp47)} · ${appointment.timeSlot}`}
+                  {bannerAppointment
+                    ? isHindi
+                      ? `अगला अपॉइंटमेंट: ${formatAppointmentDate(bannerAppointment.dateISO, language.bcp47)} · ${bannerAppointment.timeSlot}`
+                      : `Next appointment: ${formatAppointmentDate(bannerAppointment.dateISO, language.bcp47)} · ${bannerAppointment.timeSlot}`
+                    : isHindi
+                      ? "कोई आगामी अपॉइंटमेंट नहीं है"
+                      : "No upcoming appointment"}
                 </h2>
-                <InfoTip
-                  label={isHindi ? "अपॉइंटमेंट की जानकारी" : "Appointment details"}
-                  body={
-                    isHindi
-                      ? "कैलेंडर खोलकर अपनी सुविधा अनुसार क्लिनिक या फ़ोन पर बात करने का दिन और समय चुनें।"
-                      : "Tap Calendar to pick a new clinic or voice follow-up date and time in 2 taps."
-                  }
-                />
+                {bannerAppointment ? (
+                  <InfoTip
+                    label={isHindi ? "अपॉइंटमेंट की जानकारी" : "Appointment details"}
+                    body={
+                      isHindi
+                        ? "कैलेंडर खोलकर अपनी सुविधा अनुसार क्लिनिक या फ़ोन पर बात करने का दिन और समय चुनें।"
+                        : "Tap Calendar to pick a new clinic or voice follow-up date and time in 2 taps."
+                    }
+                  />
+                ) : null}
               </div>
               <p className="text-sm text-ink-muted">
-                {appointment.doctorName} · {isHindi ? appointment.locationHi : appointment.locationEn} ·{" "}
-                {appointment.mode === "clinic"
-                  ? isHindi ? "क्लिनिक विज़िट" : "Clinic visit"
-                  : isHindi ? "वॉइस / वीडियो" : "Voice / Video"}
+                {bannerAppointment ? (
+                  <>
+                    {bannerAppointment.doctorName} ·{" "}
+                    {isHindi ? bannerAppointment.locationHi : bannerAppointment.locationEn} ·{" "}
+                    {bannerAppointment.mode === "clinic"
+                      ? isHindi ? "क्लिनिक विज़िट" : "Clinic visit"
+                      : isHindi ? "वॉइस / वीडियो" : "Voice / Video"}
+                  </>
+                ) : isHindi ? (
+                  "विज़िट बुक करने के लिए कैलेंडर टैप करें"
+                ) : (
+                  "Tap Calendar to book a visit"
+                )}
               </p>
             </div>
           </div>
@@ -344,6 +385,22 @@ export function PatientDashboard(): React.JSX.Element {
             <CalendarBlank size={18} weight="duotone" aria-hidden="true" />
             <span>{isHindi ? "तारीख बदलें / बुक करें" : "Calendar · Book visit"}</span>
           </button>
+        </section>
+
+        {/* YOUR APPOINTMENTS + CANCEL */}
+        <section
+          aria-labelledby="your-appointments-heading"
+          className="grid gap-4 rounded-3xl border border-border/35 bg-canvas p-5 shadow-soft"
+        >
+          <h2 id="your-appointments-heading" className="text-base font-semibold text-ink">
+            {isHindi ? "आपके अपॉइंटमेंट" : "Your appointments"}
+          </h2>
+          <AppointmentList
+            appointments={appointmentList.length > 0 ? appointmentList : [appointment]}
+            isHindi={isHindi}
+            languageTag={language.bcp47}
+            onAppointmentsChange={handleAppointmentsChange}
+          />
         </section>
 
         {/* 4 MINIMALIST 1-TAP ACTION TILES */}
