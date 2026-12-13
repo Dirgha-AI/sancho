@@ -6,12 +6,8 @@ import type { SigningKeyPair } from "@sancho/governance";
 import { JsonFileAuditLedgerStore, type AuditLedgerStore } from "./audit/audit-ledger.js";
 import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js";
 import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
-import {
-  ConfigError,
-  DELETION_PG_CONNECTION_STRING_ENV,
-  loadConfig,
-  loadDotEnv,
-} from "./config.js";
+import { loadConfig, loadDotEnv, ConfigError, DELETION_PG_CONNECTION_STRING_ENV } from "./config.js";
+import { seedDemoCases } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
 import { registerWebShell } from "./web-shell.js";
 import { signingKeyPairFromPrivateKeyPem } from "./governance/receipt-issuance.js";
@@ -147,6 +143,10 @@ if (config.cmekEnabled) {
     "SANCHO_CMEK_ENABLED requires a KMS provider; none is configured in this server build",
   );
   process.exit(1);
+}
+
+if (config.demoMode) {
+  await seedDemoCases(store);
 }
 
 // Exactly one deletion-register dep reaches createApp: the env-selected
