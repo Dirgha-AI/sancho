@@ -38,6 +38,34 @@ describe("HeyGen TTS provider (OpenRouter audio speech)", () => {
     expect(body.input).toBe("Hello, this is Sancho.");
   });
 
+  it("maps voice role to the request body voice (agent bram, kamala nadine, env applies to agent only)", async () => {
+    const base = {
+      languageTag: "en",
+      consentId: "10000000-0000-4000-8000-000000000001",
+      signal: signal(),
+      text: "hello",
+    };
+    const bodyVoice = (init: RequestInit | undefined): string =>
+      (JSON.parse(String(init?.body)) as { voice: string }).voice;
+
+    const { fetch, calls } = stubFetch(200, MP3_BYTES);
+    const provider = createHeyGenTtsProvider({ apiKey: "k", env: {}, fetch });
+    await provider.speak({ ...base, voice: "agent" });
+    await provider.speak(base);
+    await provider.speak({ ...base, voice: "kamala" });
+    expect(calls.map((c) => bodyVoice(c.init))).toEqual(["bram", "bram", "nadine"]);
+
+    const envStub = stubFetch(200, MP3_BYTES);
+    const envProvider = createHeyGenTtsProvider({
+      apiKey: "k",
+      env: { SANCHO_HEYGEN_TTS_VOICE: "gareth" },
+      fetch: envStub.fetch,
+    });
+    await envProvider.speak({ ...base, voice: "agent" });
+    await envProvider.speak({ ...base, voice: "kamala" });
+    expect(envStub.calls.map((c) => bodyVoice(c.init))).toEqual(["gareth", "nadine"]);
+  });
+
   it("throws ProviderHttpError on non-2xx", async () => {
     const { fetch } = stubFetch(429, new Uint8Array());
     const provider = createHeyGenTtsProvider({ apiKey: "k", fetch });

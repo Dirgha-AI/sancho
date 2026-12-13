@@ -164,6 +164,84 @@ describe("server TTS fallback and speakText playback", () => {
     expect(revokeSpy).toHaveBeenCalledWith(audio.src);
   });
 
+  it("includes voice in the /v1/tts payload when supplied (serverTtsFallback)", async () => {
+    vi.stubGlobal("Audio", MockAudio);
+    const fetchFn = vi.fn(async (_url: string, _init?: RequestInit) => ttsJsonResponse(WAV_BASE64, "en"));
+    const onStart = vi.fn();
+    const onEnd = vi.fn();
+
+    const playPromise = serverTtsFallback({
+      text: "Hello Kamala",
+      languageTag: "en",
+      voice: "kamala",
+      fetch: fetchFn as unknown as typeof fetch,
+      onStart,
+      onEnd,
+    });
+    await flushMicrotasks();
+
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const [, init] = fetchFn.mock.calls[0] ?? [];
+    expect(JSON.parse(String(init?.body))).toEqual({
+      consentId: DEFAULT_DEMO_CONSENT_ID,
+      languageTag: "en",
+      text: "Hello Kamala",
+      voice: "kamala",
+    });
+
+    MockAudio.instances[0]!.emit("ended");
+    await expect(playPromise).resolves.toBe(true);
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("forwards voice on the server-first path and still prefers server TTS (consentId supplied)", async () => {
+    const synthSpeak = vi.fn((utterance: MockUtterance) => {
+      utterance.onstart?.();
+      utterance.onend?.();
+    });
+    vi.stubGlobal("window", {
+      speechSynthesis: {
+        getVoices: () => [{ lang: "en-IN", name: "Microsoft Heera - English (India)", localService: true }],
+        speak: synthSpeak,
+        cancel: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    });
+    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+    vi.stubGlobal("Audio", MockAudio);
+    const fetchFn = vi.fn(async (_url: string, _init?: RequestInit) => ttsJsonResponse(WAV_BASE64, "en"));
+    vi.stubGlobal("fetch", fetchFn);
+    const onStart = vi.fn();
+    const onEnd = vi.fn();
+
+    const speakPromise = speakTextBilingual({
+      text: "Hello there",
+      languageTag: "en",
+      consentId: "10000000-0000-4000-8000-000000000001",
+      voice: "agent",
+      onStart,
+      onEnd,
+    });
+    await vi.waitFor(() => {
+      expect(MockAudio.instances).toHaveLength(1);
+    });
+    expect(synthSpeak).not.toHaveBeenCalled();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const [, init] = fetchFn.mock.calls[0] ?? [];
+    expect(JSON.parse(String(init?.body))).toEqual({
+      consentId: "10000000-0000-4000-8000-000000000001",
+      languageTag: "en",
+      text: "Hello there",
+      voice: "agent",
+    });
+
+    MockAudio.instances[0]!.emit("ended");
+    await speakPromise;
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
   it("falls back to /v1/tts when window.speechSynthesis is unavailable", async () => {
     vi.stubGlobal("window", undefined);
     vi.stubGlobal("Audio", MockAudio);

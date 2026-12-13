@@ -137,7 +137,11 @@ export const TranslateRequestSchema = z.strictObject({
 });
 export type TranslateRequest = z.infer<typeof TranslateRequestSchema>;
 
-export const TtsRequestSchema = z.strictObject({ ...ProviderRequestBase, text: NonEmpty });
+export const TtsRequestSchema = z.strictObject({
+  ...ProviderRequestBase,
+  text: NonEmpty,
+  voice: z.enum(["agent", "kamala"]).optional(),
+});
 export type TtsRequest = z.infer<typeof TtsRequestSchema>;
 
 export const OcrRequestSchema = z.strictObject({ ...ProviderRequestBase, imageBase64: Base64Text });

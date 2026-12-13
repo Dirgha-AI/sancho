@@ -31,9 +31,13 @@ export interface TranslateProvider {
 }
 
 export interface TtsProvider {
-  speak(call: ProviderCall & { readonly text: string; readonly fixtureId?: string }): Promise<
-    ProviderMeta & { readonly audioBase64: string }
-  >;
+  speak(
+    call: ProviderCall & {
+      readonly text: string;
+      readonly fixtureId?: string;
+      readonly voice?: "agent" | "kamala";
+    },
+  ): Promise<ProviderMeta & { readonly audioBase64: string }>;
 }
 
 export interface OcrProvider {

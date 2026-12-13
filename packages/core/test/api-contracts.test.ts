@@ -132,6 +132,14 @@ describe("request contract rules", () => {
     expect(TtsRequestSchema.safeParse({ ...providerBase, fixtureId: "../secret", text: "a" }).success).toBe(false);
   });
 
+  it("accepts a TTS voice role of agent or kamala, rejects other strings, and allows it to be absent", () => {
+    expect(TtsRequestSchema.safeParse({ ...providerBase, text: "a", voice: "agent" }).success).toBe(true);
+    expect(TtsRequestSchema.safeParse({ ...providerBase, text: "a", voice: "kamala" }).success).toBe(true);
+    expect(TtsRequestSchema.safeParse({ ...providerBase, text: "a" }).success).toBe(true);
+    expect(TtsRequestSchema.safeParse({ ...providerBase, text: "a", voice: "patient" }).success).toBe(false);
+    expect(TtsRequestSchema.safeParse({ ...providerBase, text: "a", voice: "bram" }).success).toBe(false);
+  });
+
   it("rejects an extraction response fact whose key names a diagnosis", () => {
     const response = {
       result: {

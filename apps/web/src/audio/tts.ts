@@ -186,6 +186,12 @@ export interface SpeakOptions {
   readonly languageTag: string;
   readonly consentId?: string;
   readonly caseId?: string;
+  /**
+   * Server voice role ("agent" | "kamala"), forwarded to POST /v1/tts so the
+   * server provider picks the per-role voice. The Web Speech path ignores
+   * this: the browser engine has no per-role server voices to select.
+   */
+  readonly voice?: "agent" | "kamala";
   readonly fetch?: typeof fetch;
   readonly timeoutMs?: number;
   readonly onStart?: () => void;
@@ -406,6 +412,7 @@ async function tryServerTts(options: ServerTtsOptions, token: number): Promise<b
     languageTag: options.languageTag,
     text,
     ...(options.caseId ? { caseId: options.caseId } : {}),
+    ...(options.voice ? { voice: options.voice } : {}),
   });
   if (!requestPayload.success) return false;
 
@@ -626,6 +633,7 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
         languageTag: options.languageTag,
         consentId: options.consentId,
         caseId: options.caseId,
+        voice: options.voice,
         fetch: options.fetch,
         timeoutMs: options.timeoutMs,
         onStart: notifyStart,
@@ -683,6 +691,7 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
         languageTag: options.languageTag,
         consentId: options.consentId,
         caseId: options.caseId,
+        voice: options.voice,
         fetch: options.fetch,
         timeoutMs: options.timeoutMs,
         onStart: notifyStart,
