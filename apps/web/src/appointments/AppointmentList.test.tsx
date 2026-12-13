@@ -72,7 +72,7 @@ describe("AppointmentList rendering", () => {
     expect(markup).toContain("11:00 AM");
     expect(markup).toContain("Cancel appointment");
     const button = buttonOpeningFor(markup, "Cancel appointment");
-    expect(button).toContain("min-h-12");
+    expect(button).toContain("min-h-14");
     expect(button).toContain("focus-visible:ring-2");
   });
 

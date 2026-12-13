@@ -136,7 +136,7 @@ export function AppointmentList({
   };
 
   const cancelButtonClass =
-    "press inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-danger/45 bg-danger/10 px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger/15 " +
+    "press inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-danger/45 bg-danger/10 px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger/15 " +
     FOCUS_RING;
 
   return (
@@ -207,7 +207,7 @@ export function AppointmentList({
                       <button
                         type="button"
                         onClick={() => keepAppointment(appt.id)}
-                        className={`press inline-flex min-h-12 items-center justify-center rounded-xl border border-border/25 bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface ${FOCUS_RING}`}
+                        className={`press inline-flex min-h-14 items-center justify-center rounded-xl border border-border/25 bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface ${FOCUS_RING}`}
                       >
                         <span>{isHindi ? "अपॉइंटमेंट रखें" : "Keep appointment"}</span>
                       </button>
