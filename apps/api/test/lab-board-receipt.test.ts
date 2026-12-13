@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createCaseId, createConsentId, createUuidV4, type CaseRecord, type ConsentRecord } from "@sancho/core";
+import { createCaseId, createConsentId, createUuidV4, scanForPhi, type CaseRecord, type ConsentRecord } from "@sancho/core";
 import { generateSigningKeyPair } from "@sancho/governance";
 import { describe, expect, it } from "vitest";
 import { createApp, type AppDeps, type AppOptions } from "../src/app.js";
@@ -7,6 +7,7 @@ import { signJwtForTests } from "../src/middleware/auth.js";
 import {
   BoardReceiptError,
   InMemoryEvidenceBoardStore,
+  boardReceiptKeyLabel,
   issueBoardReceipt,
   verifyBoardReceipt,
   type LabEngineDeps,
@@ -90,14 +91,14 @@ function flippingDecider(): NonNullable<LabEngineDeps["decideSnapshot"]> {
   });
 }
 
-async function releasedBoard(): Promise<{
+async function releasedBoard(keyPairOverride?: ReturnType<typeof generateSigningKeyPair>): Promise<{
   boardStore: InMemoryEvidenceBoardStore;
   stored: StoredEvidenceBoard;
   body: Record<string, unknown>;
   keyPair: ReturnType<typeof generateSigningKeyPair>;
   recordId: string;
 }> {
-  const keyPair = generateSigningKeyPair();
+  const keyPair = keyPairOverride ?? generateSigningKeyPair();
   const boardStore = new InMemoryEvidenceBoardStore();
   const { app, store } = setup({
     labEngine: { pseudonymSecret: LAB_SECRET },
@@ -163,6 +164,22 @@ describe("PR5 signed board receipt (issuance)", () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as { receipt?: { keyLabel: string } };
     expect(body.receipt?.keyLabel).toMatch(/^ephemeral:[0-9a-f]{16}$/);
+  });
+
+  it("does not phi-refuse a board whose key fingerprint contains a phone-shaped digit run", async () => {
+    // Regression: assertNoPhi scanned receipt.keyLabel (`pinned:<16hex>`);
+    // ~5% of random fingerprints contain a 10-digit run that trips the phone
+    // detector, failing board creation with a generic 500. Generate key
+    // pairs until one's label is phone-shaped, then the board must issue.
+    let digitHeavyKeyPair: ReturnType<typeof generateSigningKeyPair> | undefined;
+    for (let attempt = 0; attempt < 1000 && digitHeavyKeyPair === undefined; attempt += 1) {
+      const candidate = generateSigningKeyPair();
+      if (!scanForPhi(boardReceiptKeyLabel(candidate.publicKeyPem, "pinned")).clean) digitHeavyKeyPair = candidate;
+    }
+    expect(digitHeavyKeyPair).toBeDefined();
+    const { body, stored } = await releasedBoard(digitHeavyKeyPair);
+    expect(body.boardId).toBeDefined();
+    expect(stored.board.receipt?.keyLabel).toBe(boardReceiptKeyLabel(digitHeavyKeyPair!.publicKeyPem, "pinned"));
   });
 
   it("exposes the same receipt on the tenant-scoped board read", async () => {

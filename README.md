@@ -11,7 +11,7 @@ can create a reminder or a prescription. The computer never diagnoses.
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/unit_tests-2194_passing-lightgrey.svg" alt="2,194 Vitest tests passing, measured 2026-12-13 (5 live-PostgreSQL tests skipped); run npm run gates on your tree">
+  <img src="https://img.shields.io/badge/unit_tests-2195_passing-lightgrey.svg" alt="2,194 Vitest tests passing, measured 2026-12-13 (5 live-PostgreSQL tests skipped); run npm run gates on your tree">
   <img src="https://img.shields.io/badge/e2e_tests-59_of_59-lightgrey.svg" alt="59 end-to-end tests passing in 9 files, measured 2026-12-13">
   <img src="https://img.shields.io/badge/initial_route-193.60_KiB-lightgrey.svg" alt="Initial route 193.60 KiB, plain build, measured 2026-12-13">
 </p>

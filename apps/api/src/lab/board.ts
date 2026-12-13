@@ -180,12 +180,18 @@ export function evidenceBoardDigest(board: EvidenceBoardRecordV1): string {
  * `subject:<hex>` pseudonym): the phone detector legitimately fires on long
  * digit runs inside random hex. Human-entered fields are still scanned.
  */
+const MACHINE_ID_KEYS: ReadonlySet<string> = new Set(["keyLabel", "boardId", "briefId", "caseId", "case_id"]);
+
 function assertNoPhi(value: unknown): void {
   const strings: string[] = [];
   const walk = (key: string | undefined, current: unknown): void => {
     // Signature and public-key material are crypto encodings, not human
-    // text (same rationale as the digest exemptions below).
-    if (key === "signature" || key === "publicKeyPem") return;
+    // text (same rationale as the digest exemptions below). Machine-minted
+    // identifier fields (key fingerprints, board/brief/case ids) carry the
+    // same random hex digit runs and are system-generated, never
+    // human-entered — scanning them false-positives `phi_detected` on
+    // ~5% of boards (e.g. `ed25519:e6205206952075ef` keyLabel).
+    if (key === "signature" || key === "publicKeyPem" || (key !== undefined && MACHINE_ID_KEYS.has(key))) return;
     if (typeof current === "string") {
       strings.push(current);
       return;
@@ -200,7 +206,7 @@ function assertNoPhi(value: unknown): void {
   };
   walk(undefined, value);
   for (const text of strings) {
-    if (/^[0-9a-f]{64}$/.test(text) || /^ed25519:[0-9a-f]{64}$/.test(text) || /^subject:[0-9a-f]{64}$/.test(text)) {
+    if (/^[0-9a-f]{64}$/.test(text) || /^ed25519:[0-9a-f]{16,64}$/.test(text) || /^subject:[0-9a-f]{64}$/.test(text)) {
       continue;
     }
     if (!scanForPhi(text).clean) throw new EvidenceBoardError("phi_detected");
