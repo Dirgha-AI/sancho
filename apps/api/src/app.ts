@@ -23,7 +23,7 @@ import {
   createSecurityHeadersMiddleware,
   type CspMode,
 } from "./middleware/security-headers.js";
-import { createRateLimiter } from "./middleware/rate-limit.js";
+import { createRateLimiter, parseTrustProxy } from "./middleware/rate-limit.js";
 import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
@@ -81,6 +81,11 @@ export interface AppOptions {
   readonly cspMode?: CspMode;
   /** Send HSTS. Defaults to whether webOrigin is https. */
   readonly deployedHttps?: boolean;
+  /**
+   * W6: trust `X-Forwarded-For` for rate-limit keys, but only from a loopback socket peer (the
+   * trusted local reverse proxy). Defaults to the `TRUST_PROXY` env value (`"true"` only), else false.
+   */
+  readonly trustProxy?: boolean;
   readonly jwtSecret?: string;
   readonly jwtIssuer?: string;
   readonly providerMode?: ProviderMode;
@@ -505,6 +510,14 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     }),
   );
 
+  // W6: one proxy-trust resolution for every limiter key. Explicit option wins, else the
+  // TRUST_PROXY env seam read at creation (the standalone unit sets it); `clientAddress` still
+  // only honours X-Forwarded-For from a loopback socket peer. The case/deletion write limiter is
+  // separate from the provider limiter below, so a burst of provider calls cannot lock out record
+  // writes (or vice versa); both maps are capped (see createRateLimiter).
+  const trustProxy = options.trustProxy ?? parseTrustProxy(process.env.TRUST_PROXY);
+  const rateLimit = createRateLimiter();
+  const caseRateLimit = createRateLimiter();
   registerCaseRoutes(
     app,
     store,
@@ -515,12 +528,22 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     platformAudit,
     auditLedger,
     mode,
+    caseRateLimit,
+    trustProxy,
   );
-  registerDeletionRoutes(app, store, deletionStore, options.demoMode, auth, {
-    platformAudit,
-    auditLedger,
-    now: serverNow,
-  });
+  registerDeletionRoutes(
+    app,
+    store,
+    deletionStore,
+    options.demoMode,
+    auth,
+    {
+      platformAudit,
+      auditLedger,
+      now: serverNow,
+    },
+    { rateLimit: caseRateLimit, trustProxy },
+  );
   registerAppointmentRoutes(app, appointments, options.demoMode, auth, {
     platformAudit,
     auditLedger,
@@ -543,13 +566,13 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   registerSharedRoutes(app, familyStore, deps.sharedProjectionSource ?? new MemoryProjectionSource(), options.demoMode, auth, {
     auditEmit: deps.familyAuditEmit ?? createFamilyAuditAdapter(platformAudit, serverNow),
   });
-  const rateLimit = createRateLimiter();
   const logger = createLogger(deps.logSink ?? (() => undefined));
   registerProviderRoutes(app, {
     store,
     providers,
     registry: bundledRegistry,
     rateLimit,
+    trustProxy,
     logger,
     demoMode: mode === "demo",
     demoAutoConsent: options.demoAutoConsent ?? false,
@@ -565,6 +588,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     dirghaCrewUrl: deps.dirghaCrewUrl ?? options.dirghaCrewUrl,
     registry: bundledRegistry,
     rateLimit,
+    trustProxy,
     logger,
     demoMode: options.demoMode,
     tenantDemoMode: options.demoMode,
@@ -582,6 +606,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     auth,
     tenantDemoMode: options.demoMode,
     rateLimit,
+    trustProxy,
     now: serverNow,
     pseudonymSecret: deps.labPseudonymSecret,
     engine: deps.labEngine,

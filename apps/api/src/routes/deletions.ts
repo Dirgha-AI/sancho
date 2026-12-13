@@ -10,6 +10,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { ApiError, issuePaths } from "../errors.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
+import { clientAddress, type RateLimiter } from "../middleware/rate-limit.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 import type { CaseStore } from "../store/case-store.js";
 import type { SignedDeletionCertificate } from "../store/deletion-certificate.js";
@@ -108,10 +109,25 @@ export function registerDeletionRoutes(
   demoMode: boolean,
   auth: TenantAuthOptions,
   auditDeps?: CatalogueAuditDeps,
+  /**
+   * W6 write limiter for the deletion mutation routes (create/verify), keyed by `clientAddress`.
+   * Trailing and optional so direct registrations (tests) keep working unlimited.
+   */
+  rateLimitOptions?: { readonly rateLimit?: RateLimiter; readonly trustProxy?: boolean },
 ): void {
   const audit: CatalogueAuditDeps = auditDeps ?? {};
   function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
+  }
+
+  /** W6: refuse over-limit deletion writes before any tenant check or store access. */
+  function enforceDeletionRateLimit(c: Context): void {
+    if (
+      rateLimitOptions?.rateLimit !== undefined &&
+      !rateLimitOptions.rateLimit(clientAddress(c, rateLimitOptions.trustProxy))
+    ) {
+      throw new ApiError("rate_limited");
+    }
   }
 
   // E5 audit at the route layer (service/store have no sink): register
@@ -193,6 +209,7 @@ export function registerDeletionRoutes(
   }
 
   app.post("/v1/cases/:id/deletion-requests", async (c) => {
+    enforceDeletionRateLimit(c);
     const caseId = requireUuid(c.req.param("id"), "id");
     const { context, organizationId } = await requireCaseForDeletion(c, caseId);
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
@@ -240,6 +257,7 @@ export function registerDeletionRoutes(
   });
 
   app.post("/v1/cases/:id/deletion-requests/:deletionId/verify", async (c) => {
+    enforceDeletionRateLimit(c);
     const caseId = requireUuid(c.req.param("id"), "id");
     const deletionId = requireUuid(c.req.param("deletionId"), "deletionId");
     const { context, organizationId } = await requireCaseForDeletion(c, caseId);
@@ -274,6 +292,7 @@ export function registerDeletionRoutes(
     });
 
     app.post(`${base}/:deletionId/verify`, async (c) => {
+      enforceDeletionRateLimit(c);
       const deletionId = requireUuid(c.req.param("deletionId"), "deletionId");
       const context = await requireTenantForDeletion(c);
       const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);

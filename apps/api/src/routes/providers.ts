@@ -93,6 +93,8 @@ export interface ProviderRouteDeps {
   readonly openrouterKey?: string;
   readonly registry: readonly LanguageEntry[];
   readonly rateLimit: (clientKey: string) => boolean;
+  /** W6: key the limiter by `X-Forwarded-For` only from a loopback peer when true (see `clientAddress`). */
+  readonly trustProxy?: boolean;
   readonly logger: { log(entry: LogLine): void };
   readonly demoMode: boolean;
   /** Demo-only: skip stored-consent check on provider/chat routes (synthetic data only). */
@@ -150,7 +152,7 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
     }
     const body = parsed.data;
 
-    if (!deps.rateLimit(clientAddress(c))) {
+    if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
       throw new ApiError("rate_limited");
     }
 
@@ -578,7 +580,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       }
       const body = parsed.data;
 
-      if (!deps.rateLimit(clientAddress(c))) {
+      if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
         throw new ApiError("rate_limited");
       }
 

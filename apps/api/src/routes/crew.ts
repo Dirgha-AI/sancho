@@ -73,6 +73,8 @@ export interface CrewRouteDeps {
   readonly dirghaCrewUrl?: string;
   readonly registry: readonly LanguageEntry[];
   readonly rateLimit: (clientKey: string) => boolean;
+  /** W6: key the limiter by `X-Forwarded-For` only from a loopback peer when true (see `clientAddress`). */
+  readonly trustProxy?: boolean;
   readonly logger: { log(entry: LogLine): void };
   readonly demoMode: boolean;
   readonly tenantDemoMode: boolean;
@@ -222,7 +224,7 @@ export function registerCrewRoutes(app: Hono, deps: CrewRouteDeps): void {
       }
       const body = parsed.data;
 
-      if (!deps.rateLimit(clientAddress(c))) {
+      if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
         throw new ApiError("rate_limited");
       }
 

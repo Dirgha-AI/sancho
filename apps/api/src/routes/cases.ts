@@ -35,6 +35,7 @@ import {
 import { approvalSignatureValid } from "../governance/approval-signature.js";
 import { issueApprovalReceipt } from "../governance/receipt-issuance.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
+import { clientAddress, type RateLimiter } from "../middleware/rate-limit.js";
 import type { CaseStore } from "../store/case-store.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 
@@ -209,12 +210,26 @@ export function registerCaseRoutes(
    * Trailing so audit's positional (platformAudit, auditLedger) wiring keeps its order.
    */
   serverConsentProvider: string = "sarvam",
+  /**
+   * W6 write limiter for the case mutation routes (create/consultation/approve/delete), keyed by
+   * `clientAddress`. Trailing and optional so direct registrations (tests) keep working unlimited.
+   */
+  rateLimit?: RateLimiter,
+  /** W6 proxy trust for the limiter key; omitted falls back to `TRUST_PROXY` env in `clientAddress`. */
+  trustProxy?: boolean,
 ): void {
   function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
   }
 
   const now = (): number => (auth.now ?? Date.now)();
+
+  /** W6: refuse over-limit case writes before any body parsing, tenant check, or store access. */
+  function enforceCaseRateLimit(c: Context): void {
+    if (rateLimit !== undefined && !rateLimit(clientAddress(c, trustProxy))) {
+      throw new ApiError("rate_limited");
+    }
+  }
 
   /**
    * PHI-free case-bound event (E5 PR1): server id + server timestamp, verified actor,
@@ -396,6 +411,7 @@ export function registerCaseRoutes(
   }
 
   app.post("/v1/cases", async (c) => {
+    enforceCaseRateLimit(c);
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     const parsed = CaseRecord.safeParse(body);
     if (!parsed.success) {
@@ -545,6 +561,7 @@ export function registerCaseRoutes(
   });
 
   app.delete("/v1/cases/:id", async (c) => {
+    enforceCaseRateLimit(c);
     const id = requireUuid(c.req.param("id"), "id");
     const context = await requireCase(c, id, "delete");
     // A case-bound event would be erased with the case, so `case_deleted` goes to the
@@ -571,6 +588,7 @@ export function registerCaseRoutes(
   });
 
   app.post("/v1/cases/:id/approve", async (c) => {
+    enforceCaseRateLimit(c);
     const id = requireUuid(c.req.param("id"), "id");
     const context = await requireCase(c, id, "clinician_approval");
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
@@ -634,6 +652,7 @@ export function registerCaseRoutes(
   });
 
   app.post("/v1/cases/:id/consultation", async (c) => {
+    enforceCaseRateLimit(c);
     const id = requireUuid(c.req.param("id"), "id");
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     const parsed = ConsultationSaveSchema.safeParse(body);

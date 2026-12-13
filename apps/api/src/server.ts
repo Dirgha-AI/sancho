@@ -181,6 +181,7 @@ const app = createApp(
     demoAutoConsent: config.demoAutoConsent,
     webOrigin: config.webOrigin,
     cspMode: config.cspMode,
+    trustProxy: config.trustProxy,
     jwtSecret: process.env.AUTH_JWT_SECRET,
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,

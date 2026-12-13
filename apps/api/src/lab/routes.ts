@@ -149,6 +149,8 @@ export interface LabRouteDeps {
   readonly tenantDemoMode: boolean;
   /** Sliding-window limiter keyed by client address (crew pattern). */
   readonly rateLimit: (clientKey: string) => boolean;
+  /** W6: key the limiter by `X-Forwarded-For` only from a loopback peer when true (see `clientAddress`). */
+  readonly trustProxy?: boolean;
   /** Clock in ms epoch. Defaults to `auth.now`, then the wall clock. */
   readonly now?: () => number;
   /** Provider the consent must name. Defaults to {@link LAB_PROVIDER}. */
@@ -377,7 +379,7 @@ export function registerLabRoutes(app: Hono, deps: LabRouteDeps): void {
     }
     const body = parsed.data;
 
-    if (!deps.rateLimit(clientAddress(c))) {
+    if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
       throw new ApiError("rate_limited");
     }
 
@@ -633,7 +635,7 @@ export function registerLabRoutes(app: Hono, deps: LabRouteDeps): void {
   });
 
   app.get("/v1/lab/boards/:boardId", async (c) => {
-    if (!deps.rateLimit(clientAddress(c))) {
+    if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
       throw new ApiError("rate_limited");
     }
     const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);

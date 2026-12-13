@@ -9,6 +9,7 @@ Group=sancho
 WorkingDirectory=/root/sancho-final
 EnvironmentFile=/etc/sancho/sancho.env
 Environment=HOST=127.0.0.1
+Environment=TRUST_PROXY=true
 ExecStart=/usr/bin/node apps/api/dist/server.js
 Restart=always
 RestartSec=2

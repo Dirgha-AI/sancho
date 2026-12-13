@@ -24,6 +24,7 @@ describe("loadConfig", () => {
       deletionStorePostgresRequested: false,
       deletionPostgresConnectionStringPresent: false,
       cmekEnabled: false,
+      trustProxy: false,
       dirghaCrewUrl: undefined,
       dirghaCrewUrlPresent: false,
       cspMode: "enforce",
@@ -187,6 +188,15 @@ describe("loadConfig", () => {
     expect(loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: " TRUE " }).cmekEnabled).toBe(true);
     expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: "yes" })).toThrow(/SANCHO_CMEK_ENABLED/);
     expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: "1" })).toThrow(/SANCHO_CMEK_ENABLED/);
+  });
+
+  it("parses TRUST_PROXY strictly, defaulting to false (W6)", () => {
+    expect(loadConfig({ DEMO_MODE: "true" }).trustProxy).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "false" }).trustProxy).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "  " }).trustProxy).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", TRUST_PROXY: " TRUE " }).trustProxy).toBe(true);
+    expect(() => loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "yes" })).toThrow(/TRUST_PROXY/);
+    expect(() => loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "1" })).toThrow(/TRUST_PROXY/);
   });
 
   it("selects and validates provider modes without exposing provider keys", () => {

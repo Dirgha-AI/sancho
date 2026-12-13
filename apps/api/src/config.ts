@@ -39,6 +39,12 @@ export interface ApiConfig {
   readonly deletionPostgresConnectionStringPresent: boolean;
   /** True only when SANCHO_CMEK_ENABLED is exactly "true". A switch, never a secret. */
   readonly cmekEnabled: boolean;
+  /**
+   * True only when TRUST_PROXY is exactly "true" (W6): the rate limiter then keys by the first
+   * `X-Forwarded-For` entry, but only when the socket peer is loopback (the trusted local reverse
+   * proxy). Default false: forwarded headers are ignored and the socket peer is the limiter key.
+   */
+  readonly trustProxy: boolean;
   /** Base URL of the optional dirgha-crew sidecar, e.g. http://127.0.0.1:8100. Undefined when unset. */
   readonly dirghaCrewUrl?: string;
   /** True when DIRGHA_CREW_URL is set to a non-blank value. The URL itself carries no credentials. */
@@ -79,7 +85,8 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * deletion register: unset keeps the case-store-derived memory/JSON register, "postgres" requires a valid
  * SANCHO_DELETION_PG_CONNECTION_STRING (fail closed without one), any other value is rejected. The connection
  * string itself is never stored in the returned config. SANCHO_CMEK_ENABLED must be "true" or "false" when
- * set. Live mode requires AUTH_JWT_SECRET. DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
+ * set. TRUST_PROXY must be "true" or "false" when set (default false; see the `trustProxy` field).
+ * Live mode requires AUTH_JWT_SECRET. DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
  * endpoint without credentials, query or fragment. SANCHO_CSP_MODE must be enforce or report-only when set
  * (default: report-only in demo, enforce in live). SANCHO_CSP_IDP_ORIGIN, when set, must be a bare https
  * origin (http only on loopback) and is used only as the app-shell CSP connect-src placeholder.
@@ -201,6 +208,12 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const cmekEnabled = rawCmekEnabled === "true";
 
+  const rawTrustProxy = (env.TRUST_PROXY ?? "").trim().toLowerCase();
+  if (rawTrustProxy !== "" && rawTrustProxy !== "true" && rawTrustProxy !== "false") {
+    throw new ConfigError("TRUST_PROXY must be true or false");
+  }
+  const trustProxy = rawTrustProxy === "true";
+
   const rawCspMode = (env.SANCHO_CSP_MODE ?? "").trim().toLowerCase();
   if (rawCspMode !== "" && rawCspMode !== "enforce" && rawCspMode !== "report-only") {
     throw new ConfigError("SANCHO_CSP_MODE must be enforce or report-only");
@@ -237,6 +250,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     deletionStorePostgresRequested,
     deletionPostgresConnectionStringPresent,
     cmekEnabled,
+    trustProxy,
     dirghaCrewUrl: dirghaCrewUrl.length > 0 ? dirghaCrewUrl : undefined,
     dirghaCrewUrlPresent: dirghaCrewUrl.length > 0,
     cspMode,
