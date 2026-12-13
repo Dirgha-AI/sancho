@@ -61,6 +61,28 @@ describe("chat thread history store", () => {
       "New chat",
     );
     expect(title.length).toBeLessThanOrEqual(36);
-    expect(title).toContain("…");
+    expect(title).toBe("Fever & Dizziness");
+  });
+
+  it("skips greeting-only first messages and summarises symptoms instead", () => {
+    const title = deriveThreadTitle(
+      [
+        { role: "user", content: "hi can you hear me", timestamp: "10:00" },
+        { role: "user", content: "I have a cold and mild fever since yesterday", timestamp: "10:01" },
+      ],
+      "New chat",
+    );
+    expect(title).toBe("Fever & Cold");
+  });
+
+  it("falls back to the first substantive message when no symptom is named", () => {
+    const title = deriveThreadTitle(
+      [
+        { role: "user", content: "Hello", timestamp: "10:00" },
+        { role: "user", content: "when did this happen", timestamp: "10:01" },
+      ],
+      "New chat",
+    );
+    expect(title).toBe("When did this happen");
   });
 });

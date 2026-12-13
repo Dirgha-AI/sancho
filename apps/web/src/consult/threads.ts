@@ -183,8 +183,51 @@ export function pendingResendConversation(
   return messages.slice(0, userIndex + 1);
 }
 
+const GREETING_ONLY =
+  /^(hi+|hii+|hello|hey|namaste|namaskar|good (morning|afternoon|evening)|can you hear me|are you there|test(ing)?|one two( three)?|ok|okay|yes|no|नमस्ते|हेलो|हाय)[\s.!?]*$/i;
+
+const SYMPTOM_TITLES: readonly { readonly pattern: RegExp; readonly en: string; readonly hi: string }[] = [
+  { pattern: /chest pain|सीने में दर्द|seene me dard/i, en: "Chest pain", hi: "सीने में दर्द" },
+  { pattern: /stomach pain|पेट दर्द|pet dard/i, en: "Stomach pain", hi: "पेट दर्द" },
+  { pattern: /headache|सिरदर्द|sir dard/i, en: "Headache", hi: "सिरदर्द" },
+  { pattern: /body ache|बदन दर्द|badan dard/i, en: "Body ache", hi: "बदन दर्द" },
+  { pattern: /fever|बुखार|bukhar/i, en: "Fever", hi: "बुखार" },
+  { pattern: /cough|खाँसी|खांसी|khansi/i, en: "Cough", hi: "खाँसी" },
+  { pattern: /cold|जुकाम|सर्दी|jukam|sardi/i, en: "Cold", hi: "जुकाम" },
+  { pattern: /dizz|चक्कर|chakkar/i, en: "Dizziness", hi: "चक्कर" },
+  { pattern: /breathless|shortness of breath|साँस|saans/i, en: "Breathlessness", hi: "साँस की तकलीफ़" },
+  { pattern: /vomit|उल्टी|ulti/i, en: "Vomiting", hi: "उल्टी" },
+  { pattern: /weakness|कमजोरी|kamzori/i, en: "Weakness", hi: "कमजोरी" },
+  { pattern: /pain|दर्द|dard/i, en: "Pain", hi: "दर्द" },
+];
+
+/**
+ * One-line thread headline. Greeting/test first messages ("hi can you hear
+ * me") never become the title — the headline summarises the presenting
+ * symptoms when any are mentioned, else the first substantive user message.
+ */
 export function deriveThreadTitle(messages: readonly ChatThreadMessage[], fallback: string): string {
-  const firstUser = messages.find((m) => m.role === "user")?.content.trim();
-  if (!firstUser) return fallback;
-  return firstUser.length > 34 ? `${firstUser.slice(0, 34).trim()}…` : firstUser;
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content.trim()).filter(Boolean);
+  if (userTexts.length === 0) return fallback;
+
+  const labels: string[] = [];
+  let labelLang: "en" | "hi" = "en";
+  for (const text of userTexts) {
+    for (const symptom of SYMPTOM_TITLES) {
+      if (labels.length >= 2) break;
+      if (!symptom.pattern.test(text)) continue;
+      const label = symptom.en;
+      if (labels.includes(label)) continue;
+      if (labels.length === 0 && /[\u0900-\u097F]/.test(text) && !/[a-zA-Z]/.test(text.replace(/[\u0900-\u097F]/g, ""))) {
+        labelLang = "hi";
+      }
+      labels.push(labelLang === "hi" ? symptom.hi : symptom.en);
+    }
+    if (labels.length >= 2) break;
+  }
+  if (labels.length > 0) return labels.join(labelLang === "hi" ? " और " : " & ");
+
+  const substantive = userTexts.find((t) => !GREETING_ONLY.test(t)) ?? userTexts[0]!;
+  const capitalised = substantive.charAt(0).toUpperCase() + substantive.slice(1);
+  return capitalised.length > 34 ? `${capitalised.slice(0, 34).trim()}…` : capitalised;
 }

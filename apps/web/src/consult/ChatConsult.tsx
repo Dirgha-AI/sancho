@@ -737,7 +737,7 @@ export function ChatConsult({
               >
                 <SidebarSimple size={18} weight="duotone" aria-hidden="true" />
               </Button>
-              <h1 className="min-w-0 flex-1 truncate text-center font-display text-base font-semibold text-ink">{isHindi ? activeThread.titleHi : activeThread.titleEn}</h1>
+              <h1 className="min-w-0 flex-1 truncate text-center font-display text-[15px] font-semibold text-ink">{isHindi ? activeThread.titleHi : activeThread.titleEn}</h1>
             </div>
 
             {/* No save button: consultations auto-save after every reply. */}
@@ -767,7 +767,7 @@ export function ChatConsult({
                     "max-w-[85%] rounded-3xl px-4 py-3.5 text-base leading-relaxed shadow-xs",
                     m.role === "user"
                       ? "rounded-tr-md bg-primary text-primary-foreground"
-                      : "rounded-tl-md border border-border/20 bg-[var(--color-pastel-mint)] font-display text-[17px] text-ink",
+                      : "rounded-tl-md border border-border/20 bg-[var(--color-pastel-mint)] font-display text-base text-ink",
                   )}
                 >
                   <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
@@ -939,7 +939,7 @@ export function ChatConsult({
                       : (isHindi ? "बोलें या लिखें…" : "Speak or type…")
                   }
                   rows={1}
-                  className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-scrollbar]:hidden"
                   disabled={chatNotConfigured || sending}
                 />
                 <Button
