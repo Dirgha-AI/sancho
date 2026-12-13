@@ -61,7 +61,7 @@ describe("App", () => {
 
 const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/": /Your care, in your words/,
-  "/intake": /Loading intake/,
+  "/intake": /Loading Sancho Consult/,
   "/chat": /Loading Sancho Consult/,
   "/consult": /Loading consult/,
   "/cases": /Loading saved cases/,
@@ -71,7 +71,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/settings": /Preferences/,
   "/consent": /Loading permissions/,
   "/emergency": /Emergency help/,
-  "/voice": /Loading voice/,
+  "/voice": /Loading Sancho Consult/,
   "/receipt": /Loading receipt/,
   "/research": /Loading research plan/,
   "/checkin": /Loading warm check-in/,
@@ -96,6 +96,12 @@ describe("routes and links", () => {
   it("renders the consent screen at /consent instead of the not-found screen", () => {
     const markup = renderAt("/consent");
     expect(markup).toContain("Loading permissions");
+    expect(markup).not.toContain("Page not found");
+  });
+
+  it("renders the patient dashboard at /app instead of the not-found screen", () => {
+    const markup = renderAt("/app");
+    expect(markup).toContain('data-testid="patient-dashboard"');
     expect(markup).not.toContain("Page not found");
   });
 
