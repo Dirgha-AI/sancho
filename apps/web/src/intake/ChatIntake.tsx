@@ -62,7 +62,7 @@ export function ChatIntake(): React.JSX.Element {
 
   const activePathway = getPathway(pathwayId);
   const isHindi = intake?.language.bcp47 === "hi" || intake?.language.bcp47 === "hi-Latn";
-  const activeLangTag = intake?.language.bcp47 ?? "hi";
+  const activeLangTag = intake?.language.bcp47 ?? "en";
 
   useEffect(() => () => stopSpeech(), []);
 
