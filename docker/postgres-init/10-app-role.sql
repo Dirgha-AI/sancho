@@ -7,17 +7,16 @@
 --
 --   NOSUPERUSER NOBYPASSRLS LOGIN
 --
--- so PostgreSQL row-level security actually binds the API: a bypass-RLS or
--- superuser connection would silently skip every tenant policy. The role gets
+-- so the API can never run DDL or escalate its own privileges: the role gets
 -- DML on all tables (no DDL — the schema is applied by the owner at init, or
--- later by the operator migration tooling as the owner), USAGE/SELECT on
--- sequences, and EXECUTE on the four SECURITY DEFINER tenant-routing helpers
--- (PUBLIC has EXECUTE revoked in the schema).
+-- later by the operator migration tooling as the owner) and USAGE/SELECT on
+-- sequences. This base's schema enables no RLS policies (see
+-- apps/api/src/store/postgres-schema.sql header); tenant isolation is
+-- enforced by the store's organization-scoped queries. There are no
+-- SECURITY DEFINER helper functions on this base, so no EXECUTE grants
+-- are issued.
 --
 -- Requires psql: \getenv below is a psql meta-command, not SQL.
--- Requires the RLS schema defining the four helpers granted at the bottom;
--- against an older schema without them these grants fail closed at init
--- (the entrypoint stops on error) rather than silently skipping.
 --
 -- The password comes from the POSTGRES_APP_PASSWORD environment variable,
 -- which the postgres service must define fail-closed
@@ -46,8 +45,3 @@ CREATE ROLE sancho_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'pg_app_password'
 GRANT USAGE ON SCHEMA public TO sancho_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO sancho_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO sancho_app;
-
-GRANT EXECUTE ON FUNCTION sancho_case_organization(uuid) TO sancho_app;
-GRANT EXECUTE ON FUNCTION sancho_appointment_organization(uuid) TO sancho_app;
-GRANT EXECUTE ON FUNCTION sancho_consumed_receipt_organization(text) TO sancho_app;
-GRANT EXECUTE ON FUNCTION sancho_consumed_approval_organization(text, text) TO sancho_app;

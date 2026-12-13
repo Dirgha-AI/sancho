@@ -1,14 +1,27 @@
+-- Standalone schema for CASE_STORE=postgres (applied by the postgres
+-- image init scripts as the owner role on a fresh volume; the API itself
+-- runs no DDL at boot). Mirrors POSTGRES_RLS_SCHEMA in postgres-rls-store.ts
+-- minus the ALTER ... ENABLE ROW LEVEL SECURITY lines: this base defines
+-- no RLS policies, and enabling RLS without policies would deny the
+-- restricted sancho_app role all access. Tenant isolation on this base is
+-- enforced by the store's organization_id-scoped queries (plus the
+-- app.current_tenant_id setting the store transactionally applies);
+-- embedders who need database-enforced RLS add their own policies.
 CREATE TABLE IF NOT EXISTS cases (
   id UUID PRIMARY KEY,
   organization_id TEXT NOT NULL CHECK (organization_id ~ '^[a-z0-9][a-z0-9_-]{2,127}$'),
+  subject_id TEXT,
   record_json JSONB NOT NULL,
   created_at TIMESTAMPTZ NOT NULL,
   clinician_status TEXT NOT NULL CHECK (clinician_status IN ('draft', 'needs_review', 'approved')),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS subject_id TEXT;
+
 CREATE INDEX IF NOT EXISTS cases_created_at_idx ON cases (created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS cases_organization_idx ON cases (organization_id);
+CREATE INDEX IF NOT EXISTS cases_subject_idx ON cases (organization_id, subject_id);
 CREATE INDEX IF NOT EXISTS cases_status_idx ON cases (organization_id, clinician_status, created_at DESC, id DESC);
 
 CREATE TABLE IF NOT EXISTS prescriptions (

@@ -33,13 +33,14 @@
 #   POSTGRES_* vars). On an EXISTING volume the init scripts do not
 #   re-run: apply schema updates as the owner with the operator
 #   migration tooling instead. The API runs no DDL at boot.
-# - Known gaps on this base, stated honestly: (1) the `pg` driver is not
-#   yet an apps/api dependency, so a freshly built image fails closed at
-#   boot until it is added; (2) the committed postgres-schema.sql on this
-#   base is the older policy-less schema without the SECURITY DEFINER
-#   tenant-routing helpers — the EXECUTE grants in 10-app-role.sql fail
-#   closed at init until the RLS schema lands. Compose contract
-#   validation (`docker compose ... config`) does not need either.
+# - Boot path on this base: the `pg` driver is an apps/api dependency and
+#   server.ts builds the case-store pool from SANCHO_DATABASE_URL via the
+#   shared pg pool factory at boot (no DDL; schema comes from the init
+#   scripts above). The committed schema enables no RLS policies — there
+#   are none on this base — so tenant isolation is enforced by the
+#   store's organization_id-scoped queries, not by database policies.
+#   Embedders needing database-enforced RLS add their own policies and
+#   helper functions as owner-applied migrations.
 # - Secrets fail closed: POSTGRES_PASSWORD, POSTGRES_APP_PASSWORD,
 #   AUTH_JWT_SECRET and WEB_ORIGIN use ${VAR:?} syntax and there are no
 #   default passwords or secrets. POSTGRES_APP_PASSWORD must be URL-safe

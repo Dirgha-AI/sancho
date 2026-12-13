@@ -18,6 +18,7 @@ import {
   type DeletionRequestStore,
 } from "./store/deletion-store.js";
 import { createPgPool, type PgPoolHandle } from "./store/pg-pool-factory.js";
+import { PostgresRlsCaseStore } from "./store/postgres-rls-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
 
 // apps/api/src and apps/api/dist are both three levels below the repository root.
@@ -77,20 +78,28 @@ let auditLedger: AuditLedgerStore | undefined;
 let deletionStore: DeletionRequestStore | undefined;
 let deletionPgPool: PgPoolHandle | undefined;
 try {
-  // DATABASE_URL was already validated in loadConfig. Case-store Postgres still has no driver path in this
-  // build, so selecting it must fail closed here rather than silently fall back to a memory or file store.
-  // Embedders supply a case pool through AppDeps instead. The deletion register is separate (below).
+  // DATABASE_URL was already validated in loadConfig (presence + shape, never stored).
+  // Postgres case store: build the pool via the dynamic pg loader (same factory as the
+  // deletion register below) and hand it to PostgresRlsCaseStore. The connection string
+  // is read from the environment at this point only and is never logged. Boot runs no
+  // DDL — the operator applies apps/api/src/store/postgres-schema.sql first (the
+  // sovereign compose init scripts do this on a fresh volume). Any failure here fails
+  // startup closed in the catch below — never a silent fallback to another store.
   if (config.caseStore === "postgres") {
-    throw new Error(
-      "CASE_STORE=postgres requires a PostgreSQL pool configured by the embedding application; this server build has no PostgreSQL case-store driver",
-    );
+    const connectionString =
+      [process.env.DATABASE_URL ?? "", process.env.SANCHO_DATABASE_URL ?? ""].find((v) => v.trim().length > 0) ?? "";
+    if (connectionString.trim() === "") {
+      throw new Error("DATABASE_URL is required when CASE_STORE=postgres");
+    }
+    store = new PostgresRlsCaseStore(await createPgPool(connectionString.trim()));
+  } else {
+    store =
+      config.caseStore === "sqlite"
+        ? new SqliteCaseStore(resolve(config.sqlitePath))
+        : config.caseStore === "json" || config.caseStore === "file"
+          ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")))
+          : new MemoryCaseStore();
   }
-  store =
-    config.caseStore === "sqlite"
-      ? new SqliteCaseStore(resolve(config.sqlitePath))
-      : config.caseStore === "json" || config.caseStore === "file"
-        ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")))
-        : new MemoryCaseStore();
   // PR2 ledger durability follows the case store kind: JSON mode gets a sibling
   // ledger file. Memory/SQLite modes leave `auditLedger` undefined, so createApp
   // uses its in-memory ledger; a Postgres/SQLite ledger table is deferred.

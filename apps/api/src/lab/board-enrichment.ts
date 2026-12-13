@@ -291,10 +291,17 @@ const HEX_64 = /^[0-9a-f]{64}$/;
 
 function assertEnrichmentClean(claims: readonly LabBoardClaimView[]): void {
   const strings: string[] = [];
-  const walk = (value: unknown): void => {
+  // Machine-minted identifiers (claim ids, citation source ids) can carry
+  // random hex digit runs that trip the phone detector — same rationale as
+  // the board-record scan in board.ts. Human text fields stay scanned.
+  const MACHINE_ID_KEYS: ReadonlySet<string> = new Set(["id", "sourceId"]);
+  const walk = (value: unknown, key?: string): void => {
+    if (key !== undefined && MACHINE_ID_KEYS.has(key)) return;
     if (typeof value === "string") strings.push(value);
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value !== null && typeof value === "object") Object.values(value).forEach(walk);
+    else if (Array.isArray(value)) value.forEach((item) => walk(item));
+    else if (value !== null && typeof value === "object") {
+      for (const [childKey, child] of Object.entries(value as Record<string, unknown>)) walk(child, childKey);
+    }
   };
   walk(claims);
   for (const text of strings) {
