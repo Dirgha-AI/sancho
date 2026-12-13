@@ -32,11 +32,14 @@ export function pickBestVoice<T extends VoiceLike>(voices: readonly T[], locale:
   if (pool.length === 0) return null;
 
   const preferredPattern = base === "hi" ? PREFERRED_HI : PREFERRED_EN_IN;
-  const preferred = pool.find((v) => preferredPattern.test(v.name));
-  if (preferred) return preferred;
-
+  // On-device (local) voices first: remote voices can be silent on Android
+  // when the network speech engine is slow to start.
+  const preferredLocal = pool.find((v) => v.localService && preferredPattern.test(v.name));
+  if (preferredLocal) return preferredLocal;
   const local = pool.find((v) => v.localService);
-  return local ?? pool[0] ?? null;
+  if (local) return local;
+  const preferred = pool.find((v) => preferredPattern.test(v.name));
+  return preferred ?? pool[0] ?? null;
 }
 
 export function estimateSpeechDurationMs(text: string): number {

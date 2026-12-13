@@ -32,11 +32,8 @@ import type { AppointmentVault } from "@/appointments/vault";
 import { estimateSpeechDurationMs, speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
+import { AcousticWave } from "@/voice/AcousticWave";
 import type { VoiceTransport, VoiceTransportErrorKind } from "@/voice/transport";
-
-// Lazy: keeps transport + wave strip out of the initial route bundle
-// (size budget); both load on first voice interaction.
-const AcousticWave = lazy(() => import("@/voice/AcousticWave").then((m) => ({ default: m.AcousticWave })));
 import { playChime } from "@/ui/sound";
 import { cn } from "@/ui/utils";
 import {
@@ -375,6 +372,8 @@ export function ChatConsult({
         void speakTextBilingual({
           text: data.result.text,
           languageTag,
+          consentId: caseId,
+          caseId,
           onStart: () => setSpeakingIdx(spokenIdx),
           onEnd: () => setSpeakingIdx((curr) => (curr === spokenIdx ? null : curr)),
         });
@@ -438,6 +437,8 @@ export function ChatConsult({
         void speakTextBilingual({
           text: data.result.text,
           languageTag,
+          consentId: caseId,
+          caseId,
           onStart: () => setSpeakingIdx(spokenIdx),
           onEnd: () => setSpeakingIdx((curr) => (curr === spokenIdx ? null : curr)),
         });
@@ -501,7 +502,14 @@ export function ChatConsult({
     setError("");
     setVoiceError(false);
     playChime("tap");
-    const { createVoiceTransport } = await import("@/voice/transport");
+    let createVoiceTransport: typeof import("@/voice/transport").createVoiceTransport;
+    try {
+      ({ createVoiceTransport } = await import("@/voice/transport"));
+    } catch {
+      setVoiceError(true);
+      setError(voiceErrorText("failed"));
+      return;
+    }
     const transport = createVoiceTransport(
       { languageTag: synthLang, consentId: caseId, caseId },
       {
@@ -829,6 +837,8 @@ export function ChatConsult({
                           void speakTextBilingual({
                             text: m.content,
                             languageTag,
+                            consentId: caseId,
+                            caseId,
                             onStart: () => setSpeakingIdx(i),
                             onEnd: () => setSpeakingIdx((curr) => (curr === i ? null : curr)),
                           });
