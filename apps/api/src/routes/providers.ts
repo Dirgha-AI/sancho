@@ -484,7 +484,12 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       run: async (providers, call, body) => {
         const tts = providers.tts;
         if (tts === undefined) throw new ApiError("provider_unconfigured");
-        const output = await tts.speak({ ...call, text: body.text, fixtureId: body.fixtureId });
+        const output = await tts.speak({
+          ...call,
+          text: body.text,
+          fixtureId: body.fixtureId,
+          voice: body.voice,
+        });
         return { provider: output.provider, model: output.model, result: { audioBase64: output.audioBase64 } };
       },
     }),

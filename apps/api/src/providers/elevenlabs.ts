@@ -11,8 +11,12 @@ import type { ProviderSetOptions, TtsProvider } from "./types.js";
  * Activation is env-gated: ELEVENLABS_API_KEY (secret, server env only),
  * ELEVENLABS_VOICE_ID (defaults to the documented Rachel voice),
  * ELEVENLABS_MODEL (defaults to eleven_multilingual_v2, en+hi capable).
+ * Per-role voices: "agent" (and unset) uses options.voiceId ??
+ * ELEVENLABS_VOICE_ID ?? Rachel; "kamala" uses
+ * ELEVENLABS_VOICE_ID_KAMALA ?? the stock Sarah voice.
  */
 const DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
+const DEFAULT_KAMALA_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
 const DEFAULT_MODEL = "eleven_multilingual_v2";
 const MAX_INPUT_CHARS = 2500;
 
@@ -41,11 +45,13 @@ export interface ElevenLabsOptions {
 export function createElevenLabsTtsProvider(options: ElevenLabsOptions): TtsProvider {
   const env = options.env ?? process.env;
   const apiKey = options.apiKey ?? envValue(env, "ELEVENLABS_API_KEY");
-  const voiceId = options.voiceId ?? (envValue(env, "ELEVENLABS_VOICE_ID") || DEFAULT_VOICE_ID);
+  const agentVoiceId = options.voiceId ?? (envValue(env, "ELEVENLABS_VOICE_ID") || DEFAULT_VOICE_ID);
+  const kamalaVoiceId = envValue(env, "ELEVENLABS_VOICE_ID_KAMALA") || DEFAULT_KAMALA_VOICE_ID;
   const model = options.model ?? (envValue(env, "ELEVENLABS_MODEL") || DEFAULT_MODEL);
   const send = options.fetch ?? globalThis.fetch;
   return {
     async speak(call) {
+      const voiceId = call.voice === "kamala" ? kamalaVoiceId : agentVoiceId;
       const text = call.text.slice(0, MAX_INPUT_CHARS);
       const response = await send(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
         method: "POST",

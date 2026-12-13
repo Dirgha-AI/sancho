@@ -13,9 +13,12 @@ import type { ProviderSetOptions, TtsProvider } from "./types.js";
  * Env: SANCHO_HEYGEN_TTS_VOICE (default "bram"), SANCHO_HEYGEN_TTS_MODEL
  * (default "heygen/heygen-voice-1-turbo"). ElevenLabs, when its key is
  * set, is merged after this slice and wins.
+ * Per-role voices: "agent" (and unset) uses the configured voice above;
+ * "kamala" uses the verified "nadine" enum voice.
  */
 const DEFAULT_MODEL = "heygen/heygen-voice-1-turbo";
 const DEFAULT_VOICE = "bram";
+const KAMALA_VOICE = "nadine";
 const MAX_INPUT_CHARS = 2500;
 
 function envValue(env: Readonly<Record<string, string | undefined>>, name: string): string {
@@ -75,6 +78,7 @@ export function createHeyGenTtsProvider(options: HeyGenTtsOptions): TtsProvider 
   const send = options.fetch ?? globalThis.fetch;
   return {
     async speak(call) {
+      const effectiveVoice = call.voice === "kamala" ? KAMALA_VOICE : voice;
       const text = call.text.slice(0, MAX_INPUT_CHARS);
       const response = await send("https://openrouter.ai/api/v1/audio/speech", {
         method: "POST",
@@ -82,7 +86,7 @@ export function createHeyGenTtsProvider(options: HeyGenTtsOptions): TtsProvider 
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ model, voice, input: text }),
+        body: JSON.stringify({ model, voice: effectiveVoice, input: text }),
         signal: call.signal,
       });
       if (!response.ok) throw new ProviderHttpError(response.status);
