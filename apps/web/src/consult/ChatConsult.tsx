@@ -169,6 +169,7 @@ export function ChatConsult({
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const transportRef = useRef<VoiceTransport | null>(null);
+  const sendingRef = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [voiceProcessing, setVoiceProcessing] = useState(false);
@@ -326,12 +327,14 @@ export function ChatConsult({
   };
 
   const sendMessage = async (text: string) => {
-    if (!text.trim() || sending) return;
+    // Synchronous ref guard: React state alone lets Enter+tap (or SR
+    // auto-send + tap) pass twice before re-render — duplicate replies.
+    if (!text.trim() || sendingRef.current) return;
     if (chatNotConfigured) {
       setError(notConfiguredText);
       return;
     }
-
+    sendingRef.current = true;
     playChime("tap");
     const userMsg: ChatThreadMessage = { role: "user", content: text.trim(), timestamp: formatTime() };
     const nextConversation = [...messages, userMsg];
@@ -396,6 +399,7 @@ export function ChatConsult({
       markPendingSend(activeThread.id, text.trim());
       setError(isHindi ? "नेटवर्क त्रुटि। कृपया अपना इंटरनेट जांचें।" : "Network error. Please check your connection and try again.");
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -403,13 +407,14 @@ export function ChatConsult({
   /** Resend the pending failed bubble once, without adding a duplicate. */
   const resendPending = async (): Promise<void> => {
     const pending = pendingSendRef.current;
-    if (!pending || sending || chatNotConfigured) return;
+    if (!pending || sendingRef.current || chatNotConfigured) return;
     const thread = threads.find((t) => t.id === pending.threadId);
     const conversation = thread ? pendingResendConversation(thread.messages, pending.text) : null;
     if (!thread || !conversation) {
       clearPendingSend();
       return;
     }
+    sendingRef.current = true;
     setSending(true);
     setError("");
     try {
@@ -458,6 +463,7 @@ export function ChatConsult({
     } catch {
       setError(isHindi ? "नेटवर्क त्रुटि। कृपया अपना इंटरनेट जांचें।" : "Network error. Please check your connection and try again.");
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
