@@ -501,6 +501,9 @@ function tryWebSpeech(
     };
 
     try {
+      // Android Chrome can leave the synthesiser paused after a cancelled
+      // utterance; every later speak() is then silently dropped.
+      if (synth.paused) synth.resume();
       synth.speak(utterance);
     } catch {
       finish("failed");
@@ -556,7 +559,12 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
       // utterance lets the browser's default voice try before server TTS.
       // Voices loaded with no locale match skip straight to server TTS.
       if (matched !== null || voices.length === 0) {
-        const outcome = await tryWebSpeech(synth, text, locale, matched, token, notifyStart);
+        let outcome = await tryWebSpeech(synth, text, locale, matched, token, notifyStart);
+        if (outcome === "failed" && matched !== null && token === activeToken && !ended) {
+          // Explicit voice refused (common on Android engines): retry once
+          // with the browser default voice for this language.
+          outcome = await tryWebSpeech(synth, text, locale, null, token, notifyStart);
+        }
         if (outcome === "ended") {
           finish();
           return;

@@ -96,13 +96,15 @@ describe("bilingual tts helpers", () => {
     expect(resolveSpeechLocale("en")).toBe("en-IN");
   });
 
-  it("picks the preferred Hindi voice and never falls back to an English voice for Hindi", () => {
+  it("picks the local Hindi voice first and never falls back to an English voice for Hindi", () => {
     const voices: VoiceLike[] = [
       { lang: "en-US", name: "Samantha", localService: true },
       { lang: "hi-IN", name: "Hindi Generic", localService: true },
       { lang: "hi-IN", name: "Google हिन्दी", localService: false },
     ];
-    expect(pickBestVoice(voices, "hi-IN")?.name).toBe("Google हिन्दी");
+    // On-device voices win over remote: Android engines can stay silent
+    // with remote voices (the owner's Samsung symptom).
+    expect(pickBestVoice(voices, "hi-IN")?.name).toBe("Hindi Generic");
 
     const englishOnly: VoiceLike[] = [{ lang: "en-US", name: "Samantha", localService: true }];
     expect(pickBestVoice(englishOnly, "hi-IN")).toBeNull();
@@ -236,7 +238,8 @@ describe("server TTS fallback and speakText playback", () => {
     const speakPromise = speakTextBilingual({ text: "नमस्ते", languageTag: "hi", onStart, onEnd });
     await flushMicrotasks();
 
-    expect(synthSpeak).toHaveBeenCalledTimes(1);
+    // Explicit voice errors, lang-only retry errors, then server TTS plays.
+    expect(synthSpeak).toHaveBeenCalledTimes(2);
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect(MockAudio.instances).toHaveLength(1);
     expect(onStart).toHaveBeenCalledTimes(1);
