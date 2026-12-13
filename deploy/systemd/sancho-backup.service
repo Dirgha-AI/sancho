@@ -1,0 +1,13 @@
+[Unit]
+Description=Sancho daily backup (state dir + env + unit + Caddy config)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/sancho/sancho-backup.sh
+Nice=10
+IOSchedulingClass=idle
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

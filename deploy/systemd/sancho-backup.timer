@@ -1,0 +1,11 @@
+[Unit]
+Description=Sancho daily backup timer
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=1h
+Unit=sancho-backup.service
+
+[Install]
+WantedBy=timers.target

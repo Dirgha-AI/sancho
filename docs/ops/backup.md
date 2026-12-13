@@ -16,6 +16,62 @@ records `plaintext: true` and `encryption: "none"`. Stop writers (or
 checkpoint the WAL) before backing up a live SQLite database; a `-wal`/`-shm`
 presence warning is printed when those companions are copied.
 
+## Live host backup (systemd timer, R4)
+
+On the live host (`sancho.dirgha.ai`, systemd unit `sancho`), the case
+store is durable SQLite in the service state directory
+(`/var/lib/sancho/sancho.db`, `StateDirectory=sancho`, mode 0700), the
+audit ledger is a JSON file in the same directory
+(`SANCHO_AUDIT_LEDGER_PATH=/var/lib/sancho/audit-ledger.json`), and the
+memory store remains only for local demo deployments. Flipping
+`DEMO_MODE` to false is a separate owner step: it requires an
+operator-provided `AUTH_JWT_SECRET`, pinned `CLINICIAN_TRUSTED_KEYS`, and
+the OIDC wiring documented in `docs/ARCHITECTURE.md` — none of which R4
+invents.
+
+`sancho-backup.timer` runs `deploy/backup/sancho-backup.sh` daily
+(installed at `/usr/local/lib/sancho/sancho-backup.sh`). Each run writes
+one timestamped directory under `/root/backups/sancho/` (root 0700,
+contents 0600) and prunes timestamp directories older than 30 days:
+
+- `data/sancho.db` — a consistent online copy via `sqlite3 .backup`
+  (handles WAL/concurrent writers; the `-wal`/`-shm` pair is never
+  byte-copied), integrity-checked (`PRAGMA integrity_check` = `ok`)
+  before the backup is installed;
+- `data/audit-ledger.json`, `data/deletion-requests.json` — copied when
+  present (both writers use temp-file + rename) and JSON-validated;
+- `config/env/sancho.env` (0600), `config/systemd/` (the `sancho` unit
+  and this backup's own unit/timer), `config/caddy/` (`Caddyfile` +
+  the `61-sancho.conf` site block);
+- `BACKUP-META.txt` and `SHA256SUMS` — names and digests only, never
+  file contents or env values.
+
+The directory is built hidden and renamed into place only after every
+check passes; a failed run exits non-zero and leaves no partial backup.
+Backups are **plaintext** and include the live env file: keep them on
+this host under `/root/backups/sancho/`, never commit or share them.
+
+Restore drill (also the real restore path):
+
+```sh
+systemctl stop sancho
+install -o sancho -g sancho -m 0600 <backup>/data/sancho.db /var/lib/sancho/sancho.db
+# when present in the backup:
+install -o sancho -g sancho -m 0600 <backup>/data/audit-ledger.json /var/lib/sancho/audit-ledger.json
+install -o sancho -g sancho -m 0600 <backup>/data/deletion-requests.json /var/lib/sancho/deletion-requests.json
+install -o root -g sancho -m 0640 <backup>/config/env/sancho.env /etc/sancho/sancho.env
+install -m 0644 <backup>/config/systemd/sancho.service /etc/systemd/system/sancho.service
+systemctl daemon-reload && systemctl start sancho
+curl -s http://127.0.0.1:4000/v1/health
+# and the public bundle sha must match the built dist (queue guardrail 5)
+```
+
+To drill without touching the live service, copy `<backup>/data/` to a
+temp directory and boot the built API against the copy on a spare port
+(`CASE_STORE=sqlite SQLITE_PATH=<temp>/sancho.db DATA_DIR=<temp>
+SANCHO_AUDIT_LEDGER_PATH=<temp>/audit-ledger.json API_PORT=4899`), then
+check `/v1/health` and `/v1/cases` before discarding the copy.
+
 ## Configuration (non-secret env only)
 
 CLI flags win, then env, then a safe default. No secret-named env var is read
