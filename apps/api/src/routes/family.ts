@@ -121,7 +121,13 @@ export function registerFamilyRoutes(
   app.get("/v1/family", async (c) => {
     const scope = scopeFor(c);
     const vault = await store.getVault(scope);
-    if (vault === undefined) throw new ApiError("not_found");
+    // No vault yet is the normal first-visit state for the caller's OWN
+    // scope (like getOptIns/listGrants returning empty defaults), so it is
+    // a 200 null, not a 404: a 404 puts a "Failed to load resource" error
+    // in the browser console even though the UI treats it as empty.
+    // Isolation is unchanged — the scope is the caller's verified subject,
+    // so another subject's vault is never returned or revealed either way.
+    if (vault === undefined) return c.json(null);
     return c.json(vault);
   });
 

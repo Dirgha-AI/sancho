@@ -239,6 +239,32 @@ describe("fetch client seam", () => {
     expect(grants[0]).toMatchObject({ id: GRANT_ID, scope: "caregiver" });
   });
 
+  it("treats a missing vault (legacy 404 and current 200 null) as empty, silently", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(noChange);
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(noChange);
+    try {
+      const legacy404 = vi.fn(async () => new Response(JSON.stringify({ error: { code: "not_found" } }), { status: 404 }));
+      await expect(createFetchFamilyClient(legacy404 as unknown as typeof fetch).getVault()).resolves.toBeNull();
+
+      const current200Null = vi.fn(async () => new Response("null", { status: 200, headers: { "content-type": "application/json" } }));
+      await expect(createFetchFamilyClient(current200Null as unknown as typeof fetch).getVault()).resolves.toBeNull();
+    } finally {
+      expect(errorSpy).not.toHaveBeenCalled();
+      expect(warnSpy).not.toHaveBeenCalled();
+      errorSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("parses a 200 vault and still surfaces non-404 failures as errors", async () => {
+    const vaultBody = { id: MEMBER_ID, ownerSubjectId: "synthetic-patient", members: [] };
+    const ok = vi.fn(async () => new Response(JSON.stringify(vaultBody), { status: 200, headers: { "content-type": "application/json" } }));
+    await expect(createFetchFamilyClient(ok as unknown as typeof fetch).getVault()).resolves.toEqual(vaultBody);
+
+    const failing = vi.fn(async () => new Response("{}", { status: 500 }));
+    await expect(createFetchFamilyClient(failing as unknown as typeof fetch).getVault()).rejects.toThrow("GET /v1/family -> 500");
+  });
+
   it("fixture-shaped client satisfies the FamilyClient interface at type level", () => {
     const fixture: FamilyClient = {
       getVault: async () => null,

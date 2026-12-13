@@ -37,7 +37,7 @@ async function addMember(app: ReturnType<typeof setup>["app"], subjectId: string
 }
 
 describe("family vault subject isolation", () => {
-  it("A adds a member and reads own vault; B reads 404 (existence never leaked)", async () => {
+  it("A adds a member and reads own vault; B reads 200 null (own empty vault, A's existence never leaked)", async () => {
     const { app } = setup();
     const { member } = await addMember(app, SUBJECT_A);
     expect(member.id).toBeTruthy();
@@ -48,12 +48,17 @@ describe("family vault subject isolation", () => {
     expect(vault.ownerSubjectId).toBe(SUBJECT_A);
     expect(vault.members[0]?.subjectId).toBe("synthetic-spouse");
 
+    // No vault yet for the caller's own scope is a normal empty state, not
+    // a 404 (a 404 logs a failed-resource error in the browser console).
     const other = await app.request("/v1/family", { headers: headers(SUBJECT_B) });
-    expect(other.status).toBe(404);
-    expect(JSON.stringify(await other.json())).not.toContain("synthetic-spouse");
+    expect(other.status).toBe(200);
+    const otherBody = await other.text();
+    expect(otherBody).toBe("null");
+    expect(otherBody).not.toContain("synthetic-spouse");
 
     const crossOrg = await app.request("/v1/family", { headers: headers(SUBJECT_A, "org-b") });
-    expect(crossOrg.status).toBe(404);
+    expect(crossOrg.status).toBe(200);
+    expect(await crossOrg.json()).toBeNull();
   });
 
   it("refuses owner-as-member at the API boundary", async () => {

@@ -81,9 +81,14 @@ export function createFetchFamilyClient(fetchImpl: typeof fetch = fetch): Family
   return {
     async getVault() {
       const response = await fetchImpl("/v1/family");
+      // "No vault yet" is an empty state, not an error: the current API
+      // answers it with 200 null (so browsers log no failed request), and
+      // a legacy 404 is still treated the same way here. Screens map null
+      // to the empty roster; only other statuses surface as errors.
       if (response.status === 404) return null;
       if (!response.ok) throw new Error(`family client: GET /v1/family -> ${response.status}`);
-      return parseFamilyVault(await response.json());
+      const body: unknown = await response.json();
+      return body === null ? null : parseFamilyVault(body);
     },
     async addMember(input) {
       const body = await json<{ member: FamilyMember; vault: FamilyVault }>("/v1/family/members", {
