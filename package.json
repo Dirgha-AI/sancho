@@ -1,6 +1,6 @@
 {
     "name": "sancho",
-    "version": "0.1.0-rc.1",
+    "version": "0.2.2",
     "private": true,
     "type": "module",
     "workspaces": [

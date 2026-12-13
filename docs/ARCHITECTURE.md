@@ -596,15 +596,16 @@ inactive keys.
 
 - Missing auth secret in live mode stops startup; bad or expired tokens get
   401 and cross-tenant actions get 403.
-- SCIM without admin authority gets 403; without a supplied directory it
-  gets 503 after authentication rather than pretending to provision users.
-- The standalone server exits at startup if asked for the Postgres store or
-  for managed encryption without the embedder-supplied backing service.
+- SCIM provisioning was removed: the former SCIM routes now return 404
+  `not_found` in all modes (the clinic IdP owns user lifecycle).
+- The standalone server exits at startup when `CASE_STORE=postgres` is
+  selected without a valid `DATABASE_URL`, or for managed encryption without
+  the embedder-supplied key service.
 - Trusted clinician keys and receipt-signing keys are deployment
   configuration: pin them in production (see Flow 3 and Flow 6).
 
-**Current limits.** Row-level-security policies and the database driver are
-embedder prerequisites, as are subject-isolation hardening and store-level
+**Current limits.** Row-level-security *policies* are embedder-provided (this
+base enables none), as are subject-isolation hardening and store-level
 encryption wiring for the standalone stores; the encryption helper is
 available to embedders today. Postgres list pagination through the API is a
 known limitation planned for alignment with the other stores.
@@ -613,7 +614,6 @@ known limitation planned for alignment with the other stores.
 
 - `apps/api/src/app.ts`, `apps/api/src/config.ts`, `apps/api/src/server.ts`
 - `apps/api/src/middleware/auth.ts`, `apps/api/src/middleware/tenant.ts`
-- `apps/api/src/routes/scim.ts`, `apps/api/src/scim/scim-listener.ts`
 - `apps/api/src/store/postgres-rls-store.ts`, `apps/api/src/crypto/cmek-manager.ts`
 - [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md)
 
@@ -682,9 +682,10 @@ from OSS patterns, real recorder RMS, still-level watchdog) plus
 `VoiceOrb.test.tsx` — 23 tests passed, full web suite 254 passed over 45 files
 (orb integration report, 2026-12-13). Canonical plain-build initial-route
 gzip size moved 186.60 KiB (pre-orb, at `5f5dc0d`) → **186.59 KiB**
-(post-orb; budget under 200 KiB) in the same report.
+(post-orb; budget under 200 KiB) in the same report. Historical: the current
+measured initial route is 192.55 KiB (see README).
 
-## 11. Lab evidence board flow (integrating — not yet in the public build)
+## 11. Lab evidence board flow
 
 > Status: **NOT YET IN PUBLIC BUILD.** Built and tested in the lab scratch
 > tree (E3 lab PR5 report, 2026-12-13); the public build today ships only the

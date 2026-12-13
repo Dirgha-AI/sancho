@@ -171,8 +171,9 @@ Scripts: `scripts/ops/pg-drill.sh` (disposable-container lifecycle),
 in `scripts/ops/lib.mjs`. Synthetic data only — never run against a live
 stack. The drill proves, on a throwaway loopback Postgres:
 
-1. schema applies through the operator path (`scripts/pg-migrate.mjs`,
-   owner connection; the app role never runs DDL at boot);
+1. schema applies through the operator path (`psql -f
+   apps/api/src/store/postgres-schema.sql` as the owner; the app role never
+   runs DDL at boot);
 2. a restricted `NOSUPERUSER NOBYPASSRLS` role keeps tenant data isolated
    under RLS (probe below), including after dump/restore;
 3. synthetic cases + consents seed through the built store (org A: grant +
@@ -252,9 +253,9 @@ drill's own disposable container, which the trap removes on exit.
 
 - This subset was ported and dry-run-tested only: **no live drill run** has
   been executed against it (no containers were started for the port). The
-  live path needs `scripts/pg-migrate.mjs`, the built api/core dist, and the
-  `pg` driver from the Postgres store port, and fails closed until those
-  land.
+  live path needs the operator schema apply, the built api/core dist, and the
+  `pg` driver (now an apps/api dependency), and fails closed until those are
+  present.
 - On today's public schema there is no `consent_events` table (the ledger
   has not landed), so the ledger and RLS `consent_events` probes fail
   closed there by design — that is the drill correctly refusing, not a pass.
@@ -398,8 +399,8 @@ the summary. Exit 0 only when no stage FAILed; the summary line
 - Live mode delegates to each stage's own live command and gates; those
   paths were exercised in this port only up to their fail-closed refusals
   (no live stage, container, backup, or tombstone write was run for the
-  port). A gated live pg-drill still needs the unlanded
-  `scripts/pg-migrate.mjs`, built dist, and `pg` driver.
+  port). A gated live pg-drill still needs the operator schema apply, built
+  dist, and the `pg` driver.
 - The compose stage is only as strong as the operator/CI environment: it
   renders the sovereign file, it does not prove the image builds or boots
   (the `pg` driver and RLS schema gaps from the compose header still

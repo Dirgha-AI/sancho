@@ -2,7 +2,7 @@
 
 Six-minute stage script for the `https://sancho.dirgha.ai` demo build
 (synthetic data only). Strings below are the exact on-screen strings at
-v0.1.0. Honest labels stay attached: scripted/demo voice where applicable,
+v0.2.2. Honest labels stay attached: scripted/demo voice where applicable,
 research brief is a labelled replay, no clinical-validation claim.
 
 **Stage rules:** never tap `Call 112`; never reload mid-approval; if a live

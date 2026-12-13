@@ -6,6 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-13
+
+### Changed
+
+- **Documentation truth pass (360 audit):** README version references, repo map, provider precedence and the malformed benchmark-table remnant corrected; CHANGELOG release sections added; Android `versionName`/`versionCode` aligned to the tag; SCIM, Postgres-store and operator-runbook text brought back in line with the shipped code; `SUPPORT.md` added and the dead `docs/model-provenance.md` link removed; sovereign compose and schema honesty notes corrected; `docker-smoke` retargeted to `main` with its fictional OpenAPI step replaced; dead e2e helpers removed and lazy-fallback accessibility waits added.
+
+## [0.2.1] - 2026-12-13
+
+### Added
+
+- **Standalone sovereign boot:** the API server now wires `CASE_STORE=postgres` through the shared pg pool factory into `PostgresRlsCaseStore` (no DDL at boot; the compose init scripts apply the schema), with the committed schema aligned to the store and the restricted `sancho_app` role.
+
+### Fixed
+
+- **Intermittent board PHI false positive:** `assertNoPhi` no longer scans machine-minted identifier fields (`keyLabel`, board/brief/case ids); roughly 5% of random `pinned:<16hex>` fingerprints contain a phone-shaped digit run and failed `POST /v1/lab/brief` with a generic 500. Regression test included.
+- **E2E intake specs rewritten for the chat front door** (`/intake` now aliases the chat); the RTL and persona flows drive the real chat surfaces, with the Tamil persona leg and the case-store seeding test removed because no such surface exists. Demo-mode e2e harness sets `SANCHO_DEMO_AUTO_CONSENT=true`, mirroring the deployed demo.
+
+### Removed
+
+- Internal, strategy, submission and prototype-only material from the public tree (evaluation harnesses, unwired realtime-voice lane, store metadata, Cloud Run template, agent rules); it remains in git history. Root package renamed `sancho-voice-clinic` → `sancho`.
+
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- **One-repo landing:** the Route-A stacks, the P0 integration stack and the family stack merged into `Dirgha-AI/sancho` main (2,100+ tests green at the rehearsal tips), plus the research guided demo with session-persisted consent and the chat front door. Lazy route/catalog splits keep the initial route under the 200 KiB budget.
+
 ### Added
 
 - **Personalised research plan & monotone guardrails:** `/research` consent -> scrubbed snapshot preview -> labelled REPLAY brief (synthetic papers, non-diagnostic) -> device-TTS summary; deterministic `guardAction`/`tighten` bridge (signals only tighten), guardrail explorer bounded pass over 240 states, 9,600-row decision-table tests.
