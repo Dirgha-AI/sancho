@@ -18,8 +18,7 @@ const CasesPage = lazy(() => import("../pages/cases").then((page) => ({ default:
 const ChatPage = lazy(() => import("../pages/chat").then((page) => ({ default: page.ChatPage })));
 const ConsentPage = lazy(() => import("../pages/consent").then((page) => ({ default: page.ConsentPage })));
 const ConsultPage = lazy(() => import("../pages/consult").then((page) => ({ default: page.ConsultPage })));
-const IntakePage = lazy(() => import("../pages/intake").then((page) => ({ default: page.IntakePage })));
-const VoicePage = lazy(() => import("../pages/voice").then((page) => ({ default: page.VoicePage })));
+{/* Intake/Voice standalone pages retired from navigation 2026-12-13 (owner: brutal focus — live chat is the front door). Routes alias to ChatPage below; components remain in pages/ for settings deep-links. */}
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
 const ResearchPage = lazy(() => import("../pages/research").then((page) => ({ default: page.ResearchPage })));
 const ExplainerPage = lazy(() => import("../pages/explainer").then((page) => ({ default: page.ExplainerPage })));
@@ -62,8 +61,8 @@ function Loading({ label }: { readonly label: string }): React.JSX.Element {
 
 export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) => ReactNode>> = {
   home: () => <HomePage />,
-  intake: ({ navigate }) => <Suspense fallback={<Loading label="intake" />}><IntakePage onBack={() => navigate(routePath("home"))} /></Suspense>,
-  voice: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="voice" />}><VoicePage onNavigate={navigate} languageTag={languageTag} /></Suspense>,
+  intake: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="Sancho Consult" />}><ChatPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
+  voice: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="Sancho Consult" />}><ChatPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   chat: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="Sancho Consult" />}><ChatPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   consult: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="consult" />}><ConsultPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   cases: ({ navigate }) => <Suspense fallback={<Loading label="saved cases" />}><CasesPage onBack={() => navigate(routePath("home"))} /></Suspense>,
@@ -76,7 +75,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   explainer: () => <Suspense fallback={<Loading label="your report explained" />}><ExplainerPage /></Suspense>,
   checkin: () => <Suspense fallback={<Loading label="warm check-in" />}><CheckInPage /></Suspense>,
-  emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("intake"))} />,
+  emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("chat"))} />,
   regulator: () => <Suspense fallback={<Loading label="regulator" />}><RegulatorPage /></Suspense>,
   developer: () => <Suspense fallback={<Loading label="developer" />}><DeveloperPage /></Suspense>,
   family: () => <Suspense fallback={<Loading label="family" />}><FamilyPage /></Suspense>,

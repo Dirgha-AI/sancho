@@ -73,6 +73,8 @@ import { PostgresRlsCaseStore, type PostgresPool } from "./store/postgres-rls-st
 
 export interface AppOptions {
   readonly demoMode: boolean;
+  /** Demo-only auto-consent for provider/chat routes (see config SANCHO_DEMO_AUTO_CONSENT). */
+  readonly demoAutoConsent?: boolean;
   /** The one browser origin allowed by CORS. Defaults to the local web dev server. */
   readonly webOrigin?: string;
   /** CSP rollout mode for the API header class. Defaults to report-only in demo, enforce in live. */
@@ -544,6 +546,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     rateLimit,
     logger,
     demoMode: mode === "demo",
+    demoAutoConsent: options.demoAutoConsent ?? false,
     tenantDemoMode: options.demoMode,
     auth,
     platformAudit,

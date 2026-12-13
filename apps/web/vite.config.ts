@@ -111,7 +111,12 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      target: "chrome111",
+      // chrome83 floor: Android WebView 83 (API 30 devices, Firebase Robo
+      // Pixel 5) crashes on logical assignment (||=, ES2021/chrome85+) that
+      // chrome111 leaves untransformed — app rendered as splash + blank
+      // screen (proven by Test Lab logcat 2026-12-13). esbuild lowers
+      // syntax above this target down to chrome83.
+      target: "chrome83",
       manifest: true,
     },
     test: {

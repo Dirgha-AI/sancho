@@ -7,6 +7,8 @@ export type ProviderMode = "demo" | "gemini" | "sarvam" | "whisper" | "wisprflow
 
 export interface ApiConfig {
   readonly demoMode: boolean;
+  /** Demo-only: when true (requires DEMO_MODE=true), provider/chat routes skip the stored-consent check. Synthetic demo data only. */
+  readonly demoAutoConsent?: boolean;
   readonly apiPort: number;
   /** True when SARVAM_API_KEY is set to a non-blank value. The key itself is never stored. */
   readonly sarvamKeyPresent: boolean;
@@ -84,6 +86,10 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     throw new ConfigError("DEMO_MODE must be true or false");
   }
   const demoMode = rawDemoMode === "true";
+  const demoAutoConsent = (env.SANCHO_DEMO_AUTO_CONSENT ?? "").trim().toLowerCase() === "true";
+  if (demoAutoConsent && !demoMode) {
+    throw new ConfigError("SANCHO_DEMO_AUTO_CONSENT requires DEMO_MODE=true");
+  }
 
   const rawPort = env.API_PORT;
   let apiPort = DEFAULT_API_PORT;
@@ -206,7 +212,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
 
   return {
     demoMode,
-    apiPort,
+    demoAutoConsent: demoAutoConsent ? true : undefined,    apiPort,
     sarvamKeyPresent,
     webOrigin,
     caseStore,

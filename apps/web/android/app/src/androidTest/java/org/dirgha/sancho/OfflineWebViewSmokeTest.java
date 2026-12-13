@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -71,8 +72,8 @@ public class OfflineWebViewSmokeTest {
                 WebView webView = webViewRef.get();
                 MainActivity activity = activityRef.get();
                 if (webView != null && activity != null) {
-                    lastUrl = String.valueOf(webView.getUrl());
-                    String probe = evaluateOnMainThread(activity, webView, PROBE_SCRIPT);
+                    lastUrl = String.valueOf(getUrlOnMainThread(webView));
+                    String probe = evaluateOnMainThread(webView, PROBE_SCRIPT);
                     if (probe != null) {
                         lastProbe = probe;
                         loaded = isSanchoRootRendered(probe);
@@ -120,23 +121,31 @@ public class OfflineWebViewSmokeTest {
                 && hasMarker;
     }
 
+    /** Reads WebView.getUrl() on the UI thread; WebView methods are single-threaded. */
+    private static String getUrlOnMainThread(WebView webView) {
+        AtomicReference<String> url = new AtomicReference<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> url.set(webView.getUrl()));
+        return url.get();
+    }
+
     /**
      * Evaluates JavaScript on the UI thread and waits (bounded) for the WebView callback.
      * Returns the JSON-decoded string result, or {@code null} on timeout/error so the caller
      * can keep polling instead of hanging.
      */
-    private static String evaluateOnMainThread(MainActivity activity, WebView webView, String script)
+    private static String evaluateOnMainThread(WebView webView, String script)
             throws InterruptedException {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<String> result = new AtomicReference<>();
-        activity.runOnUiThread(
-                () ->
-                        webView.evaluateJavascript(
-                                script,
-                                value -> {
-                                    result.set(decodeJsonString(value));
-                                    latch.countDown();
-                                }));
+        InstrumentationRegistry.getInstrumentation()
+                .runOnMainSync(
+                        () ->
+                                webView.evaluateJavascript(
+                                        script,
+                                        value -> {
+                                            result.set(decodeJsonString(value));
+                                            latch.countDown();
+                                        }));
         if (!latch.await(EVAL_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
             return null;
         }
