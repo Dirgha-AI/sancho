@@ -122,6 +122,8 @@ services:
       # operator sets it.
       PROVIDER_MODE: "${PROVIDER_MODE:-sarvam}"
       OPENROUTER_API_KEY: "${OPENROUTER_API_KEY-}"
+      NEBIUS_API_TOKEN: "${NEBIUS_API_TOKEN-}"
+      SANCHO_NEBIUS_MODEL: "${SANCHO_NEBIUS_MODEL:-meta-llama/Meta-Llama-3.1-70B-Instruct}"
       GEMINI_API_KEY: "${GEMINI_API_KEY-}"
       GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
       SARVAM_API_KEY: "${SARVAM_API_KEY-}"
