@@ -9,7 +9,7 @@ function anchorFor(markup: string, href: string): string {
 }
 
 describe("MobileNav primary bar", () => {
-  it("renders Home, Intake, Chat and Cases as real links with a Menu button", () => {
+  it("renders Home, Chat and Cases as real links with a Menu button", () => {
     const markup = renderToStaticMarkup(<MobileNav pathname="/" />);
     for (const item of MOBILE_PRIMARY) {
       expect(markup).toContain(`href="${routePath(item.name)}"`);
@@ -22,7 +22,6 @@ describe("MobileNav primary bar", () => {
     const markup = renderToStaticMarkup(<MobileNav pathname="/cases" />);
     expect(anchorFor(markup, "/cases")).toContain('aria-current="page"');
     expect(anchorFor(markup, "/")).not.toContain("aria-current");
-    expect(anchorFor(markup, "/intake")).not.toContain("aria-current");
     expect(anchorFor(markup, "/chat")).not.toContain("aria-current");
   });
 
@@ -83,7 +82,7 @@ describe("MobileNav menu sheet", () => {
         expect(markup).toContain(`href="${routePath(item.name)}"`);
       }
     }
-    for (const label of ["Voice intake", "Chat", "Clinician inbox", "Family", "Developer", "Settings", "Consent"]) {
+    for (const label of ["Chat", "Clinician inbox", "Family", "Developer", "Settings", "Consent"]) {
       expect(markup).toContain(label);
     }
   });
@@ -109,7 +108,7 @@ describe("MobileNav destinations resolve to registered routes", () => {
   const declaredNames = new Set(ROUTES.map((route) => route.name));
 
   it("docks only registered routes in the primary bar", () => {
-    expect(MOBILE_PRIMARY.map((item) => item.name)).toEqual(["home", "intake", "chat", "cases"]);
+    expect(MOBILE_PRIMARY.map((item) => item.name)).toEqual(["home", "chat", "cases"]);
     for (const item of MOBILE_PRIMARY) {
       expect(declaredNames.has(item.name)).toBe(true);
       expect(declaredPaths.has(routePath(item.name))).toBe(true);
@@ -127,10 +126,21 @@ describe("MobileNav destinations resolve to registered routes", () => {
   });
 
   it("covers the surfaces a lost user asks for, where routes exist", () => {
-    const names = new Set(MENU_SECTIONS.flatMap((section) => section.items.map((item) => item.name)));
-    for (const name of ["home", "voice", "intake", "chat", "cases", "clinician", "family", "developer", "settings", "consent"] as const) {
-      expect(names.has(name), name).toBe(true);
+    const names = MENU_SECTIONS.flatMap((section) => section.items.map((item) => item.name));
+    const unique = new Set(names);
+    for (const name of ["home", "chat", "cases", "clinician", "family", "developer", "settings", "consent"] as const) {
+      expect(unique.has(name), name).toBe(true);
     }
+    // Brutal focus (main 6d14f0f): /intake and /voice alias to the live chat,
+    // so Chat is listed exactly once and neither alias gets a nav entry.
+    expect(names.filter((name) => name === "chat")).toHaveLength(1);
+    expect(unique.has("intake")).toBe(false);
+    expect(unique.has("voice")).toBe(false);
+    expect(MOBILE_PRIMARY.map((item) => item.name)).not.toContain("intake");
+    expect(MOBILE_PRIMARY.map((item) => item.name)).not.toContain("voice");
+    // No offline-demo entry points in the bar or the sheet.
+    const rendered = renderToStaticMarkup(<MobileNav pathname="/" open />);
+    expect(rendered).not.toMatch(/offline demo/i);
     // No such routes exist in the registry, so no sheet link may claim them.
     expect(declaredNames.has("lab" as never)).toBe(false);
     expect(declaredNames.has("commons" as never)).toBe(false);

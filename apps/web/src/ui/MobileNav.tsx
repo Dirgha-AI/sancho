@@ -6,14 +6,12 @@ import {
   ClipboardText,
   Code,
   FileText,
-  FirstAidKit,
   Flask,
   Gear,
   HandHeart,
   Heartbeat,
   House,
   List,
-  Microphone,
   NotePencil,
   Receipt,
   ShareNetwork,
@@ -27,10 +25,12 @@ import { Link } from "./router";
 import { ROUTES, routePath, type RouteName } from "./routes";
 
 /**
- * Persistent mobile navigation: a docked bottom bar (Home, Intake, Chat,
- * Cases, Menu) visible below the `md` breakpoint, plus a Menu sheet listing
+ * Persistent mobile navigation: a docked bottom bar (Home, Chat, Cases,
+ * Menu) visible below the `md` breakpoint, plus a Menu sheet listing
  * every major surface. Every destination is a `RouteName` from the registry
  * in `routes.ts`, so a link can never point at an undeclared route.
+ * `/intake` and `/voice` alias to the live chat (main `6d14f0f`), so Chat
+ * is listed once and neither alias gets its own nav entry.
  */
 
 export interface NavDestination {
@@ -45,7 +45,6 @@ const iconProps = { size: 22, weight: "duotone", "aria-hidden": true } as const;
 /** Destinations docked in the bottom bar itself (the fifth slot is the Menu button). */
 export const MOBILE_PRIMARY: readonly NavDestination[] = [
   { name: "home", labelEn: "Home", labelHi: "होम", icon: <House {...iconProps} /> },
-  { name: "intake", labelEn: "Intake", labelHi: "जाँच", icon: <Microphone {...iconProps} /> },
   { name: "chat", labelEn: "Chat", labelHi: "बातचीत", icon: <ChatCircle {...iconProps} /> },
   { name: "cases", labelEn: "Cases", labelHi: "रिकॉर्ड", icon: <ClipboardText {...iconProps} /> },
 ];
@@ -79,8 +78,6 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
     titleHi: "देखभाल",
     items: [
       dest("home", "Home", <House {...iconProps} />, "होम"),
-      dest("intake", "Start intake", <FirstAidKit {...iconProps} />, "जाँच"),
-      dest("voice", "Voice intake", <Microphone {...iconProps} />),
       dest("chat", "Chat", <ChatCircle {...iconProps} />, "बातचीत"),
       dest("cases", "Saved cases", <ClipboardText {...iconProps} />, "रिकॉर्ड"),
       dest("reminders", "Reminders", <Bell {...iconProps} />, "दवा"),
@@ -261,7 +258,7 @@ export function MobileNav({ pathname, isHindi = false, open, onOpenChange }: Mob
         aria-label={isHindi ? "प्राथमिक" : "Primary mobile"}
         className="z-30 shrink-0 border-t border-border/25 bg-canvas/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 gap-2 px-2">
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-2 px-2">
           {MOBILE_PRIMARY.map((item) => {
             const href = routePath(item.name);
             const active = isNavActive(pathname, href);
