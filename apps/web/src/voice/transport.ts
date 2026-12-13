@@ -19,8 +19,8 @@ export type VoiceTransportTier = "sr" | "recorder";
 export type VoiceTransportErrorKind = "denied" | "unavailable" | "consent" | "failed";
 
 export interface VoiceTransportCallbacks {
-  /** Final transcript text (Tier 2 result or Tier 3 ASR), never interim. */
-  onTranscript: (transcript: string) => void;
+  /** Final transcript text (Tier 2 result or Tier 3 ASR), never interim. `tier` says which path produced it. */
+  onTranscript: (transcript: string, tier: VoiceTransportTier | null) => void;
   onState?: (state: VoiceTransportState) => void;
   /** Recorder-tier RMS level 0..1. Speech recognition reports no level. */
   onLevel?: (level: number) => void;
@@ -97,11 +97,12 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
   };
 
   const deliver = (transcript: string): void => {
+    const deliveredTier = tier;
     tier = null;
     recognition = null;
     take = null;
     setPhase("idle");
-    callbacks.onTranscript(transcript);
+    callbacks.onTranscript(transcript, deliveredTier);
   };
 
   const startRecorder = async (token: number): Promise<void> => {

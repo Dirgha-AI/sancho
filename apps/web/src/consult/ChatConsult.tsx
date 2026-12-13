@@ -517,13 +517,21 @@ export function ChatConsult({
     const transport = createVoiceTransport(
       { languageTag: synthLang, consentId: caseId, caseId },
       {
-        onTranscript: (text) => {
-          setInput(text);
+        onTranscript: (text, tier) => {
           setListening(false);
           setVoiceProcessing(false);
           setVoiceLevel(null);
           setVoiceError(false);
           transportRef.current = null;
+          // Voice-to-voice turn: a finished on-device (browser SR) transcript
+          // sends immediately and the reply is spoken back (autoSpeak).
+          // Recorder/ASR transcripts land in the composer for review first.
+          if (tier === "sr" && text.trim()) {
+            setInput("");
+            void sendMessage(text);
+          } else {
+            setInput(text);
+          }
         },
         onState: (state) => {
           setListening(state === "listening");
@@ -545,7 +553,7 @@ export function ChatConsult({
     void transport.start();
   };
 
-  // v5: no orb in the chat dock — a labelled mic pill (below) carries the same
+  // v5: no orb in the chat dock — the mic icon (below) carries the same
   // transport toggle; the waveform strip shows listening/speaking state.
   const dockStatus = listening
     ? isHindi
