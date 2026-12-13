@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { guardAction, type GuardResult } from "@sancho/governance/guardrail";
-import { speakTextBilingual, stopSpeech } from "@/audio/tts";
+import { DEFAULT_DEMO_CONSENT_ID, speakTextBilingual, stopSpeech, type SpeakOptions } from "@/audio/tts";
 import { Button } from "@/ui/button";
 import { EvidenceBoard, type EvidenceBoardTier } from "./EvidenceBoard";
 import {
@@ -8,7 +8,7 @@ import {
   type EvidenceBoardScreenState,
   type LabBriefLike,
 } from "./evidenceBoardView";
-import { RESEARCH_BRIEF_DEMO } from "./researchBrief";
+import { RESEARCH_BRIEF_DEMO, type ResearchBriefExample } from "./researchBrief";
 
 /**
  * The guard decision for creating a research brief from the demo snapshot.
@@ -47,6 +47,25 @@ function speechAvailable(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
+/**
+ * The spoken-summary request: the brief's plain-language summary, tied to the
+ * demo consent and to the same synthetic case the snapshot previews, so a TTS
+ * receipt names the consent and case it was read for.
+ */
+export function summarySpeechOptions(
+  brief: ResearchBriefExample,
+  languageTag: string,
+  onEnd: () => void,
+): SpeakOptions {
+  return {
+    text: brief.summaryForPatient,
+    languageTag,
+    consentId: DEFAULT_DEMO_CONSENT_ID,
+    caseId: brief.snapshot.wouldLeave.caseReference,
+    onEnd,
+  };
+}
+
 export function ResearchPlanScreen({
   text,
   languageTag,
@@ -80,11 +99,9 @@ export function ResearchPlanScreen({
 
   const hearSummary = (): void => {
     setSpeechStatus(text("research.speechPlaying"));
-    void speakTextBilingual({
-      text: brief.summaryForPatient,
-      languageTag,
-      onEnd: () => setSpeechStatus(text("research.speechFinished")),
-    }).catch(() => setSpeechStatus(text("research.speechFailed")));
+    void speakTextBilingual(
+      summarySpeechOptions(brief, languageTag, () => setSpeechStatus(text("research.speechFinished"))),
+    ).catch(() => setSpeechStatus(text("research.speechFailed")));
   };
 
   const safetyLine =

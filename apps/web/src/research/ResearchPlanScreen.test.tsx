@@ -1,6 +1,27 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ResearchPlanScreen, researchBriefGuard } from "./ResearchPlanScreen";
+import { MENU_SECTIONS } from "@/ui/MobileNav";
+import { routePath } from "@/ui/routes";
+import { DEFAULT_DEMO_CONSENT_ID } from "@/audio/tts";
+import { RESEARCH_BRIEF_DEMO } from "./researchBrief";
+import { ResearchPlanScreen, researchBriefGuard, summarySpeechOptions } from "./ResearchPlanScreen";
+
+describe("Research plan reachability", () => {
+  it("is listed in the mobile Menu, two taps from Home", () => {
+    const names = MENU_SECTIONS.flatMap((section) => section.items.map((item) => item.name));
+    expect(names).toContain("research");
+    expect(routePath("research")).toBe("/research");
+  });
+});
+
+describe("summarySpeechOptions", () => {
+  it("passes the demo consent and the snapshot case to the speech request", () => {
+    const options = summarySpeechOptions(RESEARCH_BRIEF_DEMO, "en", () => undefined);
+    expect(options.consentId).toBe(DEFAULT_DEMO_CONSENT_ID);
+    expect(options.caseId).toBe(RESEARCH_BRIEF_DEMO.snapshot.wouldLeave.caseReference);
+    expect(options.text).toBe(RESEARCH_BRIEF_DEMO.summaryForPatient);
+  });
+});
 
 describe("researchBriefGuard", () => {
   it("refuses create_research_brief while research consent is off", () => {
