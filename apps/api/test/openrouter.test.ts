@@ -144,7 +144,7 @@ describe("createOpenRouterChatProvider", () => {
 
       expect(out).toEqual({
         provider: "openrouter",
-        model: "meta/muse-ember-1.1:free",
+        model: "nvidia/nemotron-3.5-super-vl:free",
         text: "When did the fever start, and can you drink water?",
       });
       expect(calls).toHaveLength(1);
@@ -162,7 +162,7 @@ describe("createOpenRouterChatProvider", () => {
         reasoning?: unknown;
         messages: Array<{ role: string; content: string }>;
       };
-      expect(body.model).toBe("meta/muse-ember-1.1:free");
+      expect(body.model).toBe("nvidia/nemotron-3.5-super-vl:free");
       expect(body.max_tokens).toBeGreaterThanOrEqual(1536);
       expect(body.stream).toBe(false);
       expect(body.reasoning).toEqual({ enabled: false });
@@ -174,6 +174,21 @@ describe("createOpenRouterChatProvider", () => {
       expect(body.messages[0]?.content).toContain("Under 45 words");
       expect(body.messages[0]?.content).toContain("Reply in English using Latin script.");
       expect(body.messages[1]).toEqual({ role: "user", content: "I have had fever since yesterday" });
+    });
+
+    it("omits the reasoning guard for muse-ember models (endpoint-rejected, live-probed)", async () => {
+      process.env.SANCHO_OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+      const { fetch, calls } = jsonStubFetch({
+        choices: [{ message: { content: "Noted. Since when?" } }],
+      });
+      const provider = createOpenRouterChatProvider({ apiKey: API_KEY, fetch });
+      await provider.chat({
+        messages: [{ role: "user", content: "I have had fever since yesterday" }],
+        languageTag: "en",
+        signal: signal(),
+      });
+      const body = JSON.parse(String(calls[0]?.init.body)) as { reasoning?: unknown };
+      expect(body.reasoning).toBeUndefined();
     });
 
     it("locks the reply language from languageTag (Hindi -> Devanagari)", async () => {

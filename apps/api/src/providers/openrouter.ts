@@ -115,7 +115,10 @@ export function createOpenRouterChatProvider(options: OpenRouterChatOptions): Ch
           temperature: input.temperature ?? 0.3,
           max_tokens: maxTokens,
           stream: false,
-          reasoning: { enabled: false },
+          // Muse Ember rejects disabled reasoning (400: mandatory on that
+          // endpoint, live-probed 2026-12-13) — only send the guard where
+          // the endpoint accepts it.
+          ...(model.includes("muse-ember") ? {} : { reasoning: { enabled: false } }),
         }),
         signal: input.signal,
       });

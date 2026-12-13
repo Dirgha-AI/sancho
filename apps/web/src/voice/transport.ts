@@ -365,6 +365,8 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
         // Real ASR (Whisper etc.) auto-sends like SR; the demo fixture's
         // canned transcript must never be sent as the patient's words.
         deliver(outcome.value.transcript, outcome.provenance.provider !== "demo-fixture");
+      } else if (outcome.ok) {
+        fail("failed");
       } else {
         fail(outcome.reason === "consent" ? "consent" : outcome.reason === "unavailable" ? "unavailable" : "failed");
       }

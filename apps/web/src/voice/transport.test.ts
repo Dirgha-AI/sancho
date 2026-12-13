@@ -226,7 +226,7 @@ describe("voice transport fallback chain", () => {
     rec.onresult?.({
       resultIndex: 0,
       results: [[{ transcript: "my fever started yesterday", isFinal: false }]],
-    });
+    } as never);
     rec.onend?.();
 
     expect(transcripts).toEqual(["my fever started yesterday"]);
