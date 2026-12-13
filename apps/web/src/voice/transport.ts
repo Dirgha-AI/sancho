@@ -49,7 +49,11 @@ export interface VoiceTransport {
 interface SpeechRecognitionLike {
   lang: string;
   interimResults: boolean;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  continuous?: boolean;
+  onresult: ((e: {
+    resultIndex?: number;
+    results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }>;
+  }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -73,6 +77,10 @@ function recorderAvailable(consentId: string | null): boolean {
   );
 }
 
+/** Silence after speech before a voice turn auto-finishes (audience-paced: slow speakers and mid-sentence pauses must not be cut off). */
+const SR_SILENCE_MS = 3000;
+const RECORDER_SILENCE_MS = 3000;
+
 export function createVoiceTransport(options: VoiceTransportOptions, callbacks: VoiceTransportCallbacks): VoiceTransport {
   let phase: VoiceTransportState = "idle";
   let tier: VoiceTransportTier | null = null;
@@ -81,6 +89,17 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
   let recognition: SpeechRecognitionLike | null = null;
   let take: { stop: () => Promise<Take> } | null = null;
   let cancelRequested = false;
+  let srSilenceTimer: ReturnType<typeof setInterval> | null = null;
+  let srFinalSegments = new Map<number, string>();
+  let srHeardSpeech = false;
+  let srLastActivityMs = 0;
+
+  const clearSrSilenceTimer = (): void => {
+    if (srSilenceTimer !== null) {
+      clearInterval(srSilenceTimer);
+      srSilenceTimer = null;
+    }
+  };
 
   const setPhase = (next: VoiceTransportState): void => {
     if (disposed) return;
@@ -89,6 +108,7 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
   };
 
   const fail = (kind: VoiceTransportErrorKind): void => {
+    clearSrSilenceTimer();
     tier = null;
     recognition = null;
     take = null;
@@ -97,6 +117,7 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
   };
 
   const deliver = (transcript: string): void => {
+    clearSrSilenceTimer();
     const deliveredTier = tier;
     tier = null;
     recognition = null;
@@ -120,8 +141,27 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
       return;
     }
     try {
+      let heardSpeech = false;
+      let silenceSinceMs: number | null = null;
       take = startTake(stream, {
-        onLevel: (level) => callbacks.onLevel?.(level),
+        onLevel: (level) => {
+          callbacks.onLevel?.(level);
+          if (disposed || token !== session || tier !== "recorder") return;
+          // Hands-free turn end: once speech has been heard, ~3s of silence
+          // finishes the take automatically (no second tap needed, and slow
+          // speakers are not cut off mid-request).
+          if (level > 0.08) {
+            heardSpeech = true;
+            silenceSinceMs = null;
+          } else if (heardSpeech) {
+            silenceSinceMs ??= Date.now();
+            if (Date.now() - silenceSinceMs >= RECORDER_SILENCE_MS) {
+              heardSpeech = false;
+              silenceSinceMs = null;
+              void stop();
+            }
+          }
+        },
         onRemaining: () => undefined,
       });
     } catch {
@@ -135,6 +175,7 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
 
   const fallbackToRecorder = (token: number): void => {
     if (disposed || token !== session || tier !== "sr") return;
+    clearSrSilenceTimer();
     try {
       recognition?.stop();
     } catch {
@@ -162,11 +203,22 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     }
     recognition = rec;
     rec.lang = options.languageTag;
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.continuous = true;
+    srFinalSegments = new Map();
+    srHeardSpeech = false;
+    srLastActivityMs = Date.now();
     rec.onresult = (event) => {
       if (disposed || token !== session) return;
-      const transcript = event.results[0]?.[0]?.transcript ?? "";
-      if (transcript !== "") deliver(transcript);
+      const from = event.resultIndex ?? 0;
+      for (let i = from; i < event.results.length; i++) {
+        const entry = event.results[i];
+        const transcript = entry?.[0]?.transcript ?? "";
+        if (!transcript.trim()) continue;
+        srHeardSpeech = true;
+        srLastActivityMs = Date.now();
+        if (entry?.isFinal !== false) srFinalSegments.set(i, transcript.trim());
+      }
     };
     rec.onerror = (event) => {
       if (disposed || token !== session || tier !== "sr") return;
@@ -177,6 +229,17 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     };
     rec.onend = () => {
       if (disposed || token !== session || tier !== "sr") return;
+      clearSrSilenceTimer();
+      const transcript = [...srFinalSegments.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([, t]) => t)
+        .join(" ")
+        .trim();
+      srFinalSegments = new Map();
+      if (transcript) {
+        deliver(transcript);
+        return;
+      }
       // Ended with no result and no error (e.g. immediate stop): quiet idle.
       tier = null;
       recognition = null;
@@ -189,7 +252,24 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
       await startRecorder(token);
       return;
     }
-    if (token === session && !disposed) setPhase("listening");
+    if (token === session && !disposed) {
+      setPhase("listening");
+      // Controlled endpointing: browser auto-end cuts slow speakers off, so
+      // we keep continuous capture and finish the turn ourselves after
+      // SR_SILENCE_MS without interim/final activity. rec.stop() then lets
+      // Chrome flush the final segment before onend delivers the turn.
+      srSilenceTimer = setInterval(() => {
+        if (disposed || token !== session || tier !== "sr" || phase !== "listening") return;
+        if (srHeardSpeech && Date.now() - srLastActivityMs >= SR_SILENCE_MS) {
+          clearSrSilenceTimer();
+          try {
+            rec.stop();
+          } catch {
+            // onend/deliver still settles the turn.
+          }
+        }
+      }, 200);
+    }
   };
 
   const stop = async (): Promise<void> => {
@@ -198,7 +278,9 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
       cancelRequested = true;
       const rec = recognition;
       recognition = null;
-      tier = null;
+      // Keep tier="sr" until the final result or onend lands: a transcript
+      // arriving just after a manual stop is still an SR turn (auto-send),
+      // and onend clears the tier when no result ever arrives.
       setPhase("idle");
       try {
         rec?.stop();
