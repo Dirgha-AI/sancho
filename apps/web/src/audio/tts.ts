@@ -96,6 +96,7 @@ function waitForVoices(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> 
   return new Promise((resolve) => {
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let poll: ReturnType<typeof setInterval> | null = null;
     const finish = () => {
       if (settled) return;
       settled = true;
@@ -103,12 +104,23 @@ function waitForVoices(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> 
         clearTimeout(timer);
         timer = null;
       }
+      if (poll !== null) {
+        clearInterval(poll);
+        poll = null;
+      }
       synth.removeEventListener?.("voiceschanged", onChanged);
       resolve(synth.getVoices?.() ?? []);
     };
-    const onChanged = () => finish();
+    const onChanged = () => {
+      if ((synth.getVoices?.() ?? []).length > 0) finish();
+    };
     synth.addEventListener?.("voiceschanged", onChanged);
-    timer = setTimeout(finish, 160);
+    // Android Chrome often populates voices 0.5-2s after the first call;
+    // a 160ms wait raced that and silently fell through to the fixture.
+    poll = setInterval(() => {
+      if ((synth.getVoices?.() ?? []).length > 0) finish();
+    }, 100);
+    timer = setTimeout(finish, 2000);
   });
 }
 
@@ -392,7 +404,7 @@ function tryWebSpeech(
   synth: SpeechSynthesis,
   text: string,
   locale: string,
-  voice: SpeechSynthesisVoice,
+  voice: SpeechSynthesisVoice | null,
   token: number,
   onStart: () => void,
 ): Promise<"ended" | "failed" | "stopped"> {
@@ -401,7 +413,7 @@ function tryWebSpeech(
     let started = false;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = locale;
-    utterance.voice = voice;
+    if (voice !== null) utterance.voice = voice;
     utterance.rate = 0.94;
     utterance.pitch = 1.0;
     utterance.volume = 1.0;
@@ -445,7 +457,7 @@ function tryWebSpeech(
         }
         finish(token !== activeToken ? "stopped" : "failed");
       }
-    }, 1200);
+    }, 3000);
 
     safetyTimer = setTimeout(() => {
       finish(token !== activeToken ? "stopped" : started ? "ended" : "failed");
@@ -537,7 +549,10 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
       if (token !== activeToken || ended) return;
 
       const matched = pickBestVoice(voices, locale);
-      if (matched !== null) {
+      // No matched voice but voices still loading (empty list): a lang-only
+      // utterance lets the browser's default voice try before server TTS.
+      // Voices loaded with no locale match skip straight to server TTS.
+      if (matched !== null || voices.length === 0) {
         const outcome = await tryWebSpeech(synth, text, locale, matched, token, notifyStart);
         if (outcome === "ended") {
           finish();

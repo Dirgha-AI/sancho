@@ -173,7 +173,9 @@ export function ChatConsult({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const transportRef = useRef<VoiceTransport | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [voiceProcessing, setVoiceProcessing] = useState(false);
+  const [attaching, setAttaching] = useState(false);
   const [voiceLevel, setVoiceLevel] = useState<number | null>(null);
   const [voiceError, setVoiceError] = useState(false);
   // A user bubble whose delivery failed (offline send, or a provider error).
@@ -537,6 +539,39 @@ export function ChatConsult({
     );
     transportRef.current = transport;
     void transport.start();
+  };
+
+  // Photo attach: OCR the image server-side and land the recognised text in
+  // the composer for review (never auto-sent — a medicine strip must be
+  // checked by the patient before it becomes part of the message).
+  const handleAttach = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || attaching) return;
+    setAttaching(true);
+    setError("");
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = "";
+      const CHUNK = 0x8000;
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+      }
+      const response = await fetch(apiPath("/v1/ocr", {}), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ consentId: caseId, languageTag, imageBase64: btoa(binary) }),
+      });
+      if (!response.ok) throw new Error("ocr_failed");
+      const data = (await response.json()) as { result?: { candidates?: string[] } };
+      const text = (data.result?.candidates ?? []).join(" ").trim();
+      if (!text) throw new Error("ocr_empty");
+      setInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+    } catch {
+      setError(isHindi ? "फोटो पढ़ी नहीं जा सकी। फिर से कोशिश करें या लिखें।" : "Could not read that photo. Please try again or type.");
+    } finally {
+      setAttaching(false);
+    }
   };
 
   // v5: no orb in the chat dock — the mic icon (below) carries the same
@@ -916,42 +951,65 @@ export function ChatConsult({
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <Button
                   type="button"
-                  onClick={() => handleSpeak()}
-                  disabled={chatNotConfigured || sending || voiceProcessing}
-                  aria-pressed={listening}
-                  aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
-                  className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base"
+                  variant="outline"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={attaching || chatNotConfigured}
+                  aria-label={isHindi ? "दवाई या पर्चे की फोटो लगाएं" : "Attach photo of medicine or prescription"}
+                  className="min-h-14 min-w-14 shrink-0 rounded-full px-0"
                 >
-                  <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
+                  <Plus size={20} weight="bold" aria-hidden="true" />
                 </Button>
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  aria-label={isHindi ? "अपनी परेशानी लिखें" : "Type what is bothering you"}
-                  placeholder={
-                    chatNotConfigured
-                      ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
-                      : (isHindi ? "बोलें या लिखें…" : "Speak or type…")
-                  }
-                  rows={1}
-                  className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-scrollbar]:hidden"
-                  disabled={chatNotConfigured || sending}
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => void handleAttach(e)}
                 />
-                <Button
-                  type="button"
-                  onClick={() => void sendMessage(input)}
-                  disabled={chatNotConfigured || sending || !input.trim()}
-                  aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
-                  className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-0 text-base sm:px-5"
-                >
-                  <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
-                  <span className="hidden sm:inline">{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
-                </Button>
+                <div className="relative min-w-0 flex-1">
+                  <textarea
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    aria-label={isHindi ? "अपनी परेशानी लिखें" : "Type what is bothering you"}
+                    placeholder={
+                      chatNotConfigured
+                        ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
+                        : (isHindi ? "बोलें या लिखें…" : "Speak or type…")
+                    }
+                    rows={1}
+                    className="min-h-16 max-h-[140px] w-full resize-none rounded-[2rem] border border-input/40 bg-surface/60 py-3.5 pl-5 pr-[8.75rem] text-[17px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-scrollbar]:hidden"
+                    disabled={chatNotConfigured || sending}
+                  />
+                  <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleSpeak()}
+                      disabled={chatNotConfigured || sending || voiceProcessing}
+                      aria-pressed={listening}
+                      aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
+                      className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base"
+                    >
+                      <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => void sendMessage(input)}
+                      disabled={chatNotConfigured || sending || !input.trim()}
+                      aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
+                      className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base"
+                    >
+                      <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
               </div>
               {dockStatus ? (
                 <p aria-live="polite" className="text-sm font-medium text-ink-muted">
