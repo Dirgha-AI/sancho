@@ -99,6 +99,12 @@ describe("routes and links", () => {
     expect(markup).not.toContain("Page not found");
   });
 
+  it("renders the patient dashboard at /app instead of the not-found screen", () => {
+    const markup = renderAt("/app");
+    expect(markup).toContain('data-testid="patient-dashboard"');
+    expect(markup).not.toContain("Page not found");
+  });
+
   it("renders a page, not the not-found screen, at every declared route", () => {
     const broken = ROUTES.filter((route) => {
       const markup = renderAt(route.path);

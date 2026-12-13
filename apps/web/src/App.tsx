@@ -13,7 +13,7 @@ import { UpdatePrompt } from "./pwa/UpdatePrompt";
 
 const GALLERY_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DESIGN_GALLERY === "true";
 const DesignGallery = GALLERY_ENABLED ? lazy(() => import("./routes/design/DesignGallery")) : null;
-/** Flows that own the whole viewport, so the tab bar steps out of the way. */
+/** Flows that own the whole viewport, so the desktop header steps out of the way (the mobile bottom nav still renders after the content). */
 const IMMERSIVE: ReadonlySet<RouteName> = new Set<RouteName>(["intake", "chat", "consult", "emergency", "consent"]);
 
 export function App() {

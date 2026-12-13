@@ -15,6 +15,7 @@ import {
 import { browserStorage } from "@/i18n/prefs";
 import { LANGUAGE_CHANGE_EVENT, useStrings } from "@/i18n/useStrings";
 import { InfoTip } from "./InfoTip";
+import { isNavActive, MobileNav } from "./MobileNav";
 import { Link } from "./router";
 import { routePath, type RouteName } from "./routes";
 import { playChime, readSoundEnabled, writeSoundEnabled } from "./sound";
@@ -52,10 +53,6 @@ function readInitialTheme(storage: Pick<Storage, "getItem"> | undefined): ThemeM
   return "light";
 }
 
-function isActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" || pathname === "" : pathname === href || pathname.startsWith(href + "/");
-}
-
 export function isPrimaryRoute(href: string): boolean {
   return TABS.some((tab) => routePath(tab.name) === href);
 }
@@ -66,7 +63,7 @@ export interface AppShellProps {
   readonly children: ReactNode;
 }
 
-/** Unified desktop header + mobile bottom nav with EN/HI switch, calm sound toggle, day/night theme toggle, and help tooltip. */
+/** Unified desktop header + mobile bottom nav (MobileNav) with EN/HI switch, calm sound toggle, day/night theme toggle, and help tooltip. `hideNav` hides the header and scroller chrome for immersive flows; the mobile bottom nav still renders after the content on small screens so a way out is always present. */
 export function AppShell({ pathname, hideNav = false, children }: AppShellProps): React.JSX.Element {
   const scroller = useRef<HTMLDivElement>(null);
   const { language } = useStrings();
@@ -118,22 +115,22 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3 sm:px-6">
             <Link
               href={routePath("home")}
-              className="shrink-0 font-display text-lg font-semibold tracking-tight text-ink whitespace-nowrap"
+              className="inline-flex min-h-11 shrink-0 items-center font-display text-lg font-semibold tracking-tight text-ink whitespace-nowrap"
             >
               Sancho
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
               {TABS.map((t) => {
                 const href = routePath(t.name);
-                const active = isActive(pathname, href);
+                const active = isNavActive(pathname, href);
                 const label = isHindi ? t.labelHi : t.labelEn;
                 return (
                   <Link
                     key={t.name}
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-sm leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       active
                         ? "bg-[var(--color-pastel-mint)] font-semibold text-primary"
                         : "text-ink-muted hover:bg-surface hover:text-ink"
@@ -197,33 +194,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
 
       <div ref={scroller} className={hideNav ? "" : "min-h-0 flex-1 overflow-y-auto md:overflow-visible"}>{children}</div>
 
-      {!hideNav ? (
-        <nav
-          aria-label="Primary mobile"
-          className="z-30 shrink-0 border-t border-border/20 bg-canvas/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
-        >
-          <div className="mx-auto grid max-w-md grid-cols-7">
-            {TABS.map((t) => {
-              const href = routePath(t.name);
-              const active = isActive(pathname, href);
-              const label = isHindi ? t.labelHi : t.labelEn;
-              return (
-                <Link
-                  key={t.name}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[11px] leading-tight font-medium tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    active ? "font-semibold text-primary" : "text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  {t.icon}
-                  <span className="w-full truncate text-center">{label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      ) : null}
+      <MobileNav pathname={pathname} isHindi={isHindi} />
     </div>
   );
 }

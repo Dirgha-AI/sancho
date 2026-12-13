@@ -7,7 +7,7 @@ import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 import { securityHeadersFor, type CspMode, type SecurityHeadersOptions } from "@sancho/core";
-import { ROUTES } from "./src/ui/routes";
+import { HOME_ALIASES, ROUTES } from "./src/ui/routes";
 
 if (process.argv.includes("build")) {
   process.env.NODE_ENV = "production";
@@ -52,6 +52,14 @@ function routeEntries(): Plugin {
       for (const route of ROUTES) {
         if (route.path === "/") continue;
         const dir = join(outDir, route.path.slice(1));
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "index.html"), shell);
+      }
+      // Home aliases (`/app`, `/home`, `/start`) render the home screen, so a
+      // plain static host deep-linking them gets the shell too.
+      for (const alias of HOME_ALIASES) {
+        if (alias === "" || alias === "/") continue;
+        const dir = join(outDir, alias.slice(1));
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, "index.html"), shell);
       }
