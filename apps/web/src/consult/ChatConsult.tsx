@@ -529,6 +529,11 @@ export function ChatConsult({
             setInput(text);
           }
         },
+        // Live words while speaking (SR interim): the composer fills as the
+        // user talks, so a working mic is visible immediately.
+        onInterim: (text) => {
+          if (text) setInput(text);
+        },
         onState: (state) => {
           setListening(state === "listening");
           setVoiceProcessing(state === "processing");

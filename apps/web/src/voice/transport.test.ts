@@ -200,6 +200,22 @@ describe("voice transport fallback chain", () => {
     transport.dispose();
   });
 
+  it("SR error after speech still delivers what was heard (no recorder/ASR call)", async () => {
+    vi.stubGlobal("window", { SpeechRecognition: FakeSpeechRecognition });
+    FakeSpeechRecognition.behavior = "ok";
+    const fetchFn = asrFetch("never");
+    const { transport, transcripts, errors } = setup(fetchFn);
+
+    await transport.start();
+    FakeSpeechRecognition.instances[0]!.emit("words before the error");
+    FakeSpeechRecognition.instances[0]!.onerror?.({ error: "network" });
+
+    expect(transcripts).toEqual(["words before the error"]);
+    expect(errors).toEqual([]);
+    expect(fetchFn).not.toHaveBeenCalled();
+    transport.dispose();
+  });
+
   it("ASR failure after capture surfaces an unavailable error (composer stays usable)", async () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("MediaRecorder", FakeMediaRecorder);

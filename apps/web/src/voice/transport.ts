@@ -21,6 +21,8 @@ export type VoiceTransportErrorKind = "denied" | "unavailable" | "consent" | "fa
 export interface VoiceTransportCallbacks {
   /** Final transcript text (Tier 2 result or Tier 3 ASR), never interim. `tier` says which path produced it. */
   onTranscript: (transcript: string, tier: VoiceTransportTier | null) => void;
+  /** Live interim display text (SR tier): finals so far + current interim words. */
+  onInterim?: (text: string) => void;
   onState?: (state: VoiceTransportState) => void;
   /** Recorder-tier RMS level 0..1. Speech recognition reports no level. */
   onLevel?: (level: number) => void;
@@ -90,9 +92,13 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
   let take: { stop: () => Promise<Take> } | null = null;
   let cancelRequested = false;
   let srSilenceTimer: ReturnType<typeof setInterval> | null = null;
-  let srFinalSegments = new Map<number, string>();
+  let srFinalTexts: string[] = [];
+  let srInterimText = "";
   let srHeardSpeech = false;
   let srLastActivityMs = 0;
+
+  const joinedSrFinals = (): string =>
+    srFinalTexts.map((t) => t.trim()).filter(Boolean).join(" ").trim();
 
   const clearSrSilenceTimer = (): void => {
     if (srSilenceTimer !== null) {
@@ -143,14 +149,23 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     try {
       let heardSpeech = false;
       let silenceSinceMs: number | null = null;
+      const recorderStartedMs = Date.now();
       take = startTake(stream, {
         onLevel: (level) => {
           callbacks.onLevel?.(level);
           if (disposed || token !== session || tier !== "recorder") return;
+          // No speech within 12s: flush anyway so the user gets a graceful
+          // ASR result/error instead of a mic that hangs silently forever.
+          if (!heardSpeech && Date.now() - recorderStartedMs > 12000) {
+            void stop();
+            return;
+          }
           // Hands-free turn end: once speech has been heard, ~3s of silence
           // finishes the take automatically (no second tap needed, and slow
-          // speakers are not cut off mid-request).
-          if (level > 0.08) {
+          // speakers are not cut off mid-request). Threshold is RMS on a
+          // 0..1 byte-domain scale; normal phone speech at arm's length is
+          // often only 0.03-0.06, so 0.08 would never trigger.
+          if (level > 0.03) {
             heardSpeech = true;
             silenceSinceMs = null;
           } else if (heardSpeech) {
@@ -205,41 +220,66 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     rec.lang = options.languageTag;
     rec.interimResults = true;
     rec.continuous = true;
-    srFinalSegments = new Map();
+    srFinalTexts = [];
+    srInterimText = "";
     srHeardSpeech = false;
     srLastActivityMs = Date.now();
     rec.onresult = (event) => {
       if (disposed || token !== session) return;
       const from = event.resultIndex ?? 0;
+      const interimParts: string[] = [];
       for (let i = from; i < event.results.length; i++) {
         const entry = event.results[i];
-        const transcript = entry?.[0]?.transcript ?? "";
-        if (!transcript.trim()) continue;
+        const transcript = (entry?.[0]?.transcript ?? "").trim();
+        if (!transcript) continue;
         srHeardSpeech = true;
         srLastActivityMs = Date.now();
-        if (entry?.isFinal !== false) srFinalSegments.set(i, transcript.trim());
+        if (entry?.isFinal !== false) {
+          srFinalTexts.push(transcript);
+          srInterimText = "";
+        } else {
+          interimParts.push(transcript);
+        }
       }
+      if (interimParts.length > 0) srInterimText = interimParts.join(" ").trim();
+      const display = [...srFinalTexts, srInterimText].filter(Boolean).join(" ").trim();
+      if (display) callbacks.onInterim?.(display);
     };
     rec.onerror = (event) => {
       if (disposed || token !== session || tier !== "sr") return;
+      if (event.error === "aborted") return; // stop() path; onend settles the turn
+      // Speech already recognised must never be thrown away by a late error.
+      const heard = joinedSrFinals();
+      if (heard) {
+        srFinalTexts = [];
+        srInterimText = "";
+        deliver(heard);
+        return;
+      }
       // Permission-denied breaks Tier 2 only; Tier 3 asks for the mic itself
       // and reports its own denial if that also fails. Never dead-end here.
-      void event;
       fallbackToRecorder(token);
     };
     rec.onend = () => {
       if (disposed || token !== session || tier !== "sr") return;
       clearSrSilenceTimer();
-      const transcript = [...srFinalSegments.entries()]
-        .sort((a, b) => a[0] - b[0])
-        .map(([, t]) => t)
-        .join(" ")
-        .trim();
-      srFinalSegments = new Map();
+      const transcript = joinedSrFinals();
+      srFinalTexts = [];
       if (transcript) {
+        srInterimText = "";
         deliver(transcript);
         return;
       }
+      // No final segment: if the user already finished (manual stop, idle,
+      // or the silence window elapsed) their interim words are the turn.
+      const silenceElapsed = Date.now() - srLastActivityMs >= SR_SILENCE_MS;
+      if (srHeardSpeech && srInterimText && (cancelRequested || phase === "idle" || silenceElapsed)) {
+        const interim = srInterimText;
+        srInterimText = "";
+        deliver(interim);
+        return;
+      }
+      srInterimText = "";
       // Ended with no result and no error (e.g. immediate stop): quiet idle.
       tier = null;
       recognition = null;
