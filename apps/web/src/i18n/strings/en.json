@@ -929,6 +929,11 @@
     "review": "reviewed",
     "clinical": null
   },
+  "research.playGuidedDemo": {
+    "text": "Play guided demo",
+    "review": "reviewed",
+    "clinical": null
+  },
   "research.hearSummary": {
     "text": "Hear the summary",
     "review": "reviewed",

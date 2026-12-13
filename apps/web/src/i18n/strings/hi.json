@@ -929,6 +929,11 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "research.playGuidedDemo": {
+    "text": "निर्देशित डेमो चलाएं",
+    "review": "machine_draft",
+    "clinical": null
+  },
   "research.hearSummary": {
     "text": "सारांश सुनें",
     "review": "machine_draft",

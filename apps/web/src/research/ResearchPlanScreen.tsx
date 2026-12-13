@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { guardAction, type GuardResult } from "@sancho/governance/guardrail";
 import { DEFAULT_DEMO_CONSENT_ID, speakTextBilingual, stopSpeech, type SpeakOptions } from "@/audio/tts";
 import { Button } from "@/ui/button";
@@ -89,7 +89,26 @@ export function ResearchPlanScreen({
   const brief = RESEARCH_BRIEF_DEMO;
   const boardState: EvidenceBoardScreenState =
     board ?? evidenceBoardFromBrief(briefResponse ?? null);
-  const [researchConsent, setResearchConsent] = useState(false);
+  // Demo consent persists for this tab session only (sessionStorage): the
+  // guided demo never re-asks on every navigation, a fresh tab still
+  // starts OFF. Toggling OFF in Step 1 clears it again.
+  const [researchConsent, setResearchConsent] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage?.getItem("sancho.researchConsent.v1") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const briefRef = useRef<HTMLElement | null>(null);
+  const setResearchConsentPersisted = (on: boolean): void => {
+    setResearchConsent(on);
+    try {
+      if (on) window.sessionStorage?.setItem("sancho.researchConsent.v1", "1");
+      else window.sessionStorage?.removeItem("sancho.researchConsent.v1");
+    } catch {
+      // Ignore restricted storage access.
+    }
+  };
   const [speechStatus, setSpeechStatus] = useState<string | null>(null);
   const guard = researchBriefGuard(researchConsent);
   const blocked = guard.decision === "refuse";
@@ -104,6 +123,16 @@ export function ResearchPlanScreen({
     ).catch(() => setSpeechStatus(text("research.speechFailed")));
   };
 
+  // One-tap jury path: consent on (visible in Step 1), scroll to the
+  // brief, then speak the summary — the whole research demo in one tap.
+  const playGuidedDemo = (): void => {
+    setResearchConsentPersisted(true);
+    window.setTimeout(() => {
+      briefRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(() => hearSummary(), 900);
+    }, 350);
+  };
+
   const safetyLine =
     `diagnostic: ${String(brief.safety.diagnostic)} · prescription: ${String(brief.safety.prescription)} · ` +
     `clinicalAuthority: ${String(brief.safety.clinicalAuthority)} · synthetic: ${String(brief.safety.synthetic)}`;
@@ -116,6 +145,11 @@ export function ResearchPlanScreen({
         </span>
         <h1 className="text-balance font-display text-2xl font-semibold leading-tight sm:text-3xl">{text("research.title")}</h1>
         <p className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">{text("research.intro")}</p>
+        <div className="pt-1">
+          <Button type="button" className="min-h-14" onClick={playGuidedDemo}>
+            {text("research.playGuidedDemo")}
+          </Button>
+        </div>
       </header>
 
       <section aria-labelledby="research-consent-title" className="grid gap-3 rounded-xl border border-border/35 bg-card p-4 sm:p-5">
@@ -124,7 +158,7 @@ export function ResearchPlanScreen({
           <input
             type="checkbox"
             checked={researchConsent}
-            onChange={(event) => setResearchConsent(event.currentTarget.checked)}
+            onChange={(event) => setResearchConsentPersisted(event.currentTarget.checked)}
             className="mt-0.5 size-6 shrink-0 accent-primary"
           />
           <span className="leading-relaxed">{text("research.consentLabel")}</span>
@@ -188,7 +222,7 @@ export function ResearchPlanScreen({
         </div>
       </section>
 
-      <section aria-labelledby="research-brief-title" className="grid gap-3 rounded-xl border border-border/35 bg-card p-4 sm:p-5">
+      <section ref={briefRef} aria-labelledby="research-brief-title" className="grid gap-3 rounded-xl border border-border/35 bg-card p-4 sm:p-5">
         <h2 id="research-brief-title" className="font-semibold">{text("research.step3Prefix")} {text("research.briefTitle")}</h2>
         {blocked ? (
           <div role="alert" className="grid gap-1.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm">

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MENU_SECTIONS } from "@/ui/MobileNav";
 import { routePath } from "@/ui/routes";
 import { DEFAULT_DEMO_CONSENT_ID } from "@/audio/tts";
@@ -73,6 +73,18 @@ describe("ResearchPlanScreen (consent off by default)", () => {
   it("keeps the research consent toggle unchecked by default", () => {
     expect(markup).toContain('type="checkbox"');
     expect(markup).not.toContain('checked=""');
+  });
+
+  it("shows the brief when tab-session research consent was already granted, with the guided demo button", () => {
+    vi.stubGlobal("window", { sessionStorage: { getItem: () => "1" } });
+    try {
+      const restored = renderToStaticMarkup(<ResearchPlanScreen text={(key) => key} languageTag="en" />);
+      expect(restored).not.toContain("research_consent_missing_or_declined");
+      expect(restored).toContain("synthetic-t2d-001");
+      expect(restored).toContain("research.playGuidedDemo");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("shows the honest unavailable-board state for the replay fixture (no boardId, no fake board)", () => {

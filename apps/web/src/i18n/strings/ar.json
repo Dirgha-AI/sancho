@@ -929,6 +929,11 @@
     "review": "missing",
     "clinical": null
   },
+  "research.playGuidedDemo": {
+    "text": "تشغيل العرض الإرشادي",
+    "review": "machine_draft",
+    "clinical": null
+  },
   "research.hearSummary": {
     "text": "",
     "review": "missing",
