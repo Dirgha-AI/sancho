@@ -63,7 +63,7 @@ export function LanguagePicker({ onChoose }: { onChoose: (language: LanguageEntr
   };
 
   return (
-    <section className="mx-auto grid max-w-3xl gap-6 px-4 py-8" aria-labelledby="language-title">
+    <section className="mx-auto grid w-full max-w-3xl gap-6 px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]" aria-labelledby="language-title">
       <div className="grid gap-2 text-center">
         <div className="flex items-center justify-center gap-2">
           <Globe size={18} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -106,7 +106,7 @@ export function LanguagePicker({ onChoose }: { onChoose: (language: LanguageEntr
                   {entry.nativeName}
                 </span>
                 <span className="truncate text-sm text-muted-foreground">{entry.englishName}</span>
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-primary">
+                <span className="mt-1 flex items-center gap-1.5 text-sm text-primary">
                   {cap.kind === "voice" ? (
                     <SpeakerHigh size={14} weight="duotone" aria-hidden="true" />
                   ) : (
@@ -125,7 +125,7 @@ export function LanguagePicker({ onChoose }: { onChoose: (language: LanguageEntr
       <button
         type="button"
         onClick={() => onChoose(notListed)}
-        className="press mx-auto inline-flex min-h-12 items-center justify-center rounded-lg border border-dashed border-border px-5 text-sm font-medium text-muted-foreground hover:bg-muted"
+        className="press mx-auto inline-flex min-h-14 w-full items-center justify-center rounded-lg border border-dashed border-border px-5 text-base font-medium text-muted-foreground hover:bg-muted sm:w-fit"
       >
         {isHindi ? "मेरी भाषा सूची में नहीं है (सीधे बोलें)" : "My language is not listed (voice recording)"}
       </button>

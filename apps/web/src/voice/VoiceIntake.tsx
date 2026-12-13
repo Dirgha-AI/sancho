@@ -8,6 +8,7 @@ import { buildCaseRecord } from "@/intake/caseBuilder";
 import { setAppLanguage } from "@/i18n/useStrings";
 import type { IntakeAnswer, IntakeState } from "@/intake/machine";
 import { routePath } from "@/ui/routes";
+import { VoiceOrb, type VoiceOrbState } from "./VoiceOrb";
 import {
   aggregateSpanConfidence,
   decideVoiceCommand,
@@ -319,26 +320,32 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
 
   if (phase === "unavailable") {
     return (
-      <section className="mx-auto max-w-xl px-4 py-10">
+      <section className="safe-bottom mx-auto grid w-full max-w-xl gap-4 px-4 pt-10 pb-8">
         <h1 className="text-xl font-semibold">{text("voice.unavailableTitle")}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">{text("voice.unavailableBody")}</p>
-        <Button className="mt-6" onClick={() => onNavigate(routePath("intake"))}>
+        <p className="text-base leading-relaxed text-muted-foreground">{text("voice.unavailableBody")}</p>
+        <Button className="min-h-14 w-full text-base" onClick={() => onNavigate(routePath("intake"))}>
           {text("voice.useTapMode")}
         </Button>
       </section>
     );
   }
 
+  const orbState: VoiceOrbState = phase === "connecting" ? "processing" : phase === "live" ? "listening" : "idle";
+  const orbText = phase === "connecting" ? text("voice.connecting") : phase === "live" ? text("intake.recording") : text("voice.waiting");
+
   return (
-    <section className="mx-auto max-w-xl px-4 py-10">
+    <section className="safe-bottom mx-auto grid w-full max-w-xl gap-4 px-4 pt-10 pb-8">
       <h1 className="text-xl font-semibold">{text("voice.title")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{text("voice.subtitle")}</p>
+      <p className="text-base leading-relaxed text-muted-foreground">{text("voice.subtitle")}</p>
       {notice !== null && (
-        <p role="alert" className="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+        <p role="alert" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4 text-base leading-relaxed">
           {notice}
         </p>
       )}
-      <p aria-live="polite" className="mt-6 min-h-16 rounded-md border p-4 text-base">
+      <div className="flex justify-center">
+        <VoiceOrb state={orbState} stateLabel={orbText} visibleLabel={orbText} />
+      </div>
+      <p aria-live="polite" className="min-h-20 rounded-md border p-4 text-lg leading-relaxed">
         {partial !== "" ? partial : question !== null ? text(`voice.question.${question}`) : text("voice.waiting")}
       </p>
       {model !== null && (
@@ -347,18 +354,18 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
         </p>
       )}
       <audio ref={audioRef} autoPlay className="hidden" />
-      <div className="mt-6 flex gap-3">
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row">
         {(phase === "idle" || phase === "connecting") && (
-          <Button onClick={() => void start()} disabled={phase === "connecting"}>
+          <Button className="min-h-16 w-full flex-1 text-lg sm:w-auto" onClick={() => void start()} disabled={phase === "connecting"}>
             {phase === "connecting" ? text("voice.connecting") : text("voice.start")}
           </Button>
         )}
         {phase === "live" && (
-          <Button variant="outline" onClick={() => void stop()}>
+          <Button variant="outline" className="min-h-14 w-full flex-1 text-base sm:w-auto" onClick={() => void stop()}>
             {text("voice.stop")}
           </Button>
         )}
-        <Button variant="ghost" onClick={() => onNavigate(routePath("intake"))}>
+        <Button variant="ghost" className="min-h-14 w-full flex-1 text-base sm:w-auto" onClick={() => onNavigate(routePath("intake"))}>
           {text("voice.useTapMode")}
         </Button>
       </div>

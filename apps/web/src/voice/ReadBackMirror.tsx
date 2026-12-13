@@ -47,7 +47,7 @@ export function ReadBackMirror({ transcript, entitySpans = [], labels, onChoice 
   const tokens = highRiskTokens(segments);
   return (
     <section data-readback-mirror aria-live="polite" className="mt-4 rounded-xl border border-warning/50 bg-warning/10 p-4">
-      <h2 className="text-base font-semibold">{labels.title}</h2>
+      <h2 className="text-lg font-semibold">{labels.title}</h2>
       <p data-readback-transcript className="mt-2 text-lg leading-relaxed">
         {segments.map((segment, index) =>
           segment.highRisk ? (
@@ -60,11 +60,11 @@ export function ReadBackMirror({ transcript, entitySpans = [], labels, onChoice 
         )}
       </p>
       {tokens.length > 0 ? (
-        <p data-readback-check className="mt-2 text-sm font-medium">
+        <p data-readback-check className="mt-2 text-base font-medium">
           {labels.checkMedicines}: {tokens.join(", ")}
         </p>
       ) : null}
-      <p className="mt-1 text-sm text-muted-foreground">{labels.mayStillMishear}</p>
+      <p className="mt-1 text-base leading-relaxed text-muted-foreground">{labels.mayStillMishear}</p>
       <div role="group" aria-label={labels.title} className="mt-3 grid gap-2">
         {READBACK_CHOICES.map((choice) => (
           <Button
@@ -104,8 +104,8 @@ export interface ReadBackClinicianReviewProps {
 export function ReadBackClinicianReview({ reason, labels, onContinue }: ReadBackClinicianReviewProps): React.JSX.Element {
   return (
     <section data-readback-clinician-review data-reason={reason} role="status" className="mt-4 rounded-xl border border-warning/50 bg-warning/10 p-4">
-      <h2 className="text-base font-semibold">{labels.title}</h2>
-      <p className="mt-2 text-base">{reason === "not_sure" ? labels.reasonNotSure : labels.reasonDidntCatch}</p>
+      <h2 className="text-lg font-semibold">{labels.title}</h2>
+      <p className="mt-2 text-base leading-relaxed">{reason === "not_sure" ? labels.reasonNotSure : labels.reasonDidntCatch}</p>
       <Button
         type="button"
         data-readback-continue

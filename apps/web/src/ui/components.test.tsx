@@ -33,6 +33,23 @@ describe("BigChoice", () => {
     }
   });
 
+  it("makes Yes/No extra prominent (but not destructive) for red-flag questions", () => {
+    const flagged = renderToStaticMarkup(<BigChoice labels={labels} onChoose={() => undefined} prominentYesNo />);
+    const flaggedButtons = buttons(flagged);
+    const yes = flaggedButtons.find((button) => button.includes('data-value="yes"'))!;
+    const no = flaggedButtons.find((button) => button.includes('data-value="no"'))!;
+    const unsure = flaggedButtons.find((button) => button.includes('data-value="unsure"'))!;
+    for (const button of [yes, no]) {
+      expect(button).toContain("min-h-20");
+      expect(button).toContain("text-2xl");
+      expect(button).not.toContain("bg-destructive");
+      expect(button).not.toContain("text-destructive");
+      expect(button).not.toContain("autofocus");
+    }
+    expect(unsure).toContain("min-h-14");
+    expect(unsure).not.toContain("min-h-20");
+  });
+
   it("gives every control a text name in the active language", () => {
     const names = buttons(markup).map((button) => button.replace(/<[^>]+>/g, "").trim());
     expect(names).toEqual(["Yes", "No", "Not sure", "Repeat", "Stop"]);

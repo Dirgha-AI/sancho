@@ -41,7 +41,7 @@ export function InfoTip({
           event.stopPropagation();
           setOpen((current) => !current);
         }}
-        className="inline-flex size-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex size-14 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Question size={18} weight="duotone" aria-hidden="true" />
       </button>
@@ -49,7 +49,7 @@ export function InfoTip({
         <span
           id={tipId}
           role="note"
-          className="absolute end-0 top-full z-50 mt-2 w-72 rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed text-ink shadow-lg"
+          className="absolute end-0 top-full z-50 mt-2 w-80 max-w-[85vw] rounded-xl border border-border bg-card p-3.5 text-sm leading-relaxed text-ink shadow-lg"
         >
           {body}
         </span>

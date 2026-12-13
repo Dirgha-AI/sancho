@@ -136,6 +136,17 @@ export interface VoiceOrbProps {
   readonly stillLevelHint?: string;
   /** Localised name for the current state, announced to assistive tech. */
   readonly stateLabel?: string;
+  /** Sighted counterpart of `stateLabel`: rendered as visible text under the disc (the sr-only copy stays for AT). */
+  readonly visibleLabel?: string;
+  /** Disc size classes. Default is the hero 96px disc (112px from `sm:`); compact surfaces pass e.g. `size-12`. */
+  readonly sizeClass?: string;
+  /** When provided, the orb root becomes the voice toggle button itself. */
+  readonly onToggle?: () => void;
+  /** Accessible name for the toggle button. */
+  readonly toggleLabel?: string;
+  /** Whether voice input is currently active (toggle semantics). */
+  readonly togglePressed?: boolean;
+  readonly toggleDisabled?: boolean;
   /** Test/styling override for the media query. When omitted, `prefers-reduced-motion` is read live. */
   readonly reducedMotion?: boolean;
 }
@@ -146,9 +157,9 @@ function prefersReducedMotion(): boolean {
 
 const DISC_STYLES: Readonly<Record<VoiceOrbState, string>> = {
   idle: "border-boundary bg-surface",
-  listening: "border-primary bg-primary/20",
-  processing: "border-action bg-action/10",
-  speaking: "border-primary bg-primary/10",
+  listening: "border-primary bg-primary/30 ring-4 ring-primary/20",
+  processing: "border-action bg-action/10 border-dashed ring-4 ring-action/15",
+  speaking: "border-primary bg-primary/15",
   error: "border-danger bg-danger/10",
 };
 
@@ -161,7 +172,7 @@ function isAnalyserLike(level: number | AnalyserLike | null | undefined): level 
  * no level is plumbed. A still disc while listening for 3 s is shown as a
  * fault with the caller's hint text. Error is frozen: no pulse, no scale.
  */
-export function VoiceOrb({ state, level = null, stillLevelHint, stateLabel, reducedMotion }: VoiceOrbProps): React.JSX.Element {
+export function VoiceOrb({ state, level = null, stillLevelHint, stateLabel, visibleLabel, sizeClass = "size-24 sm:size-28", onToggle, toggleLabel, togglePressed, toggleDisabled = false, reducedMotion }: VoiceOrbProps): React.JSX.Element {
   const discRef = useRef<HTMLSpanElement | null>(null);
   const analyser = isAnalyserLike(level) ? level : null;
   const numericLevel = typeof level === "number" ? level : null;
@@ -237,17 +248,11 @@ export function VoiceOrb({ state, level = null, stillLevelHint, stateLabel, redu
     };
   }, [analyserDriven, analyser, state]);
 
-  const pulsing = !reduced && !fault && state !== "error" && ((levelState && !hasLevel) || state === "processing");
+  const pulsing = !reduced && !fault && state !== "error" && levelState && !hasLevel;
+  const breathing = !reduced && !fault && state === "processing";
 
-  return (
-    <div
-      data-voice-orb
-      data-state={state}
-      data-level-source={analyser !== null ? "analyser" : numericLevel !== null ? "provided" : "none"}
-      data-reduced-motion={reduced}
-      {...(fault ? { "data-fault": "still-level" } : {})}
-      className="flex flex-wrap items-center gap-3"
-    >
+  const content = (
+    <>
       <span
         ref={discRef}
         aria-hidden="true"
@@ -255,18 +260,55 @@ export function VoiceOrb({ state, level = null, stillLevelHint, stateLabel, redu
         {...(numericLevel !== null ? { "data-level": clampLevel(numericLevel).toFixed(3) } : {})}
         style={numericDriven && numericLevel !== null ? { transform: `scale(${scaleForLevel(numericLevel).toFixed(3)})` } : undefined}
         className={cn(
-          "inline-block size-12 shrink-0 rounded-full border-2",
+          sizeClass,
+          "inline-block shrink-0 rounded-full border-2",
           fault ? "border-warning bg-warning/10" : DISC_STYLES[state],
+          breathing ? "voice-ring" : null,
           pulsing ? "animate-pulse" : null,
           "motion-reduce:animate-none",
         )}
       />
+      {visibleLabel ? (
+        <span aria-hidden="true" className="text-base font-semibold leading-snug">
+          {visibleLabel}
+        </span>
+      ) : null}
       {stateLabel ? <span className="sr-only">{stateLabel}</span> : null}
       {fault && stillLevelHint ? (
-        <p role="alert" data-voice-orb-still-level-hint className="min-w-0 flex-1 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
+        <p role="alert" data-voice-orb-still-level-hint className="w-full max-w-md rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-left text-base text-warning">
           {stillLevelHint}
         </p>
       ) : null}
+    </>
+  );
+
+  const rootData = {
+    "data-voice-orb": true,
+    "data-state": state,
+    "data-level-source": analyser !== null ? "analyser" : numericLevel !== null ? "provided" : "none",
+    "data-reduced-motion": reduced,
+    ...(fault ? { "data-fault": "still-level" } : {}),
+  } as const;
+
+  if (onToggle !== undefined) {
+    return (
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={toggleDisabled}
+        aria-label={toggleLabel}
+        aria-pressed={togglePressed}
+        {...rootData}
+        className="flex min-h-14 min-w-14 shrink-0 cursor-pointer flex-col items-center gap-3 rounded-full text-center focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div {...rootData} className="flex flex-col items-center gap-3 text-center">
+      {content}
     </div>
   );
 }

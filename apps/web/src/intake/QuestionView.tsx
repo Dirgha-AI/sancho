@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { bundledRegistry, type QuestionSpec } from "@sancho/core";
-import { ArrowLeft, Check, Microphone, SpeakerHigh } from "@phosphor-icons/react";
+import { ArrowLeft, Check, Microphone, PhoneCall, SpeakerHigh } from "@phosphor-icons/react";
 import { BigChoice } from "@/ui/BigChoice";
 import type { ChoiceValue } from "@/ui/BigChoice";
 import { Button } from "@/ui/button";
@@ -132,13 +132,37 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
     setLevel(0);
     if (take) await onTake(take);
   };
+  const currentAnswerForOrb = state.answers.find((a) => a.questionId === question.id);
   const orbState: VoiceOrbState = recording
     ? "listening"
     : !state.micAvailable
       ? "error"
       : isQuestion && phase === "prompting"
         ? "speaking"
-        : "idle";
+        : isQuestion &&
+            (phase === "recording" || (phase === "review" && currentAnswerForOrb?.transcriptStatus === "waiting"))
+          ? "processing"
+          : "idle";
+  const orbLabel =
+    orbState === "listening"
+      ? isHindi
+        ? "सुन रहे हैं…"
+        : "Listening…"
+      : orbState === "speaking"
+        ? isHindi
+          ? "सवाल बोला जा रहा है"
+          : "Speaking the question…"
+        : orbState === "processing"
+          ? isHindi
+            ? "सोच रहे हैं…"
+            : "Thinking…"
+          : orbState === "error"
+            ? isHindi
+              ? "माइक बंद है"
+              : "Microphone off"
+            : isHindi
+              ? "बोलने के लिए तैयार"
+              : "Ready to speak";
   const choose = (value: ChoiceValue) => onEvent({ type: "choice", value });
   const currentAnswer = state.answers.find((a) => a.questionId === question.id);
   const mirrorPending = phase === "review" && shouldShowReadBackMirror(currentAnswer);
@@ -149,24 +173,33 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
   const progress = Math.round(((index + 1) / Math.max(total, 1)) * 100);
 
   return (
-    <section className="mx-auto grid w-full max-w-2xl gap-5 px-4 py-8" aria-labelledby="question-title">
+    <section className="mx-auto flex min-h-[100dvh] w-full max-w-2xl flex-col gap-5 px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]" aria-labelledby="question-title">
       <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
-            {isHindi ? `सवाल ${index + 1} / ${total}` : `Question ${index + 1} of ${total}`}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            {isHindi ? `सवाल ${index + 1} / ${total} · ${total - index - 1} बाकी` : `Question ${index + 1} of ${total} · ${total - index - 1} to go`}
             {pathway ? ` · ${pickLangText(pathway.title, state.language.bcp47)}` : ""}
           </p>
-          {recording ? (
-            <span className="flex items-center gap-2 rounded-full border border-danger/40 bg-danger/10 px-3 py-1 text-xs font-medium text-danger">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-2 animate-ping rounded-full bg-danger/70"></span>
-                <span className="relative inline-flex size-2 rounded-full bg-danger"></span>
+          <div className="flex flex-wrap items-center gap-2">
+            {recording ? (
+              <span className="flex min-h-11 items-center gap-2 rounded-full border border-danger/40 bg-danger/10 px-4 py-2 text-sm font-semibold text-danger">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-2 animate-ping rounded-full bg-danger/70"></span>
+                  <span className="relative inline-flex size-2 rounded-full bg-danger"></span>
+                </span>
+                {isHindi ? `रिकॉर्ड हो रहा है · ${Math.ceil(remaining / 1000)}s` : `Recording · ${Math.ceil(remaining / 1000)}s`}
               </span>
-              {isHindi ? `रिकॉर्ड हो रहा है · ${Math.ceil(remaining / 1000)}s` : `Recording · ${Math.ceil(remaining / 1000)}s`}
-            </span>
-          ) : null}
+            ) : null}
+            <a
+              href="tel:112"
+              className="inline-flex min-h-14 items-center gap-2 rounded-xl border-2 border-danger bg-danger/10 px-4 font-semibold text-danger focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-danger/50"
+            >
+              <PhoneCall size={18} weight="duotone" aria-hidden="true" />
+              <span>{isHindi ? "आपातकाल · 112" : "Emergency · 112"}</span>
+            </a>
+          </div>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+        <div className="h-3 w-full overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={isHindi ? "प्रगति" : "Progress"}>
           <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${progress}%` }} />
         </div>
       </div>
@@ -180,14 +213,14 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
         >
           {promptText}
         </h1>
-        {hintText ? <p className="mt-2 text-sm text-muted-foreground">{hintText}</p> : null}
+        {hintText ? <p className="mt-3 text-base leading-relaxed text-muted-foreground">{hintText}</p> : null}
         {promptResolved.notReviewed && !pathwayQuestion ? (
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {labelText("notice.notReviewed", state.language, "This question is shown in another language for now.")}
           </p>
         ) : null}
         {recording ? (
-          <p role="status" className="mt-3 text-sm text-muted-foreground">
+          <p role="status" className="mt-3 text-base leading-relaxed text-muted-foreground">
             {isHindi
               ? "आपकी आवाज़ आ रही है — पूरा होने पर “जवाब सहेजें” दबाएँ।"
               : "I can hear you — tap “Save answer” when you finish."}
@@ -197,7 +230,8 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
           state={orbState}
           level={recording ? level : null}
           stillLevelHint={labelText("voice.stillLevelHint", state.language, "Mic seems quiet - tap the mic button or move closer")}
-          stateLabel={isHindi ? "आवाज़" : "Voice"}
+          stateLabel={orbLabel}
+          visibleLabel={orbLabel}
         />
         {mirrorPending && currentAnswer?.transcriptOriginal ? (
           <ReadBackMirror
@@ -226,77 +260,28 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
           />
         ) : null}
         {!state.micAvailable ? (
-          <p role="alert" className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
-            {isHindi
-              ? "माइक्रोफ़ोन अभी बंद है। आप नीचे दिए बटन से आगे बढ़ सकते हैं।"
-              : "Microphone is not enabled. Use the buttons below to answer or continue."}
-          </p>
+          <div role="alert" className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-base leading-relaxed text-warning">
+            <p>
+              {isHindi
+                ? "माइक्रोफ़ोन अभी बंद है। आप नीचे दिए बटन से आगे बढ़ सकते हैं।"
+                : "Microphone is not enabled. Use the buttons below to answer or continue."}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="press mt-3 min-h-14 w-full gap-2 text-base"
+              disabled={readBackBlocked}
+              onClick={() => onEvent({ type: "continue" })}
+            >
+              <Check size={18} weight="duotone" aria-hidden="true" />
+              <span>{isHindi ? "बटन से जारी रखें" : "Continue with buttons"}</span>
+            </Button>
+          </div>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="press min-h-11 gap-1.5"
-            disabled={readBackBlocked}
-            onClick={() => {
-              stopPrompt();
-              onEvent({ type: "speak" });
-            }}
-          >
-            <Microphone size={16} weight="duotone" aria-hidden="true" />
-            <span>
-              {recording ? labelText("intake.recording", state.language, "Recording") : labelText("intake.speak", state.language, "Speak")}
-            </span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="press min-h-11 gap-1.5"
-            onClick={() => {
-              stopPrompt();
-              stopSpeech();
-              const replayUrl = promptAudioUrl(state.language.bcp47, question.id);
-              void (replayUrl === null ? Promise.resolve("error" as const) : playPrompt(replayUrl)).then((result) => {
-                if (result === "error") {
-                  void speakTextBilingual({ text: promptText, languageTag: state.language.bcp47 });
-                }
-              });
-            }}
-          >
-            <SpeakerHigh size={16} weight="duotone" aria-hidden="true" />
-            <span>{labelText("intake.replay", state.language, "Replay")}</span>
-          </Button>
-          <Button type="button" variant="outline" className="press min-h-11 gap-1.5" onClick={() => onEvent({ type: "back" })}>
-            <ArrowLeft size={16} weight="duotone" aria-hidden="true" />
-            <span>{labelText("intake.back", state.language, "Back")}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="press min-h-11 gap-1.5"
-            disabled={readBackBlocked}
-            onClick={() =>
-              recording
-                ? void finishRecording()
-                : state.step.kind === "question" && state.step.phase === "review"
-                  ? onEvent({ type: "continue" })
-                  : onEvent({ type: "stop" })
-            }
-          >
-            <Check size={16} weight="duotone" aria-hidden="true" />
-            <span>
-              {recording
-                ? labelText("intake.saveAnswer", state.language, "Save answer")
-                : state.step.kind === "question" && state.step.phase === "review"
-                  ? labelText("intake.continue", state.language, "Continue")
-                  : labelText("choice.stop", state.language, "Stop")}
-            </span>
-          </Button>
-        </div>
       </div>
 
-      {readBackBlocked ? null : question.answer === "yes_no" ? (
+      {!readBackBlocked && question.answer === "yes_no" ? (
         <BigChoice
           labels={{
             yes: labelText("choice.yes", state.language, "Yes"),
@@ -306,19 +291,82 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
             stop: labelText("choice.stop", state.language, "Stop"),
           }}
           onChoose={choose}
+          prominentYesNo={question.group === "red_flag"}
         />
-      ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" className="press min-h-14 w-full gap-2 text-base" onClick={() => onEvent({ type: "speak" })}>
-            <Microphone size={18} weight="duotone" aria-hidden="true" />
-            <span>{labelText("intake.speakAnswer", state.language, "Speak your answer")}</span>
+      ) : null}
+
+      <div className="sticky bottom-0 z-10 -mx-4 mt-auto border-t border-border/20 bg-canvas/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+        <div className="grid gap-3">
+          <Button
+            type="button"
+            className="press min-h-16 w-full gap-2 text-lg"
+            disabled={readBackBlocked}
+            onClick={() => {
+              if (recording) {
+                void finishRecording();
+                return;
+              }
+              if (state.step.kind === "question" && state.step.phase === "review") {
+                onEvent({ type: "continue" });
+                return;
+              }
+              stopPrompt();
+              onEvent({ type: "speak" });
+            }}
+          >
+            {recording ? <Check size={20} weight="duotone" aria-hidden="true" /> : <Microphone size={20} weight="duotone" aria-hidden="true" />}
+            <span>
+              {recording
+                ? labelText("intake.saveAnswer", state.language, "Save answer")
+                : state.step.kind === "question" && state.step.phase === "review"
+                  ? question.answer === "open"
+                    ? isHindi
+                      ? "अगला सवाल"
+                      : "Next question"
+                    : labelText("intake.continue", state.language, "Continue")
+                  : question.answer === "open"
+                    ? labelText("intake.speakAnswer", state.language, "Speak your answer")
+                    : labelText("intake.speak", state.language, "Speak")}
+            </span>
           </Button>
-          <Button type="button" variant="outline" className="press min-h-14 w-full gap-2 text-base" disabled={recording || readBackBlocked} onClick={() => onEvent({ type: "continue" })}>
-            <Check size={18} weight="duotone" aria-hidden="true" />
-            <span>{isHindi ? "अगला सवाल" : "Next question"}</span>
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="press min-h-14 min-w-28 flex-1 gap-2 text-base"
+              onClick={() => {
+                stopPrompt();
+                stopSpeech();
+                const replayUrl = promptAudioUrl(state.language.bcp47, question.id);
+                void (replayUrl === null ? Promise.resolve("error" as const) : playPrompt(replayUrl)).then((result) => {
+                  if (result === "error") {
+                    void speakTextBilingual({ text: promptText, languageTag: state.language.bcp47 });
+                  }
+                });
+              }}
+            >
+              <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+              <span>{labelText("intake.replay", state.language, "Replay")}</span>
+            </Button>
+            {question.answer === "open" && !recording && !(state.step.kind === "question" && state.step.phase === "review") ? (
+              <Button type="button" variant="outline" className="press min-h-14 min-w-28 flex-1 gap-2 text-base" disabled={readBackBlocked} onClick={() => onEvent({ type: "continue" })}>
+                <Check size={18} weight="duotone" aria-hidden="true" />
+                <span>{isHindi ? "अगला सवाल" : "Next question"}</span>
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" className="press min-h-14 min-w-28 flex-1 gap-2 text-base" onClick={() => onEvent({ type: "back" })}>
+              <ArrowLeft size={18} weight="duotone" aria-hidden="true" />
+              <span>{labelText("intake.back", state.language, "Back")}</span>
+            </Button>
+            {!recording && !(state.step.kind === "question" && state.step.phase === "review") ? (
+              <Button type="button" variant="outline" className="press min-h-14 min-w-28 flex-1 gap-2 text-base" disabled={readBackBlocked} onClick={() => onEvent({ type: "stop" })}>
+                <Check size={18} weight="duotone" aria-hidden="true" />
+                <span>{labelText("choice.stop", state.language, "Stop")}</span>
+              </Button>
+            ) : null}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

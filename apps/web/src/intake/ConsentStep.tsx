@@ -54,7 +54,7 @@ export function ConsentStep({
   const isHindi = language.bcp47 === "hi" || language.bcp47 === "hi-Latn";
 
   return (
-    <section className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8" aria-labelledby="consent-title">
+    <section className="mx-auto grid w-full max-w-2xl gap-6 px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]" aria-labelledby="consent-title">
       <div className="grid gap-2">
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -96,7 +96,7 @@ export function ConsentStep({
                 </span>
                 <div className="grid min-w-0 gap-1">
                   <p className="font-display text-lg font-semibold">{label}</p>
-                  <p className="text-pretty text-sm text-muted-foreground">{detail}</p>
+                  <p className="text-pretty text-base leading-relaxed text-muted-foreground">{detail}</p>
                 </div>
               </div>
               <Button
@@ -114,13 +114,13 @@ export function ConsentStep({
         })}
       </ul>
       <div className="grid gap-3">
-        <Button type="button" className="min-h-14 text-base" onClick={onStart}>
+        <Button type="button" className="min-h-14 w-full text-base" onClick={onStart}>
           {isHindi ? "सवाल शुरू करें" : "Start questions"}
         </Button>
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="text-center text-sm text-muted-foreground">
           {isHindi ? "आप इन्हें कभी भी सेटिंग्स से बदल सकते हैं।" : "You can change these anytime in Settings."}
         </p>
-        <Button type="button" variant="ghost" className="min-h-14" onClick={onBack}>
+        <Button type="button" variant="ghost" className="min-h-14 w-full text-base" onClick={onBack}>
           {isHindi ? "वापस" : "Back"}
         </Button>
       </div>
