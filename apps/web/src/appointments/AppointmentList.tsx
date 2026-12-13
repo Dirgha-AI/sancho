@@ -15,7 +15,7 @@ import {
  * parent's job — on the second tap it calls `onAppointmentsChange` with the
  * list produced by the store's `cancelAppointment(list, id)`, and the parent
  * saves that list to the encrypted vault (no persistence happens here).
- * Not yet mounted by any parent screen — see merge notes in the PR/return.
+ * Mounted by PatientDashboard with its vault-backed list handler.
  */
 
 export interface AppointmentListProps {
