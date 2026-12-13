@@ -149,10 +149,10 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
                 onClick={toggleLanguage}
                 aria-label={`${isHindi ? "हिन्दी · EN" : "EN · हिन्दी"} — ${isHindi ? "switch to English" : "हिन्दी में बदलें"}`}
                 title={isHindi ? "Switch between Hindi and English" : "हिन्दी और अंग्रेज़ी बदलें"}
-                className="inline-flex min-h-14 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 text-sm font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-14 min-w-14 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-0 text-sm font-semibold text-ink whitespace-nowrap transition-colors hover:bg-[var(--color-pastel-mint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
               >
-                <Globe size={15} weight="duotone" className="text-primary" aria-hidden="true" />
-                <span>{isHindi ? "हिन्दी · EN" : "EN · हिन्दी"}</span>
+                <Globe size={16} weight="duotone" className="text-primary" aria-hidden="true" />
+                <span className="hidden sm:inline">{isHindi ? "हिन्दी · EN" : "EN · हिन्दी"}</span>
               </button>
 
               <button

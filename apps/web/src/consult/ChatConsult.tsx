@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   CalendarBlank,
   ChatCircleText,
   CheckCircle,
@@ -169,7 +168,7 @@ export function ChatConsult({
   const [listening, setListening] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [karaokeCount, setKaraokeCount] = useState(0);
-  const [autoSpeak, setAutoSpeak] = useState(true);
+  const autoSpeak = true; // Replies are always spoken (Interrupt/Listen stop them); no toggle chrome.
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const transportRef = useRef<VoiceTransport | null>(null);
@@ -286,21 +285,18 @@ export function ChatConsult({
     }
   };
 
-  const saveConsultation = async () => {
-    if (messages.length <= 1) {
-      setError(isHindi ? "सहेजने के लिए पहले अपनी परेशानी बताएं।" : "Please share a message before saving.");
-      return;
-    }
-    setSending(true);
-    setError("");
-
+  // Auto-save: every completed exchange persists to the server store
+  // (SQLite on the demo appliance) — no manual save step in the UI.
+  // Silent by design: the thread is already saved locally, and the next
+  // reply retries the server save if this one failed.
+  const persistConsultation = async (msgs: readonly ChatThreadMessage[]): Promise<void> => {
+    if (msgs.length <= 1) return;
     try {
       const body: ConsultationSave = {
         caseId,
-        messages: messages.map((m) => ({ role: m.role, content: m.content })),
+        messages: msgs.map((m) => ({ role: m.role, content: m.content })),
         languageTag,
       };
-
       const response = await fetch(apiPath("/v1/cases/:id/consultation", { id: caseId }), {
         method: "POST",
         headers: {
@@ -308,25 +304,13 @@ export function ChatConsult({
         },
         body: JSON.stringify(body),
       });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          setError(notConfiguredText);
-        } else {
-          setError(isHindi ? "बातचीत सहेजी नहीं जा सकी। फिर से कोशिश करें।" : "Could not save consultation. Please try again.");
-        }
-        return;
-      }
-
+      if (!response.ok) return;
       setThreads((prev) =>
         prev.map((t) => (t.id === activeThread.id ? { ...t, savedForClinician: true } : t)),
       );
       setConsultationSaved(true);
-      playChime("success");
     } catch {
-      setError(isHindi ? "नेटवर्क त्रुटि। कृपया थोड़ी देर बाद फिर कोशिश करें।" : "Network error saving consultation. Please try again.");
-    } finally {
-      setSending(false);
+      // Local thread persistence already holds the conversation.
     }
   };
 
@@ -383,6 +367,7 @@ export function ChatConsult({
       };
       const spokenIdx = nextConversation.length;
       updateActiveMessages((prev) => [...prev, assistantMsg]);
+      void persistConsultation([...nextConversation, assistantMsg]);
       playChime("calm");
       if (autoSpeak) {
         void speakTextBilingual({
@@ -445,6 +430,7 @@ export function ChatConsult({
       setThreads((prev) =>
         prev.map((t) => (t.id === pending.threadId ? { ...t, messages: [...t.messages, assistantMsg] } : t)),
       );
+      void persistConsultation([...conversation, assistantMsg]);
       playChime("calm");
       if (autoSpeak) {
         void speakTextBilingual({
@@ -738,9 +724,7 @@ export function ChatConsult({
         <header className="sticky top-0 z-20 border-b border-border/20 bg-canvas/95 backdrop-blur-md">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <Button type="button" variant="outline" onClick={onClose} aria-label={isHindi ? "होम" : "Back"} className="min-h-14 min-w-14 shrink-0 rounded-full px-0">
-                <ArrowLeft size={18} weight="bold" aria-hidden="true" />
-              </Button>
+              {/* No back button: the bottom tab bar is the way home. */}
               <Button
                 type="button"
                 variant="outline"
@@ -756,18 +740,7 @@ export function ChatConsult({
               <h1 className="min-w-0 flex-1 truncate text-center font-display text-base font-semibold text-ink">{isHindi ? activeThread.titleHi : activeThread.titleEn}</h1>
             </div>
 
-            <div className="flex items-center gap-2">
-              {/* Voice on/off lives in the dock as an icon — not the banner header. */}
-              {!consultationSaved && !sending ? (
-                <Button type="button" onClick={() => void saveConsultation()} aria-label={isHindi ? "डॉक्टर के लिए सहेजें" : "Save for doctor"} className="min-h-14 min-w-14 shrink-0 rounded-full px-0">
-                  <FloppyDisk size={18} weight="duotone" aria-hidden="true" />
-                </Button>
-              ) : consultationSaved ? (
-                <Button type="button" variant="outline" onClick={onClose} aria-label={isHindi ? "सहेजा गया" : "Saved"} className="min-h-14 min-w-14 shrink-0 rounded-full px-0">
-                  <CheckCircle size={18} weight="duotone" className="text-primary" aria-hidden="true" />
-                </Button>
-              ) : null}
-            </div>
+            {/* No save button: consultations auto-save after every reply. */}
           </div>
         </header>
 
@@ -942,80 +915,49 @@ export function ChatConsult({
                 ) : null}
               </div>
             ) : null}
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <div className="flex items-center gap-3 sm:contents">
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:order-2">
-                  <textarea
-                    ref={inputRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    aria-label={isHindi ? "अपनी परेशानी लिखें" : "Type what is bothering you"}
-                    placeholder={
-                      chatNotConfigured
-                        ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
-                        : (isHindi ? "अपनी परेशानी यहाँ बोलें या लिखें…" : "Speak or type what is bothering you…")
-                    }
-                    rows={1}
-                    className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={chatNotConfigured || sending}
-                  />
-                  {dockStatus ? (
-                    <p aria-live="polite" className="text-sm font-medium text-ink-muted">
-                      {dockStatus}
-                    </p>
-                  ) : null}
-                </div>
-                <Button
-                  type="button"
-                  onClick={() => void sendMessage(input)}
-                  disabled={chatNotConfigured || sending || !input.trim()}
-                  aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
-                  className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-0 text-base sm:order-4 sm:px-5"
-                >
-                  <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
-                  <span className="hidden sm:inline">{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
-                </Button>
-              </div>
-              <div className="flex items-center gap-3 sm:contents">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-3">
                 <Button
                   type="button"
                   onClick={() => handleSpeak()}
                   disabled={chatNotConfigured || sending || voiceProcessing}
                   aria-pressed={listening}
                   aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
-                  className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base sm:order-1"
+                  className="min-h-14 min-w-14 shrink-0 rounded-full px-0 text-base"
                 >
                   <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
                 </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !autoSpeak;
-                    setAutoSpeak(next);
-                    if (!next) stopSpeech();
-                    playChime("tap");
-                  }}
-                  aria-label={
-                    autoSpeak
-                      ? isHindi
-                        ? "आवाज़ चालू — बंद करने के लिए दबाएँ"
-                        : "Voice on — tap to turn off"
-                      : isHindi
-                        ? "आवाज़ बंद — चालू करने के लिए दबाएँ"
-                        : "Voice off — tap to turn on"
+                <textarea
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  aria-label={isHindi ? "अपनी परेशानी लिखें" : "Type what is bothering you"}
+                  placeholder={
+                    chatNotConfigured
+                      ? (isHindi ? "क्लिनिक चैट अभी चालू नहीं है…" : "Clinic chat is not configured…")
+                      : (isHindi ? "बोलें या लिखें…" : "Speak or type…")
                   }
-                  aria-pressed={autoSpeak}
-                  className={cn(
-                    "inline-flex min-h-14 min-w-14 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:order-3",
-                    autoSpeak
-                      ? "border-primary/30 bg-[var(--color-pastel-mint)] text-primary"
-                      : "border-border/35 bg-canvas text-ink-muted",
-                  )}
+                  rows={1}
+                  className="min-h-14 max-h-[120px] min-w-0 flex-1 resize-none rounded-2xl border border-input/40 bg-surface/60 px-4 py-3 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={chatNotConfigured || sending}
+                />
+                <Button
+                  type="button"
+                  onClick={() => void sendMessage(input)}
+                  disabled={chatNotConfigured || sending || !input.trim()}
+                  aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
+                  className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-0 text-base sm:px-5"
                 >
-                  <SpeakerHigh size={18} weight={autoSpeak ? "duotone" : "regular"} aria-hidden="true" />
-                </button>
+                  <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
+                  <span className="hidden sm:inline">{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
+                </Button>
               </div>
+              {dockStatus ? (
+                <p aria-live="polite" className="text-sm font-medium text-ink-muted">
+                  {dockStatus}
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
