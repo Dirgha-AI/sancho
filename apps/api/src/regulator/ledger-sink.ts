@@ -26,7 +26,8 @@ import {
  * platform sink (ledger written first, legacy sink second; see app.ts) and,
  * when `SANCHO_AUDIT_LEDGER_PATH` is set and no explicit platform sink was
  * supplied, the legacy half is `createJsonlPlatformAuditSink` over this
- * class. Regulator routes emit through `createLedgerFirstAuditSink`, which
+ * class (unless an explicit `JsonFileAuditLedgerStore` already owns that
+ * exact path — W13; see app.ts). Regulator routes emit through `createLedgerFirstAuditSink`, which
  * adapts their `AuditSink` calls onto that same composed platform sink, so
  * `trace_shown`/`mode_entered`/`trace_hidden` land in the E5 ledger (and the
  * JSONL file when env-gated) through a single emission path — never a

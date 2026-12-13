@@ -100,6 +100,10 @@ services:
       DATABASE_URL: "${DATABASE_URL:-}"
       DATA_DIR: "/app/data"
       SQLITE_PATH: "/app/data/sancho.db"
+      # W13: durable JSON-file audit ledger on the sancho_data volume for the
+      # Postgres case store (non-blank path selects JsonFileAuditLedgerStore
+      # for any case-store kind in server.ts; blank would warn + in-memory).
+      SANCHO_AUDIT_LEDGER_PATH: "${SANCHO_AUDIT_LEDGER_PATH:-/app/data/audit-ledger.json}"
       AUTH_JWT_ISSUER: "${AUTH_JWT_ISSUER:-sancho}"
       AUTH_JWT_SECRET: "${AUTH_JWT_SECRET:?AUTH_JWT_SECRET must be set}"
       SANCHO_CMEK_ENABLED: "${SANCHO_CMEK_ENABLED:-}"

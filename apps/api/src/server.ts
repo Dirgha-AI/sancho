@@ -3,7 +3,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
 import type { SigningKeyPair } from "@sancho/governance";
-import { JsonFileAuditLedgerStore, type AuditLedgerStore } from "./audit/audit-ledger.js";
+import type { AuditLedgerStore } from "./audit/audit-ledger.js";
+import { resolveAuditLedger } from "./audit/audit-ledger-resolution.js";
 import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js";
 import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
 import { resolveTrustedClinicianKeys } from "./clinician-trusted-keys.js";
@@ -110,12 +111,20 @@ try {
           ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")))
           : new MemoryCaseStore();
   }
-  // PR2 ledger durability follows the case store kind: JSON mode gets a sibling
-  // ledger file. Memory/SQLite modes leave `auditLedger` undefined, so createApp
-  // uses its in-memory ledger; a Postgres/SQLite ledger table is deferred.
-  if (config.caseStore === "json" || config.caseStore === "file") {
-    auditLedger = new JsonFileAuditLedgerStore(pathToFileURL(join(config.dataDir, "audit-ledger.json")));
-  }
+  // W13 ledger durability: a non-blank SANCHO_AUDIT_LEDGER_PATH selects a
+  // JsonFileAuditLedgerStore at that path for ANY case-store kind (incl.
+  // postgres/sqlite/memory), not only json/file. Blank keeps the historical
+  // behaviour (json/file sibling ledger, otherwise in-memory) plus one loud
+  // warning line for sqlite/postgres. Resolution lives in
+  // audit/audit-ledger-resolution.ts so it is testable.
+  auditLedger = resolveAuditLedger(
+    {
+      caseStore: config.caseStore,
+      auditLedgerPath: process.env.SANCHO_AUDIT_LEDGER_PATH,
+      dataDir: config.dataDir,
+    },
+    { warn: (line) => console.warn(line) },
+  );
   if (config.deletionStorePostgresRequested) {
     // SANCHO_DELETION_STORE=postgres (validated in loadConfig): build the register's pool via the dynamic
     // pg loader and hand it to createApp as AppDeps.deletionPostgresPool. The operator must have applied

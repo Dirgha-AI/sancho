@@ -381,6 +381,11 @@ export class JsonFileAuditLedgerStore extends BaseAuditLedgerStore {
     this.entries = loadEntries(file);
   }
 
+  /** The backing file URL; lets callers detect another writer targeting the same file. */
+  get fileUrl(): URL {
+    return this.file;
+  }
+
   protected async persist(next: readonly AuditLedgerEntry[]): Promise<void> {
     const path = fileURLToPath(this.file);
     const body: StoredLedgerFile = { version: 1, entries: next };

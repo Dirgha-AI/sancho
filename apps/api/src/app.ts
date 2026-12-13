@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bundledRegistry } from "@sancho/core";
@@ -8,6 +10,7 @@ import { createLogger } from "./logger.js";
 import {
   createLedgerPlatformAuditSink,
   InMemoryAuditLedgerStore,
+  JsonFileAuditLedgerStore,
   type AuditLedgerStore,
 } from "./audit/audit-ledger.js";
 import {
@@ -377,9 +380,20 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   // events emit through createLedgerFirstAuditSink over `platformAudit`
   // below — never a second sink. Unset env keeps the in-memory collector.
   const auditLedgerPath = process.env.SANCHO_AUDIT_LEDGER_PATH?.trim() ?? "";
+  // W13: server.ts consumes a non-blank SANCHO_AUDIT_LEDGER_PATH as the
+  // JsonFileAuditLedgerStore file for any case-store kind. The same file must
+  // not also serve as the append-only JSONL journal below (whole-file JSON
+  // rewrite vs JSONL append would corrupt the ledger on the next load), so
+  // when an explicit file ledger already owns that exact path the ledger-first
+  // composition writes the ledger only. A distinct env path, or no explicit
+  // file ledger, keeps the legacy JSONL behaviour.
+  const auditLedgerPathOwnedByFileLedger =
+    auditLedgerPath !== "" &&
+    deps.auditLedger instanceof JsonFileAuditLedgerStore &&
+    resolve(auditLedgerPath) === fileURLToPath(deps.auditLedger.fileUrl);
   const legacyPlatformAudit: PlatformAuditSink =
     deps.platformAudit ??
-    (auditLedgerPath !== ""
+    (auditLedgerPath !== "" && !auditLedgerPathOwnedByFileLedger
       ? createJsonlPlatformAuditSink(new JsonlAuditSink(auditLedgerPath))
       : (event) => {
           collectedPlatformAudit.push(event);
