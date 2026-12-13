@@ -95,10 +95,13 @@ export function createOpenRouterChatProvider(options: OpenRouterChatOptions): Ch
     // Reasoning models exhaust 512 tokens thinking and reject `reasoning: { effort: "none" }` with 400,
     // so enforce at least 1536 completion tokens AND send `reasoning: { enabled: false }`
     // (live-verified 2026-12-13; same guard as nemotron.ts) so thinking cannot return empty content.
+    // Muse Ember's mandatory reasoning eats most of a 1536 budget and
+    // returns empty content; give reasoning-mandatory models more room.
+    const tokenFloor = model.includes("muse-ember") ? 4096 : MIN_MAX_TOKENS;
     const maxTokens =
       typeof input.maxTokens === "number" && Number.isFinite(input.maxTokens)
-        ? Math.max(input.maxTokens, MIN_MAX_TOKENS)
-        : MIN_MAX_TOKENS;
+        ? Math.max(input.maxTokens, tokenFloor)
+        : tokenFloor;
 
     try {
       const response = await options.fetch(base, {
