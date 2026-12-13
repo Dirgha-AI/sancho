@@ -6,12 +6,8 @@ import type { SigningKeyPair } from "@sancho/governance";
 import { JsonFileAuditLedgerStore, type AuditLedgerStore } from "./audit/audit-ledger.js";
 import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js";
 import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
-import {
-  ConfigError,
-  DELETION_PG_CONNECTION_STRING_ENV,
-  loadConfig,
-  loadDotEnv,
-} from "./config.js";
+import { loadConfig, loadDotEnv, ConfigError, DELETION_PG_CONNECTION_STRING_ENV } from "./config.js";
+import { seedDemoCases } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
 import { registerWebShell } from "./web-shell.js";
 import { signingKeyPairFromPrivateKeyPem } from "./governance/receipt-issuance.js";
@@ -149,6 +145,10 @@ if (config.cmekEnabled) {
   process.exit(1);
 }
 
+if (config.demoMode) {
+  await seedDemoCases(store);
+}
+
 // Exactly one deletion-register dep reaches createApp: the env-selected
 // Postgres pool when requested, otherwise the derived memory/JSON store.
 const deletionRegisterDeps: Pick<AppDeps, "deletionStore" | "deletionPostgresPool"> =
@@ -166,6 +166,8 @@ const app = createApp(
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,
     openrouterKey: process.env.OPENROUTER_API_KEY,
+    nebiusKey: process.env.NEBIUS_API_TOKEN,
+    nebiusModel: config.nebiusModel,
     geminiKey: process.env.GEMINI_API_KEY,
     geminiModel: config.geminiModel,
     dirghaCrewUrl: config.dirghaCrewUrl,
@@ -183,6 +185,8 @@ const app = createApp(
     wisprflowKey: process.env.WISPRFLOW_API_KEY,
     wisprflowApiUrl: process.env.WISPRFLOW_API_URL,
     openrouterKey: process.env.OPENROUTER_API_KEY,
+    nebiusKey: process.env.NEBIUS_API_TOKEN,
+    nebiusModel: config.nebiusModel,
     geminiKey: process.env.GEMINI_API_KEY,
     geminiModel: config.geminiModel,
     dirghaCrewUrl: config.dirghaCrewUrl,

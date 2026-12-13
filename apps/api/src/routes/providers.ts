@@ -41,7 +41,7 @@ import { createDemoChatProvider } from "../providers/demo.js";
 import { createNemotronChatProvider } from "../providers/nemotron.js";
 import { selectLanguage, type Route } from "../providers/router.js";
 import { withTimeout } from "../providers/timeout.js";
-import type { ProviderCall, ProviderSetOptions } from "../providers/types.js";
+import type { ChatProvider, ProviderCall, ProviderSetOptions } from "../providers/types.js";
 import type { CaseStore } from "../store/case-store.js";
 import type { AuditLedgerStore } from "../audit/audit-ledger.js";
 import {
@@ -350,6 +350,53 @@ export function decideChatGuard(input: GuardActionInput): {
   return { outcome: "proceed", decision };
 }
 
+/** Short backoff before the single demo-mode chat retry. */
+export const CHAT_RETRY_BACKOFF_MS = 500;
+
+export interface ChatRecoveryResult<T> {
+  readonly output: T;
+  /** Number of retries actually performed (0 or 1). */
+  readonly retries: number;
+  /** True when the output came from the scripted demo fallback after a failed retry. */
+  readonly fallbackDemo: boolean;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Runs one chat attempt with demo-mode recovery (CHAT-DIAG): in demo mode a
+ * throwing provider (429/5xx/timeout/empty content, as mapped by the caller)
+ * is retried once with the same provider after a short backoff, and only a
+ * second failure falls back to the scripted demo provider. `onFirstFailure`
+ * fires exactly once, after the first failure and before the retry, so the
+ * caller can audit that first failure without double-emitting on recovery.
+ * Live mode is unchanged: the first error propagates typed, no retry, no
+ * fallback. No message content is touched here — attempts/retries only.
+ */
+export async function executeChatWithDemoRecovery<T>(args: {
+  readonly demoMode: boolean;
+  readonly attempt: () => Promise<T>;
+  readonly fallback: () => Promise<T>;
+  readonly onFirstFailure?: (error: unknown) => Promise<void>;
+  readonly retryDelayMs?: number;
+}): Promise<ChatRecoveryResult<T>> {
+  try {
+    return { output: await args.attempt(), retries: 0, fallbackDemo: false };
+  } catch (firstError) {
+    if (!args.demoMode) throw firstError;
+    await args.onFirstFailure?.(firstError);
+    const delay = args.retryDelayMs ?? CHAT_RETRY_BACKOFF_MS;
+    if (delay > 0) await sleep(delay);
+    try {
+      return { output: await args.attempt(), retries: 1, fallbackDemo: false };
+    } catch {
+      return { output: await args.fallback(), retries: 1, fallbackDemo: true };
+    }
+  }
+}
+
 /**
  * Registers the six provider routes. Each one answers from the provider set, which is fixtures in demo mode.
  */
@@ -486,11 +533,25 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   app.post("/v1/chat", async (c) => {
     const started = Date.now();
     let status = 500;
-    const detail: { provider?: string; model?: string; language?: string; consentFlags?: Record<string, boolean> } = {};
+    // `fallbackDemo` / `chatRetry` are attempt counts only (never message
+    // content):  they ride the same detail object handed to deps.logger.log.
+    // createApp's logger projects onto the core PrivacySafeEvent allowlist,
+    // which has no fields for them yet, so they are dropped from the emitted
+    // JSON line until that allowlist grows (core is out of scope here); the
+    // provenance provider/model and the audit rows still record the recovery.
+    const detail: {
+      provider?: string;
+      model?: string;
+      language?: string;
+      consentFlags?: Record<string, boolean>;
+      fallbackDemo?: boolean;
+      chatRetry?: number;
+    } = {};
     const auditDeps: CatalogueAuditDeps = deps;
     let auditContext: TenantContext | undefined;
     let auditCaseId: string | undefined;
     let invokedEmissionAttempted = false;
+    let chatFailedEmitted = false;
 
     try {
       const raw = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
@@ -598,13 +659,50 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
           usedLiveChat = liveChat !== undefined;
         }
       }
-      const output = await withTimeout((signal) =>
-        provider.chat({
-          messages: body.messages,
-          languageTag: language.bcp47,
-          signal,
-        }),
-      );
+      // Demo-mode recovery (see executeChatWithDemoRecovery): one same-provider
+      // retry after a short backoff, then the scripted demo provider, so jury
+      // chat never surfaces a transient upstream 502 in demo mode. The first
+      // failure is audited once (chat_failed, fail-open, mirroring the catch
+      // block below) before the retry; chat_invoked is still emitted exactly
+      // once on the success path below — never double-emitted. Each attempt
+      // gets a fresh timeout signal via withTimeout. Live mode is unchanged.
+      const emitFirstChatFailure = async (error: unknown): Promise<void> => {
+        if (chatFailedEmitted) return;
+        const failure = providerFailureKey(error);
+        if (failure === undefined) return;
+        chatFailedEmitted = true;
+        await emitCatalogueEvent(auditDeps, {
+          ...actorForContext(context),
+          action: "chat_failed",
+          organizationId: context.organizationId,
+          ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+          route: sanitizeRoute(c.req.method, c.req.path),
+          metadata: providerFailedMetadata(failure, failure !== "provider_unconfigured"),
+          posture: "fail_open",
+        });
+      };
+      const callChat = (chatProvider: ChatProvider) =>
+        withTimeout((signal) =>
+          chatProvider.chat({
+            messages: body.messages,
+            languageTag: language.bcp47,
+            signal,
+          }),
+        );
+      const recovered = await executeChatWithDemoRecovery({
+        demoMode: deps.demoMode,
+        attempt: () => callChat(provider),
+        fallback: async () => {
+          detail.fallbackDemo = true;
+          usedLiveChat = false;
+          return callChat(createDemoChatProvider());
+        },
+        onFirstFailure: async (error) => {
+          detail.chatRetry = 1;
+          await emitFirstChatFailure(error);
+        },
+      });
+      const output = recovered.output;
       detail.provider = output.provider;
       detail.model = output.model;
       const provenance: ProvenanceRecord = {
@@ -647,7 +745,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
     } catch (error) {
       status = error instanceof ApiError ? statusFor(error.code) : 500;
       const failure = providerFailureKey(error);
-      if (!invokedEmissionAttempted && failure !== undefined && auditContext !== undefined) {
+      if (!invokedEmissionAttempted && !chatFailedEmitted && failure !== undefined && auditContext !== undefined) {
         await emitCatalogueEvent(auditDeps, {
           ...actorForContext(auditContext),
           action: "chat_failed",

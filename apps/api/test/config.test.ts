@@ -16,6 +16,8 @@ describe("loadConfig", () => {
       wisprflowKeyPresent: false,
       geminiKeyPresent: false,
       geminiModel: "gemini-2.5-flash",
+      nebiusKeyPresent: false,
+      nebiusModel: "meta-llama/Meta-Llama-3.1-70B-Instruct",
       authJwtSecretPresent: true,
       authJwtIssuer: "sancho",
       databaseUrlPresent: false,
