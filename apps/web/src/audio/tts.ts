@@ -1,3 +1,4 @@
+import { apiPath, TtsRequestSchema, TtsResponseSchema } from "@sancho/core";
 import { playChime } from "@/ui/sound";
 
 export interface VoiceLike {
@@ -5,6 +6,9 @@ export interface VoiceLike {
   readonly name: string;
   readonly localService?: boolean;
 }
+
+export const DEFAULT_DEMO_CONSENT_ID = "00000000-0000-4000-8000-000000000099";
+const DEFAULT_TTS_TIMEOUT_MS = 6000;
 
 const PREFERRED_HI = /google\s*हिन्दी|google\s*hindi|lekha|swara|hemant|kalpana/i;
 const PREFERRED_EN_IN = /google|rishi|veena|sangeeta|india|en-in/i;
@@ -43,6 +47,9 @@ export function estimateSpeechDurationMs(text: string): number {
 let activeTimer: ReturnType<typeof setTimeout> | null = null;
 let activeToken = 0;
 let activeAudio: HTMLAudioElement | null = null;
+let activeAudioCleanup: (() => void) | null = null;
+let activeFetchAbort: AbortController | null = null;
+let activeSpeechAbort: (() => void) | null = null;
 let activeCleanup: (() => void) | null = null;
 
 export function stopSpeech(): void {
@@ -51,9 +58,25 @@ export function stopSpeech(): void {
     clearTimeout(activeTimer);
     activeTimer = null;
   }
+  if (activeFetchAbort !== null) {
+    activeFetchAbort.abort();
+    activeFetchAbort = null;
+  }
+  if (activeSpeechAbort !== null) {
+    activeSpeechAbort();
+    activeSpeechAbort = null;
+  }
   if (activeAudio !== null) {
-    activeAudio.pause();
+    try {
+      activeAudio.pause?.();
+    } catch {
+      // Ignore audio pause errors in restricted environments
+    }
     activeAudio = null;
+  }
+  if (activeAudioCleanup !== null) {
+    activeAudioCleanup();
+    activeAudioCleanup = null;
   }
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
@@ -67,34 +90,414 @@ export function stopSpeech(): void {
 }
 
 function waitForVoices(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
-  const existing = synth.getVoices();
+  const existing = synth.getVoices?.() ?? [];
   if (existing.length > 0) return Promise.resolve(existing);
 
   return new Promise((resolve) => {
     let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const finish = () => {
       if (settled) return;
       settled = true;
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
       synth.removeEventListener?.("voiceschanged", onChanged);
-      resolve(synth.getVoices());
+      resolve(synth.getVoices?.() ?? []);
     };
     const onChanged = () => finish();
     synth.addEventListener?.("voiceschanged", onChanged);
-    setTimeout(finish, 160);
+    timer = setTimeout(finish, 160);
   });
 }
 
 export interface SpeakOptions {
   readonly text: string;
   readonly languageTag: string;
+  readonly consentId?: string;
+  readonly caseId?: string;
+  readonly fetch?: typeof fetch;
+  readonly timeoutMs?: number;
   readonly onStart?: () => void;
   readonly onEnd?: () => void;
+}
+
+export interface ServerTtsOptions extends SpeakOptions {
+  readonly signal?: AbortSignal;
+}
+
+interface AudioSource {
+  readonly src: string;
+  readonly revoke: () => void;
+}
+
+function decodeBase64(base64: string): Uint8Array | null {
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+function detectAudioMime(bytes: Uint8Array): string {
+  if (
+    bytes.length >= 4 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46
+  ) {
+    return "audio/wav";
+  }
+  if (
+    bytes.length >= 3 &&
+    ((bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) ||
+      (bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0))
+  ) {
+    return "audio/mpeg";
+  }
+  if (
+    bytes.length >= 4 &&
+    bytes[0] === 0x4f &&
+    bytes[1] === 0x67 &&
+    bytes[2] === 0x67 &&
+    bytes[3] === 0x53
+  ) {
+    return "audio/ogg";
+  }
+  return "audio/wav";
+}
+
+function createAudioSource(audioBase64: string): AudioSource | null {
+  const bytes = decodeBase64(audioBase64);
+  if (!bytes || bytes.length === 0) return null;
+  const mime = detectAudioMime(bytes);
+  // Use Blob URLs when available so CSP `media-src 'self' blob:` allows playback; revoke on settle/stop.
+  if (
+    typeof Blob !== "undefined" &&
+    typeof URL !== "undefined" &&
+    typeof URL.createObjectURL === "function"
+  ) {
+    try {
+      const blob = new Blob([bytes.slice().buffer], { type: mime });
+      const objectUrl = URL.createObjectURL(blob);
+      let revoked = false;
+      return {
+        src: objectUrl,
+        revoke: () => {
+          if (revoked) return;
+          revoked = true;
+          try {
+            URL.revokeObjectURL?.(objectUrl);
+          } catch {
+            // Ignore revoke errors in restricted environments
+          }
+        },
+      };
+    } catch {
+      // Fall through to data URL if Blob URL creation is unavailable
+    }
+  }
+  return {
+    src: `data:${mime};base64,${audioBase64}`,
+    revoke: () => undefined,
+  };
+}
+
+function playTtsAudio(
+  source: AudioSource,
+  token: number,
+  onStart?: () => void,
+  onEnd?: () => void,
+): Promise<boolean> {
+  if (typeof Audio === "undefined") {
+    source.revoke();
+    return Promise.resolve(false);
+  }
+
+  let element: HTMLAudioElement;
+  try {
+    element = new Audio(source.src);
+  } catch {
+    source.revoke();
+    return Promise.resolve(false);
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let audioStarted = false;
+
+    const markStarted = () => {
+      if (audioStarted || settled || token !== activeToken) return;
+      audioStarted = true;
+      onStart?.();
+    };
+
+    const cleanup = () => {
+      if (activeAudio === element) {
+        activeAudio = null;
+      }
+      if (activeAudioCleanup === stopHandler) {
+        activeAudioCleanup = null;
+      }
+      element.removeEventListener?.("ended", handleEnded);
+      element.removeEventListener?.("error", handleError);
+      element.onended = null;
+      element.onerror = null;
+      source.revoke();
+    };
+
+    const handleEnded = () => {
+      if (settled) return;
+      markStarted();
+      settled = true;
+      cleanup();
+      if (token === activeToken) {
+        onEnd?.();
+      }
+      resolve(true);
+    };
+
+    const handleError = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (audioStarted) {
+        if (token === activeToken) {
+          onEnd?.();
+        }
+        resolve(true);
+      } else {
+        resolve(false);
+      }
+    };
+
+    const stopHandler = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (audioStarted) {
+        onEnd?.();
+      }
+      resolve(audioStarted);
+    };
+
+    activeAudio = element;
+    activeAudioCleanup = stopHandler;
+
+    if (typeof element.addEventListener === "function") {
+      element.addEventListener("ended", handleEnded, { once: true });
+      element.addEventListener("error", handleError, { once: true });
+    }
+    element.onended = handleEnded;
+    element.onerror = handleError;
+
+    try {
+      const playResult = element.play?.();
+      void Promise.resolve(playResult).then(
+        () => {
+          if (!settled) {
+            markStarted();
+          }
+        },
+        () => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            resolve(false);
+          }
+        },
+      );
+    } catch {
+      if (!settled) {
+        settled = true;
+        cleanup();
+        resolve(false);
+      }
+    }
+  });
+}
+
+async function tryServerTts(options: ServerTtsOptions, token: number): Promise<boolean> {
+  const text = options.text.trim();
+  if (!text) return false;
+  if (options.signal?.aborted || token !== activeToken) return false;
+
+  const fetcher = options.fetch ?? (typeof globalThis.fetch === "function" ? globalThis.fetch : undefined);
+  if (!fetcher) return false;
+
+  const requestPayload = TtsRequestSchema.safeParse({
+    consentId: options.consentId ?? DEFAULT_DEMO_CONSENT_ID,
+    languageTag: options.languageTag,
+    text,
+    ...(options.caseId ? { caseId: options.caseId } : {}),
+  });
+  if (!requestPayload.success) return false;
+
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TTS_TIMEOUT_MS;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  const onCallerAbort = () => controller?.abort();
+
+  if (controller) {
+    activeFetchAbort = controller;
+    if (options.signal) {
+      options.signal.addEventListener?.("abort", onCallerAbort, { once: true });
+    }
+    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  }
+
+  try {
+    const response = await fetcher(apiPath("/v1/tts", {}), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(requestPayload.data),
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    if (!response.ok || token !== activeToken || options.signal?.aborted) {
+      return false;
+    }
+    const raw: unknown = await response.json();
+    const parsed = TtsResponseSchema.safeParse(raw);
+    if (!parsed.success || token !== activeToken || options.signal?.aborted) {
+      return false;
+    }
+    const source = createAudioSource(parsed.data.result.audioBase64);
+    if (!source) return false;
+    return await playTtsAudio(source, token, options.onStart, options.onEnd);
+  } catch {
+    return false;
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+    if (activeFetchAbort === controller) activeFetchAbort = null;
+    options.signal?.removeEventListener?.("abort", onCallerAbort);
+  }
+}
+
+/**
+ * Attempts server-side speech synthesis via `POST /v1/tts` and plays the decoded audio.
+ * Returns `false` cleanly if offline, unconfigured, rejected, or audio playback cannot start.
+ */
+export async function serverTtsFallback(options: ServerTtsOptions): Promise<boolean> {
+  return tryServerTts(options, activeToken);
+}
+
+function tryWebSpeech(
+  synth: SpeechSynthesis,
+  text: string,
+  locale: string,
+  voice: SpeechSynthesisVoice,
+  token: number,
+  onStart: () => void,
+): Promise<"ended" | "failed" | "stopped"> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let started = false;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = locale;
+    utterance.voice = voice;
+    utterance.rate = 0.94;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    let startTimer: ReturnType<typeof setTimeout> | null = null;
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const cleanup = () => {
+      if (startTimer !== null) {
+        clearTimeout(startTimer);
+        startTimer = null;
+      }
+      if (safetyTimer !== null) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+      if (activeSpeechAbort === abortHandler) {
+        activeSpeechAbort = null;
+      }
+      utterance.onstart = null;
+      utterance.onend = null;
+      utterance.onerror = null;
+    };
+
+    const finish = (outcome: "ended" | "failed" | "stopped") => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(outcome);
+    };
+
+    const abortHandler = () => finish("stopped");
+    activeSpeechAbort = abortHandler;
+
+    startTimer = setTimeout(() => {
+      if (!started && !settled) {
+        try {
+          synth.cancel();
+        } catch {
+          // Ignore synthesis cancel errors in restricted environments
+        }
+        finish(token !== activeToken ? "stopped" : "failed");
+      }
+    }, 1200);
+
+    safetyTimer = setTimeout(() => {
+      finish(token !== activeToken ? "stopped" : started ? "ended" : "failed");
+    }, Math.max(5000, estimateSpeechDurationMs(text) * 2));
+
+    utterance.onstart = () => {
+      if (settled) return;
+      if (token !== activeToken) {
+        finish("stopped");
+        return;
+      }
+      started = true;
+      if (startTimer !== null) {
+        clearTimeout(startTimer);
+        startTimer = null;
+      }
+      onStart();
+    };
+
+    utterance.onend = () => {
+      if (token !== activeToken) {
+        finish("stopped");
+        return;
+      }
+      if (!started) {
+        started = true;
+        onStart();
+      }
+      finish("ended");
+    };
+
+    utterance.onerror = () => {
+      if (token !== activeToken) {
+        finish("stopped");
+        return;
+      }
+      finish(started ? "ended" : "failed");
+    };
+
+    try {
+      synth.speak(utterance);
+    } catch {
+      finish("failed");
+    }
+  });
 }
 
 /**
  * Bilingual Hindi + English TTS playback:
  * 1. Selects the native `hi-IN` / `en-IN` / `ta-IN` voice from Web Speech (handling async `voiceschanged`).
- * 2. Falls back cleanly to a calm tone cue + readable duration timer if no OS voice pack is loaded.
+ * 2. Falls back to server-side `POST /v1/tts` synthesis when Web Speech is unavailable, lacks a matching voice, or errors.
+ * 3. Falls back cleanly to a calm tone cue + readable duration timer if neither browser nor server TTS is available.
  */
 export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
   const text = options.text.trim();
@@ -104,60 +507,96 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
   const token = activeToken;
   const locale = resolveSpeechLocale(options.languageTag);
 
+  let started = false;
+  let ended = false;
+  const notifyStart = () => {
+    if (token !== activeToken || started || ended) return;
+    started = true;
+    options.onStart?.();
+  };
+  let localCleanup: (() => void) | null = null;
   const finish = () => {
-    if (token !== activeToken) return;
-    activeCleanup = null;
+    if (token !== activeToken || ended) return;
+    ended = true;
+    if (activeCleanup === localCleanup) {
+      activeCleanup = null;
+    }
     options.onEnd?.();
   };
-  activeCleanup = () => options.onEnd?.();
+  localCleanup = () => {
+    if (ended) return;
+    ended = true;
+    options.onEnd?.();
+  };
+  activeCleanup = localCleanup;
 
   if (typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
     try {
       const synth = window.speechSynthesis;
       const voices = await waitForVoices(synth);
-      if (token !== activeToken) return;
+      if (token !== activeToken || ended) return;
 
       const matched = pickBestVoice(voices, locale);
-      if (matched || voices.length > 0) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = locale;
-        if (matched) utterance.voice = matched;
-        utterance.rate = 0.94;
-        utterance.pitch = 1.0;
-        utterance.volume = 1.0;
-
-        let started = false;
-        const safetyTimer = setTimeout(() => finish(), Math.max(5000, estimateSpeechDurationMs(text) * 2));
-        utterance.onstart = () => {
-          if (token === activeToken && !started) {
-            started = true;
-            options.onStart?.();
-          }
-        };
-        utterance.onend = () => {
-          clearTimeout(safetyTimer);
+      if (matched !== null) {
+        const outcome = await tryWebSpeech(synth, text, locale, matched, token, notifyStart);
+        if (outcome === "ended") {
           finish();
-        };
-        utterance.onerror = () => {
-          clearTimeout(safetyTimer);
-          finish();
-        };
-
-        options.onStart?.();
-        started = true;
-        synth.speak(utterance);
-        return;
+          return;
+        }
+        if (outcome === "stopped" || token !== activeToken || ended) {
+          return;
+        }
       }
     } catch {
-      // Fall through to gentle acoustic fallback below
+      // Fall through to server TTS fallback below
     }
   }
 
-  if (token !== activeToken) return;
-  options.onStart?.();
+  if (token !== activeToken || ended) return;
+
+  const playedServerTts = await tryServerTts(
+    {
+      text,
+      languageTag: options.languageTag,
+      consentId: options.consentId,
+      caseId: options.caseId,
+      fetch: options.fetch,
+      timeoutMs: options.timeoutMs,
+      onStart: notifyStart,
+      onEnd: finish,
+    },
+    token,
+  );
+  if (playedServerTts || token !== activeToken || ended) return;
+
+  notifyStart();
   playChime("calm");
   activeTimer = setTimeout(() => {
     activeTimer = null;
     finish();
   }, estimateSpeechDurationMs(text));
+}
+
+export function speakText(options: SpeakOptions): Promise<void>;
+export function speakText(
+  text: string,
+  languageTag: string,
+  onEnd?: () => void,
+  onStart?: () => void,
+): Promise<void>;
+export function speakText(
+  textOrOptions: string | SpeakOptions,
+  languageTag?: string,
+  onEnd?: () => void,
+  onStart?: () => void,
+): Promise<void> {
+  if (typeof textOrOptions === "string") {
+    return speakTextBilingual({
+      text: textOrOptions,
+      languageTag: languageTag ?? "en",
+      onEnd,
+      onStart,
+    });
+  }
+  return speakTextBilingual(textOrOptions);
 }

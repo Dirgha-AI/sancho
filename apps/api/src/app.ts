@@ -86,6 +86,8 @@ export interface AppOptions {
   readonly providerMode?: ProviderMode;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  readonly nebiusKey?: string;
+  readonly nebiusModel?: string;
   readonly geminiKey?: string;
   readonly geminiModel?: string;
   /** Base URL of the optional dirgha-crew sidecar. Without it `POST /v1/crew/run` reports `provider_unconfigured`. */
@@ -150,6 +152,8 @@ export interface AppDeps {
   readonly wisprflowApiUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  readonly nebiusKey?: string;
+  readonly nebiusModel?: string;
   readonly geminiKey?: string;
   readonly geminiModel?: string;
   /** Base URL of the optional dirgha-crew sidecar used by `POST /v1/crew/run`. */
@@ -407,6 +411,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     wisprflowApiUrl: deps.wisprflowApiUrl,
     heyGenKey: deps.heyGenKey,
     openrouterKey: deps.openrouterKey,
+    nebiusKey: deps.nebiusKey ?? options.nebiusKey,
+    nebiusModel: deps.nebiusModel ?? options.nebiusModel,
     geminiKey: deps.geminiKey ?? options.geminiKey,
     geminiModel: deps.geminiModel ?? options.geminiModel,
     fetch: deps.fetch,

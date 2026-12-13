@@ -25,6 +25,10 @@ export interface ApiConfig {
   readonly geminiKeyPresent: boolean;
   /** The Gemini model name. Defaults to "gemini-2.5-flash" when GEMINI_MODEL is unset or blank. */
   readonly geminiModel: string;
+  /** True when NEBIUS_API_TOKEN is set to a non-blank value. The token itself is never stored. */
+  readonly nebiusKeyPresent: boolean;
+  /** The Nebius chat model slug. Defaults to the Nebius provider default when SANCHO_NEBIUS_MODEL is unset or blank. */
+  readonly nebiusModel: string;
   readonly authJwtSecretPresent: boolean;
   readonly authJwtIssuer: string;
   /** True when DATABASE_URL (or SANCHO_DATABASE_URL) is set to a non-blank value. The URL itself is never stored. */
@@ -166,6 +170,8 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
 
   const geminiModel = (env.GEMINI_MODEL ?? "").trim() || "gemini-2.5-flash";
 
+  const nebiusModel = (env.SANCHO_NEBIUS_MODEL ?? "").trim() || "meta-llama/Meta-Llama-3.1-70B-Instruct";
+
   const whisperApiUrl = env.WHISPER_API_URL ?? "";
   if (whisperApiUrl.trim().length > 0 && !isHttpEndpoint(whisperApiUrl)) {
     throw new ConfigError("WHISPER_API_URL must be an absolute HTTP(S) endpoint without credentials, query or fragment");
@@ -223,6 +229,8 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     wisprflowKeyPresent: (env.WISPRFLOW_API_KEY ?? "").trim().length > 0,
     geminiKeyPresent: (env.GEMINI_API_KEY ?? "").trim().length > 0,
     geminiModel,
+    nebiusKeyPresent: (env.NEBIUS_API_TOKEN ?? "").trim().length > 0,
+    nebiusModel,
     authJwtSecretPresent,
     authJwtIssuer,
     databaseUrlPresent,

@@ -1,11 +1,15 @@
 import {
   CaseRecord,
   CaseStatus,
+  ConsultationSaveResponseSchema,
+  ConsultationSaveSchema,
   Prescription,
   bundledRedFlagPack,
+  bundledRegistry,
   createApprovedInstruction,
   createAuditId,
   evaluateRedFlags,
+  lookupLanguage,
   routeRedFlags,
   toFhirR4Bundle,
   type AuditEvent,
@@ -37,6 +41,19 @@ import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const LIST_PAGE_SIZE = 20;
 const QUERY_KEYS: ReadonlySet<string> = new Set(["status", "cursor"]);
+const CONSULTATION_SPEAKER_LABELS: Readonly<Record<"user" | "assistant" | "system", string>> = {
+  user: "Patient",
+  assistant: "Guide",
+  system: "System",
+};
+
+function formatConsultationTranscript(
+  messages: readonly { readonly role: "user" | "assistant" | "system"; readonly content: string }[],
+): string {
+  return messages
+    .map((message) => `${CONSULTATION_SPEAKER_LABELS[message.role]}: ${message.content.trim()}`)
+    .join("\n");
+}
 
 /** Server-derived consent lifetime on live upsert (F-02): one year from the server clock, never client-supplied. */
 export const SERVER_CONSENT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
@@ -292,6 +309,32 @@ export function registerCaseRoutes(
   }
 
   /**
+   * Authorizes creating a new case or writing to an existing case (tenant ownership + live-mode subject binding).
+   * One read serves the tenant guard, the P0-1 subject check, and callers that merge with the existing record.
+   */
+  async function authorizeCaseWrite(
+    c: Context,
+    id: string,
+  ): Promise<{ readonly context: ReturnType<typeof contextFor>; readonly existing: CaseRecord | undefined }> {
+    const context = contextFor(c);
+    requireTenantAction(context, "case_write", context.organizationId);
+    const owner = await store.organizationFor(id);
+    const existing = await store.get(id);
+    if (owner === undefined && !demoMode && existing !== undefined) {
+      throw new ApiError("not_found");
+    }
+    if (owner !== undefined) {
+      requireTenantAction(context, "case_write", owner);
+    }
+    // A subject-scoped caller may only update a case already bound to them; an unbound legacy case cannot be
+    // claimed this way. New cases are stamped with the caller's authenticated subject inside `upsert`.
+    if (existing !== undefined) {
+      await requireSubjectAccess(context, id);
+    }
+    return { context, existing };
+  }
+
+  /**
    * Server-binds consent fields on a live upsert (F-02). Mirrors the approve route's server-overwrite pattern for
    * `clinicianId`/`approvedAtISO` and the fabrication rejection above it:
    * - a client-supplied provider that is not the configured server provider is refused (`invalid_request`);
@@ -369,20 +412,7 @@ export function registerCaseRoutes(
     ) {
       throw new ApiError("invalid_request", ["clinicianStatus", "prescriptions", "auditEvents"]);
     }
-    const context = contextFor(c);
-    requireTenantAction(context, "case_write", context.organizationId);
-    const owner = await store.organizationFor(parsed.data.id);
-    // One read serves the tenant guard below, the P0-1 subject check, and the F-02 stored-consent lookup.
-    const existingRecord = await store.get(parsed.data.id);
-    if (owner === undefined && !demoMode && existingRecord !== undefined) {
-      throw new ApiError("not_found");
-    }
-    if (owner !== undefined) requireTenantAction(context, "case_write", owner);
-    // A subject-scoped caller may only update a case already bound to them; an unbound legacy case cannot be
-    // claimed this way. New cases are stamped with the caller's authenticated subject inside `upsert`.
-    if (existingRecord !== undefined) {
-      await requireSubjectAccess(context, parsed.data.id);
-    }
+    const { context, existing: existingRecord } = await authorizeCaseWrite(c, parsed.data.id);
     // P0-2: the server derives red-flag state from the submitted answers; the client's value is never stored as
     // current state. `not_screened` is the placeholder every existing builder sends before a screen runs, so it
     // is overwritten with the derived value in both modes. Any other client claim that disagrees with the
@@ -601,5 +631,73 @@ export function registerCaseRoutes(
     await store.approve(id, prescription.data, event, receipt);
     await mirrorCaseEvent(context, event);
     return c.json({ ...approval.value, receipt });
+  });
+
+  app.post("/v1/cases/:id/consultation", async (c) => {
+    const id = requireUuid(c.req.param("id"), "id");
+    const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
+    const parsed = ConsultationSaveSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
+    }
+    if (parsed.data.caseId !== id) {
+      throw new ApiError("invalid_request", ["caseId"]);
+    }
+
+    const language = lookupLanguage(bundledRegistry, parsed.data.languageTag);
+    const { context, existing } = await authorizeCaseWrite(c, id);
+
+    const consultationText = formatConsultationTranscript(parsed.data.messages);
+    const existingTranscript = existing?.transcriptOriginal;
+    // Keep any non-empty transcript verbatim at offset 0 so existing fact.evidenceRef.span slices stay invariant.
+    const transcriptOriginal =
+      existingTranscript !== undefined && existingTranscript.length > 0
+        ? `${existingTranscript}\n\n--- Consultation ---\n\n${consultationText}`
+        : consultationText;
+
+    const record = CaseRecord.parse(
+      existing !== undefined
+        ? {
+            ...existing,
+            ...(existing.languageDetected === undefined ? { languageDetected: language.bcp47 } : {}),
+            languagesSpoken: [...new Set([...existing.languagesSpoken, language.bcp47])],
+            scriptsObserved: [...new Set([...existing.scriptsObserved, language.script])],
+            transcriptOriginal,
+          }
+        : {
+            id,
+            createdAtISO: new Date(now()).toISOString(),
+            languageDetected: language.bcp47,
+            languagesSpoken: [language.bcp47],
+            scriptsObserved: [language.script],
+            capabilityAtCapture: language.tier,
+            facts: [],
+            consents: [],
+            answers: [],
+            transcriptOriginal,
+            translationStatus: "not_requested",
+            ocrCandidates: [],
+            redFlagState: "not_screened",
+            redFlagEvidence: [],
+            clinicianStatus: "needs_review",
+            prescriptions: [],
+            provenance: [],
+            auditEvents: [],
+          },
+    );
+
+    const { created } = await store.upsert(record, context.organizationId, context.subjectId);
+    const event = caseAuditEvent(context, id, created ? "case_created" : "case_updated", { created });
+    await store.appendAudit(id, event);
+    await mirrorCaseEvent(context, event);
+
+    return c.json(
+      ConsultationSaveResponseSchema.parse({
+        ok: true,
+        caseId: id,
+        messageCount: parsed.data.messages.length,
+      }),
+      200,
+    );
   });
 }
