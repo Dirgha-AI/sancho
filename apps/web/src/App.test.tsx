@@ -74,6 +74,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/voice": /Loading Sancho Consult/,
   "/receipt": /Loading receipt/,
   "/research": /Loading research plan/,
+  "/demo-v5": /Loading demo walkthrough/,
   "/checkin": /Loading warm check-in/,
   "/explainer": /Loading your report explained/,
   // Lazy dual-surface pages: static render shows the Suspense fallback (denied screens are
