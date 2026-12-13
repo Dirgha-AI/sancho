@@ -21,6 +21,7 @@ const ConsultPage = lazy(() => import("../pages/consult").then((page) => ({ defa
 {/* Intake/Voice standalone pages retired from navigation 2026-12-13 (owner: brutal focus — live chat is the front door). Routes alias to ChatPage below; components remain in pages/ for settings deep-links. */}
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
 const ResearchPage = lazy(() => import("../pages/research").then((page) => ({ default: page.ResearchPage })));
+const DemoV5Page = lazy(() => import("../pages/demo-v5").then((page) => ({ default: page.DemoV5Page })));
 const ExplainerPage = lazy(() => import("../pages/explainer").then((page) => ({ default: page.ExplainerPage })));
 const CheckInPage = lazy(() => import("../pages/checkin").then((page) => ({ default: page.CheckInPage })));
 const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => ({ default: page.VoiceNotesPage })));
@@ -73,6 +74,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   consent: ({ navigate }) => <Suspense fallback={<Loading label="permissions" />}><ConsentPage navigate={navigate} /></Suspense>,
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
+  demoV5: () => <Suspense fallback={<Loading label="demo walkthrough" />}><DemoV5Page /></Suspense>,
   explainer: () => <Suspense fallback={<Loading label="your report explained" />}><ExplainerPage /></Suspense>,
   checkin: () => <Suspense fallback={<Loading label="warm check-in" />}><CheckInPage /></Suspense>,
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("chat"))} />,

@@ -13,6 +13,7 @@ import {
   House,
   List,
   NotePencil,
+  PlayCircle,
   Receipt,
   ShareNetwork,
   ShieldCheck,
@@ -104,6 +105,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
     titleHi: "जानें",
     items: [
       dest("research", "Research plan", <Flask {...iconProps} />, "शोध"),
+      dest("demoV5", "Demo walkthrough", <PlayCircle {...iconProps} />, "डेमो"),
       dest("contribute", "Contribute", <HandHeart {...iconProps} />),
     ],
   },
