@@ -228,6 +228,17 @@ export function ChatConsult({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, activeId]);
 
+  // Composer auto-grow: the field expands upward with the typed text up to the
+  // 140px cap, then scrolls internally (scrollbar hidden). Resetting to "auto"
+  // first lets it shrink back when the input is cleared or auto-sent. In jsdom
+  // scrollHeight is 0, so this sets height 0px and the CSS min-h-16 floor holds.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [input]);
+
   const updateActiveMessages = (updater: (prev: readonly ChatThreadMessage[]) => readonly ChatThreadMessage[]) => {
     setThreads((prev) =>
       prev.map((thread) => {
@@ -980,7 +991,7 @@ export function ChatConsult({
                   {getTtsDiagnostics().join("\n") || "voice debug: no speech yet"}
                 </pre>
               ) : null}
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-end gap-2 sm:gap-3">
                 <Button
                   type="button"
                   variant="outline"
@@ -1013,10 +1024,10 @@ export function ChatConsult({
                         : (isHindi ? "बोलें या लिखें…" : "Speak or type…")
                     }
                     rows={1}
-                    className="min-h-16 max-h-[140px] w-full resize-none rounded-[2rem] border border-input/40 bg-surface/60 py-3.5 pl-5 pr-[8.75rem] text-[17px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-scrollbar]:hidden"
+                    className="block min-h-16 max-h-[140px] w-full resize-none rounded-[2rem] border border-input/40 bg-surface/60 py-3.5 pl-5 pr-[8.75rem] text-[17px] outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-scrollbar]:hidden"
                     disabled={chatNotConfigured || sending}
                   />
-                  <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+                  <div className="absolute right-2 bottom-2 flex items-center gap-1.5">
                     <Button
                       type="button"
                       variant="outline"
