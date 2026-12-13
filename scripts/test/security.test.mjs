@@ -27,6 +27,15 @@ describe("E08 repository security audit", () => {
     expect(JSON.stringify(hits)).not.toContain(aws);
   });
 
+  it("ignores synthetic provider-key fixtures but still flags real-looking assignments", () => {
+    expect(findTrackedSecretHits([
+      { path: "fixture.test.ts", text: `const API_KEY = "synthetic-nebius-token-0123456789";` },
+    ])).toEqual([]);
+    expect(findTrackedSecretHits([
+      { path: "fixture.ts", text: `const API_KEY = "${"a1".repeat(12)}";` },
+    ])).toEqual([{ path: "fixture.ts", rule: "provider-key-assignment" }]);
+  });
+
   it("rejects health data in URL construction and telemetry", () => {
     expect(findHealthDataInUrlSource("new URLSearchParams({ transcript: text })")).toBe(true);
     expect(findHealthDataInUrlSource("new URLSearchParams({ status: 'ready' })")).toBe(false);

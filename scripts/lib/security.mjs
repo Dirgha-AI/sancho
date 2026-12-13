@@ -15,7 +15,7 @@ const SECRET_RULES = Object.freeze([
   // Horizontal whitespace only around `=`/`:` — `\s*` would eat newlines and
   // match the NEXT blank assignment's key name (false positive on blank
   // example values, e.g. `SARVAM_API_KEY=\nSMALLEST_API_KEY=`).
-  { rule: "provider-key-assignment", pattern: /\b(?:SARVAM_API_KEY|API_KEY)[ \t]*[:=][ \t]*["']?[A-Za-z0-9_/-]{16,}/i },
+  { rule: "provider-key-assignment", pattern: /\b(?:SARVAM_API_KEY|API_KEY)[ \t]*[:=][ \t]*["']?([A-Za-z0-9_/-]{16,})/i },
   { rule: "bearer-token-assignment", pattern: /\bAuthorization[ \t]*[:=][ \t]*["']?Bearer\s+[A-Za-z0-9._~-]{20,}/i },
 ]);
 
@@ -32,12 +32,24 @@ const FORBIDDEN_TELEMETRY_KEYS = [
   "patientName",
 ];
 
+/** Values explicitly named synthetic test fixtures are placeholders, not credentials. */
+function isSyntheticFixtureValue(value) {
+  return /^synthetic/i.test(value ?? "");
+}
+
 /** Returns only file/rule identifiers. Matched secret text is never returned. */
 export function findTrackedSecretHits(files) {
   const hits = [];
   for (const file of files) {
     for (const { rule, pattern } of SECRET_RULES) {
-      if (pattern.test(file.text)) hits.push({ path: file.path, rule });
+      if (rule === "provider-key-assignment") {
+        const flagged = [...file.text.matchAll(new RegExp(pattern.source, "gi"))].some(
+          (match) => !isSyntheticFixtureValue(match[1]),
+        );
+        if (flagged) hits.push({ path: file.path, rule });
+      } else if (pattern.test(file.text)) {
+        hits.push({ path: file.path, rule });
+      }
     }
   }
   return hits;
