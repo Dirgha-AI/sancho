@@ -19,7 +19,11 @@ export interface SecurityHeadersOptions {
   readonly voiceWsOrigin?: string;
   /** Put the IdP origin in frame-src for silent renew. Requires idpOrigin. */
   readonly silentRenew?: boolean;
-  /** Send HSTS and upgrade-insecure-requests. Only true when actually deployed over https. */
+  /**
+   * Send HSTS and (in enforce mode only) upgrade-insecure-requests. Only true
+   * when actually deployed over https. upgrade-insecure-requests is ignored
+   * in a report-only policy, so it is never emitted in report-only mode.
+   */
   readonly deployedHttps?: boolean;
 }
 
@@ -107,7 +111,12 @@ export function buildContentSecurityPolicy(kind: SecurityHeaderKind, opts: Secur
     "frame-ancestors 'none'",
     `frame-src ${frameSrc}`,
   ];
-  if (opts.deployedHttps === true) directives.push("upgrade-insecure-requests");
+  // upgrade-insecure-requests is ignored inside a report-only policy (and
+  // warns in the console), so emit it only when the policy is enforced.
+  // Mode defaults to enforce, matching securityHeadersFor.
+  if (opts.deployedHttps === true && (opts.mode ?? "enforce") === "enforce") {
+    directives.push("upgrade-insecure-requests");
+  }
   return directives.join("; ");
 }
 

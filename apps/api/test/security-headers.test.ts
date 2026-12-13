@@ -93,6 +93,32 @@ describe("buildContentSecurityPolicy / securityHeadersFor", () => {
     expect(csp).toBe(APP_CSP_EXTENDED);
   });
 
+  it("omits upgrade-insecure-requests from a report-only policy even when deployed over https", () => {
+    const reportOnly = buildContentSecurityPolicy("app", { mode: "report-only", deployedHttps: true });
+    expect(reportOnly).not.toContain("upgrade-insecure-requests");
+    expect(reportOnly).toBe(APP_CSP_DEFAULT);
+
+    const headers = securityHeadersFor("app", { mode: "report-only", deployedHttps: true });
+    expect(headers["Content-Security-Policy-Report-Only"]).toBe(APP_CSP_DEFAULT);
+    expect(headers["Content-Security-Policy-Report-Only"]).not.toContain("upgrade-insecure-requests");
+    expect(headers["Content-Security-Policy"]).toBeUndefined();
+    // HSTS is a separate header, not part of the CSP, so it is unaffected by mode.
+    expect(headers["Strict-Transport-Security"]).toBe("max-age=31536000; includeSubDomains");
+  });
+
+  it("keeps upgrade-insecure-requests in an enforced https policy", () => {
+    expect(buildContentSecurityPolicy("app", { mode: "enforce", deployedHttps: true })).toContain(
+      "; upgrade-insecure-requests",
+    );
+    expect(buildContentSecurityPolicy("app", { deployedHttps: true })).toContain("; upgrade-insecure-requests");
+    const headers = securityHeadersFor("app", { mode: "enforce", deployedHttps: true });
+    expect(headers["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
+    expect(headers["Content-Security-Policy-Report-Only"]).toBeUndefined();
+    // Without https deployment the directive is never emitted, in either mode.
+    expect(buildContentSecurityPolicy("app", { mode: "enforce" })).not.toContain("upgrade-insecure-requests");
+    expect(buildContentSecurityPolicy("app", { mode: "report-only" })).not.toContain("upgrade-insecure-requests");
+  });
+
   it("never widens the app CSP with wildcards or unsafe script sources", () => {
     const csp = buildContentSecurityPolicy("app", {
       idpOrigin: "https://idp.example.test",

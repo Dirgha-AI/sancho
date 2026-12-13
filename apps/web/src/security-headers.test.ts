@@ -30,4 +30,13 @@ describe("vite security headers", () => {
       "default-src 'none'",
     );
   });
+
+  it("omits upgrade-insecure-requests from a report-only https policy but keeps it when enforced", () => {
+    const reportOnly = securityHeadersFor("app", { mode: "report-only", deployedHttps: true });
+    expect(reportOnly["Content-Security-Policy-Report-Only"]).not.toContain("upgrade-insecure-requests");
+    expect(reportOnly["Strict-Transport-Security"]).toBe("max-age=31536000; includeSubDomains");
+
+    const enforced = securityHeadersFor("app", { mode: "enforce", deployedHttps: true });
+    expect(enforced["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
+  });
 });
