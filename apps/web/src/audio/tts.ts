@@ -634,6 +634,7 @@ export async function speakTextBilingual(options: SpeakOptions): Promise<void> {
         consentId: options.consentId,
         caseId: options.caseId,
         voice: options.voice,
+        voice: options.voice,
         fetch: options.fetch,
         timeoutMs: options.timeoutMs,
         onStart: notifyStart,
