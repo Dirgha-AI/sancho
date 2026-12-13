@@ -236,12 +236,13 @@ describe("server TTS fallback and speakText playback", () => {
     const onEnd = vi.fn();
 
     const speakPromise = speakTextBilingual({ text: "नमस्ते", languageTag: "hi", onStart, onEnd });
-    await flushMicrotasks();
-
-    // Explicit voice errors, lang-only retry errors, then server TTS plays.
-    expect(synthSpeak).toHaveBeenCalledTimes(2);
-    expect(fetchFn).toHaveBeenCalledTimes(1);
-    expect(MockAudio.instances).toHaveLength(1);
+    // Speak is deferred a tick after any cancel(); wait for the full chain:
+    // explicit voice errors, lang-only retry errors, then server TTS plays.
+    await vi.waitFor(() => {
+      expect(synthSpeak).toHaveBeenCalledTimes(2);
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+      expect(MockAudio.instances).toHaveLength(1);
+    });
     expect(onStart).toHaveBeenCalledTimes(1);
 
     MockAudio.instances[0]!.emit("ended");
@@ -249,7 +250,7 @@ describe("server TTS fallback and speakText playback", () => {
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
-  it("falls back cleanly to estimate timer without throwing when /v1/tts returns 503 or is offline", async () => {
+  it("finishes silently without claiming speech when /v1/tts returns 503 or is offline", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("window", undefined);
 
@@ -259,10 +260,8 @@ describe("server TTS fallback and speakText playback", () => {
     const onEnd503 = vi.fn();
 
     await expect(speakTextBilingual({ text: "नमस्ते", languageTag: "hi", onStart: onStart503, onEnd: onEnd503 })).resolves.toBeUndefined();
-    expect(onStart503).toHaveBeenCalledTimes(1);
-    expect(onEnd503).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(estimateSpeechDurationMs("नमस्ते"));
+    // No audible path: never claims "speaking", ends immediately.
+    expect(onStart503).not.toHaveBeenCalled();
     expect(onEnd503).toHaveBeenCalledTimes(1);
 
     const fetchOffline = vi.fn(async () => {
@@ -273,10 +272,7 @@ describe("server TTS fallback and speakText playback", () => {
     const onEndOffline = vi.fn();
 
     await expect(speakTextBilingual({ text: "नमस्ते", languageTag: "hi", onStart: onStartOffline, onEnd: onEndOffline })).resolves.toBeUndefined();
-    expect(onStartOffline).toHaveBeenCalledTimes(1);
-    expect(onEndOffline).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(estimateSpeechDurationMs("नमस्ते"));
+    expect(onStartOffline).not.toHaveBeenCalled();
     expect(onEndOffline).toHaveBeenCalledTimes(1);
   });
 

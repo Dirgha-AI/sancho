@@ -554,7 +554,7 @@ function tryWebSpeech(
         finish("stopped");
         return;
       }
-      if (event.error === "not-allowed" && !started) {
+      if (event?.error === "not-allowed" && !started) {
         finish("blocked");
         return;
       }

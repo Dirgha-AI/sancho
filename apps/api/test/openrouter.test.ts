@@ -120,7 +120,7 @@ describe("createOpenRouterChatProvider", () => {
 
   describe("request shaping and system prompt injection", () => {
     it("sends max_tokens >= 1536, disables reasoning (enabled:false), and prepends Sancho SYSTEM_PROMPT", async () => {
-      process.env.SANCHO_OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+      process.env.SANCHO_OPENROUTER_MODEL = "nvidia/nemotron-3.5-super-vl:free";
       const { fetch, calls } = jsonStubFetch({
         choices: [
           {
