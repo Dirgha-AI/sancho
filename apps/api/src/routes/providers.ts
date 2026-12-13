@@ -110,7 +110,10 @@ const RETENTION_LIVE = "Sent to the provider for this call only. The gateway kee
 
 /** The fixture note is reserved for scripted demo output. Any other provider actually answered this call — including on the demo domain, where a live key merges a live chat/speech slice over the fixtures. */
 function retentionNoteFor(provider: string): string {
-  return provider === "demo-fixture" ? RETENTION_DEMO : RETENTION_LIVE;
+  // Deterministic safety replies also never leave the machine.
+  return provider === "demo-fixture" || provider === "deterministic-safety"
+    ? RETENTION_DEMO
+    : RETENTION_LIVE;
 }
 
 /** Decodes standard base64 into bytes. The request schema has already checked the text. */

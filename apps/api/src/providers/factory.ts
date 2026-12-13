@@ -9,6 +9,7 @@ import { createNebiusProviderSet } from "./nebius.js";
 import { createOpenRouterProviderSet } from "./openrouter.js";
 import { createOpenRouterAsrProviderSet } from "./openrouter-audio.js";
 import { createElevenLabsProviderSet } from "./elevenlabs.js";
+import { createHeyGenTtsProviderSet } from "./heygen-tts.js";
 import { createSanchoSpeechProviderSet } from "./sancho-speech.js";
 import type { ProviderSetOptions } from "./types.js";
 import { createWhisperAsrProvider } from "./whisper-http.js";
@@ -115,6 +116,30 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
   // the server env; merged before sancho-speech so self-hosted speech still
   // wins when configured, and after the demo fixture so replies are audible.
   const elevenLabsProviders = createElevenLabsProviderSet({ fetch });
+  const elevenTts = elevenLabsProviders?.tts;
+  // Free HeyGen Voice Turbo TTS over the same OpenRouter key; merged before
+  // ElevenLabs so a configured ElevenLabs key still wins when present.
+  const heygenTtsProviders = createHeyGenTtsProviderSet({
+    apiKey: input.openrouterKey ?? "",
+    fetch,
+  });
+  const heygenTts = heygenTtsProviders?.tts;
+  // ElevenLabs first when its key is set; HeyGen free TTS is the automatic
+  // fallback on any ElevenLabs error (e.g. key permission scopes).
+  const serverTtsProviders: ProviderSetOptions | undefined =
+    elevenTts && heygenTts
+      ? {
+          tts: {
+            speak: async (call) => {
+              try {
+                return await elevenTts.speak(call);
+              } catch {
+                return heygenTts.speak(call);
+              }
+            },
+          },
+        }
+      : (elevenLabsProviders ?? heygenTtsProviders);
 
   // Demo mode stays purely fixture-first: Gemini is not merged here, so demo
   // extract/ocr/chat keep returning the synthetic fixtures. When SANCHO_SPEECH_URL
@@ -127,7 +152,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
       openRouterAsrProviders,
-      elevenLabsProviders,
+      serverTtsProviders,
       nebiusProviders,
       sanchoSpeechProviders,
     );
@@ -142,7 +167,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
       openRouterAsrProviders,
-      elevenLabsProviders,
+      serverTtsProviders,
       nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
@@ -156,7 +181,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     }
     const providers = mergeProviders(
       openRouterAsrProviders,
-      elevenLabsProviders,
+      serverTtsProviders,
       { asr: createWisprFlowAsrProvider({ apiKey: key, apiUrl: input.wisprflowApiUrl, fetch }) },
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
@@ -175,7 +200,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     }
     const providers = mergeProviders(
       openRouterAsrProviders,
-      elevenLabsProviders,
+      serverTtsProviders,
       { asr: createWhisperAsrProvider({ apiKey: key, apiUrl: url, fetch }) },
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
@@ -193,7 +218,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
       openRouterProviders,
       openRouterAsrProviders,
-      elevenLabsProviders,
+      serverTtsProviders,
       nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
@@ -209,7 +234,7 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
   const providers = mergeProviders(
     openRouterProviders,
     openRouterAsrProviders,
-    elevenLabsProviders,
+    serverTtsProviders,
     nebiusProviders,
     geminiProviders,
     createSarvamProviders({ apiKey: key, fetch }),
