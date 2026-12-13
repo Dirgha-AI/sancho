@@ -159,6 +159,7 @@ const deletionRegisterDeps: Pick<AppDeps, "deletionStore" | "deletionPostgresPoo
 const app = createApp(
   {
     demoMode: config.demoMode,
+    demoAutoConsent: config.demoAutoConsent,
     webOrigin: config.webOrigin,
     cspMode: config.cspMode,
     jwtSecret: process.env.AUTH_JWT_SECRET,

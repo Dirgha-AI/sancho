@@ -95,6 +95,8 @@ export interface ProviderRouteDeps {
   readonly rateLimit: (clientKey: string) => boolean;
   readonly logger: { log(entry: LogLine): void };
   readonly demoMode: boolean;
+  /** Demo-only: skip stored-consent check on provider/chat routes (synthetic data only). */
+  readonly demoAutoConsent?: boolean;
   readonly tenantDemoMode: boolean;
   readonly auth: TenantAuthOptions;
   /** E5 PR3 catalogue sink (ledger-mirrored by createApp). Absent = no provider audit rows. */
@@ -161,6 +163,7 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       auditCaseId = body.caseId;
     }
 
+    if (!(deps.demoMode && deps.demoAutoConsent)) {
     try {
       await requireCloudConsent(deps.store)(body.consentId, deps.tenantDemoMode ? undefined : context.organizationId, {
         caseId: body.caseId,
@@ -182,6 +185,7 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
         posture: "fail_open",
       });
       throw error;
+    }
     }
     detail.consentFlags = { cloud_processing: true };
 
@@ -535,6 +539,8 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
           consentBinding,
         );
         if (cloudGranted) detail.consentFlags = { cloud_processing: true };
+      } else if (deps.demoAutoConsent) {
+        // Demo auto-consent (SANCHO_DEMO_AUTO_CONSENT): synthetic demo only.
       } else {
         try {
           await requireCloudConsent(deps.store)(
