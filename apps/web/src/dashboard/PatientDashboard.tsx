@@ -21,7 +21,6 @@ import {
   sanitizeAppointmentForLive,
   type ClinicAppointment,
 } from "@/appointments/store";
-import { AppointmentList } from "@/appointments/AppointmentList";
 import type { AppointmentVault } from "@/appointments/vault";
 import { DEMO_CASE_ID, clinicianCasePath } from "@/clinician/model/routes";
 import { browserStorage } from "@/i18n/prefs";
@@ -35,6 +34,11 @@ import { StatusBanner } from "@/ui/StatusBanner";
 
 const AppointmentCalendar = lazy(() =>
   import("@/appointments/AppointmentCalendar").then((m) => ({ default: m.AppointmentCalendar })),
+);
+// Lazy (size fix): the appointments list + cancel flow stay out of the
+// initial home bundle until the dashboard section renders.
+const AppointmentList = lazy(() =>
+  import("@/appointments/AppointmentList").then((m) => ({ default: m.AppointmentList })),
 );
 
 const PATHWAY_STORAGE_KEY = "sancho.pathway";
@@ -416,12 +420,14 @@ export function PatientDashboard(): React.JSX.Element {
           <h2 id="your-appointments-heading" className="text-base font-semibold text-ink">
             {isHindi ? "आपके अपॉइंटमेंट" : "Your appointments"}
           </h2>
-          <AppointmentList
-            appointments={appointmentList.length > 0 ? appointmentList : [appointment]}
-            isHindi={isHindi}
-            languageTag={language.bcp47}
-            onAppointmentsChange={handleAppointmentsChange}
-          />
+          <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading appointments…</p>}>
+            <AppointmentList
+              appointments={appointmentList.length > 0 ? appointmentList : [appointment]}
+              isHindi={isHindi}
+              languageTag={language.bcp47}
+              onAppointmentsChange={handleAppointmentsChange}
+            />
+          </Suspense>
         </section>
 
         {/* 4 MINIMALIST 1-TAP ACTION TILES */}

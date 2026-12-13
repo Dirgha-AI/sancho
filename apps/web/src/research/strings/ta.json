@@ -1,0 +1,472 @@
+{
+  "research.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.intro": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.consentLabel": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.consentStateOn": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.consentStateOff": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.neverLeaveTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.neverLeaveLine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.briefTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.blockedTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.playGuidedDemo": {
+    "text": "வழிகாட்டப்பட்ட டெமோவை இயக்கு",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearSummary": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.hearUnavailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.step1Title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.step2Prefix": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.step3Prefix": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.guardLabel": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.blockedBody": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.reasonConsentMissing": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.reasonModelDraftClamped": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.reasonModelDraftReview": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.reasonRedFlagUnclear": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.reasonLowAsr": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.speechPlaying": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.speechFinished": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.speechFailed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotCaseReference": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotAgeBand": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotSymptoms": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotDuration": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotMedicines": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.snapshotQuestion": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.notRecorded": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.off": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.evidenceGrade": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.supports": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.contradicts": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.gaps": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.clinicianQuestions": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.inventedPapers": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.footerNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.englishReplayNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.step4Title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.title": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.disclaimer": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.pendingClinician": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.approved": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.anchored": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.witnessUnavailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.sourceSynthetic": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.sourceLive": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.grade": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.gradeU": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.notGraded": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.gradeReasonNotRecorded": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.quality": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.certainty": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.relevance": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.adjustments": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.of": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.claimsWord": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.noSupporting": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.noContradicting": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.mentions": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.notReported": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.sampleSize": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.whyMayDiffer": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.noDifferenceRecorded": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.noSpanLine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.showSourcePassage": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.levelFullText": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.levelAbstract": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.levelTitleOnly": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.levelSynthetic": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.counterexamples": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.noGapsRecorded": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.whatWouldChangeGrade": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.voteCountCaption": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.modelSynthesis": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.needsClinician": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.clinicianGradesNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.withheldTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.withheldBody": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.deniedTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.deniedBody": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.unavailableReplayTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.unavailableReplayBody": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.unavailableBoardBody": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.receiptVerified": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.receiptLegacy": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.followUpsPatientTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.followUpsClinicianTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.followUpDraft": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "research.board.followUpConfirmed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  }
+}

@@ -1,0 +1,472 @@
+{
+  "research.title": {
+    "text": "Personal research plan",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.intro": {
+    "text": "Turn your own case into a question a clinician can check. Nothing leaves this device until you allow the separate research sharing below.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.consentLabel": {
+    "text": "Share a scrubbed copy of my case so a research brief can be drafted for my clinician. My name, phone, email and IDs never leave this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.consentStateOn": {
+    "text": "Research sharing is ON for this snapshot.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.consentStateOff": {
+    "text": "Research sharing is OFF. The guard blocks the research brief.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotTitle": {
+    "text": "What would leave this device",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.neverLeaveTitle": {
+    "text": "Never leaves this device",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.neverLeaveLine": {
+    "text": "Name, phone, email and IDs never leave this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.briefTitle": {
+    "text": "Research brief",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.blockedTitle": {
+    "text": "Research brief blocked by the guard",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.playGuidedDemo": {
+    "text": "Play guided demo",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.hearSummary": {
+    "text": "Hear the summary",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.hearUnavailable": {
+    "text": "Hear the summary is unavailable on this device (no speech voices). Read the summary text instead.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.step1Title": {
+    "text": "Step 1 — Separate research consent",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.step2Prefix": {
+    "text": "Step 2 —",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.step3Prefix": {
+    "text": "Step 3 —",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.guardLabel": {
+    "text": "Guardrail for",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.blockedBody": {
+    "text": "The guard refused create_research_brief. Nothing was created or sent. Turn research sharing ON in Step 1 to preview the labelled replay.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.reasonConsentMissing": {
+    "text": "Research consent is OFF, so create_research_brief is refused.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.reasonModelDraftClamped": {
+    "text": "A model draft is clamped: it can inform a clinician, never proceed alone.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.reasonModelDraftReview": {
+    "text": "A consequential model draft needs a clinician before anything happens.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.reasonRedFlagUnclear": {
+    "text": "Red flags are unclear in this snapshot, so a clinician must review.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.reasonLowAsr": {
+    "text": "Hearing confidence was low, so the guard abstains to a clinician.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.speechPlaying": {
+    "text": "Playing the summary…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.speechFinished": {
+    "text": "Finished playing the summary.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.speechFailed": {
+    "text": "Could not play the summary. Read the text instead.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotCaseReference": {
+    "text": "Case reference",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotAgeBand": {
+    "text": "Age band",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotSymptoms": {
+    "text": "Symptoms (scrubbed)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotDuration": {
+    "text": "Duration, in the patient's words",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotMedicines": {
+    "text": "Medicines (scrubbed)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.snapshotQuestion": {
+    "text": "Question, in the patient's words",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.notRecorded": {
+    "text": "not recorded",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.off": {
+    "text": "OFF",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.evidenceGrade": {
+    "text": "Evidence grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.supports": {
+    "text": "Supports",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.contradicts": {
+    "text": "Contradicts",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.gaps": {
+    "text": "Gaps",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.clinicianQuestions": {
+    "text": "Questions for the clinician",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.inventedPapers": {
+    "text": "Invented papers in this replay (synthetic, not real literature)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.footerNote": {
+    "text": "Research synthesis - non-diagnostic, requires clinician verification",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.englishReplayNote": {
+    "text": "Working replay in English: the example brief below has not been translated yet.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.step4Title": {
+    "text": "Step 4 — Evidence board",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.title": {
+    "text": "Evidence board",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.disclaimer": {
+    "text": "Research synthesis — non-diagnostic, requires clinician verification",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.pendingClinician": {
+    "text": "Pending clinician review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.approved": {
+    "text": "Approved",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.anchored": {
+    "text": "Anchored",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.witnessUnavailable": {
+    "text": "Witness unavailable",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.sourceSynthetic": {
+    "text": "Synthetic corpus",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.sourceLive": {
+    "text": "Live retrieval",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.grade": {
+    "text": "Grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.gradeU": {
+    "text": "Unable to grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.notGraded": {
+    "text": "Not graded — no grade recorded for this claim.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.gradeReasonNotRecorded": {
+    "text": "Grade reasons are not recorded for this claim.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.quality": {
+    "text": "Quality",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.certainty": {
+    "text": "Certainty",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.relevance": {
+    "text": "Relevance",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.adjustments": {
+    "text": "Adjustments",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.of": {
+    "text": "of",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.claimsWord": {
+    "text": "claims",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noSupporting": {
+    "text": "No supporting paper in the included set.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noContradicting": {
+    "text": "No contradicting paper in the included set.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.mentions": {
+    "text": "Mentions / not classified",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.notReported": {
+    "text": "not reported",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.sampleSize": {
+    "text": "Sample size",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.whyMayDiffer": {
+    "text": "Why they may differ",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noDifferenceRecorded": {
+    "text": "No explanatory difference recorded",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noSpanLine": {
+    "text": "No source passage — model synthesis. A clinician must check this claim.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.showSourcePassage": {
+    "text": "Show source passage",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelFullText": {
+    "text": "full text",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelAbstract": {
+    "text": "abstract snippet",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelTitleOnly": {
+    "text": "title only",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.levelSynthetic": {
+    "text": "synthetic corpus entry",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.counterexamples": {
+    "text": "Counterexamples",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.noGapsRecorded": {
+    "text": "No gaps recorded for this board.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.whatWouldChangeGrade": {
+    "text": "What would change the grade",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.voteCountCaption": {
+    "text": "Vote count is not weight of evidence. Rows are ordered by study design; a count of papers is not a probability of being right.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.modelSynthesis": {
+    "text": "model synthesis",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.needsClinician": {
+    "text": "needs clinician",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.clinicianGradesNote": {
+    "text": "Grades are shown on the clinician board.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.withheldTitle": {
+    "text": "Research brief withheld by the twin gate",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.withheldBody": {
+    "text": "Counterfactual variants of this snapshot changed the result, so no claims were released. Nothing on this board can be approved.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.deniedTitle": {
+    "text": "Research sharing was off or declined",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.deniedBody": {
+    "text": "Research sharing was off or declined; no snapshot was built and there is nothing to show.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.unavailableReplayTitle": {
+    "text": "Board not available for this replay fixture",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.unavailableReplayBody": {
+    "text": "This recorded synthetic example has no evidence board. No board data is shown for a replay fixture.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.unavailableBoardBody": {
+    "text": "This brief was released without an evidence board, so no board is shown here.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.receiptVerified": {
+    "text": "Verified board receipt",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.receiptLegacy": {
+    "text": "Unreceipted legacy board",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpsPatientTitle": {
+    "text": "Questions your doctor wants to ask you",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpsClinicianTitle": {
+    "text": "Follow-up questions",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpDraft": {
+    "text": "Draft",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "research.board.followUpConfirmed": {
+    "text": "Confirmed",
+    "review": "reviewed",
+    "clinical": null
+  }
+}

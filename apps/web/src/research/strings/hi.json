@@ -1,0 +1,472 @@
+{
+  "research.title": {
+    "text": "व्यक्तिगत शोध योजना",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.intro": {
+    "text": "अपने मामले को एक ऐसे सवाल में बदलें जिसकी जाँच चिकित्सक कर सके। नीचे अलग शोध साझेदारी की अनुमति देने तक कुछ भी इस डिवाइस से बाहर नहीं जाएगा।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentLabel": {
+    "text": "मेरे चिकित्सक के लिए शोध सारांश बनाए जाने हेतु मेरे मामले की साफ़ कॉपी साझा करें। मेरा नाम, फ़ोन, ईमेल और IDs इस डिवाइस से कभी बाहर नहीं जाएँगे।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOn": {
+    "text": "इस स्नैपशॉट के लिए शोध साझेदारी ON है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOff": {
+    "text": "शोध साझेदारी OFF है। गार्ड शोध सारांश को रोकता है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotTitle": {
+    "text": "इस डिवाइस से क्या बाहर जाएगा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveTitle": {
+    "text": "कभी इस डिवाइस से बाहर नहीं जाएगा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveLine": {
+    "text": "नाम, फ़ोन, ईमेल और IDs इस डिवाइस से कभी बाहर नहीं जाएँगे।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.briefTitle": {
+    "text": "शोध सारांश",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedTitle": {
+    "text": "गार्ड ने शोध सारांश रोक दिया है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.playGuidedDemo": {
+    "text": "निर्देशित डेमो चलाएं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearSummary": {
+    "text": "सारांश सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearUnavailable": {
+    "text": "इस डिवाइस पर सारांश सुनना उपलब्ध नहीं है (कोई speech voice नहीं)। कृपया सारांश का text पढ़ें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step1Title": {
+    "text": "चरण 1 — अलग शोध साझेदारी अनुमति",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step2Prefix": {
+    "text": "चरण 2 —",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step3Prefix": {
+    "text": "चरण 3 —",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.guardLabel": {
+    "text": "गार्डरेल",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedBody": {
+    "text": "गार्ड ने create_research_brief रोक दिया। कुछ भी बनाया या भेजा नहीं गया। लेबल किया गया replay देखने के लिए चरण 1 में शोध साझेदारी ON करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonConsentMissing": {
+    "text": "शोध अनुमति OFF है, इसलिए create_research_brief अस्वीकार है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftClamped": {
+    "text": "मॉडल ड्राफ़्ट सीमित है: यह चिकित्सक को जानकारी दे सकता है, अकेले आगे नहीं बढ़ सकता।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftReview": {
+    "text": "महत्वपूर्ण मॉडल ड्राफ़्ट के लिए कुछ भी होने से पहले चिकित्सक ज़रूरी है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonRedFlagUnclear": {
+    "text": "इस स्नैपशॉट में खतरे के संकेत स्पष्ट नहीं हैं, इसलिए चिकित्सक को समीक्षा करनी होगी।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonLowAsr": {
+    "text": "सुनने का भरोसा कम था, इसलिए गार्ड चिकित्सक के पास भेजता है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechPlaying": {
+    "text": "सारांश चल रहा है…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFinished": {
+    "text": "सारांश चलना समाप्त हुआ।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFailed": {
+    "text": "सारांश नहीं चल सका। इसके बजाय text पढ़ें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotCaseReference": {
+    "text": "केस संदर्भ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotAgeBand": {
+    "text": "आयु वर्ग",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotSymptoms": {
+    "text": "लक्षण (साफ़ किए गए)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotDuration": {
+    "text": "अवधि, मरीज़ के शब्दों में",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotMedicines": {
+    "text": "दवाइयाँ (साफ़ की गईं)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotQuestion": {
+    "text": "सवाल, मरीज़ के शब्दों में",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.notRecorded": {
+    "text": "दर्ज नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.off": {
+    "text": "बंद",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.evidenceGrade": {
+    "text": "साक्ष्य ग्रेड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.supports": {
+    "text": "समर्थन करता है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.contradicts": {
+    "text": "विरोध करता है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.gaps": {
+    "text": "कमियाँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.clinicianQuestions": {
+    "text": "चिकित्सक से सवाल",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.inventedPapers": {
+    "text": "इस replay के काल्पनिक पेपर (कृत्रिम, असली साहित्य नहीं)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.footerNote": {
+    "text": "शोध संश्लेषण — निदान नहीं, चिकित्सक सत्यापन ज़रूरी है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.englishReplayNote": {
+    "text": "कार्यशील उदाहरण अंग्रेज़ी में है: नीचे दिया शोध सारांश अभी हिंदी में उपलब्ध नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.step4Title": {
+    "text": "चरण 4 — साक्ष्य बोर्ड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.title": {
+    "text": "साक्ष्य बोर्ड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.disclaimer": {
+    "text": "शोध संश्लेषण — निदान नहीं, चिकित्सक सत्यापन ज़रूरी है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.pendingClinician": {
+    "text": "चिकित्सक समीक्षा लंबित",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.approved": {
+    "text": "स्वीकृत",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.anchored": {
+    "text": "एन्कर किया गया",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.witnessUnavailable": {
+    "text": "साक्षी उपलब्ध नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sourceSynthetic": {
+    "text": "कृत्रिम corpus",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sourceLive": {
+    "text": "लाइव खोज",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.grade": {
+    "text": "ग्रेड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.gradeU": {
+    "text": "ग्रेड नहीं दिया जा सकता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.notGraded": {
+    "text": "ग्रेड नहीं दिया गया — इस दावे के लिए कोई ग्रेड दर्ज नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.gradeReasonNotRecorded": {
+    "text": "इस दावे के ग्रेड कारण दर्ज नहीं हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.quality": {
+    "text": "गुणवत्ता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.certainty": {
+    "text": "निश्चितता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.relevance": {
+    "text": "प्रासंगिकता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.adjustments": {
+    "text": "समायोजन",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.of": {
+    "text": "में से",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.claimsWord": {
+    "text": "दावे",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noSupporting": {
+    "text": "शामिल सेट में समर्थन करने वाला पेपर नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noContradicting": {
+    "text": "शामिल सेट में विरोध करने वाला पेपर नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.mentions": {
+    "text": "उल्लेख / वर्गीकृत नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.notReported": {
+    "text": "दर्ज नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sampleSize": {
+    "text": "नमूना आकार",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.whyMayDiffer": {
+    "text": "ये क्यों अलग हो सकते हैं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noDifferenceRecorded": {
+    "text": "कोई व्याख्यात्मक अंतर दर्ज नहीं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noSpanLine": {
+    "text": "कोई स्रोत passage नहीं — मॉडल संश्लेषण। चिकित्सक को इस दावे की जाँच करनी होगी।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.showSourcePassage": {
+    "text": "स्रोत passage दिखाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelFullText": {
+    "text": "पूरा text",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelAbstract": {
+    "text": "सारांश स्निपेट",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelTitleOnly": {
+    "text": "केवल शीर्षक",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelSynthetic": {
+    "text": "कृत्रिम corpus प्रविष्टि",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.counterexamples": {
+    "text": "प्रतिकूल उदाहरण",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noGapsRecorded": {
+    "text": "इस बोर्ड के लिए कोई कमी दर्ज नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.whatWouldChangeGrade": {
+    "text": "ग्रेड क्या बदलेगा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.voteCountCaption": {
+    "text": "मतों की गिनती साक्ष्य का वज़न नहीं है। पंक्तियाँ अध्ययन डिज़ाइन के क्रम में हैं; पेपरों की गिनती सही होने की probability नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.modelSynthesis": {
+    "text": "मॉडल संश्लेषण",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.needsClinician": {
+    "text": "चिकित्सक ज़रूरी",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.clinicianGradesNote": {
+    "text": "ग्रेड चिकित्सक बोर्ड पर दिखाए जाते हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.withheldTitle": {
+    "text": "Twin gate ने शोध सारांश रोक दिया है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.withheldBody": {
+    "text": "इस स्नैपशॉट के counterfactual रूपों ने परिणाम बदल दिया, इसलिए कोई दावा जारी नहीं किया गया। इस बोर्ड पर कुछ भी स्वीकृत नहीं किया जा सकता।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.deniedTitle": {
+    "text": "शोध साझेदारी बंद थी या अस्वीकार की गई",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.deniedBody": {
+    "text": "शोध साझेदारी बंद थी या अस्वीकार की गई; कोई स्नैपशॉट नहीं बनाया गया और दिखाने को कुछ नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableReplayTitle": {
+    "text": "इस replay उदाहरण के लिए बोर्ड उपलब्ध नहीं है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableReplayBody": {
+    "text": "इस रिकॉर्ड किए गए कृत्रिम उदाहरण का कोई साक्ष्य बोर्ड नहीं है। Replay उदाहरण के लिए कोई बोर्ड डेटा नहीं दिखाया गया है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableBoardBody": {
+    "text": "यह सारांश बिना साक्ष्य बोर्ड के जारी किया गया था, इसलिए यहाँ कोई बोर्ड नहीं दिखाया गया है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.receiptVerified": {
+    "text": "सत्यापित बोर्ड रसीद",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.receiptLegacy": {
+    "text": "बिना रसीद का पुराना बोर्ड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpsPatientTitle": {
+    "text": "आपके डॉक्टर आपसे पूछना चाहते हैं",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpsClinicianTitle": {
+    "text": "अनुवर्ती सवाल",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpDraft": {
+    "text": "मसौदा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpConfirmed": {
+    "text": "पुष्ट",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

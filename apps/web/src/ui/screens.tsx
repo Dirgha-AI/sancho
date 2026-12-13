@@ -7,8 +7,10 @@ import { matchClinicianRoute } from "../clinician/model/routes";
 import { ClinicianCasePage, ClinicianQueuePage } from "../pages/clinician";
 import { EmergencyPage } from "../pages/emergency";
 import { HomePage } from "../pages/home";
-import { RemindersPage } from "../pages/reminders";
-import { SettingsPage } from "../pages/settings";
+// Reminders/Settings are lazy (size fix): non-home routes stay out of the
+// initial bundle until rendered, matching every other non-home route.
+const RemindersPage = lazy(() => import("../pages/reminders").then((page) => ({ default: page.RemindersPage })));
+const SettingsPage = lazy(() => import("../pages/settings").then((page) => ({ default: page.SettingsPage })));
 
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
@@ -68,9 +70,9 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   consult: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="consult" />}><ConsultPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   cases: ({ navigate }) => <Suspense fallback={<Loading label="saved cases" />}><CasesPage onBack={() => navigate(routePath("home"))} /></Suspense>,
   clinician: ({ navigate }) => <ClinicianQueuePage navigate={navigate} />,
-  reminders: () => <RemindersPage />,
+  reminders: () => <Suspense fallback={<Loading label="reminders" />}><RemindersPage /></Suspense>,
   voiceNotes: ({ navigate }) => <Suspense fallback={<Loading label="voice notes" />}><VoiceNotesPage onNavigate={navigate} /></Suspense>,
-  settings: () => <SettingsPage />,
+  settings: () => <Suspense fallback={<Loading label="settings" />}><SettingsPage /></Suspense>,
   consent: ({ navigate }) => <Suspense fallback={<Loading label="permissions" />}><ConsentPage navigate={navigate} /></Suspense>,
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,

@@ -1,3 +1,4 @@
+import "./strings";
 import { useEffect, useRef, useState } from "react";
 import { guardAction, type GuardResult } from "@sancho/governance/guardrail";
 import { DEFAULT_DEMO_CONSENT_ID, speakTextBilingual, stopSpeech, type SpeakOptions } from "@/audio/tts";

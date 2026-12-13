@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bundledRegistry, lookupLanguage } from "@sancho/core";
 import { CATALOGS } from "../i18n/catalogs";
 import { resolveString } from "../i18n/resolve";
-import enStrings from "../i18n/strings/en.json";
+import enStrings from "./strings/en.json";
 import { EvidenceBoard } from "./EvidenceBoard";
 import {
   evidenceBoardFromBrief,
