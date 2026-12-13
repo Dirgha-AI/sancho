@@ -121,7 +121,7 @@ done
 
 (
   cd "$TMP_DEST"
-  find . -type f ! -name './SHA256SUMS' | LC_ALL=C sort \
+  find . -type f ! -path './SHA256SUMS' ! -name 'SHA256SUMS' | LC_ALL=C sort \
     | xargs sha256sum > SHA256SUMS
 )
 
