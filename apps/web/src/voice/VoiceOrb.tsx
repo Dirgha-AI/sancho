@@ -172,7 +172,7 @@ function isAnalyserLike(level: number | AnalyserLike | null | undefined): level 
  * no level is plumbed. A still disc while listening for 3 s is shown as a
  * fault with the caller's hint text. Error is frozen: no pulse, no scale.
  */
-export function VoiceOrb({ state, level = null, stillLevelHint, stateLabel, visibleLabel, sizeClass = "size-24 sm:size-28", onToggle, toggleLabel, togglePressed, toggleDisabled = false, reducedMotion }: VoiceOrbProps): React.JSX.Element {
+export function VoiceOrb({ state, level = null, stillLevelHint, stateLabel, visibleLabel, sizeClass = "size-16 sm:size-20", onToggle, toggleLabel, togglePressed, toggleDisabled = false, reducedMotion }: VoiceOrbProps): React.JSX.Element {
   const discRef = useRef<HTMLSpanElement | null>(null);
   const analyser = isAnalyserLike(level) ? level : null;
   const numericLevel = typeof level === "number" ? level : null;

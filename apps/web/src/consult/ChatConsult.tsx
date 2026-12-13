@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle,
   FloppyDisk,
+  Microphone,
   PaperPlaneTilt,
   Plus,
   SidebarSimple,
@@ -34,7 +35,6 @@ import { estimateSpeechDurationMs, speakTextBilingual, stopSpeech } from "@/audi
 import { browserStorage } from "@/i18n/prefs";
 import { Button } from "@/ui/button";
 import { InfoTip } from "@/ui/InfoTip";
-import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
 import type { VoiceTransport, VoiceTransportErrorKind } from "@/voice/transport";
 
 // Lazy: keeps transport + wave strip out of the initial route bundle
@@ -547,7 +547,8 @@ export function ChatConsult({
     void transport.start();
   };
 
-  const orbState: VoiceOrbState = listening ? "listening" : speakingIdx !== null ? "speaking" : sending || voiceProcessing ? "processing" : "idle";
+  // v5: no orb in the chat dock — a labelled mic pill (below) carries the same
+  // transport toggle; the waveform strip shows listening/speaking state.
   const dockStatus = listening
     ? isHindi
       ? "सुन रहे हैं… बोलकर लिखें"
@@ -561,8 +562,8 @@ export function ChatConsult({
           ? "साँचो सोच रहा है…"
           : "Sancho is thinking…"
         : isHindi
-          ? "बोलने के लिए गोले पर दबाएँ, या लिखें"
-          : "Tap the orb to speak, or type";
+          ? "बोलने के लिए माइक बटन दबाएँ, या लिखें"
+          : "Tap to speak, or type";
 
   // Karaoke caption reveal while TTS plays an assistant reply. The speech
   // engine exposes no word-boundary events, so words advance on a timer
@@ -606,6 +607,10 @@ export function ChatConsult({
       );
     });
   };
+
+  // Desktop companion rail (lg+ only): the patient's own words from this thread,
+  // restated from existing message data — no summary content is generated here.
+  const sharedPoints = messages.filter((m) => m.role === "user").map((m) => m.content);
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between gap-4 bg-surface p-4">
@@ -985,24 +990,22 @@ export function ChatConsult({
                     <X size={18} weight="bold" aria-hidden="true" />
                     <span>{isHindi ? "रोकें" : "Interrupt"}</span>
                   </Button>
-                ) : listening ? (
-                  <Button type="button" className="min-h-14 shrink-0 gap-2 rounded-full px-5 text-base" onClick={() => handleSpeak()}>
-                    <Check size={18} weight="bold" aria-hidden="true" />
-                    <span>{isHindi ? "बोलना पूरा" : "Done speaking"}</span>
-                  </Button>
                 ) : null}
               </div>
             ) : null}
-            <div className="flex items-center gap-3">
-              <VoiceOrb
-                state={orbState}
-                level={listening ? voiceLevel : null}
-                onToggle={handleSpeak}
-                togglePressed={listening}
-                toggleDisabled={chatNotConfigured || sending || voiceProcessing}
-                toggleLabel={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
-              />
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                onClick={() => handleSpeak()}
+                disabled={chatNotConfigured || sending || voiceProcessing}
+                aria-pressed={listening}
+                aria-label={listening ? (isHindi ? "बोलना बंद करें" : "Stop voice input") : isHindi ? "बोलकर लिखें" : "Voice input"}
+                className="order-3 min-h-14 shrink-0 gap-2 rounded-full px-5 text-base sm:order-1"
+              >
+                <Microphone size={18} weight={listening ? "fill" : "duotone"} aria-hidden="true" />
+                <span>{listening ? (isHindi ? "सुन रहे हैं… रोकें" : "Listening… tap to stop") : isHindi ? "बोलें" : "Tap to speak"}</span>
+              </Button>
+              <div className="order-1 flex min-w-0 flex-1 flex-col gap-1.5 sm:order-2">
                 <textarea
                   ref={inputRef}
                   value={input}
@@ -1026,15 +1029,76 @@ export function ChatConsult({
                 type="button"
                 onClick={() => void sendMessage(input)}
                 disabled={chatNotConfigured || sending || !input.trim()}
-                className="min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-4 text-base sm:px-5"
+                aria-label={sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : isHindi ? "भेजें" : "Send"}
+                className="order-2 min-h-14 min-w-14 shrink-0 gap-1.5 rounded-full px-0 text-base sm:order-3 sm:px-5"
               >
                 <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
-                <span>{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
+                <span className="hidden sm:inline">{sending ? (isHindi ? "भेज रहे हैं…" : "Sending…") : (isHindi ? "भेजें" : "Send")}</span>
               </Button>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Desktop companion/summary rail (≥1024px): conversation stays left, summary right.
+          Hidden below lg so the mobile layout is unchanged. Content is restated only. */}
+      <aside
+        aria-label={isHindi ? "सारांश" : "Visit summary"}
+        className="hidden w-80 shrink-0 border-l border-border/20 lg:block"
+      >
+        <div className="scroll-slim flex h-full flex-col gap-5 overflow-y-auto bg-surface/50 p-5">
+          <div className="grid gap-1.5">
+            <p className="text-[11px] font-semibold text-primary">
+              {isHindi ? "सारांश" : "Visit summary"}
+            </p>
+            <p className="font-display text-lg font-semibold leading-snug text-ink">
+              {isHindi ? activeThread.titleHi : activeThread.titleEn}
+            </p>
+            <p className="text-sm text-ink-muted">
+              {isHindi
+                ? `इस बातचीत में संदेश: ${messages.length}`
+                : `Messages in this chat: ${messages.length}`}
+            </p>
+            <p role="status" className="text-sm font-medium text-ink">
+              {consultationSaved
+                ? isHindi
+                  ? "डॉक्टर के लिए सहेजा गया"
+                  : "Saved for doctor"
+                : isHindi
+                  ? "अभी सहेजा नहीं गया"
+                  : "Not saved yet"}
+            </p>
+          </div>
+
+          <section className="grid gap-2.5">
+            <h2 className="text-sm font-semibold text-ink">
+              {isHindi ? "आपने जो बताया" : "What you shared"}
+            </h2>
+            {sharedPoints.length > 0 ? (
+              <ul className="grid">
+                {sharedPoints.map((point, i) => (
+                  <li key={i} className="key-note flex gap-3 pt-3 text-sm leading-relaxed text-ink first:border-t-0 first:pt-0">
+                    <span aria-hidden="true" className="shrink-0 text-primary">—</span>
+                    <span className="min-w-0 break-words [overflow-wrap:anywhere]">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm leading-relaxed text-ink-muted">
+                {isHindi
+                  ? "आप जो बताएंगे, वह यहाँ दिखाई देगा।"
+                  : "What you tell Sancho will appear here."}
+              </p>
+            )}
+          </section>
+
+          <p className="key-note mt-auto pt-3 text-xs leading-relaxed text-ink-muted">
+            {isHindi
+              ? "केवल जानकारी के लिए — गंभीर लक्षणों पर आपातकालीन सेवा को कॉल करें।"
+              : "Guidance only — call emergency services for urgent symptoms."}
+          </p>
+        </div>
+      </aside>
 
       {calendarOpen ? (
         <Suspense fallback={null}>

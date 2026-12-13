@@ -74,9 +74,23 @@ export function createOpenRouterChatProvider(options: OpenRouterChatOptions): Ch
     const fallbackEnabled =
       options.demoFallback ?? ((process.env.DEMO_MODE ?? "").trim().toLowerCase() === "true");
     const hasSystem = input.messages.some((message) => message.role === "system");
+    // Explicit language lock: the generic "exact language the patient used" line
+    // does not anchor some models (gpt-4o-mini answered English prompts in
+    // Hindi, live-probed 2026-12-13), so name the reply language from the
+    // selected UI language (or the script of what was actually said).
+    const replyLanguage =
+      lang === "hi-latn"
+        ? "Reply in Hinglish (Hindi written in Latin script)."
+        : isHindi
+          ? "Reply in Hindi using Devanagari script."
+          : (lang?.startsWith("en") ?? false)
+            ? "Reply in English using Latin script."
+            : lang
+              ? `Reply in the language with BCP47 tag ${lang}, using that language's native script.`
+              : "Reply in the exact language and script the patient used.";
     const messages = hasSystem
       ? input.messages
-      : [{ role: "system", content: SYSTEM_PROMPT }, ...input.messages];
+      : [{ role: "system", content: `${SYSTEM_PROMPT} ${replyLanguage}` }, ...input.messages];
     // Reasoning models exhaust 512 tokens thinking and reject `reasoning: { effort: "none" }` with 400,
     // so enforce at least 1536 completion tokens AND send `reasoning: { enabled: false }`
     // (live-verified 2026-12-13; same guard as nemotron.ts) so thinking cannot return empty content.

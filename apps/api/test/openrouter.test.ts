@@ -172,7 +172,24 @@ describe("createOpenRouterChatProvider", () => {
       expect(body.messages[0]?.content).toContain("Never diagnose");
       expect(body.messages[0]?.content).toContain("112");
       expect(body.messages[0]?.content).toContain("Under 45 words");
+      expect(body.messages[0]?.content).toContain("Reply in English using Latin script.");
       expect(body.messages[1]).toEqual({ role: "user", content: "I have had fever since yesterday" });
+    });
+
+    it("locks the reply language from languageTag (Hindi -> Devanagari)", async () => {
+      const { fetch, calls } = jsonStubFetch({
+        choices: [{ message: { content: "बुखार कब से है?" } }],
+      });
+      const provider = createOpenRouterChatProvider({ apiKey: API_KEY, fetch });
+
+      await provider.chat({
+        messages: [{ role: "user", content: "मुझे बुखार है" }],
+        languageTag: "hi",
+        signal: signal(),
+      });
+
+      const body = JSON.parse(String(calls[0]?.init.body)) as { messages: Array<{ role: string; content: string }> };
+      expect(body.messages[0]?.content).toContain("Reply in Hindi using Devanagari script.");
     });
 
     it("enforces minimum 1536 max_tokens when caller passes smaller maxTokens and preserves larger values", async () => {

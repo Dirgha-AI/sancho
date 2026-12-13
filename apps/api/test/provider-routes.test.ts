@@ -47,6 +47,7 @@ interface Harness {
 async function setup(
   options: {
     demoMode?: boolean;
+    demoAutoConsent?: boolean;
     sarvamKey?: string;
     openrouterKey?: string;
     fixtures?: DemoFixtures;
@@ -59,7 +60,7 @@ async function setup(
   await store.upsert(record, options.demoMode === false ? "org-a" : undefined);
   const logs: string[] = [];
   const app = createApp(
-    { demoMode: options.demoMode ?? true, jwtSecret: options.demoMode === false ? JWT_SECRET : undefined },
+    { demoMode: options.demoMode ?? true, demoAutoConsent: options.demoAutoConsent, jwtSecret: options.demoMode === false ? JWT_SECRET : undefined },
     {
       store,
       sarvamKey: options.sarvamKey,
@@ -163,6 +164,40 @@ describe("provider routes: provenance", () => {
 
     const stored = await harness.store.provenanceFor(harness.caseId);
     expect(stored).toEqual([body.provenance]);
+  });
+
+  it("transcribes in demo auto-consent mode for a fresh client-minted case id (recorder fallback)", async () => {
+    const harness = await setup({ demoAutoConsent: true });
+    const freshCaseId = createCaseId();
+
+    const response = await post(harness.app, "/v1/asr", {
+      consentId: createConsentId(),
+      languageTag: "hi",
+      caseId: freshCaseId,
+      fixtureId: "asr-hi-01",
+      audioBase64: AUDIO_BASE64,
+    });
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { result: { transcript: string } };
+    expect(body.result.transcript).toBe("मुझे रोज़ सुबह एक गोली लेनी है।");
+  });
+
+  it("still answers 404 for an unknown case when demo auto-consent is off", async () => {
+    const harness = await setup({ demoAutoConsent: false });
+
+    const response = await post(harness.app, "/v1/asr", {
+      consentId: createConsentId(),
+      languageTag: "hi",
+      caseId: createCaseId(),
+      fixtureId: "asr-hi-01",
+      audioBase64: AUDIO_BASE64,
+    });
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual(
+      expect.objectContaining({ error: expect.objectContaining({ code: "not_found" }) }),
+    );
   });
 
   it("does not store provenance when the body names no case", async () => {
