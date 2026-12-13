@@ -5,6 +5,7 @@ import { createGeminiProviderSet } from "./gemini.js";
 import { createSarvamProviders } from "./sarvam.js";
 import { createSmallestProviderSet } from "./smallest.js";
 import { createHeyGenProviderSet } from "./heygen.js";
+import { createNebiusProviderSet } from "./nebius.js";
 import { createOpenRouterProviderSet } from "./openrouter.js";
 import { createSanchoSpeechProviderSet } from "./sancho-speech.js";
 import type { ProviderSetOptions } from "./types.js";
@@ -31,6 +32,10 @@ export interface ProviderFactoryInput {
   readonly sanchoSpeechUrl?: string;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
+  /** Nebius Token Factory token (NEBIUS_API_TOKEN). Blank/unset = no Nebius chat slice. */
+  readonly nebiusKey?: string;
+  /** Nebius chat model slug (SANCHO_NEBIUS_MODEL). Blank/unset = the provider default. */
+  readonly nebiusModel?: string;
   readonly geminiKey?: string;
   readonly geminiModel?: string;
   readonly fetch?: typeof fetch;
@@ -76,6 +81,26 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     sanchoSpeechUrl.length > 0
       ? createSanchoSpeechProviderSet({ baseUrl: sanchoSpeechUrl, fetch })
       : undefined;
+  // Chat precedence (mergeProviders lets later slices win):
+  // - Demo branch: Nebius (when its key is set) > OpenRouter > scripted demo chat.
+  // - Live branches: the Nebius slice sits immediately after the OpenRouter slice
+  //   and before the Gemini gap-fill, so Nebius wins over OpenRouter for chat
+  //   whenever its key is set, while an explicitly selected/fill-in Gemini chat
+  //   (a later slice) still wins over both, as OpenRouter did before. Sarvam
+  //   stays primary for the routes it serves (its chat slice is undefined).
+  // The OpenRouter slice is built with demoFallback:false so the /v1/chat route
+  // owns demo recovery (one same-provider retry, then the scripted demo provider)
+  // instead of the provider silently substituting a demo reply on first failure.
+  const openRouterProviders = createOpenRouterProviderSet({
+    apiKey: input.openrouterKey ?? "",
+    fetch,
+    demoFallback: false,
+  });
+  const nebiusProviders = createNebiusProviderSet({
+    apiKey: input.nebiusKey ?? "",
+    model: input.nebiusModel,
+    fetch,
+  });
 
   // Demo mode stays purely fixture-first: Gemini is not merged here, so demo
   // extract/ocr/chat keep returning the synthetic fixtures. When SANCHO_SPEECH_URL
@@ -86,7 +111,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       createDemoProviders(fixtures),
       { chat: createDemoChatProvider() },
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      openRouterProviders,
+      nebiusProviders,
       sanchoSpeechProviders,
     );
     return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
@@ -98,7 +124,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     const providers = mergeProviders(
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      openRouterProviders,
+      nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -113,7 +140,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       { asr: createWisprFlowAsrProvider({ apiKey: key, apiUrl: input.wisprflowApiUrl, fetch }) },
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      openRouterProviders,
+      nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -129,7 +157,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
       { asr: createWhisperAsrProvider({ apiKey: key, apiUrl: url, fetch }) },
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      openRouterProviders,
+      nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -140,7 +169,8 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     const providers = mergeProviders(
       createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
       createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      createOpenRouterProviderSet({ apiKey: input.openrouterKey ?? "", fetch }),
+      openRouterProviders,
+      nebiusProviders,
       geminiProviders,
       sanchoSpeechProviders,
     );
@@ -148,8 +178,13 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
   }
   // Gemini comes first so Sarvam stays primary for the routes it serves
   // (mergeProviders lets later slices win); Gemini only fills gaps such as
-  // `chat`, which the Sarvam set leaves undefined.
+  // `chat`, which the Sarvam set leaves undefined. The OpenRouter/Nebius chat
+  // slices sit before Gemini (Nebius after OpenRouter) so chat precedence
+  // matches the other live branches; Sarvam, merged after Gemini, stays
+  // primary for every route it serves.
   const providers = mergeProviders(
+    openRouterProviders,
+    nebiusProviders,
     geminiProviders,
     createSarvamProviders({ apiKey: key, fetch }),
     createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
