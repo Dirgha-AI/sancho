@@ -37,7 +37,7 @@ can create a reminder or a prescription. The computer never diagnoses.
 
 **New here?** Start with the [personal research plan](#the-personal-research-plan) below, then [Architecture & flows](docs/ARCHITECTURE.md).
 
-Measured on the v0.1.0 tree (2026-12-13): initial route **193.60 KiB**
+Measured on this tree (tagged `v0.2.0`, 2026-12-13): initial route **193.60 KiB**
 gzip for a plain build (budget under 200 KiB; **195.12 KiB** for the
 e2e-mode build with `VITE_DEMO_MODE=true` and `VITE_DESIGN_GALLERY=true`).
 Vitest: **2,195 passing** across the workspaces plus the root tests/scripts
@@ -206,7 +206,7 @@ brief → approval → receipt + FHIR + reminder.
 
 | Path | What lives there |
 | :--- | :--- |
-| `apps/web/` | Patient and clinician web app (React PWA, offline-first) plus the Capacitor 8.6.2 Android shell (`org.dirgha.sancho`; native plugins `SanchoAlarms`, `SanchoAudio`, `SanchoVault` in Kotlin), with a service-worker precache for the offline app shell; no APK is published in v0.1.0. |
+| `apps/web/` | Patient and clinician web app (React PWA, offline-first) plus the Capacitor 8.6.2 Android shell (`org.dirgha.sancho`; native plugins `SanchoAlarms`, `SanchoAudio`, `SanchoVault` in Kotlin), with a service-worker precache for the offline app shell; no APK is published with this release. |
 | `apps/api/` | API gateway (Hono): cases, approvals, receipts, FHIR export, tenant auth, provider routes, crew bridge. Stores: memory, JSON file, SQLite; PostgreSQL with row-level security (RLS, `PostgresRlsCaseStore`) when an embedder supplies a database pool. |
 | `packages/core/` | Shared deterministic logic: red-flag screen, brief compiler, FHIR R4 builder, language registry, privacy helpers. |
 | `packages/governance/` | Rule 14 policy gate, guardrail (`guardAction`/`tighten`), DPDP redaction, Ed25519 receipts. Receipts are signed with Ed25519 (a signature scheme) over BLAKE3 hashes (a fast hash function), so anyone can verify them offline. |
@@ -309,7 +309,7 @@ you quote a number): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ### Option D — Android app (source only; no APK published)
 
-No APK is published with v0.1.0. The Capacitor 8.6.2 Android shell
+No APK is published with this release. The Capacitor 8.6.2 Android shell
 (`apps/web/android`, package `org.dirgha.sancho`, targetSdk 36) is in this
 repo: `npm run android:build -w apps/web` builds a debug APK locally. The
 web demo above runs the same screens, with native alarms, recording and an
@@ -414,7 +414,7 @@ label, in the open.
 | Unit tests | **2,195 passing** (Vitest, workspaces + root config; 5 live-PostgreSQL tests skipped) |
 | End-to-end (e2e) tests | **59/59 passing** (Playwright, 9 spec files, demo-mode build) |
 | Initial-route bundle size | **193.60 KiB** plain build (**195.12 KiB** e2e-mode build), under the 200 KiB budget |
-| Android APK | Not published in v0.1.0 (Android shell source only; see Option D) |
+| Android APK | Not published with this release (Android shell source only; see Option D) |
 | Guardrail explorer | Bounded pass over **240 states**; shortest bad path printed under the unsafe policy; monotone property + 9,600-row decision table tested |
 | Offline demo | **0 external network calls** |
 | Spoken phrase packs | All `machine_draft` (pending review) |
