@@ -188,7 +188,10 @@ function webEnvKeys(repoRoot) {
  * names) rather than via config.ts/server.ts, on the private base.
  * Existence-guarded: a module contributes its constants only after it
  * has landed on this base, so the checker tracks the surface as it
- * grows instead of failing on files that are not here yet.
+ * grows instead of failing on files that are not here yet. The ABDM
+ * adapter (R5) joined that list the same way: it reads its ABDM_*
+ * credentials/base URLs through exported env-name constants, so its
+ * quoted ABDM_* names count as reads.
  */
 const OPTIONAL_CONSTANT_MODULES = [
   // Dev-KMS provider key-file env vars (apps/api/src/crypto/).
@@ -201,6 +204,8 @@ const OPTIONAL_CONSTANT_MODULES = [
   "apps/api/src/lokahi/clinician-keys.ts",
   // Deletion worker interval (read via exported constant; integrated step 9).
   "apps/api/src/store/deletion-worker-scheduler.ts",
+  // ABDM sandbox adapter env names (exported ABDM_*_ENV constants; R5).
+  "apps/api/src/abdm/abdm-adapter.ts",
 ];
 
 export function collectApiEnv(repoRoot) {
@@ -232,7 +237,12 @@ export function collectApiEnv(repoRoot) {
   for (const relativePath of OPTIONAL_CONSTANT_MODULES) {
     const path = join(repoRoot, relativePath);
     if (!existsSync(path)) continue;
-    for (const key of envKeysFrom(readFileSync(path, "utf8"), /"((?:SANCHO_)[A-Z0-9_]+)"/g)) fromOptionalModules.add(key);
+    const text = readFileSync(path, "utf8");
+    for (const key of envKeysFrom(text, /"((?:SANCHO_)[A-Z0-9_]+)"/g)) fromOptionalModules.add(key);
+    // The ABDM adapter's env surface is ABDM_*, not SANCHO_* (R5).
+    if (relativePath.endsWith("abdm-adapter.ts")) {
+      for (const key of envKeysFrom(text, /"(ABDM_[A-Z0-9_]+)"/g)) fromOptionalModules.add(key);
+    }
   }
   return {
     fromConfig,
@@ -254,7 +264,9 @@ export function checkConfigEnv(repoRoot) {
   const envExample = parseEnvFileKeys(readFileSync(join(repoRoot, ".env.example"), "utf8"));
   const envExampleAllowed = new Set([...apiEnv, "NODE_ENV", ...webEnv, ...PUBLIC_EXAMPLE_DRIFT]);
   for (const key of difference(envExample, envExampleAllowed)) {
-    problems.push(`.env.example: ${key} is not read by apps/api/src/config.ts, apps/api/src/server.ts or apps/web/src`);
+    problems.push(
+      `.env.example: ${key} is not read by apps/api/src/config.ts, apps/api/src/server.ts, apps/api/src/abdm/abdm-adapter.ts or apps/web/src`,
+    );
   }
 
   const sovereignExample = parseEnvFileKeys(readFileSync(join(repoRoot, ".env.sovereign.example"), "utf8"));

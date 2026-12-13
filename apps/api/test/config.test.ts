@@ -25,6 +25,8 @@ describe("loadConfig", () => {
       deletionPostgresConnectionStringPresent: false,
       cmekEnabled: false,
       trustProxy: false,
+      abdmClientIdPresent: false,
+      abdmClientSecretPresent: false,
       dirghaCrewUrl: undefined,
       dirghaCrewUrlPresent: false,
       cspMode: "enforce",
@@ -197,6 +199,31 @@ describe("loadConfig", () => {
     expect(loadConfig({ DEMO_MODE: "true", TRUST_PROXY: " TRUE " }).trustProxy).toBe(true);
     expect(() => loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "yes" })).toThrow(/TRUST_PROXY/);
     expect(() => loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "1" })).toThrow(/TRUST_PROXY/);
+  });
+
+  it("records ABDM credential presence only, never the values (R5)", () => {
+    const clientSecret = "synthetic-abdm-secret-0123456789abcdef";
+    const config = loadConfig({
+      DEMO_MODE: "true",
+      ABDM_CLIENT_ID: "synthetic-abdm-client-id",
+      ABDM_CLIENT_SECRET: clientSecret,
+    });
+    expect(config.abdmClientIdPresent).toBe(true);
+    expect(config.abdmClientSecretPresent).toBe(true);
+    expect(JSON.stringify(config)).not.toContain(clientSecret);
+    expect(JSON.stringify(config)).not.toContain("synthetic-abdm-client-id");
+    expect(loadConfig({ DEMO_MODE: "true", ABDM_CLIENT_ID: "  " }).abdmClientIdPresent).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true" }).abdmClientSecretPresent).toBe(false);
+  });
+
+  it("validates ABDM base URL overrides as secure endpoints (R5)", () => {
+    expect(loadConfig({ DEMO_MODE: "true", ABDM_ABHA_URL: "https://abhasbx.example.test" }).abdmClientIdPresent).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", ABDM_GATEWAY_URL: "http://127.0.0.1:4000" }).abdmClientIdPresent).toBe(false);
+    expect(() => loadConfig({ DEMO_MODE: "true", ABDM_ABHA_URL: "http://abhasbx.example.test" })).toThrow(/ABDM_ABHA_URL/);
+    expect(() => loadConfig({ DEMO_MODE: "true", ABDM_HPR_URL: "https://hpr.example.test/v4?x=1" })).toThrow(/ABDM_HPR_URL/);
+    expect(() => loadConfig({ DEMO_MODE: "true", ABDM_GATEWAY_URL: "https://user:pass@gateway.example.test" })).toThrow(
+      /ABDM_GATEWAY_URL/,
+    );
   });
 
   it("selects and validates provider modes without exposing provider keys", () => {

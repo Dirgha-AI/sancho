@@ -8,9 +8,18 @@
  *   docker run -d -p 3500:3500 hapifhir/org.hl7.fhir.validator-wrapper
  *   FHIR_VALIDATOR_URL=http://127.0.0.1:3500 node scripts/validate-fhir.mjs
  *
+ * That wrapper checks base FHIR R4 only. For the NRCeS ABDM profiles
+ * (ndhm.in#6.5.0), write the synthetic bundle out and run the HL7 validator
+ * jar against the IG package — exact command in docs/ABDM.md:
+ *
+ *   FHIR_BUNDLE_OUT=/tmp/sancho-bundle.json node scripts/validate-fhir.mjs
+ *   java -jar validator_cli.jar /tmp/sancho-bundle.json -version 4.0.1 -ig ndhm.in#6.5.0
+ *
  * The bundle is built from a synthetic case, so no real data is involved.
  */
 
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { toFhirR4Bundle, validateFhirR4Bundle } from "../packages/core/dist/index.js";
 
 const NOW = "2026-12-02T10:00:00.000Z";
@@ -55,6 +64,14 @@ const record = {
 };
 
 const bundle = toFhirR4Bundle(record);
+
+const bundleOut = (process.env.FHIR_BUNDLE_OUT ?? "").trim();
+if (bundleOut !== "") {
+  mkdirSync(dirname(bundleOut), { recursive: true });
+  writeFileSync(bundleOut, `${JSON.stringify(bundle, null, 2)}\n`);
+  console.log(`bundle: written to ${bundleOut}`);
+}
+
 const problems = validateFhirR4Bundle(bundle);
 
 console.log(`structural check: ${problems.length === 0 ? "ok" : `${problems.length} problem(s)`}`);

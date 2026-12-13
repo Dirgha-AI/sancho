@@ -45,6 +45,10 @@ export interface ApiConfig {
    * proxy). Default false: forwarded headers are ignored and the socket peer is the limiter key.
    */
   readonly trustProxy: boolean;
+  /** True when ABDM_CLIENT_ID is set to a non-blank value. The ID itself is never stored. */
+  readonly abdmClientIdPresent: boolean;
+  /** True when ABDM_CLIENT_SECRET is set to a non-blank value. The secret itself is never stored. */
+  readonly abdmClientSecretPresent: boolean;
   /** Base URL of the optional dirgha-crew sidecar, e.g. http://127.0.0.1:8100. Undefined when unset. */
   readonly dirghaCrewUrl?: string;
   /** True when DIRGHA_CREW_URL is set to a non-blank value. The URL itself carries no credentials. */
@@ -90,6 +94,10 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * endpoint without credentials, query or fragment. SANCHO_CSP_MODE must be enforce or report-only when set
  * (default: report-only in demo, enforce in live). SANCHO_CSP_IDP_ORIGIN, when set, must be a bare https
  * origin (http only on loopback) and is used only as the app-shell CSP connect-src placeholder.
+ * ABDM_CLIENT_ID / ABDM_CLIENT_SECRET are owner-issued sandbox credentials (R5): only presence
+ * booleans are recorded here, never the values. ABDM_GATEWAY_URL / ABDM_ABHA_URL / ABDM_HPR_URL,
+ * when set, must be secure absolute endpoints (https, loopback http allowed, no credentials,
+ * query or fragment); the ABDM adapter applies its published sandbox defaults when they are blank.
  */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ApiConfig {
   const rawDemoMode = (env.DEMO_MODE ?? "").trim().toLowerCase();
@@ -208,6 +216,15 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const cmekEnabled = rawCmekEnabled === "true";
 
+  for (const abdmUrlEnv of ["ABDM_GATEWAY_URL", "ABDM_ABHA_URL", "ABDM_HPR_URL"] as const) {
+    const abdmUrl = (env[abdmUrlEnv] ?? "").trim();
+    if (abdmUrl.length > 0 && !isSecureEndpoint(abdmUrl)) {
+      throw new ConfigError(
+        `${abdmUrlEnv} must be an absolute https endpoint without credentials, query or fragment (loopback http allowed)`,
+      );
+    }
+  }
+
   const rawTrustProxy = (env.TRUST_PROXY ?? "").trim().toLowerCase();
   if (rawTrustProxy !== "" && rawTrustProxy !== "true" && rawTrustProxy !== "false") {
     throw new ConfigError("TRUST_PROXY must be true or false");
@@ -251,6 +268,8 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     deletionPostgresConnectionStringPresent,
     cmekEnabled,
     trustProxy,
+    abdmClientIdPresent: (env.ABDM_CLIENT_ID ?? "").trim().length > 0,
+    abdmClientSecretPresent: (env.ABDM_CLIENT_SECRET ?? "").trim().length > 0,
     dirghaCrewUrl: dirghaCrewUrl.length > 0 ? dirghaCrewUrl : undefined,
     dirghaCrewUrlPresent: dirghaCrewUrl.length > 0,
     cspMode,
@@ -276,6 +295,22 @@ function isSecureBareOrigin(value: string): boolean {
 function isBareOrigin(value: string): boolean {
   try {
     return new URL(value).origin === value;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Absolute endpoint that may carry credentials: https anywhere, http only on
+ * loopback. No credentials, query or fragment (via `isHttpEndpoint`).
+ */
+export function isSecureEndpoint(value: string): boolean {
+  if (!isHttpEndpoint(value)) return false;
+  try {
+    const url = new URL(value);
+    const loopback =
+      url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1" || url.hostname === "[::1]";
+    return url.protocol === "https:" || (url.protocol === "http:" && loopback);
   } catch {
     return false;
   }
