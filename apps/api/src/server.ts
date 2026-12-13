@@ -9,7 +9,7 @@ import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js"
 import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
 import { resolveTrustedClinicianKeys } from "./clinician-trusted-keys.js";
 import { loadConfig, loadDotEnv, ConfigError, DELETION_PG_CONNECTION_STRING_ENV } from "./config.js";
-import { seedDemoCases } from "./demo-seed.js";
+import { seedDemoCasesForConfig } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
 import { registerWebShell } from "./web-shell.js";
 import { signingKeyPairFromPrivateKeyPem } from "./governance/receipt-issuance.js";
@@ -173,8 +173,18 @@ if (config.cmekEnabled) {
   process.exit(1);
 }
 
-if (config.demoMode) {
-  await seedDemoCases(store);
+// R1: the synthetic demo fixture is seeded only into the ephemeral memory
+// store. On a durable (real) store path it is skipped with a loud warning —
+// fixtures never reach json/file/sqlite/postgres data — and live mode never
+// seeds. Resolution lives in demo-seed.ts so it is testable.
+const demoSeedResult = await seedDemoCasesForConfig(store, {
+  demoMode: config.demoMode,
+  caseStore: config.caseStore,
+});
+if (config.demoMode && demoSeedResult.skippedReason === "durable_store") {
+  console.warn(
+    `WARNING: demo seed skipped (CASE_STORE=${config.caseStore}); synthetic demo fixtures are never written to a durable store — use CASE_STORE=memory for demo mode.`,
+  );
 }
 
 // Exactly one deletion-register dep reaches createApp: the env-selected

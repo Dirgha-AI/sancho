@@ -1,11 +1,18 @@
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { CaseRecordSchema, DEMO_ORGANIZATION_ID, createUuidV4 } from "@sancho/core";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { DEMO_CASE_ID, createDemoSeedCase, seedDemoCases } from "../src/demo-seed.js";
+import {
+  DEMO_CASE_ID,
+  createDemoSeedCase,
+  seedDemoCases,
+  seedDemoCasesForConfig,
+  shouldSeedDemoCases,
+} from "../src/demo-seed.js";
 import { signJwtForTests } from "../src/middleware/auth.js";
 import { JsonFileCaseStore, MemoryCaseStore } from "../src/store/case-store.js";
 
@@ -132,5 +139,67 @@ describe("demo seed", () => {
       headers: { authorization: `Bearer ${token}` },
     });
     expect(detailResponse.status).toBe(403);
+  });
+
+  it("seeds only in demo mode on the memory store (R1 isolation matrix)", () => {
+    for (const caseStore of ["memory", "json", "file", "sqlite", "postgres"]) {
+      expect(shouldSeedDemoCases({ demoMode: true, caseStore })).toBe(caseStore === "memory");
+      expect(shouldSeedDemoCases({ demoMode: false, caseStore })).toBe(false);
+    }
+  });
+
+  it("gated seed: demo+memory seeds once, live+memory never seeds", async () => {
+    const demoStore = new MemoryCaseStore();
+    await expect(seedDemoCasesForConfig(demoStore, { demoMode: true, caseStore: "memory" })).resolves.toEqual({
+      seeded: true,
+      caseId: DEMO_CASE_ID,
+    });
+    await expect(seedDemoCasesForConfig(demoStore, { demoMode: true, caseStore: "memory" })).resolves.toEqual({
+      seeded: false,
+      caseId: DEMO_CASE_ID,
+    });
+    expect(await demoStore.get(DEMO_CASE_ID)).toEqual(createDemoSeedCase());
+
+    const liveStore = new MemoryCaseStore();
+    await expect(seedDemoCasesForConfig(liveStore, { demoMode: false, caseStore: "memory" })).resolves.toEqual({
+      seeded: false,
+      caseId: DEMO_CASE_ID,
+      skippedReason: "live_mode",
+    });
+    expect(await liveStore.get(DEMO_CASE_ID)).toBeUndefined();
+  });
+
+  it("gated seed: demo fixtures never reach a durable (real) store path", async () => {
+    for (const caseStore of ["json", "file", "sqlite", "postgres"]) {
+      const store = new MemoryCaseStore();
+      await expect(seedDemoCasesForConfig(store, { demoMode: true, caseStore })).resolves.toEqual({
+        seeded: false,
+        caseId: DEMO_CASE_ID,
+        skippedReason: "durable_store",
+      });
+      expect(await store.get(DEMO_CASE_ID)).toBeUndefined();
+    }
+
+    const dir = await mkdtemp(join(tmpdir(), "sancho-demo-seed-isolation-"));
+    try {
+      const file = pathToFileURL(join(dir, "cases.json"));
+      const fileStore = new JsonFileCaseStore(file);
+      await expect(seedDemoCasesForConfig(fileStore, { demoMode: true, caseStore: "json" })).resolves.toEqual({
+        seeded: false,
+        caseId: DEMO_CASE_ID,
+        skippedReason: "durable_store",
+      });
+      const reopened = new JsonFileCaseStore(file);
+      expect(await reopened.get(DEMO_CASE_ID)).toBeUndefined();
+      await expect(reopened.list({ limit: 20 })).resolves.toEqual({ items: [] });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("boot path is gated: server.ts seeds only via seedDemoCasesForConfig", () => {
+    const serverSource = readFileSync(fileURLToPath(new URL("../src/server.ts", import.meta.url)), "utf8");
+    expect(serverSource).toContain("seedDemoCasesForConfig");
+    expect(serverSource).not.toContain("await seedDemoCases(store)");
   });
 });

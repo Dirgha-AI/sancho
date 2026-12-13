@@ -86,6 +86,48 @@ export function createDemoSeedCase(): CaseRecord {
   });
 }
 
+export type DemoSeedSkipReason = "live_mode" | "durable_store";
+
+export interface DemoSeedConfig {
+  readonly demoMode: boolean;
+  /** CASE_STORE kind ("memory" | "json" | "file" | "sqlite" | "postgres"). */
+  readonly caseStore: string;
+}
+
+/**
+ * R1 isolation gate: the synthetic fixture may only be seeded into the
+ * ephemeral memory store. Demo mode on a durable store (json/file/sqlite/
+ * postgres — the real store paths) skips the seed, and live mode never
+ * seeds. This is the sole production boot path (server.ts); `seedDemoCases`
+ * below stays the explicit, deliberate seeding primitive for tests/embedders.
+ */
+export function shouldSeedDemoCases(config: DemoSeedConfig): boolean {
+  return config.demoMode && config.caseStore === "memory";
+}
+
+export interface DemoSeedResult {
+  readonly seeded: boolean;
+  readonly caseId: string;
+  readonly skippedReason?: DemoSeedSkipReason;
+}
+
+/** Gated seeding used at boot: seeds only when `shouldSeedDemoCases` allows it. */
+export async function seedDemoCasesForConfig(
+  store: CaseStore,
+  config: DemoSeedConfig,
+  organizationId: string = DEMO_ORGANIZATION_ID,
+): Promise<DemoSeedResult> {
+  if (!shouldSeedDemoCases(config)) {
+    return {
+      seeded: false,
+      caseId: DEMO_CASE_ID,
+      skippedReason: config.demoMode ? "durable_store" : "live_mode",
+    };
+  }
+  const result = await seedDemoCases(store, organizationId);
+  return { seeded: result.seeded, caseId: result.caseId };
+}
+
 /**
  * Seeds the synthetic demo case once when absent, preserving any clinician edits,
  * approvals, or tombstones persisted across restarts.
