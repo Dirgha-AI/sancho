@@ -3,11 +3,10 @@
 # Build from the repository root so the COPY paths below resolve:
 #   docker build -f services/dirgha-crew/Dockerfile -t sancho-dirgha-crew .
 #
-# Deploy alongside the gateway (see deploy/cloudrun-sancho.yaml): this image is
-# the separate dirgha-crew ADK sidecar container on Google Cloud Run,
-# or the same container on portable Kubernetes/Docker. No credentials, local
+# Deploy alongside the gateway: this image is the separate dirgha-crew ADK
+# sidecar container on Docker or Kubernetes. No credentials, local
 # environment files, or secret files are baked into this image; secrets are
-# injected at runtime from Secret Manager (see the Cloud Run manifest).
+# injected at runtime by the platform.
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \

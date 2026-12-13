@@ -9,10 +9,9 @@ clinician decision step, and signed receipts for approved instructions.
 This document is the simplified public map of how the pieces connect. It
 summarises the implemented flows at capability level: actors, inputs and
 outputs, fail-closed points, and the key files for each flow. For the
-design rationale see [`docs/GUARDRAILS.md`](GUARDRAILS.md), for deployment
-prerequisites see [`docs/ENTERPRISE_READINESS.md`](ENTERPRISE_READINESS.md),
-and for the research-plan screen see
-[`docs/PERSONAL-RESEARCH-PLAN.md`](PERSONAL-RESEARCH-PLAN.md).
+design rationale see [`docs/GUARDRAILS.md`](GUARDRAILS.md). The
+research-plan screen is the `/research` route
+(`apps/web/src/research/`).
 
 Scope honesty, up front:
 
@@ -355,9 +354,8 @@ with explicit safety flags showing no diagnostic or prescriptive claim.
 
 **Current limits.** This is a replay of a recorded synthetic example: the
 snapshot never leaves the device, the consent toggle is screen-local state
-that resets on unmount, and no live literature run occurs. See
-[`docs/PERSONAL-RESEARCH-PLAN.md`](PERSONAL-RESEARCH-PLAN.md) for the
-REPLAY status and roadmap.
+that resets on unmount, and no live literature run occurs. The screen is
+labelled REPLAY over a synthetic fixture; live retrieval is roadmap.
 
 **Key files.**
 
@@ -609,9 +607,7 @@ inactive keys.
 embedder prerequisites, as are subject-isolation hardening and store-level
 encryption wiring for the standalone stores; the encryption helper is
 available to embedders today. Postgres list pagination through the API is a
-known limitation planned for alignment with the other stores. See
-[`docs/ENTERPRISE_READINESS.md`](ENTERPRISE_READINESS.md) for the full
-present-versus-prerequisite table.
+known limitation planned for alignment with the other stores.
 
 **Key files.**
 
@@ -619,7 +615,7 @@ present-versus-prerequisite table.
 - `apps/api/src/middleware/auth.ts`, `apps/api/src/middleware/tenant.ts`
 - `apps/api/src/routes/scim.ts`, `apps/api/src/scim/scim-listener.ts`
 - `apps/api/src/store/postgres-rls-store.ts`, `apps/api/src/crypto/cmek-manager.ts`
-- [`docs/ENTERPRISE_READINESS.md`](ENTERPRISE_READINESS.md), [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md)
+- [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md)
 
 ---
 
@@ -816,8 +812,5 @@ build** — do not demo integrating items as shipped.
 ## Related documents
 
 - [`docs/GUARDRAILS.md`](GUARDRAILS.md) — guardrail design and hard rules
-- [`docs/ENTERPRISE_READINESS.md`](ENTERPRISE_READINESS.md) — enterprise present-versus-prerequisite table
-- [`docs/PERSONAL-RESEARCH-PLAN.md`](PERSONAL-RESEARCH-PLAN.md) — research-plan replay status
-- [`docs/BENCHMARKS.md`](BENCHMARKS.md) — in-process benchmark records
 - [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md) — governance boundary ADR
 - [`../SECURITY.md`](../SECURITY.md) — how to report a vulnerability privately

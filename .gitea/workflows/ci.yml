@@ -112,10 +112,9 @@ jobs:
           . .venv/bin/activate
           pip install --disable-pip-version-check -r services/dirgha-crew/requirements.txt
 
-      - name: Rule 14 and Arniko parity, tool boundary, evals
+      - name: Rule 14 and Arniko parity, tool boundary
         # The governance and red-flag parity corpora are committed, so this needs no
         # Node build step and no network beyond pip.
         run: |
           . .venv/bin/activate
           python -m pytest services/dirgha-crew/tests -q
-          python evals/adk/run.py

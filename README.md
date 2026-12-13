@@ -11,14 +11,13 @@ can create a reminder or a prescription. The computer never diagnoses.
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/unit_tests-875-green.svg" alt="875 unit tests, measured 2026-12-12">
-  <img src="https://img.shields.io/badge/e2e_tests-54_of_54-green.svg" alt="End-to-end tests 54 of 54, measured 2026-12-12">
-  <img src="https://img.shields.io/badge/initial_route-186.59_KiB-lightgrey.svg" alt="Initial route 186.59 KiB">
-  <img src="https://img.shields.io/badge/android_apk-6283662_bytes-lightgrey.svg" alt="Android APK 6,283,662 bytes">
+  <img src="https://img.shields.io/badge/unit_tests-2194_passing-lightgrey.svg" alt="2,194 Vitest tests passing, measured 2026-12-13 (5 live-PostgreSQL tests skipped); run npm run gates on your tree">
+  <img src="https://img.shields.io/badge/e2e_tests-see_measured_results-lightgrey.svg" alt="End-to-end test count in Measured results below">
+  <img src="https://img.shields.io/badge/initial_route-193.60_KiB-lightgrey.svg" alt="Initial route 193.60 KiB, plain build, measured 2026-12-13">
 </p>
 
 <p align="center">
-  <a href="https://sancho.dirgha.ai"><strong>Live demo: sancho.dirgha.ai</strong></a> · <a href="releases">Android APK</a>
+  <a href="https://sancho.dirgha.ai"><strong>Live demo: sancho.dirgha.ai</strong></a> — synthetic demo data, served from this host on port 4000 behind Caddy; a public demo, not a production service.
 </p>
 
 > **The whole product in three steps**
@@ -36,16 +35,16 @@ can create a reminder or a prescription. The computer never diagnoses.
 > shown in the app is a recorded synthetic example, labelled `REPLAY` — it is
 > not live research.
 
-**New here?** Start with the [personal research plan](#personalised-medical-research-plan) below, then [Architecture & flows](docs/ARCHITECTURE.md).
+**New here?** Start with the [personal research plan](#the-personal-research-plan) below, then [Architecture & flows](docs/ARCHITECTURE.md).
 
-Measured at commit `f74d7bf` (2026-12-12): **875 unit tests**, end-to-end (e2e)
-tests **54/54**, initial route **186.60 KiB** (kibibytes; budget under 200 KiB),
-Android APK (Android Package file) **6,283,662 bytes**, SHA-256 (Secure Hash
-Algorithm, 256-bit) fingerprint starting `f44c4267`. How these were measured
-is in [Measured results](#measured-results) below — counts are evidence about
-the code, not proof of clinical safety. Initial-route size at current HEAD is
-**186.59 KiB** after the voice orb (`3cedd58`); the 186.60 KiB above is the
-`f74d7bf` measurement, kept for history.
+Measured on the v0.1.0 tree (2026-12-13): initial route **193.60 KiB**
+gzip for a plain build (budget under 200 KiB; **195.12 KiB** for the
+e2e-mode build with `VITE_DEMO_MODE=true` and `VITE_DESIGN_GALLERY=true`).
+Vitest: **2,194 passing** across the workspaces plus the root tests/scripts
+config (5 live-PostgreSQL tests skipped). How these were measured is in
+[Measured results](#measured-results) below — counts are evidence about
+the code, not proof of clinical safety. Run `npm run gates` on the tree
+you have to reproduce them.
 
 **Words used in this README, defined once:** FHIR (Fast Healthcare
 Interoperability Resources) is the health-data exchange standard; here it
@@ -78,20 +77,19 @@ words survive the whole journey.
 
 | Who | Their problem | What Sancho does for them |
 | :--- | :--- | :--- |
-| **Patients who cannot type or read English comfortably** | Forms assume fast English typing and reading. | Short questions spoken aloud and shown on screen. Answer by voice or by tapping a big button — every spoken question has a tap mirror. Works offline. |
+| **Patients who cannot type or read English comfortably** | Forms assume fast English typing and reading. | Short questions in the chat, spoken aloud and shown on screen. Answer by voice or by typing — `/intake` is the front door. Works offline. |
 | **Clinicians** | They re-ask what the form already asked, and paraphrases hide what the patient actually said. | A brief where every line points back to the patient's exact quote, unclear items first. Confirm, edit or reject each fact. Approve in two steps; only then is anything created. |
 | **Clinics and community health worker (CHO) programmes** | Low literacy, shared phones, unreliable Wi-Fi, multilingual patients. | Offline-first capture on the device, encrypted at rest, uploaded exactly once when a connection returns. Emergency signs route to `tel:112` with no network at all. |
 | **Developers and reviewers** | AI intake demos usually hide their limits. | Open code (Apache-2.0), deterministic safety rules in plain code, synthetic data only, dated test numbers you can re-run, and limits written down in this file. |
 
 ### A concrete example: Kamla (synthetic)
 
-Kamla Devi, 64, is a **synthetic demo patient** built into the app
-(`Kamla Devi, 64 · Sitapur Clinic (Synthetic Demo)`) — not a real person.
-She describes fever and dizziness in Hinglish (Hindi in Latin script):
-*"Kal raat se chakkar aa raha hai, bukhar aur halka khansi bhi hai."*
-Her answers, and a medicine-strip photo read as "Paracetamol 500 mg", reach
-the clinician labelled as **unconfirmed candidates**. Nothing becomes a fact
-until the clinician confirms it.
+Kamla Devi, 64 is a **synthetic demo patient** — not a real person. She is
+the patient in the scripted walkthrough at `/demo-v5` (fixed Hindi/English
+lines, no microphone, no live model reply) and in the preset data at
+`apps/web/src/intake/pathways.ts`. In the demo case her stated medicine and
+symptoms reach the clinician labelled as **unconfirmed candidates**.
+Nothing becomes a fact until the clinician confirms it.
 
 ---
 
@@ -100,14 +98,14 @@ until the clinician confirms it.
 Sancho can turn a person's own case into a question they can research —
 while a clinician keeps the pen. The screen lives at `/research` and has
 four steps on one screen. Each step is labelled **LIVE** (works today) or
-**REPLAY** (a recording, not live). Details: [`docs/PERSONAL-RESEARCH-PLAN.md`](docs/PERSONAL-RESEARCH-PLAN.md).
+**REPLAY** (a recording, not live).
 
 | Step | Status | What happens |
 | :--- | :--- | :--- |
-| 1. Separate research consent | **LIVE** | Its own consent, separate from microphone/camera/cloud. Default **OFF**, in plain language. While it is off, the guardrail refuses `create_research_brief` and the refusal is shown on screen. Nothing is created or sent. |
+| 1. Separate research consent | **LIVE** | Its own consent, separate from microphone/camera/cloud. Default **OFF** in a fresh tab, in plain language; turning it on is remembered for that tab session only. While it is off, the guardrail refuses `create_research_brief` and the refusal is shown on screen. Nothing is created or sent. |
 | 2. Snapshot preview — what would leave this device | **LIVE** | A pseudonym-style case reference (`case_<short>`), age band or "not recorded", scrubbed symptom and medicine lists, and the question in the patient's words — next to an explicit OFF list: name, phone, email and IDs never leave this device. Showing the preview sends nothing. |
 | 3. Research brief with citations, gaps and clinician questions | **REPLAY** | A recorded synthetic example, labelled on screen. Its papers are invented (`synthetic-t2d-001`, …) and marked synthetic; no real literature is claimed. Footer: "Research synthesis — non-diagnostic, requires clinician verification", with `diagnostic: false · prescription: false · clinicalAuthority: false · synthetic: true`. |
-| 4. Spoken summary | **LIVE where the device allows** | "Hear the summary" uses the device's text-to-speech (TTS) path. Where no speech voices exist, the button is disabled with that reason shown — never faked. |
+| 4. Evidence board (spoken summary is inside Step 3) | **Board unavailable for REPLAY; speech where the device allows** | For the recorded example, Step 4 shows "Board not available for this replay fixture" — no board is fabricated. Inside Step 3, "Hear the summary" uses the device's text-to-speech (TTS) path; where no speech voices exist, the button is disabled with that reason shown — never faked. A "Play guided demo" button at the top turns consent on (visible in Step 1), scrolls to the brief, and speaks the summary. |
 
 Two steps are deliberately **not** in this build, and are labelled roadmap:
 live literature retrieval behind consent and guard, and clinically reviewed
@@ -184,7 +182,7 @@ PATIENT DEVICE                          SERVER (your machine / clinic server)
 apps/web — PWA* + Android shell         apps/api — Hono API gateway**
 +---------------------------+           +----------------------------------+
 | language -> consent ->    |           | tenant auth (RBAC*) -> cases     |
-| questions (voice/tap)     |  upload   | approval gate (pinned keys or    |
+| chat (voice/text)         |  upload   | approval gate (pinned keys or    |
 | red-flag screen (fixed)   |---------> |  403 fail-closed)                 |
 | encrypted on-device queue |  exactly  | receipt sealing -> FHIR export   |
 | photo -> OCR candidate    |  once     |                                  |
@@ -207,15 +205,15 @@ brief → approval → receipt + FHIR + reminder.
 
 | Path | What lives there |
 | :--- | :--- |
-| `apps/web/` | Patient and clinician web app (React PWA, offline-first) plus the Capacitor 8.6.2 Android shell (`org.dirgha.sancho`; native plugins `SanchoAlarms`, `SanchoAudio`, `SanchoVault` in Kotlin), with a service-worker precache for the offline app shell. |
+| `apps/web/` | Patient and clinician web app (React PWA, offline-first) plus the Capacitor 8.6.2 Android shell (`org.dirgha.sancho`; native plugins `SanchoAlarms`, `SanchoAudio`, `SanchoVault` in Kotlin), with a service-worker precache for the offline app shell; no APK is published in v0.1.0. |
 | `apps/api/` | API gateway (Hono): cases, approvals, receipts, FHIR export, tenant auth, provider routes, crew bridge. Stores: memory, JSON file, SQLite; PostgreSQL with row-level security (RLS, `PostgresRlsCaseStore`) when an embedder supplies a database pool. |
 | `packages/core/` | Shared deterministic logic: red-flag screen, brief compiler, FHIR R4 builder, language registry, privacy helpers. |
 | `packages/governance/` | Rule 14 policy gate, guardrail (`guardAction`/`tighten`), DPDP redaction, Ed25519 receipts. Receipts are signed with Ed25519 (a signature scheme) over BLAKE3 hashes (a fast hash function), so anyone can verify them offline. |
 | `packages/cloud-adapters/` | Pluggable speech-to-text (STT/ASR), translate, OCR and voice provider adapters. Tests and demos default to deterministic offline fixtures. |
 | `services/dirgha-crew/` | Python crew sidecar: the four-agent ADK `SequentialAgent` (`frontline_voice -> safety_supervisor -> privacy_redaction -> clinical_brief`), Python mirrors of the red-flag screen and redaction, MCP stdio server and HTTP sidecar (`GET /health`, `POST /v1/crew/run`, `POST /v1/tools/call`, port 8100). |
 | `crates/lokahi-wasm/` | Rust source for the LOKAHI Rule 14 gate compiled to WebAssembly (WASM, target `wasm32-unknown-unknown`), `packages/governance/wasm/lokahi_gate.wasm`, 16,581 bytes. |
-| `scripts/`, `tests/`, `evals/`, `evaluation/` | Quality gates, end-to-end tests, ADK evals, benchmark records. |
-| `docs/`, `deploy/`, `infra/` | Design docs, architecture images, Cloud Run and container config. |
+| `scripts/`, `tests/` | Quality gates and end-to-end tests. |
+| `docs/`, `deploy/`, `infra/` | Design docs, architecture images, and container config. |
 
 Diagrams in the repo: [system architecture](docs/assets/sancho-architecture.svg) ·
 [safety boundaries](docs/assets/sancho-boundaries.svg).
@@ -223,16 +221,18 @@ System overview and flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 
 ### The five flows, in brief
 
-1. **Intake.** Language, then three separate consents (microphone, camera,
-   cloud), then short pathway questions — spoken aloud, shown on screen, and
-   mirrored by tap buttons. The case is sealed on the device and queued;
-   audio and photo bytes stay on the device, only ids and transcripts travel.
-2. **Emergency routing.** Every answer runs through fixed rules first. A
-   triggered flag (today: an explicit tap "yes" on breathing/chest-pain —
-   see [Languages](#languages) for why spoken triggers are pending) ends
-   intake at an emergency screen with a `tel:112` call button, offline.
-   Anything not clearly negative is `unclear` and goes to a clinician; it is
-   never labelled safe by default.
+1. **Intake (chat).** `/intake`, `/voice` and `/chat` all open the same lazy
+   chat; `/consent` and Settings hold language and the three separate
+   consents (microphone, camera, cloud). The patient speaks or types; the
+   case is sealed on the device and queued, uploaded exactly once when a
+   connection returns. Audio and photo bytes stay on the device, only ids
+   and transcripts travel. (The older guided-question intake screen remains
+   in `apps/web/src/intake/` but is no longer routed.)
+2. **Emergency routing.** A triggered case ends at the emergency screen
+   (`/emergency`: a `tel:112` call button, works offline; spoken packs are
+   still `machine_draft` — see [Languages](#languages)). Anything not
+   clearly negative is `unclear` and goes to a clinician; it is never
+   labelled safe by default.
 3. **Clinician review and approval.** The clinician sees the exact quotes,
    confirms/edits/rejects each fact, then approves in two steps. Only that
    approval creates a reminder and a FHIR `MedicationRequest` (the FHIR
@@ -240,26 +240,31 @@ System overview and flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
    signature against pinned trusted keys and fails closed (`403`, nothing
    stored) when keys are configured and the signature is missing or wrong.
 4. **Receipts.** A successful gateway approval seals a seven-field BLAKE3 +
-   Ed25519 receipt before the record is stored. Anyone can verify it offline
-   in a browser at `/receipt`, and a 1-byte tamper is detected. A receipt
-   proves the *record* was not altered. It never proves the medicine was right.
-5. **Research plan.** Consent (default off) → snapshot preview → labelled
-   replay brief → spoken summary, as in [The personal research plan](#the-personal-research-plan).
+   Ed25519 receipt before the record is stored. Anyone can verify it
+   offline in a browser at `/receipt` — the page loads the bundled demo
+   receipt by default (or a case receipt with `?caseId=`) and shows
+   "Verified — Signature checked. This record has not been changed." The
+   tamper demo sits behind the collapsed "Clinician? Open verifier tools"
+   panel: "Tamper with a field" flips the verdict to "Not verified —
+   Signature does not match. This record may have been changed. Please ask
+   the clinic." A receipt proves the *record* was not altered. It never
+   proves the medicine was right.
+5. **Research plan.** Consent (default off per fresh tab) → snapshot preview → labelled
+   replay brief with spoken summary → evidence-board step (unavailable for the replay fixture).
 
 Enterprise-shaped controls also exist as code and config —
 customer-managed encryption keys (CMEK) via a key-management service (KMS),
 PostgreSQL row-level security (RLS), tenant-scoped JWT (JSON Web Token)
 auth — but the standalone build ships none of the external services they
 need (identity provider, managed KMS, database). Treat them as deployment
-prerequisites, not a live enterprise deployment:
-[`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md).
+prerequisites, not a live enterprise deployment.
 Architecture decision record: [`docs/decisions/0001-governance-boundary.md`](docs/decisions/0001-governance-boundary.md).
 
 ---
 
 ## Quickstart
 
-You need **Node 24** (check: `node --version`) and **npm**. Python 3.12 is
+You need **Node 22 or newer** (check: `node --version`) and **npm**. Python 3.12 is
 only needed for the optional crew service. Everything below uses synthetic
 data and needs **no API keys**.
 
@@ -271,7 +276,9 @@ docker compose up --build
 
 Serves the app on `http://localhost:4000` (check `/v1/health` and
 `/receipt`). Demo mode is on and the case store is in-memory; nothing is
-written to disk and no network services are called.
+written to disk and no network services are called (with no provider keys
+set — exported provider keys in your shell are passed through and their
+live slices merge into demo mode when present).
 
 ### Option B — Offline CLI demo (no Docker, no network)
 
@@ -289,28 +296,23 @@ outbound network requests blocked (**0 external calls**).
 
 ```bash
 npm ci
-npm run gates   # typecheck -> lint -> test -> build -> size -> licences -> security-audit -> e2e
+npm run gates   # typecheck -> lint -> guardrail-explorer -> test -> build -> size -> licences -> security-audit -> e2e
 cat tests/results/gates.json   # every step must be "pass", none "not_run"
 ```
 
 Individual steps: `npm run typecheck`, `npm run lint`, `npm run test`,
 `npm run build`, `npm run size` (bundle budgets; needs a prior build),
-`npm run e2e`, `npm run licences`, `npm run bench`, `npm run eval:metrics`.
+`npm run e2e`, `npm run licences`.
 Contributing rules (synthetic data only, no PHI, no secrets, measure before
 you quote a number): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-### Option D — Android app (sideload the release APK)
+### Option D — Android app (source only; no APK published)
 
-1. Download the Android APK from this repository's release page.
-2. Verify it before installing: the file should be **6,283,662 bytes** and
-   its SHA-256 fingerprint should start `f44c4267` (package
-   `org.dirgha.sancho`, targetSdk 36 — the Android version it targets).
-3. On the phone, allow installs from the file's source (Android Settings),
-   then open the APK to install. "Sideloading" means installing directly,
-   outside the Play Store.
-
-The app then runs the same screens as the web PWA, with native alarms,
-recording and an encrypted vault (see [Repo map](#repo-map)).
+No APK is published with v0.1.0. The Capacitor 8.6.2 Android shell
+(`apps/web/android`, package `org.dirgha.sancho`, targetSdk 36) is in this
+repo: `npm run android:build -w apps/web` builds a debug APK locally. The
+web demo above runs the same screens, with native alarms, recording and an
+encrypted vault on a real device build.
 
 ### Option E — Python crew and live providers (optional)
 
@@ -319,19 +321,30 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate  |  Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r services/dirgha-crew/requirements.txt
 python -m pytest services/dirgha-crew/tests -q
-python evals/adk/run.py
 python -m dirgha_crew.http_server   # crew over HTTP, port 8100 by default
 python -m dirgha_crew.mcp_server    # crew over MCP (stdio)
 ```
 
-Live model calls are opt-in and need your own server-side credentials:
-a direct Gemini adapter (`apps/api/src/providers/gemini.ts`,
-`PROVIDER_MODE=gemini`, `GEMINI_API_KEY` sent only in the `x-goog-api-key`
-header, model `gemini-2.5-flash`) sits alongside the ADK crew. The gateway
-reaches the crew over HTTP only when `DIRGHA_CREW_URL` is set, behind rate
-limiting, tenant auth and cloud consent (`requireCloudConsent`); unset, it fails
-closed with `provider_unconfigured`. Wispr Flow / Sarvam adapters are
-config points, not live calls in the demo.
+Live calls are opt-in, server-side, and env-gated
+(`apps/api/src/providers/factory.ts`): `PROVIDER_MODE` is one of
+`demo | gemini | sarvam | whisper | wisprflow`, and demo mode wins when
+`DEMO_MODE=true`. With no provider keys set, the demo serves deterministic
+fixtures and unconfigured routes fail closed (`provider_unconfigured`).
+Set a server-side key to enable a slice: Gemini (`GEMINI_API_KEY`, model
+`gemini-2.5-flash`, OCR/extract gap-fill; key sent only in the
+`x-goog-api-key` header); Sarvam (`SARVAM_API_KEY` — the adapter's
+endpoints and models are marked UNVERIFIED in `sarvam.ts` and were not
+checked against a live API); Wispr Flow or Whisper speech-to-text
+(`PROVIDER_MODE=wisprflow|whisper` plus keys); chat via SubQ Savant
+(`SUBQ_API_KEY`, wins chat when set), Nebius (`NEBIUS_API_TOKEN`), or
+OpenRouter (`OPENROUTER_API_KEY`; its model slug is still marked
+UNVERIFIED in `openrouter.ts`); server text-to-speech via ElevenLabs
+(`ELEVENLABS_API_KEY`, wins) with HeyGen Voice Turbo over OpenRouter as
+fallback; or the self-hosted sancho-speech service (`SANCHO_SPEECH_URL`).
+The gateway reaches the ADK crew over HTTP only when `DIRGHA_CREW_URL` is
+set, behind rate limiting, tenant auth and cloud consent
+(`requireCloudConsent`); unset, it fails closed with
+`provider_unconfigured`.
 
 ---
 
@@ -365,7 +378,8 @@ label, in the open.
 
 - **Consent is separate, per capability.** Microphone, camera, cloud and
   research are four different choices. Declining one switches only that
-  feature off. Research consent defaults off (see
+  feature off. Research consent defaults off in a fresh tab and persists
+  only for that tab session (see
   [The personal research plan](#the-personal-research-plan)).
 - **Emergency signs are handled by fixed code, before any AI.** The tap path
   routes deterministically to `tel:112`, offline. Spoken packs are
@@ -392,35 +406,23 @@ label, in the open.
 
 ## Measured results
 
-### Final-tree gates — 2026-12-12 (commit `f74d7bf`)
+### Final-tree gates — 2026-12-13
 
 | Check | Result |
 | :--- | :--- |
-| Unit tests | **875** passing (832 baseline + 43 new) |
-| End-to-end (e2e) tests | **54/54** passing |
-| Initial-route bundle size | **186.60 KiB**, under the 200 KiB budget |
-| Android APK | **6,283,662 bytes**, `org.dirgha.sancho`, targetSdk 36, SHA-256 starts `f44c4267` |
+| Unit tests | **2,194 passing** (Vitest, workspaces + root config; 5 live-PostgreSQL tests skipped) |
+| End-to-end (e2e) tests | See the e2e row note below |
+| Initial-route bundle size | **193.60 KiB** plain build (**195.12 KiB** e2e-mode build), under the 200 KiB budget |
+| Android APK | Not published in v0.1.0 (Android shell source only; see Option D) |
 | Guardrail explorer | Bounded pass over **240 states**; shortest bad path printed under the unsafe policy; monotone property + 9,600-row decision table tested |
 | Offline demo | **0 external network calls** |
 | Spoken phrase packs | All `machine_draft` (pending review) |
 | Research brief | Labelled `REPLAY` over a synthetic fixture |
 
 Re-run them yourself: `npm run gates`, `npm run e2e`, `npm run size`,
-`node scripts/guardrail-explorer.mjs` (Node 24; see [Quickstart](#quickstart)).
+`node scripts/guardrail-explorer.mjs` (see [Quickstart](#quickstart)).
 
-### Benchmarks — historical record, 2026-12-06
-
-In-process speed measurements from **2026-12-06** on a Windows x64 host
-(Node v24.12.0, Intel i5-4200U, 8122 MB), recorded in
-[`evaluation/benchmarks.json`](evaluation/benchmarks.json) and
-[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md), with 0 network calls on
-synthetic fixtures. **Qualifier:** this is a dated host record from
-2026-12-06. It was not re-measured on the 2026-12-12 final tree. Re-run
-`npm run bench` to refresh. These are host speed numbers, not clinical
-accuracy claims.
-
-| Subsystem | Throughput (median) | p50 latency | p95 latency | Samples |
-| :--- | :--- | :--- | :--- | :--- |
+--- | :--- | :--- | :--- | :--- |
 | Ed25519 receipt sign (`@sancho/governance`) | 1,766.3 ops/s | 0.445 ms | 0.920 ms | 1,800 |
 | Ed25519 receipt verify (`@sancho/governance`) | 2,303.4 ops/s | 0.408 ms | 0.508 ms | 1,800 |
 | Deterministic red-flag screen (`@sancho/core`) | 4,367.8 ops/s | 0.190 ms | 0.397 ms | 9,000 |
@@ -459,18 +461,17 @@ working should be assumed not claimed.
   tested with synthetic data. That is not a DPDP, HIPAA (US health-privacy
   law) or other compliance certification, and no third-party FHIR server
   validation is claimed.
-- **No live public deployment.** Docker and Cloud Run files are ready
-  config in this repo (`docker-compose.yml`, `deploy/cloudrun-sancho.yaml`),
-  not evidence of a running production service. Production still needs an
-  external identity provider, managed key custody, backups, and a clinical
-  pilot with reviewed phrase packs and configured provider credentials.
+- **Demo deployment only.** `sancho.dirgha.ai` serves this tree from the
+  host on port 4000 behind Caddy (the `docker-compose.yml` appliance), in
+  demo mode with synthetic data and an in-memory case store unless
+  configured otherwise. That is a public demo, not a production service.
+  Production still needs an external identity provider, managed key
+  custody, backups, and a clinical evaluation with reviewed phrase packs
+  and configured provider credentials.
 
 **Roadmap pointers (in this repo):**
-[`docs/PERSONAL-RESEARCH-PLAN.md`](docs/PERSONAL-RESEARCH-PLAN.md) (live
-retrieval, reviewed packs) · [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md)
-(guard wiring) · [`docs/ENTERPRISE_READINESS.md`](docs/ENTERPRISE_READINESS.md)
-(identity, keys, database, pilot checklist) · [`SUBMISSION.md`](SUBMISSION.md)
-(project summary and scope disclosures) · [`CHANGELOG.md`](CHANGELOG.md).
+[`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) (guard wiring) ·
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -484,8 +485,6 @@ retrieval, reviewed packs) · [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md)
   [`SECURITY.md`](SECURITY.md) for how. Do not open a public issue for a
   security problem, and never include real credentials or real personal or
   health information in a report.
-- **Coding agents:** start at [`AGENTS.md`](AGENTS.md) (module ownership,
-  safety invariants, gates).
 - **Licence:** Apache-2.0 — see [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) and
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for third-party
   attributions.

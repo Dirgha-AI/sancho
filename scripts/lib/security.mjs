@@ -2,7 +2,6 @@ import { execSync } from "node:child_process";
 
 export const REQUIRED_SECURITY_DOCS = Object.freeze([
   "README.md",
-  "AGENTS.md",
   "LICENSE",
   "THIRD_PARTY_NOTICES.md",
   ".env.example",

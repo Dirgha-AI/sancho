@@ -1,9 +1,9 @@
 # dirgha-crew
 
 Part of **Sancho × Dirgha** (Multilingual Healthcare Intake). The governed four-agent workflow on
-**Google ADK for Python**, plus the offline, model-free runner the eval suite
+**Google ADK for Python**, plus the offline, model-free runner the test suite
 uses, an MCP stdio tool server, an HTTP bridge for the Node gateway, and a
-container image for Docker / Cloud Run deployment.
+container image for Docker deployment.
 
 Graph: `frontline_voice` → `safety_supervisor` → `privacy_redaction` → `clinical_brief`,
 run in that order by a Google ADK `SequentialAgent` exposed as `root_agent`
@@ -33,9 +33,8 @@ shared JSON parity corpora. See `docs/decisions/0001-governance-boundary.md`.
 | `dirgha_crew/runner.py` | Offline runner: screen first, emergency short-circuit, same tools, no model, no key, no network |
 | `dirgha_crew/mcp_server.py` | MCP tool server (JSON-RPC 2.0 over stdin/stdout, stdlib only); every `tools/call` routes through `tools.call_tool`, so Rule 14 gating still applies and approval-required actions without a verified clinician approval fail closed |
 | `dirgha_crew/http_server.py` | HTTP bridge (stdlib only): `GET /health`, `POST /v1/crew/run` (offline crew run as JSON), `POST /v1/tools/call` (same Rule 14 gate); approval/trust anchors are server configuration only, never accepted from the payload |
-| `Dockerfile` | Sidecar container image (`python:3.12-slim`, unprivileged `dirgha` user, port `8100`, runs `dirgha_crew.http_server`); no credentials baked in — deploy alongside the gateway on Cloud Run (`deploy/cloudrun-sancho.yaml`) or Docker/Kubernetes |
-| `tests/` | Parity, tool-boundary, runner, safety, FHIR, MCP/HTTP server, and eval tests |
-| `../../evals/adk/` | Refusal, privacy, red-flag, FHIR, injection, and DPDP eval datasets |
+| `Dockerfile` | Sidecar container image (`python:3.12-slim`, unprivileged `dirgha` user, port `8100`, runs `dirgha_crew.http_server`); no credentials baked in — deploy alongside the gateway via Docker/Kubernetes |
+| `tests/` | Parity, tool-boundary, runner, safety, FHIR, and MCP/HTTP server tests |
 
 ## Running it
 
@@ -82,9 +81,8 @@ when unset it fails closed with `provider_unconfigured` and calls nothing.
 The `Dockerfile` packages this HTTP sidecar as an unprivileged container on
 port `8100` (build from the repository root:
 `docker build -f services/dirgha-crew/Dockerfile -t sancho-dirgha-crew .`).
-Deploy it as a second Cloud Run service alongside the gateway
-(`deploy/cloudrun-sancho.yaml`) or in the same Docker/Kubernetes network; no
-credentials are baked into the image.
+Deploy it as a second service alongside the gateway in the same
+Docker/Kubernetes network; no credentials are baked into the image.
 
 ## Offline first
 

@@ -170,8 +170,7 @@ The explorer does not import the TS guard; it carries a hand-mirrored
 - Tightening can over-triage. The false-positive cost (routine cases sent to
   a clinician) is accepted deliberately and is not measured here.
 - The research-plan screen is a labelled replay over a synthetic fixture; it
-  is not a live research agent and its papers are invented (see
-  [`PERSONAL-RESEARCH-PLAN.md`](PERSONAL-RESEARCH-PLAN.md)).
+  is not a live research agent and its papers are invented.
 - Production deployment prerequisites remain what the rest of the repository
   states: reviewed phrase packs, a pinned identity provider, managed key
   custody and a clinical pilot.

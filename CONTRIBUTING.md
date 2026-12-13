@@ -20,8 +20,7 @@ invaluable. Please read this file before opening one.
 - **Claims discipline.** Do not put a number in the README, docs, changelog,
   release notes, or a PR description — test counts, accuracy scores, bundle
   sizes, timings, speedups — unless you measured it yourself by running the
-  relevant command (test suite, `npm run bench`, `npm run eval:metrics`,
-  `npm run size`, …) on the exact commit being proposed, and you record the
+  relevant command (test suite, `npm run size`, …) on the exact commit being proposed, and you record the
   command and date alongside it. Numbers copied from an older tree, a
   screenshot, or someone else's announcement are not evidence. If you did
   not run it, say so plainly ("not measured") rather than repeating a stale
@@ -81,8 +80,6 @@ npm run e2e
 npm run demo:offline          # offline demo path, network refused
 npm run licences              # every dependency must be registered
 node scripts/notices.mjs --check   # THIRD_PARTY_NOTICES.md up to date?
-npm run bench                 # only if you are making a performance claim
-npm run eval:metrics          # only if you are making an eval/accuracy claim
 ```
 
 Notes:
