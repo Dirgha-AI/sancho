@@ -1,0 +1,1 @@
+v0.1.0 first signed release: full-landing build (voice intake offline, consent-first cloud, clinician approval, FHIR R4 bundles, signed receipts), languages en/hi (+ta/ar catalogs; te/mr/bn machine-draft).
