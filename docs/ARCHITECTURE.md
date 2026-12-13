@@ -813,5 +813,6 @@ build** — do not demo integrating items as shipped.
 ## Related documents
 
 - [`docs/GUARDRAILS.md`](GUARDRAILS.md) — guardrail design and hard rules
+- [`docs/PROVIDERS.md`](PROVIDERS.md) — real ASR/TTS/chat provider wiring, env vars, fail-closed behaviour, and the `check-providers` operator check
 - [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md) — governance boundary ADR
 - [`../SECURITY.md`](../SECURITY.md) — how to report a vulnerability privately

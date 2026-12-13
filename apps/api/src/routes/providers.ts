@@ -672,6 +672,14 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         if (decided.outcome === "guardrail_refused") {
           throw new ApiError("guardrail_refused", [...decided.decision.reasons]);
         }
+        // R2 fail-closed: refusals above fire first (so a consent refusal never
+        // leaks configuration state, as on the crew route), then an unconfigured
+        // live chat route answers 503 provider_unconfigured instead of silently
+        // serving the scripted demo reply as a live answer. The labelled
+        // degrade below is reached only when a live chat provider IS configured.
+        if (liveChat === undefined) {
+          throw new ApiError("provider_unconfigured");
+        }
         if (decided.outcome === "degrade_scripted") {
           provider = createDemoChatProvider();
         } else {

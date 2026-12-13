@@ -1,5 +1,5 @@
 import { createCaseId, createConsentId, type CaseRecord, type ConsentRecord } from "@sancho/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { signJwtForTests } from "../src/middleware/auth.js";
 import { SERVER_CONSENT_TTL_MS } from "../src/routes/cases.js";
@@ -52,7 +52,23 @@ function makeCase(consents: readonly ConsentRecord[], id: string = createCaseId(
 
 function liveSetup(): { app: ReturnType<typeof createApp>; store: MemoryCaseStore } {
   const store = new MemoryCaseStore();
-  return { app: createApp({ demoMode: false, jwtSecret: SECRET }, { store, now: () => NOW }), store };
+  // R2: a synthetic chat provider is configured so the own-subject chat below
+  // exercises consent binding, not the provider_unconfigured fail-closed path
+  // (covered in chat-guardrail.test.ts). The guard degrades this case to the
+  // labelled scripted reply, so the fetch stub is not expected to be called.
+  const fetchStub = vi.fn<typeof fetch>(async () =>
+    new Response(JSON.stringify({ choices: [{ message: { content: "SYNTHETIC-LIVE-REPLY" } }] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  return {
+    app: createApp(
+      { demoMode: false, jwtSecret: SECRET },
+      { store, now: () => NOW, openrouterKey: "synthetic-openrouter-key", fetch: fetchStub },
+    ),
+    store,
+  };
 }
 
 async function postCase(

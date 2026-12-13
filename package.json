@@ -24,6 +24,7 @@
         "pwa:audit": "node scripts/pwa-audit.mjs",
         "licences": "node scripts/licences.mjs",
         "security-audit": "node scripts/security-audit.mjs",
+    "check-providers": "node scripts/check-providers.mjs",
         "notices": "node scripts/notices.mjs",
         "gates": "node scripts/gates.mjs",
         "report": "node scripts/report.mjs",

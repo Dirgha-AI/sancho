@@ -135,6 +135,32 @@ describe("provider routes: consent and routing", () => {
     );
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it("R2: live TTS and ASR without keys fail closed with 503 and no fake speech/transcript", async () => {
+    const fetchSpy = vi.fn<typeof fetch>();
+    const harness = await setup({ demoMode: false, fetch: fetchSpy });
+
+    const tts = await post(harness.app, "/v1/tts", {
+      consentId: harness.consentId,
+      languageTag: "hi",
+      text: "Take one tablet.",
+    }, AUTHORIZATION);
+    expect(tts.status).toBe(503);
+    expect(await tts.json()).toEqual(
+      expect.objectContaining({ error: expect.objectContaining({ code: "provider_unconfigured" }) }),
+    );
+
+    const asr = await post(harness.app, "/v1/asr", {
+      consentId: harness.consentId,
+      languageTag: "hi",
+      audioBase64: AUDIO_BASE64,
+    }, AUTHORIZATION);
+    expect(asr.status).toBe(503);
+    expect(await asr.json()).toEqual(
+      expect.objectContaining({ error: expect.objectContaining({ code: "provider_unconfigured" }) }),
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 });
 
 describe("provider routes: provenance", () => {
@@ -394,6 +420,36 @@ describe("chat route consent and tenant isolation", () => {
     expect(body.provenance.retentionNote).not.toBe(
       "Demo fixture. No provider was called and nothing left this machine.",
     );
+  });
+
+  it("R2: an OpenRouter key supplied via AppOptions (not deps) still wires the live chat provider", async () => {
+    const fetchSpy = vi.fn<typeof fetch>(async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "SYNTHETIC-LIVE-REPLY" } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const store = new MemoryCaseStore();
+    const consentId = createConsentId();
+    const record = caseWithConsent(consentId);
+    await store.upsert(record);
+    const app = createApp(
+      { demoMode: true, openrouterKey: "synthetic-test-key" },
+      { store, fetch: fetchSpy },
+    );
+
+    const response = await post(app, "/v1/chat", {
+      consentId,
+      caseId: record.id,
+      languageTag: "en",
+      messages: [{ role: "user", content: "Headache since morning" }],
+    });
+
+    expect(response.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const body = (await response.json()) as { result: { text: string }; provenance: { provider: string } };
+    expect(body.result.text).toBe("SYNTHETIC-LIVE-REPLY");
+    expect(body.provenance.provider).toBe("openrouter");
   });
 
   it("gives a scripted demo reply the fixture retention note", async () => {

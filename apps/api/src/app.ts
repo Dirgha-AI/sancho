@@ -428,8 +428,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     whisperApiUrl: deps.whisperApiUrl,
     wisprflowKey: deps.wisprflowKey,
     wisprflowApiUrl: deps.wisprflowApiUrl,
-    heyGenKey: deps.heyGenKey,
-    openrouterKey: deps.openrouterKey,
+    heyGenKey: deps.heyGenKey ?? options.heyGenKey,
+    openrouterKey: deps.openrouterKey ?? options.openrouterKey,
     nebiusKey: deps.nebiusKey ?? options.nebiusKey,
     nebiusModel: deps.nebiusModel ?? options.nebiusModel,
     geminiKey: deps.geminiKey ?? options.geminiKey,
@@ -584,6 +584,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   registerProviderRoutes(app, {
     store,
     providers,
+    openrouterKey: deps.openrouterKey ?? options.openrouterKey,
     registry: bundledRegistry,
     rateLimit,
     trustProxy,

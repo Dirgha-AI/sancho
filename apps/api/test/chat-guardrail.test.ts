@@ -227,6 +227,35 @@ describe("chat guardrail over HTTP (live mode)", () => {
     expect(harness.fetchSpy).not.toHaveBeenCalled();
     expect(await harness.store.provenanceFor(harness.record.id)).toHaveLength(0);
   });
+
+  it("R2: live mode with no chat provider configured -> 503 provider_unconfigured, no scripted reply served as live", async () => {
+    const consentId = createConsentId();
+    const record = caseRecord(consentId);
+    const store = new MemoryCaseStore();
+    await store.upsert(record, "org-a");
+    const fetchSpy = vi.fn<typeof fetch>();
+    // No openrouter/nebius/subq/gemini/sarvam chat key of any kind.
+    const app = createApp(
+      { demoMode: false, jwtSecret: JWT_SECRET },
+      { store, fetch: fetchSpy },
+    );
+
+    const response = await postChat(
+      app,
+      {
+        consentId,
+        caseId: record.id,
+        languageTag: "en",
+        messages: [{ role: "user", content: "Headache since morning" }],
+      },
+      AUTHORIZATION,
+    );
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: { code: "provider_unconfigured" } });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await store.provenanceFor(record.id)).toHaveLength(0);
+  });
 });
 
 describe("chat guardrail in demo mode: behaviour unchanged", () => {
