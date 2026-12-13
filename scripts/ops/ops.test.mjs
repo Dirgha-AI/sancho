@@ -60,7 +60,7 @@ const TEMP_ROOT = process.env.SANCHO_OPS_TMP ?? tmpdir();
  * @param {{allowPlaintext?: boolean, env?: Record<string, string>}} [options]
  */
 function envFor(options = {}) {
-  const env = { ...process.env, ...(options.env ?? {}) };
+  const env = { ...process.env, ...options.env };
   // Isolate from any developer-shell SANCHO_BACKUP_*/SANCHO_DELETION_*/
   // SANCHO_PG_DRILL_* fallbacks (and drill URLs) unless a test explicitly
   // passes them via options.env.

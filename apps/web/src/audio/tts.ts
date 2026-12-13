@@ -1,5 +1,4 @@
 import { apiPath, TtsRequestSchema, TtsResponseSchema } from "@sancho/core";
-import { playChime } from "@/ui/sound";
 
 export interface VoiceLike {
   readonly lang: string;

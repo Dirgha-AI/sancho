@@ -64,7 +64,7 @@ describe("approved-brief validator (fail-closed)", () => {
   it("refuses an unparseable approval timestamp", () => {
     const bad = cloneFixture();
     const watchFors = asRecordArray(bad["watchFors"]);
-    (watchFors[0]?.["approval"] as Record<string, unknown>)["approvedAtISO"] = "not-a-date";
+    (watchFors[0]!["approval"] as Record<string, unknown>)["approvedAtISO"] = "not-a-date";
     const result = validateApprovedBrief(bad);
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -537,8 +537,8 @@ describe("WebSpeechProvider (PR3)", () => {
   });
 
   it("picks voice by lang prefix, defaults rate 0.95, settles exactly once on double-fire", async () => {
-    interface FakeUtterance { text: string; lang: string; rate: number; voice: unknown; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null }
-    const utterances: FakeUtterance[] = [];
+    interface FakeUtteranceLike { text: string; lang: string; rate: number; voice: unknown; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null }
+    const utterances: FakeUtteranceLike[] = [];
     const synth = {
       voices: [
         { name: "Hindi Voice", lang: "hi-IN", voiceURI: "hi-1" },
@@ -546,12 +546,12 @@ describe("WebSpeechProvider (PR3)", () => {
       ],
       cancelled: 0,
       getVoices() { return synth.voices; },
-      speak(u: FakeUtterance) { utterances.push(u); },
+      speak(u: FakeUtteranceLike) { utterances.push(u); },
       cancel() { synth.cancelled += 1; },
       pause() { /* noop */ },
       resume() { /* noop */ },
     };
-    class FakeUtterance implements FakeUtterance {
+    class FakeUtterance implements FakeUtteranceLike {
       text: string;
       lang = "";
       rate = 1;

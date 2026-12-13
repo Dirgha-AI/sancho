@@ -42,7 +42,7 @@ async function expectThreadSaved(page: Page, text: string): Promise<void> {
   ).toBe(true);
 }
 // Chat legs need headroom on loaded hosts (cf. workflows-personas.spec.ts).
-test.beforeEach(async ({}, testInfo) => { testInfo.setTimeout(90_000); });
+test.beforeEach(async ({ page: _page }, testInfo) => { testInfo.setTimeout(90_000); });
 test("[R2.1] clinician inbox opens the emergency demo case in place (mirror approve)", async ({ page }) => {
   const requests = recordRequests(page); await page.goto("/clinician");
   // Clinbox PR4: /clinician is the inbox home; the emergency demo case opens

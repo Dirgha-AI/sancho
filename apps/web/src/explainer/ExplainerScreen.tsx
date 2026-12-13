@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import type * as React from "react";
 import { browserStorage } from "@/i18n/prefs";
 import "./strings";
-import { Link } from "@/ui/router";
 import { ChoiceCards } from "./ChoiceCards";
 import { ExplainerPlayer } from "./ExplainerPlayer";
 import { buildApprovedDemoBrief } from "./fixture";

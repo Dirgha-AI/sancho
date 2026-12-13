@@ -413,7 +413,7 @@ export class PostgresRlsCaseStore implements CaseStore {
         params,
       );
       return res.rows.some((row) => {
-        if (!Boolean(row.granted)) return false;
+        if (!row.granted) return false;
         // Rows written by older code may carry no usable record_json; fall back to the granted column.
         if (row.record_json === undefined || row.record_json === null) return true;
         const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;

@@ -1,8 +1,6 @@
 import {
   CalendarBlank,
   ChatCircleText,
-  CheckCircle,
-  FloppyDisk,
   Microphone,
   PaperPlaneTilt,
   Plus,
@@ -74,7 +72,6 @@ function formatTime(): string {
 
 export function ChatConsult({
   languageTag,
-  onClose,
 }: {
   readonly languageTag: string;
   onClose: () => void;

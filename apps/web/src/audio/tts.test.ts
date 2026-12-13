@@ -61,7 +61,7 @@ class MockAudio {
   }
 
   emit(type: "ended" | "error"): void {
-    for (const listener of [...(this.listeners.get(type) ?? [])]) {
+    for (const listener of Array.from(this.listeners.get(type) ?? [])) {
       listener();
     }
     if (type === "ended") {

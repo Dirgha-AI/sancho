@@ -48,7 +48,7 @@ async function expectNoCatalogKeys(page: Page): Promise<void> {
   expect(text).not.toMatch(/\b(?:choice|emergency|intake|notice|research|banner)\.[A-Za-z]/);
 }
 
-test.beforeEach(async ({}, testInfo) => {
+test.beforeEach(async ({ page: _page }, testInfo) => {
   testInfo.setTimeout(90_000);
 });
 

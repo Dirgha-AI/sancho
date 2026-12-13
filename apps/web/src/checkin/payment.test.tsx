@@ -5,7 +5,6 @@ import { PaymentSheetMirror } from "./CheckInScreen";
 import {
   MockPharmacyPartner,
   PaymentTransitionError,
-  PaymentVerificationError,
   signMockPaymentCallback,
 } from "./partner";
 import { buildUpiIntent, inrAmountString, simulateAppReturn, triggerPaymentUi, UpiIntentError } from "./payment";

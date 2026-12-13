@@ -170,7 +170,7 @@ describe("revoke-all emergency action (PR-5)", () => {
     const { app, familyStore, events } = setup();
     const g1 = await createGrant(app, SUBJECT_A, CAREGIVER, "caregiver");
     const g2 = await createGrant(app, SUBJECT_A, CONSULTANT, "consultant");
-    const gB = await createGrant(app, SUBJECT_B, CAREGIVER, "caregiver");
+    await createGrant(app, SUBJECT_B, CAREGIVER, "caregiver");
     // Revoke g1 individually first.
     await app.request(`/v1/family/grants/${g1.id}/revoke`, { method: "POST", headers: headers(SUBJECT_A) });
 

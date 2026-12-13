@@ -159,7 +159,7 @@ export class MemoryFamilyStore implements FamilyStore {
     const revokedIds: string[] = [];
     const failedIds: string[] = [];
     if (grants === undefined) return { revokedIds, failedIds };
-    for (const grant of [...grants.values()]) {
+    for (const grant of Array.from(grants.values())) {
       if (grantStatus(grant, revokedAtISO) !== "active") continue;
       try {
         const revoked = parseShareGrant({ ...grant, revokedAtISO });

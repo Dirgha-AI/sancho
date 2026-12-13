@@ -67,7 +67,7 @@ export function ClinicianHome(props: ClinicianHomeProps): React.JSX.Element {
       const provider = props.speechProvider ?? new WebBriefSpeechProvider();
       controllerRef.current = new BriefPlaybackController(provider, {
         onProgress: (part, total) => {
-          setPlayback((prev) => ({ caseId: playingCaseRef.current, part, total, state: "playing" }));
+          setPlayback(() => ({ caseId: playingCaseRef.current, part, total, state: "playing" }));
         },
         onStateChange: (state) => {
           if (state === "error") {

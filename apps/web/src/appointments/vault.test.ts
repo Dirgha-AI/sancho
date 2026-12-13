@@ -103,7 +103,7 @@ describe("encrypted appointment vault", () => {
 
     const row = rows.get(APPOINTMENTS_VAULT_ROW_ID);
     expect(row).toBeDefined();
-    const ct = (row?.env as { ct: ArrayBuffer }).ct;
+    const ct = (row!.env as { ct: ArrayBuffer }).ct;
     const plaintext = new TextDecoder().decode(ct);
     expect(plaintext).not.toContain("Dr. Sealed Test");
     expect(plaintext).not.toContain("Sealed PHC");
