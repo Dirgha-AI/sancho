@@ -157,6 +157,32 @@ export function saveThreads(storage: Storage | null | undefined, threads: readon
   }
 }
 
+/**
+ * Conversation to (re)send for a message whose delivery failed (e.g. the
+ * send happened while offline). Returns the messages up to and including the
+ * failed user bubble when that bubble is still the latest user message and
+ * no assistant reply follows it; otherwise null — the bubble was already
+ * answered, superseded by a newer user message, or never landed, so a retry
+ * must not send (or duplicate) anything.
+ */
+export function pendingResendConversation(
+  messages: readonly ChatThreadMessage[],
+  pendingText: string,
+): readonly ChatThreadMessage[] | null {
+  const text = pendingText.trim();
+  if (text.length === 0) return null;
+  let userIndex = -1;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    if (messages[i]!.role === "user") {
+      userIndex = i;
+      break;
+    }
+  }
+  if (userIndex < 0 || messages[userIndex]!.content.trim() !== text) return null;
+  if (messages.slice(userIndex + 1).some((m) => m.role === "assistant")) return null;
+  return messages.slice(0, userIndex + 1);
+}
+
 export function deriveThreadTitle(messages: readonly ChatThreadMessage[], fallback: string): string {
   const firstUser = messages.find((m) => m.role === "user")?.content.trim();
   if (!firstUser) return fallback;

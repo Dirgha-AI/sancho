@@ -78,7 +78,8 @@ export function createOpenRouterChatProvider(options: OpenRouterChatOptions): Ch
       ? input.messages
       : [{ role: "system", content: SYSTEM_PROMPT }, ...input.messages];
     // Reasoning models exhaust 512 tokens thinking and reject `reasoning: { effort: "none" }` with 400,
-    // so enforce at least 1536 completion tokens without sending a `reasoning` parameter.
+    // so enforce at least 1536 completion tokens AND send `reasoning: { enabled: false }`
+    // (live-verified 2026-12-13; same guard as nemotron.ts) so thinking cannot return empty content.
     const maxTokens =
       typeof input.maxTokens === "number" && Number.isFinite(input.maxTokens)
         ? Math.max(input.maxTokens, MIN_MAX_TOKENS)
@@ -99,6 +100,7 @@ export function createOpenRouterChatProvider(options: OpenRouterChatOptions): Ch
           temperature: input.temperature ?? 0.3,
           max_tokens: maxTokens,
           stream: false,
+          reasoning: { enabled: false },
         }),
         signal: input.signal,
       });

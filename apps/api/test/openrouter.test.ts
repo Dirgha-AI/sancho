@@ -119,7 +119,7 @@ describe("createOpenRouterChatProvider", () => {
   });
 
   describe("request shaping and system prompt injection", () => {
-    it("sends max_tokens >= 1536, omits reasoning param, and prepends Sancho SYSTEM_PROMPT", async () => {
+    it("sends max_tokens >= 1536, disables reasoning (enabled:false), and prepends Sancho SYSTEM_PROMPT", async () => {
       process.env.SANCHO_OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
       const { fetch, calls } = jsonStubFetch({
         choices: [
@@ -165,7 +165,7 @@ describe("createOpenRouterChatProvider", () => {
       expect(body.model).toBe("meta/muse-ember-1.1:free");
       expect(body.max_tokens).toBeGreaterThanOrEqual(1536);
       expect(body.stream).toBe(false);
-      expect(body).not.toHaveProperty("reasoning");
+      expect(body.reasoning).toEqual({ enabled: false });
       expect(body.messages).toHaveLength(2);
       expect(body.messages[0]?.role).toBe("system");
       expect(body.messages[0]?.content).toContain("Sancho");
