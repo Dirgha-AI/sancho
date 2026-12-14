@@ -51,6 +51,11 @@ export type FactReviewStatus = z.infer<typeof FactReviewStatus>;
 /** Where a patient-audio or patient-text fact came from in the transcript (amendment A2). */
 export const EvidenceRef = z.strictObject({
   answerId: UuidV4,
+  /**
+   * Id of the source message (answer/chat bubble) the segment came from, when the caller knows it (X6).
+   * Optional: older facts link by `answerId` alone, and `linkedEvidenceOf` falls back to it.
+   */
+  sourceMessageId: NonEmpty.optional(),
   audioBlobId: UuidV4.optional(),
   /** Where this fact starts and ends in the case audio, in milliseconds. Optional: a tap answer has no audio. */
   audioStartMs: z.int().min(0).optional(),

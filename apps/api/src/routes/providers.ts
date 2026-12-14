@@ -539,6 +539,9 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
           candidates: output.candidates,
           newId: createUuidV4,
           answerId: body.answerId,
+          sourceMessageId: body.sourceMessageId,
+          segmentStartMs: body.segmentStartMs,
+          segmentEndMs: body.segmentEndMs,
         });
         return {
           provider: output.provider,

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CoreValidationError } from "../errors.js";
 import { CaseRecord } from "../case/schemas.js";
 import { AI_DRAFT_LABEL, FactSource, NonEmpty, UuidV4, isForbiddenFactKey } from "../case/primitives.js";
+import { LinkedEvidence, linkedEvidenceOf } from "../case/linked-evidence.js";
 import { RedFlagEvidence, RedFlagState } from "../redflags/types.js";
 
 const DraftLabel = z.literal(AI_DRAFT_LABEL);
@@ -16,6 +17,8 @@ export const BriefReportedFact = z.strictObject({
   language: NonEmpty,
   originalText: NonEmpty.optional(),
   draftLabel: DraftLabel,
+  /** Source message/segment link (X6): ids and segment range only, never audio. Absent when unlinked. */
+  linkedEvidence: LinkedEvidence.optional(),
 });
 export type BriefReportedFact = z.infer<typeof BriefReportedFact>;
 
@@ -26,6 +29,8 @@ export const BriefClinicianObservation = z.strictObject({
   value: z.string(),
   language: NonEmpty,
   originalText: NonEmpty.optional(),
+  /** Source link (X6) when the clinician fact was entered against a segment; usually absent. */
+  linkedEvidence: LinkedEvidence.optional(),
 });
 export type BriefClinicianObservation = z.infer<typeof BriefClinicianObservation>;
 
@@ -85,6 +90,7 @@ export function compileBrief(caseRecord: CaseRecord, requiredKeys: readonly stri
         value: fact.value,
         language: fact.language,
         ...(fact.originalText === undefined ? {} : { originalText: fact.originalText }),
+        ...(linkedEvidenceOf(fact) === undefined ? {} : { linkedEvidence: linkedEvidenceOf(fact) }),
       });
     } else {
       reportedFacts.push({
@@ -96,6 +102,7 @@ export function compileBrief(caseRecord: CaseRecord, requiredKeys: readonly stri
         language: fact.language,
         ...(fact.originalText === undefined ? {} : { originalText: fact.originalText }),
         draftLabel: AI_DRAFT_LABEL,
+        ...(linkedEvidenceOf(fact) === undefined ? {} : { linkedEvidence: linkedEvidenceOf(fact) }),
       });
     }
   }

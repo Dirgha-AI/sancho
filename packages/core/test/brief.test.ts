@@ -119,6 +119,7 @@ describe("brief compiler", () => {
         language: "hi",
         originalText: "सीने में दर्द",
         draftLabel: "AI-drafted",
+        linkedEvidence: { sourceMessageId: patientFact.evidenceRef.answerId, answerId: patientFact.evidenceRef.answerId },
       },
     ]);
   });

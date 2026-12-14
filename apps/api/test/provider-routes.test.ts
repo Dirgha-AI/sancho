@@ -282,6 +282,9 @@ describe("extraction: model output cannot create facts with judgement keys", () 
       fixtureId: "extract-test-01",
       transcript: TRANSCRIPT,
       answerId,
+      sourceMessageId: "msg-synthetic-1",
+      segmentStartMs: 1200,
+      segmentEndMs: 3400,
     });
 
     expect(response.status).toBe(200);
@@ -289,11 +292,22 @@ describe("extraction: model output cannot create facts with judgement keys", () 
     expect(text).not.toContain("SYNTHETIC-URGENCY");
     expect(text).not.toContain("SYNTHETIC-REDFLAG");
     const body = JSON.parse(text) as {
-      result: { facts: { key: string; evidenceRef?: { answerId: string } }[]; meta: { received: number; dropped: number } };
+      result: {
+        facts: {
+          key: string;
+          evidenceRef?: { answerId: string; sourceMessageId?: string; audioStartMs?: number; audioEndMs?: number };
+        }[];
+        meta: { received: number; dropped: number };
+      };
     };
     expect(body.result.meta).toEqual({ received: 3, dropped: 2 });
     expect(body.result.facts.map((fact) => fact.key)).toEqual(["dosing_time"]);
     expect(body.result.facts[0]?.evidenceRef?.answerId).toBe(answerId);
+    expect(body.result.facts[0]?.evidenceRef).toMatchObject({
+      sourceMessageId: "msg-synthetic-1",
+      audioStartMs: 1200,
+      audioEndMs: 3400,
+    });
   });
 });
 

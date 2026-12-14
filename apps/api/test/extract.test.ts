@@ -40,6 +40,48 @@ describe("toReportedFacts", () => {
     ]);
   });
 
+  it("X6: carries the source message id and segment window onto the fact evidence (ids/window only, no audio)", () => {
+    const result = toReportedFacts({
+      transcript,
+      language: "en",
+      candidates: [candidate()],
+      newId: createUuidV4,
+      answerId,
+      sourceMessageId: "msg-synthetic-1",
+      segmentStartMs: 1200,
+      segmentEndMs: 3400,
+    });
+
+    const start = transcript.indexOf("each morning");
+    expect(result.facts).toEqual([
+      expect.objectContaining({
+        evidenceRef: {
+          answerId,
+          sourceMessageId: "msg-synthetic-1",
+          audioStartMs: 1200,
+          audioEndMs: 3400,
+          span: { start, end: start + "each morning".length, text: "each morning" },
+        },
+      }),
+    ]);
+    expect(JSON.stringify(result)).not.toContain("audioBase64");
+  });
+
+  it("X6: drops the fact when the segment window is empty (evidence schema refuses it)", () => {
+    const result = toReportedFacts({
+      transcript,
+      language: "en",
+      candidates: [candidate()],
+      newId: createUuidV4,
+      answerId,
+      segmentStartMs: 3400,
+      segmentEndMs: 1200,
+    });
+
+    expect(result.facts).toHaveLength(0);
+    expect(result.meta).toEqual({ received: 1, dropped: 1 });
+  });
+
   it("drops a candidate whose span is not in the transcript and counts it", () => {
     const result = toReportedFacts({
       transcript,

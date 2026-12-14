@@ -39,6 +39,13 @@ test.describe("clinician demo", () => {
     await page.goto("/clinician/cases/10000000-0000-4000-8000-000000000001");
     await page.getByText("Show source evidence").click();
     await expect(page.getByText("Characters 0–5: “Cough”")).toBeVisible();
+    // X6: the fact's source segment is marked in the transcript; clicking the fact highlights it.
+    const sourceMark = page.locator('mark[data-source-segment-for="20000000-0000-4000-8000-000000000001"]');
+    await expect(sourceMark).toBeVisible();
+    await expect(sourceMark).toHaveText("Cough");
+    await expect(sourceMark).toHaveAttribute("data-source-message-id", "30000000-0000-4000-8000-000000000001");
+    await page.getByRole("button", { name: "Highlight source segment" }).click();
+    await expect(sourceMark).toHaveAttribute("aria-current", "true");
     await page.getByRole("button", { name: "Confirm fact" }).click();
     await expect(page.getByText("Fact confirmed")).toBeVisible();
     await expect(page.getByText("These actions preserve the original evidence")).toBeVisible();

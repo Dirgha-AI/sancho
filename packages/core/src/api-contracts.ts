@@ -147,12 +147,28 @@ export type TtsRequest = z.infer<typeof TtsRequestSchema>;
 export const OcrRequestSchema = z.strictObject({ ...ProviderRequestBase, imageBase64: Base64Text });
 export type OcrRequest = z.infer<typeof OcrRequestSchema>;
 
-/** `answerId` links patient-sourced facts to the answer the transcript came from (amendment A2). */
-export const ExtractRequestSchema = z.strictObject({
-  ...ProviderRequestBase,
-  transcript: NonEmpty,
-  answerId: UuidV4.optional(),
-});
+/**
+ * `answerId` links patient-sourced facts to the answer the transcript came from (amendment A2).
+ * `sourceMessageId` + the segment range link them to the exact source message/segment (X6), when known.
+ */
+export const ExtractRequestSchema = z
+  .strictObject({
+    ...ProviderRequestBase,
+    transcript: NonEmpty,
+    answerId: UuidV4.optional(),
+    sourceMessageId: NonEmpty.optional(),
+    segmentStartMs: z.int().min(0).optional(),
+    segmentEndMs: z.int().min(0).optional(),
+  })
+  .superRefine((request, context) => {
+    if (
+      request.segmentStartMs !== undefined &&
+      request.segmentEndMs !== undefined &&
+      request.segmentEndMs <= request.segmentStartMs
+    ) {
+      context.addIssue({ code: "custom", message: "segment range must not be empty", path: ["segmentEndMs"] });
+    }
+  });
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
 
 /** Wraps a route result with its provenance. */

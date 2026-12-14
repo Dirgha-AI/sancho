@@ -20,6 +20,7 @@ export {
   ConsentKind,
   ConsentRecord,
   DoseSchedule,
+  EvidenceRef,
   IntakeAnswer,
   OcrCandidate,
   Prescription,
@@ -29,12 +30,14 @@ export {
   TranslationStatus,
 } from "./case/schemas.js";
 export { FactSource } from "./case/primitives.js";
+export { LinkedEvidence, hasLinkedEvidence, linkedEvidenceOf } from "./case/linked-evidence.js";
 // Cross-spec contract names (FINAL-PLAN section 5): each zod schema is also exported as <Name>Schema.
 export {
   ApprovedInstruction as ApprovedInstructionSchema,
   AuditEvent as AuditEventSchema,
   CaseRecord as CaseRecordSchema,
   ConsentRecord as ConsentRecordSchema,
+  EvidenceRef as EvidenceRefSchema,
   OcrCandidate as OcrCandidateSchema,
   Prescription as PrescriptionSchema,
   Reminder as ReminderSchema,

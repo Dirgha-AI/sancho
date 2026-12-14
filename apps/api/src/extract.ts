@@ -25,6 +25,11 @@ export interface ExtractInput {
   readonly newId: () => string;
   /** The answer the transcript belongs to. Patient-sourced facts cannot be kept without it. */
   readonly answerId?: string;
+  /** Source message the transcript segment came from (X6 linked evidence), when the caller knows it. */
+  readonly sourceMessageId?: string;
+  /** Segment window in the source audio/measurement, in ms (X6). Stored as the evidence audio range. */
+  readonly segmentStartMs?: number;
+  readonly segmentEndMs?: number;
 }
 
 function normaliseKey(key: string): string {
@@ -52,6 +57,9 @@ function toFact(input: ExtractInput, candidate: RawCandidate): ReportedFact | un
     EVIDENCE_SOURCES.includes(candidate.source) && input.answerId !== undefined
       ? {
           answerId: input.answerId,
+          ...(input.sourceMessageId === undefined ? {} : { sourceMessageId: input.sourceMessageId }),
+          ...(input.segmentStartMs === undefined ? {} : { audioStartMs: input.segmentStartMs }),
+          ...(input.segmentEndMs === undefined ? {} : { audioEndMs: input.segmentEndMs }),
           span: { start, end: start + candidate.span.length, text: candidate.span },
         }
       : undefined;
