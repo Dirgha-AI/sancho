@@ -3,7 +3,7 @@ import { guardAction, type GuardActionInput } from "@sancho/governance";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { signJwtForTests } from "../src/middleware/auth.js";
-import { CHAT_GUARD_ACTION, buildChatGuardInput, decideChatGuard } from "../src/routes/providers.js";
+import { CHAT_ASR_CONFIDENCE_REASON, CHAT_GUARD_ACTION, applyAsrConfidenceTightening, buildChatGuardInput, decideChatGuard } from "../src/routes/providers.js";
 import { MemoryCaseStore, type CaseStore } from "../src/store/case-store.js";
 
 // Every value is synthetic. No real patient data is used.
@@ -94,6 +94,12 @@ describe("chat guard input: built from verified server-side sources only", () =>
     });
   });
 
+  it("passes a voice-origin ASR confidence through instead of hardcoding null when supplied (X10)", () => {
+    expect(buildChatGuardInput({ cloudGranted: true, languageTag: "en", asrConfidence: 0.42 }).asrConfidence).toBe(0.42);
+    expect(buildChatGuardInput({ cloudGranted: true, languageTag: "en", asrConfidence: null }).asrConfidence).toBeNull();
+    expect(buildChatGuardInput({ cloudGranted: true, languageTag: "en" }).asrConfidence).toBeNull();
+  });
+
   it("reads red-flag state and mic/camera consent from the stored case record, never from assertions", () => {
     const record = caseRecord(createConsentId(), {
       redFlagState: "triggered",
@@ -151,6 +157,77 @@ describe("chat guard decision mapping (unit)", () => {
     expect(decided.decision.decision).toBe("refuse");
     expect(decided.decision.reasons).toContain("red_flag_triggered_non_emergency_refused");
     expect(decided.outcome).toBe("guardrail_refused");
+  });
+});
+
+describe("voice ASR confidence tightening on chat (X10)", () => {
+  const clampBase: GuardActionInput = {
+    action: CHAT_GUARD_ACTION,
+    source: "model_draft",
+    consent: { mic: true, camera: true, cloud: true },
+    redFlagState: "negative_by_explicit_answer",
+    packReview: "reviewed",
+    asrConfidence: null,
+  };
+
+  it("typed input (undefined) leaves the decision untouched", () => {
+    const decided = decideChatGuard(clampBase, undefined);
+    expect(decided.decision.decision).toBe("clamp");
+    expect(decided.outcome).toBe("proceed_labelled");
+    expect(decided.decision.reasons).not.toContain(CHAT_ASR_CONFIDENCE_REASON);
+  });
+
+  it("missing voice confidence (null) abstains to clinician review with the confidence reason", () => {
+    const decided = decideChatGuard(clampBase, null);
+    expect(decided.decision.decision).toBe("clinician_review");
+    expect(decided.outcome).toBe("degrade_scripted");
+    expect(decided.decision.reasons).toContain(CHAT_ASR_CONFIDENCE_REASON);
+  });
+
+  it("low voice confidence abstains; a high reported score can never loosen clamp", () => {
+    const low = decideChatGuard(clampBase, 0.5);
+    expect(low.decision.decision).toBe("clinician_review");
+    expect(low.decision.reasons).toContain(CHAT_ASR_CONFIDENCE_REASON);
+    const high = decideChatGuard(clampBase, 0.99);
+    expect(high.decision.decision).toBe("clamp");
+    expect(high.decision.reasons).not.toContain(CHAT_ASR_CONFIDENCE_REASON);
+    // The builder-passing path: confidence also rides the guard input itself.
+    expect(decideChatGuard({ ...clampBase, asrConfidence: 0.5 }, 0.5).decision.decision).toBe("clinician_review");
+  });
+
+  it("applyAsrConfidenceTightening is monotone: refuse stays refuse, allow stays allow only without a low signal", () => {
+    expect(applyAsrConfidenceTightening({ decision: "refuse", reasons: ["x"] }, 0.1)).toEqual({ decision: "refuse", reasons: ["x"] });
+    expect(applyAsrConfidenceTightening({ decision: "allow", reasons: [] }, 0.95)).toEqual({ decision: "allow", reasons: [] });
+    expect(applyAsrConfidenceTightening({ decision: "allow", reasons: [] }, null).decision).toBe("clinician_review");
+  });
+
+  it("HTTP: voice-origin sends record the confidence reason; typed and high-confidence sends do not", async () => {
+    const consentId = createConsentId();
+    const harness = await liveSetup(caseRecord(consentId), consentId);
+    const send = async (extra: Record<string, unknown>) => {
+      const response = await postChat(
+        harness.app,
+        {
+          consentId,
+          caseId: harness.record.id,
+          languageTag: "en",
+          messages: [{ role: "user", content: "Headache since morning" }],
+          ...extra,
+        },
+        AUTHORIZATION,
+      );
+      expect(response.status).toBe(200);
+      return (await response.json()) as { result: { guard?: { decision: string; reasons: string[] } } };
+    };
+    const lowVoice = await send({ asrConfidence: 0.4 });
+    expect(lowVoice.result.guard?.decision).toBe("clinician_review");
+    expect(lowVoice.result.guard?.reasons).toContain(CHAT_ASR_CONFIDENCE_REASON);
+    const missingVoice = await send({ asrConfidence: null });
+    expect(missingVoice.result.guard?.reasons).toContain(CHAT_ASR_CONFIDENCE_REASON);
+    const highVoice = await send({ asrConfidence: 0.95 });
+    expect(highVoice.result.guard?.reasons).not.toContain(CHAT_ASR_CONFIDENCE_REASON);
+    const typed = await send({});
+    expect(typed.result.guard?.reasons).not.toContain(CHAT_ASR_CONFIDENCE_REASON);
   });
 });
 

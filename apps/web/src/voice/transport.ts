@@ -1,5 +1,5 @@
 import { requestMicrophone, startTake, type Take } from "@/intake/recorder";
-import { transcribeAnswer } from "@/intake/transcribe";
+import { asrConfidenceOf, transcribeAnswer } from "@/intake/transcribe";
 
 /**
  * Tiered voice transport for the chat dock.
@@ -19,8 +19,12 @@ export type VoiceTransportTier = "sr" | "recorder";
 export type VoiceTransportErrorKind = "denied" | "unavailable" | "consent" | "failed";
 
 export interface VoiceTransportCallbacks {
-  /** Final transcript text (Tier 2 result or Tier 3 ASR), never interim. `tier` says which path produced it. */
-  onTranscript: (transcript: string, tier: VoiceTransportTier | null, autoSend: boolean) => void;
+  /**
+   * Final transcript text (Tier 2 result or Tier 3 ASR), never interim. `tier` says which path produced it.
+   * `asrConfidence` (X10) is the worst-segment ASR score for Tier 3, the minimum SR alternative confidence
+   * for Tier 2 when the platform reports one, and `null` when the path reports none (unknown hearing).
+   */
+  onTranscript: (transcript: string, tier: VoiceTransportTier | null, autoSend: boolean, asrConfidence: number | null) => void;
   /** Live interim display text (SR tier): finals so far + current interim words. */
   onInterim?: (text: string) => void;
   onState?: (state: VoiceTransportState) => void;
@@ -54,7 +58,7 @@ interface SpeechRecognitionLike {
   continuous?: boolean;
   onresult: ((e: {
     resultIndex?: number;
-    results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }>;
+    results: ArrayLike<ArrayLike<{ transcript: string; confidence?: number }> & { isFinal?: boolean }>;
   }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -93,6 +97,7 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
   let cancelRequested = false;
   let srSilenceTimer: ReturnType<typeof setInterval> | null = null;
   let srFinalTexts: string[] = [];
+  let srConfidences: number[] = [];
   let srInterimText = "";
   let srHeardSpeech = false;
   let srLastActivityMs = 0;
@@ -122,14 +127,25 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     callbacks.onError?.(kind);
   };
 
-  const deliver = (transcript: string, autoSend?: boolean): void => {
+  const takeSrConfidence = (): number | null => {
+    const confidences = srConfidences;
+    srConfidences = [];
+    return confidences.length > 0 ? Math.min(...confidences) : null;
+  };
+
+  const deliver = (transcript: string, autoSend?: boolean, asrConfidence?: number | null): void => {
     clearSrSilenceTimer();
     const deliveredTier = tier;
     tier = null;
     recognition = null;
     take = null;
     setPhase("idle");
-    callbacks.onTranscript(transcript, deliveredTier, autoSend ?? deliveredTier === "sr");
+    callbacks.onTranscript(
+      transcript,
+      deliveredTier,
+      autoSend ?? deliveredTier === "sr",
+      asrConfidence ?? takeSrConfidence(),
+    );
   };
 
   const startRecorder = async (token: number): Promise<void> => {
@@ -221,6 +237,7 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
     rec.interimResults = true;
     rec.continuous = true;
     srFinalTexts = [];
+    srConfidences = [];
     srInterimText = "";
     srHeardSpeech = false;
     srLastActivityMs = Date.now();
@@ -236,6 +253,8 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
         srLastActivityMs = Date.now();
         if (entry?.isFinal !== false) {
           srFinalTexts.push(transcript);
+          const confidence = entry?.[0]?.confidence;
+          if (typeof confidence === "number" && Number.isFinite(confidence)) srConfidences.push(confidence);
           srInterimText = "";
         } else {
           interimParts.push(transcript);
@@ -363,8 +382,9 @@ export function createVoiceTransport(options: VoiceTransportOptions, callbacks: 
       if (disposed || token !== session) return;
       if (outcome.ok && outcome.value.transcript.trim()) {
         // Real ASR (Whisper etc.) auto-sends like SR; the demo fixture's
-        // canned transcript must never be sent as the patient's words.
-        deliver(outcome.value.transcript, outcome.provenance.provider !== "demo-fixture");
+        // canned transcript must never be sent as the patient's words. The
+        // ASR confidence rides along so the chat send can abstain on low hearing.
+        deliver(outcome.value.transcript, outcome.provenance.provider !== "demo-fixture", asrConfidenceOf(outcome.value));
       } else if (outcome.ok) {
         fail("failed");
       } else {

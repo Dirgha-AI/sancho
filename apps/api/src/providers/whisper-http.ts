@@ -1,3 +1,4 @@
+import { aggregateSegmentConfidence, parseWhisperSegments } from "./asr-stream.js";
 import { ProviderHttpError } from "./timeout.js";
 import type { AsrProvider } from "./types.js";
 
@@ -35,7 +36,20 @@ export function createWhisperAsrProvider(options: WhisperOptions): AsrProvider {
       }
       const reply = expectRecord(json);
       if (typeof reply.transcript !== "string") throw new ProviderHttpError(502);
-      return { provider: "whisper", model: WHISPER_MODEL, transcript: reply.transcript };
+      // X10: the custom endpoint contract is unchanged (`transcript` stays required); segment detail and a
+      // detected language are forwarded only when the reply actually carries them.
+      const segments = parseWhisperSegments(reply.segments);
+      const confidence = segments === undefined ? null : aggregateSegmentConfidence(segments);
+      const languageTag =
+        typeof reply.language === "string" && reply.language.trim().length > 0 ? reply.language.trim() : undefined;
+      return {
+        provider: "whisper",
+        model: WHISPER_MODEL,
+        transcript: reply.transcript,
+        ...(confidence === null ? {} : { confidence }),
+        ...(languageTag === undefined ? {} : { languageTag }),
+        ...(segments === undefined ? {} : { segments }),
+      };
     },
   };
 }

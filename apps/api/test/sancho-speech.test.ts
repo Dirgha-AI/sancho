@@ -76,6 +76,7 @@ describe("sancho-speech ASR adapter", () => {
       provider: "sancho-speech",
       model: "whisper-small",
       transcript: "मुझे कल से बुखार है",
+      languageTag: "hi",
     });
 
     expect(calls).toHaveLength(1);
@@ -300,7 +301,7 @@ describe("createSanchoSpeechProviderSet and factory integration", () => {
       signal: makeSignal(),
     });
 
-    expect(asrOut).toEqual({ provider: "sancho-speech", model: "whisper-small", transcript: "test transcript" });
+    expect(asrOut).toEqual({ provider: "sancho-speech", model: "whisper-small", transcript: "test transcript", languageTag: "en" });
     expect(ttsOut).toEqual({
       provider: "sancho-speech",
       model: "piper-hi-pratham",
@@ -347,6 +348,7 @@ describe("createSanchoSpeechProviderSet and factory integration", () => {
       provider: "sancho-speech",
       model: "whisper-small",
       transcript: "live whisper transcript",
+      languageTag: "hi",
     });
 
     const ttsOut = await result.providers?.tts?.speak({

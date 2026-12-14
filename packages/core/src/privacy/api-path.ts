@@ -17,6 +17,7 @@ interface RouteTemplate {
 export const ROUTE_TEMPLATES = {
   "/v1/health": { pathParams: [], queryParams: [] },
   "/v1/asr": { pathParams: [], queryParams: [] },
+  "/v1/asr/stream": { pathParams: [], queryParams: [] },
   "/v1/translate": { pathParams: [], queryParams: [] },
   "/v1/tts": { pathParams: [], queryParams: [] },
   "/v1/ocr": { pathParams: [], queryParams: [] },

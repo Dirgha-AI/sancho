@@ -89,7 +89,12 @@ export function createWisprFlowAsrProvider(options: WisprFlowOptions): AsrProvid
       if (!parsed.success) {
         throw new ProviderHttpError(502);
       }
-      return { provider: PROVIDER, model: WISPRFLOW_ENDPOINTS.model, transcript: parsed.data.text };
+      return {
+        provider: PROVIDER,
+        model: WISPRFLOW_ENDPOINTS.model,
+        transcript: parsed.data.text,
+        ...(parsed.data.detected_language === undefined ? {} : { languageTag: parsed.data.detected_language }),
+      };
     },
   };
 }

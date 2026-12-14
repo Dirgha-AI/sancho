@@ -43,6 +43,7 @@ describe("wisprflow asr adapter", () => {
       provider: "wisprflow",
       model: WISPRFLOW_ENDPOINTS.model,
       transcript: "मुझे रोज़ सुबह एक गोली लेनी है।",
+      languageTag: "hi",
     });
     expect(calls).toHaveLength(1);
     const call = calls[0]!;

@@ -24,7 +24,9 @@ import {
   type TenantContext,
 } from "@sancho/core";
 import {
+  ASR_CONFIDENCE_FLOOR,
   guardAction,
+  tighten,
   type GuardActionInput,
   type GuardResult,
 } from "@sancho/governance";
@@ -40,8 +42,12 @@ import type { LogLine } from "../logger.js";
 import { createDemoChatProvider } from "../providers/demo.js";
 import { createNemotronChatProvider } from "../providers/nemotron.js";
 import { selectLanguage, type Route } from "../providers/router.js";
-import { withTimeout } from "../providers/timeout.js";
-import type { ChatProvider, ProviderCall, ProviderSetOptions } from "../providers/types.js";
+import {
+  iterateAsrStream,
+  transcriptionFromFinals,
+} from "../providers/asr-stream.js";
+import { PROVIDER_TIMEOUT_MS, mapProviderError, withTimeout } from "../providers/timeout.js";
+import type { AsrStreamEvent, ChatProvider, ProviderCall, ProviderSetOptions } from "../providers/types.js";
 import type { CaseStore } from "../store/case-store.js";
 import type { AuditLedgerStore } from "../audit/audit-ledger.js";
 import {
@@ -304,13 +310,18 @@ export type ChatGuardOutcome =
  * tenant-checked case record when a case was named. Research consent is always false here: no
  * `research_personal` consent kind exists yet, so the guard fails closed for research actions (this
  * action is not one). Without a case, red-flag state defaults to `not_screened` and the pack to
- * `machine_draft` — both only tighten. Speech confidence is `null`: the chat request carries no audio
- * confidence, and the guard ignores it for a model-draft source in any case.
+ * `machine_draft` — both only tighten. Speech confidence (X10): the caller passes the aggregate ASR
+ * confidence of a voice-origin message when the chat request carries one (absent stays `null`, today's
+ * typed-input behaviour). `guardAction` itself only consults confidence for a voice source, so the chat
+ * handler additionally applies it through the monotone `tighten` bridge (`decideChatGuard`): a low or
+ * missing score can only raise the posture to clinician review, and a high score changes nothing — a
+ * client-reported score can therefore never loosen a decision.
  */
 export function buildChatGuardInput(args: {
   readonly cloudGranted: boolean;
   readonly caseRecord?: CaseRecord;
   readonly languageTag: string;
+  readonly asrConfidence?: number | null;
 }): GuardActionInput {
   const granted = (kind: ConsentKind): boolean =>
     args.caseRecord?.consents.some((consent) => consent.kind === kind && consent.granted) ?? false;
@@ -334,8 +345,51 @@ export function buildChatGuardInput(args: {
     },
     redFlagState: args.caseRecord?.redFlagState ?? "not_screened",
     packReview,
-    asrConfidence: null,
+    asrConfidence: args.asrConfidence ?? null,
   };
+}
+
+/** Reason code recorded when ASR confidence is what abstains a chat send to clinician review (X10). */
+export const CHAT_ASR_CONFIDENCE_REASON = "low_or_missing_asr_confidence_abstain_clinician_review";
+
+/**
+ * Applies a voice-origin ASR confidence to a chat guard decision, tightening-only (X10). `undefined`
+ * means the request carried no voice confidence (typed input) and the decision is returned unchanged.
+ * `null` (voice input whose provider gave no score) and any score below `ASR_CONFIDENCE_FLOOR` tighten
+ * via the governance monotone bridge; a score at/above the floor tightens with the high-confidence
+ * signal, whose floor is `allow`, so it can never change the decision. The abstain reason is recorded
+ * whenever the confidence signal lands on clinician review — including when another reason already
+ * abstained — so the guard field shows confidence was among the causes.
+ */
+export function applyAsrConfidenceTightening(
+  decision: GuardResult,
+  asrConfidence: number | null | undefined,
+): GuardResult {
+  if (asrConfidence === undefined) {
+    return decision;
+  }
+  const signal =
+    asrConfidence === null
+      ? "missing_asr_confidence"
+      : typeof asrConfidence !== "number" ||
+          !Number.isFinite(asrConfidence) ||
+          asrConfidence < 0 ||
+          asrConfidence > 1 ||
+          asrConfidence < ASR_CONFIDENCE_FLOOR
+        ? "low_asr_confidence"
+        : "high_asr_confidence";
+  const tightenedDecision = tighten(decision.decision, signal);
+  const reasons = [...decision.reasons];
+  if (
+    tightenedDecision === "clinician_review" &&
+    signal !== "high_asr_confidence" &&
+    !reasons.includes(CHAT_ASR_CONFIDENCE_REASON)
+  ) {
+    reasons.push(CHAT_ASR_CONFIDENCE_REASON);
+  }
+  return tightenedDecision === decision.decision && reasons.length === decision.reasons.length
+    ? decision
+    : { decision: tightenedDecision, reasons };
 }
 
 /**
@@ -344,11 +398,14 @@ export function buildChatGuardInput(args: {
  * reason codes as `fields` (category codes only, never message content); `clinician_review` degrades to
  * the scripted demo provider; `clamp` proceeds live with a labelled draft guard field.
  */
-export function decideChatGuard(input: GuardActionInput): {
+export function decideChatGuard(
+  input: GuardActionInput,
+  asrConfidence?: number | null,
+): {
   readonly outcome: ChatGuardOutcome;
   readonly decision: GuardResult;
 } {
-  const decision = guardAction(input);
+  const decision = applyAsrConfidenceTightening(guardAction(input), asrConfidence);
   if (decision.decision === "refuse") {
     const outcome: ChatGuardOutcome = decision.reasons.some((reason) => CONSENT_REFUSAL_REASONS.has(reason))
       ? "consent_required"
@@ -430,10 +487,231 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
           audio: decodeBase64(body.audioBase64),
           fixtureId: body.fixtureId,
         });
-        return { provider: output.provider, model: output.model, result: { transcript: output.transcript } };
+        // X10: confidence/language/segments ride along only when the provider supplied them; the
+        // response schema validates the whole shape before anything leaves.
+        return {
+          provider: output.provider,
+          model: output.model,
+          result: {
+            transcript: output.transcript,
+            ...(output.confidence === undefined ? {} : { confidence: output.confidence }),
+            ...(output.languageTag === undefined ? {} : { languageTag: output.languageTag }),
+            ...(output.segments === undefined ? {} : { segments: [...output.segments] }),
+          },
+        };
       },
     }),
   );
+
+  /**
+   * Streaming ASR (X10): same checks as the batch route (body bound, schema, rate limit, tenant/case,
+   * cloud consent, language router), then NDJSON lines — `{type:"interim",…}` / `{type:"final",…}` per
+   * provider event, a terminal `{type:"result", result, provenance}` line on success, or one
+   * `{type:"error", error:{code}}` line (no upstream text). Providers without a native stream answer with
+   * the batch fallback (one final line, no invented interims). The 15s provider deadline aborts the
+   * stream signal exactly as `withTimeout` aborts a batch call.
+   */
+  app.post("/v1/asr/stream", async (c) => {
+    const started = Date.now();
+    let status = 500;
+    const detail: { provider?: string; model?: string; language?: string; consentFlags?: Record<string, boolean> } = {};
+    const auditDeps: CatalogueAuditDeps = deps;
+    let auditContext: TenantContext | undefined;
+    let auditCaseId: string | undefined;
+    let invokedEmissionAttempted = false;
+    let deferLog = false;
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, PROVIDER_TIMEOUT_MS);
+    try {
+      const raw = await readBoundedJson(c.req.raw, LIMITS.audioBytes);
+      const parsed = AsrRequestSchema.safeParse(raw);
+      if (!parsed.success) {
+        throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
+      }
+      const body = parsed.data;
+      if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
+        throw new ApiError("rate_limited");
+      }
+      const context = await readTenantContext(c, deps.tenantDemoMode, deps.auth);
+      auditContext = context;
+      if (body.caseId !== undefined) {
+        const demoSyntheticCase = deps.demoMode && deps.demoAutoConsent;
+        const owner = await deps.store.organizationFor(body.caseId);
+        if (owner === undefined) {
+          if (!deps.tenantDemoMode && !demoSyntheticCase) throw new ApiError("not_found");
+          if (!demoSyntheticCase) requireTenantAction(context, "case_write", context.organizationId);
+        } else {
+          requireTenantAction(context, "case_write", owner);
+        }
+        if (!demoSyntheticCase && (await deps.store.get(body.caseId)) === undefined) throw new ApiError("not_found");
+        auditCaseId = body.caseId;
+      }
+      if (!(deps.demoMode && deps.demoAutoConsent)) {
+        try {
+          await requireCloudConsent(deps.store)(body.consentId, deps.tenantDemoMode ? undefined : context.organizationId, {
+            caseId: body.caseId,
+            subjectId: context.subjectId,
+            now: deps.auth.now?.(),
+          });
+        } catch (error) {
+          await emitCatalogueEvent(auditDeps, {
+            ...actorForContext(context),
+            action: "consent_refused",
+            organizationId: context.organizationId,
+            ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+            route: sanitizeRoute(c.req.method, c.req.path),
+            metadata: { cloud_processing: true },
+            posture: "fail_open",
+          });
+          throw error;
+        }
+      }
+      detail.consentFlags = { cloud_processing: true };
+      const language = selectLanguage(deps.registry, "asr", body.languageTag);
+      detail.language = language.bcp47;
+      const asr = deps.providers?.asr;
+      if (asr === undefined) {
+        throw new ApiError("provider_unconfigured");
+      }
+      const audio = decodeBase64(body.audioBase64);
+      const encoder = new TextEncoder();
+      const encodeLine = (value: unknown): Uint8Array => encoder.encode(`${JSON.stringify(value)}\n`);
+      const stream = new ReadableStream<Uint8Array>({
+        start: async (streamController) => {
+          const finals: AsrStreamEvent[] = [];
+          try {
+            for await (const event of iterateAsrStream(asr, {
+              languageTag: language.bcp47,
+              consentId: body.consentId,
+              signal: controller.signal,
+              audio,
+              fixtureId: body.fixtureId,
+            })) {
+              detail.provider = event.provider;
+              detail.model = event.model;
+              if (event.kind === "final") finals.push(event);
+              streamController.enqueue(
+                encodeLine({
+                  type: event.kind,
+                  text: event.text,
+                  confidence: event.confidence,
+                  ...(event.languageTag === undefined ? {} : { languageTag: event.languageTag }),
+                  ...(event.segment === undefined ? {} : { segment: event.segment }),
+                  ...(event.segments === undefined ? {} : { segments: event.segments }),
+                  ...(event.utteranceIndex === undefined ? {} : { utteranceIndex: event.utteranceIndex }),
+                }),
+              );
+            }
+            if (finals.length === 0) {
+              throw new ApiError("provider_error");
+            }
+            const collected = transcriptionFromFinals(finals, {
+              provider: detail.provider ?? "asr",
+              model: detail.model ?? "asr",
+            });
+            detail.provider = collected.provider;
+            detail.model = collected.model;
+            const provenance: ProvenanceRecord = {
+              provider: collected.provider,
+              model: collected.model,
+              language: language.bcp47,
+              consentId: body.consentId,
+              timestamp: new Date().toISOString(),
+              retentionNote: retentionNoteFor(collected.provider),
+            };
+            if (body.caseId !== undefined && (await deps.store.get(body.caseId)) !== undefined) {
+              await deps.store.appendProvenance(body.caseId, provenance);
+            }
+            invokedEmissionAttempted = true;
+            await emitCatalogueEvent(auditDeps, {
+              ...actorForContext(context),
+              action: providerInvokedAction("asr"),
+              organizationId: context.organizationId,
+              ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+              route: sanitizeRoute(c.req.method, c.req.path),
+              metadata: providerInvokedMetadata(true),
+              posture: "fail_closed",
+            });
+            const result = {
+              transcript: collected.transcript,
+              ...(collected.confidence === undefined ? {} : { confidence: collected.confidence }),
+              ...(collected.languageTag === undefined ? {} : { languageTag: collected.languageTag }),
+              ...(collected.segments === undefined ? {} : { segments: [...collected.segments] }),
+            };
+            const validated = AsrResponseSchema.safeParse({ result, provenance });
+            if (!validated.success) {
+              throw new ApiError("provider_error");
+            }
+            streamController.enqueue(encodeLine({ type: "result", result: validated.data.result, provenance }));
+            status = 200;
+          } catch (error) {
+            const mapped = timedOut ? new ApiError("timeout") : mapProviderError(error);
+            status = statusFor(mapped.code);
+            const failure = providerFailureKey(error);
+            if (!invokedEmissionAttempted && failure !== undefined) {
+              await emitCatalogueEvent(auditDeps, {
+                ...actorForContext(context),
+                action: providerFailedAction("asr"),
+                organizationId: context.organizationId,
+                ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+                route: sanitizeRoute(c.req.method, c.req.path),
+                metadata: providerFailedMetadata(failure, failure !== "provider_unconfigured"),
+                posture: "fail_open",
+              });
+            }
+            try {
+              streamController.enqueue(encodeLine({ type: "error", error: { code: mapped.code } }));
+            } catch {
+              // Consumer already gone; the close below is the only signal left.
+            }
+          } finally {
+            clearTimeout(timer);
+            try {
+              streamController.close();
+            } catch {
+              // Already closed by a disconnect.
+            }
+            deps.logger.log({ route: "/v1/asr/stream", status, durationMs: Date.now() - started, ...detail });
+          }
+        },
+        cancel: () => {
+          controller.abort();
+        },
+      });
+      deferLog = true;
+      return new Response(stream, {
+        status: 200,
+        headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
+      });
+    } catch (error) {
+      status = error instanceof ApiError ? statusFor(error.code) : 500;
+      const failure = providerFailureKey(error);
+      if (!invokedEmissionAttempted && failure !== undefined && auditContext !== undefined) {
+        await emitCatalogueEvent(auditDeps, {
+          ...actorForContext(auditContext),
+          action: providerFailedAction("asr"),
+          organizationId: auditContext.organizationId,
+          ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
+          route: sanitizeRoute(c.req.method, c.req.path),
+          metadata: providerFailedMetadata(
+            failure,
+            failure !== "provider_unconfigured" && deps.providers?.asr !== undefined,
+          ),
+          posture: "fail_open",
+        });
+      }
+      throw error;
+    } finally {
+      if (!deferLog) {
+        clearTimeout(timer);
+        deps.logger.log({ route: "/v1/asr/stream", status, durationMs: Date.now() - started, ...detail });
+      }
+    }
+  });
 
   app.post("/v1/lid", (c) =>
     runProviderRoute(c, deps, {
@@ -655,7 +933,13 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       let usedLiveChat = false;
       if (guardApplies) {
         const decided = decideChatGuard(
-          buildChatGuardInput({ cloudGranted, caseRecord, languageTag: language.bcp47 }),
+          buildChatGuardInput({
+            cloudGranted,
+            caseRecord,
+            languageTag: language.bcp47,
+            asrConfidence: body.asrConfidence,
+          }),
+          body.asrConfidence,
         );
         guardDecision = decided.decision;
         if (decided.outcome === "consent_required") {

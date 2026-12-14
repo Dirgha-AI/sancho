@@ -13,7 +13,7 @@ import { reduceIntake, type IntakeEvent, type IntakeState } from "./machine";
 import { summaryStatus, waitingAnswers } from "./summary";
 import { commitTake } from "./commit";
 import { compressPhoto, ocrCandidates } from "./photo";
-import { readLabel, transcribeAnswer, translateAnswer } from "./transcribe";
+import { asrConfidenceOf, readLabel, transcribeAnswer, translateAnswer } from "./transcribe";
 import { applyDocumentLanguage } from "../i18n/resolve";
 import { loadScriptFont } from "../i18n/fonts";
 import { LANGUAGE_CHANGE_EVENT, setAppLanguage } from "../i18n/useStrings";
@@ -303,6 +303,8 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
           transcriptOriginal: outcome.value.transcript,
           transcriptEnglish: english,
           provenance: outcome.provenance,
+          // X10: the ASR confidence now reaches the voice guard in the intake machine (missing/low abstains).
+          asrConfidence: asrConfidenceOf(outcome.value),
         });
       } else {
         dispatch({
@@ -348,6 +350,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
           transcriptOriginal: outcome.value.transcript,
           transcriptEnglish: english,
           provenance: outcome.provenance,
+          asrConfidence: asrConfidenceOf(outcome.value),
         });
       } else {
         dispatch({

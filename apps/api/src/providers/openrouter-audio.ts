@@ -1,3 +1,4 @@
+import { aggregateSegmentConfidence, parseWhisperSegments } from "./asr-stream.js";
 import { ProviderHttpError } from "./timeout.js";
 import type { AsrProvider, ProviderSetOptions } from "./types.js";
 
@@ -58,6 +59,10 @@ export function createOpenRouterAsrProvider(options: OpenRouterAsrOptions): AsrP
       const form = new FormData();
       form.append("file", new Blob([new Uint8Array(call.audio)], { type: mime }), `take.${ext}`);
       form.append("model", model);
+      // X10: ask for segment detail so confidence/language can ride the batch result. Replies that carry
+      // only `text` (the pre-X10 shape) still parse — segments are added only when actually supplied.
+      form.append("response_format", "verbose_json");
+      form.append("timestamp_granularities[]", "segment");
       const lang = call.languageTag.split("-")[0]?.toLowerCase();
       if (lang && /^[a-z]{2,3}$/.test(lang)) form.append("language", lang);
       const response = await send(base, {
@@ -73,9 +78,25 @@ export function createOpenRouterAsrProvider(options: OpenRouterAsrOptions): AsrP
       } catch {
         throw new ProviderHttpError(502);
       }
-      const text = (data as { readonly text?: unknown } | null)?.text;
+      const record = data as { readonly text?: unknown; readonly segments?: unknown; readonly language?: unknown } | null;
+      const text = record?.text;
       if (typeof text !== "string") throw new ProviderHttpError(502);
-      return { provider: "openrouter", model, transcript: text.trim() };
+      const segments = parseWhisperSegments(record?.segments);
+      const confidence = segments === undefined ? null : aggregateSegmentConfidence(segments);
+      // Whisper verbose replies name the language in full ("english") or as a code; only a code-shaped
+      // value is a language tag we can honestly forward.
+      const languageTag =
+        typeof record?.language === "string" && /^[a-z]{2,3}(-[A-Za-z]{2,8})*$/i.test(record.language.trim())
+          ? record.language.trim()
+          : undefined;
+      return {
+        provider: "openrouter",
+        model,
+        transcript: text.trim(),
+        ...(confidence === null ? {} : { confidence }),
+        ...(languageTag === undefined ? {} : { languageTag }),
+        ...(segments === undefined ? {} : { segments }),
+      };
     },
   };
 }

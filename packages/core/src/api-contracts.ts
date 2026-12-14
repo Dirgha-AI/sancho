@@ -176,7 +176,39 @@ function providerResponse<Result extends z.ZodType>(result: Result) {
   return z.strictObject({ result, provenance: ProvenanceSchema });
 }
 
-export const AsrResponseSchema = providerResponse(z.strictObject({ transcript: z.string() }));
+/**
+ * One ASR segment (X10). `confidence` is the provider's per-segment score in [0, 1], or `null` when the provider
+ * emits none (honest absence, never invented). Timing is integer milliseconds when the provider reports it.
+ */
+export const AsrSegmentSchema = z
+  .strictObject({
+    text: z.string(),
+    startMs: z.int().min(0).optional(),
+    endMs: z.int().min(0).optional(),
+    confidence: z.number().min(0).max(1).nullable(),
+    languageTag: NonEmpty.optional(),
+  })
+  .superRefine((segment, context) => {
+    if (segment.startMs !== undefined && segment.endMs !== undefined && segment.endMs <= segment.startMs) {
+      context.addIssue({ code: "custom", message: "segment range must not be empty", path: ["endMs"] });
+    }
+  });
+export type AsrSegment = z.infer<typeof AsrSegmentSchema>;
+
+/**
+ * Batch ASR result (X10). `transcript` is unchanged from the pre-X10 shape. The additive fields appear only when
+ * the answering provider supplied them: aggregate `confidence` (the worst segment score, or the provider's own
+ * utterance score), the detected `languageTag`, and per-segment detail. Absent fields mean the provider gave
+ * none — readers must treat absence as unknown confidence, not as high confidence.
+ */
+export const AsrResponseSchema = providerResponse(
+  z.strictObject({
+    transcript: z.string(),
+    confidence: z.number().min(0).max(1).nullable().optional(),
+    languageTag: NonEmpty.optional(),
+    segments: z.array(AsrSegmentSchema).optional(),
+  }),
+);
 export const LidResponseSchema = providerResponse(z.strictObject({ languageTag: NonEmpty }));
 export const TranslateResponseSchema = providerResponse(z.strictObject({ text: z.string() }));
 export const TtsResponseSchema = providerResponse(z.strictObject({ audioBase64: Base64Text }));
@@ -188,7 +220,13 @@ export const ExtractResponseSchema = providerResponse(
   }),
 );
 
-/** Chat consultation request. Messages are the conversation history. languageTag is the patient's language. */
+/**
+ * Chat consultation request. Messages are the conversation history. languageTag is the patient's language.
+ * `asrConfidence` (X10) is the aggregate ASR confidence of the latest voice-origin message, as reported by the
+ * client from the server ASR result it received: absent = typed input (today's behaviour), `null` = voice input
+ * whose provider gave no confidence, a number = that ASR score. The server uses it tightening-only (see the
+ * chat guard in apps/api): a low or missing value can only abstain further, never loosen a decision.
+ */
 export const ChatRequestSchema = z.strictObject({
   ...ProviderRequestBase,
   messages: z.array(
@@ -196,6 +234,7 @@ export const ChatRequestSchema = z.strictObject({
   ).min(1),
   temperature: z.number().min(0).max(2).optional(),
   maxTokens: z.number().int().min(1).max(4096).optional(),
+  asrConfidence: z.number().min(0).max(1).nullable().optional(),
 });
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
 

@@ -182,6 +182,56 @@ Template for future runs — copy this table, fill only from an actual
 | whisper-asr | en/hi/hi-Latn/ta/ar | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED | — |
 | sarvam | en/hi/hi-Latn/ta/ar | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED | — |
 
+## Streaming ASR + confidence (X10)
+
+`AsrProvider` (`apps/api/src/providers/types.ts`) gained an optional streaming path beside the unchanged
+batch method: `transcribeStream` yields `AsrStreamEvent`s (interim transcript-so-far, then one final per
+utterance) carrying provider meta, detected language where reported, and a per-event confidence — `null`
+when the provider emits no score, never an invented number. `iterateAsrStream`
+(`apps/api/src/providers/asr-stream.ts`) is the one entry point: providers without a native stream are
+served by the existing batch base64 call as a single final event (no invented interims), so the batch
+route is the fallback everywhere and its shape only gained additive optional fields (`confidence`,
+`languageTag`, `segments` in `AsrResponseSchema`; aggregate confidence is the worst segment score).
+
+`POST /v1/asr/stream` runs the same checks as `/v1/asr` (bounded body, schema, rate limit, tenant/case,
+cloud consent, language router, 15 s deadline) and answers NDJSON lines: `{type:"interim"|"final", text,
+confidence, languageTag?, segment?, segments?, utteranceIndex?}` per event, then a terminal
+`{type:"result", result, provenance}` line whose result is validated against `AsrResponseSchema` before
+it leaves, or one `{type:"error", error:{code}}` line. Provenance is appended to a named case and the
+`asr_invoked` audit row is emitted (fail-closed) before the terminal line, mirroring the batch route.
+
+Where each confidence actually comes from (measured honesty, not uniform invention):
+
+| Provider | Streaming | Confidence source | Language ID |
+|---|---|---|---|
+| demo-fixture | word-prefix interims, then the fixture final | `null` unless a fixture declares a score (shipped fixtures declare none) | fixture language |
+| OpenRouter ASR | via batch fallback | `verbose_json` segments: exp(avg_logprob) per segment, worst segment aggregate — a Whisper score proxy, not a calibrated probability | code-shaped `language` only |
+| Whisper URL | via batch fallback | pass-through only if the endpoint sends segments | pass-through if sent |
+| Sarvam | realtime WebSocket (below) | none emitted by the endpoint — always `null` | `language` field under `auto` LID; otherwise the requested code |
+| Wispr Flow | via batch fallback | none | `detected_language` |
+| sancho-speech | via batch fallback | pass-through only if the service sends `confidence`/`segments` | `language` if sent |
+
+Sarvam realtime: the contract was read from Sarvam's official API reference on 2026-12-14
+(docs.sarvam.ai, realtime speech-to-text WebSocket: `language_code`/`model=saaras:v4`/
+`return_timestamps=true`, JSON `{event:"audio_input", audio:<base64 linear16>}` frames, `{event:"end"}`,
+`transcript.partial`/`transcript.final` events with optional `start_s`/`end_s` and `language`). It is
+**not live-verified**: no Sarvam key is configured in the live env (presence checked 2026-12-14, values
+never read), so the adapter is fixture-tested against a fake socket and the UNVERIFIED note in
+`sarvam.ts` stands. Realtime accepts raw PCM only, so non-WAV16 takes (for example MediaRecorder webm)
+use the batch call as one final event; notice the endpoint emits no ASR confidence and its
+`language_confidence` is deliberately not relabelled as one.
+
+Guard wiring: the web intake now passes the batch ASR result's worst-segment confidence
+(`asrConfidenceOf`) into the intake machine's voice guard instead of a constant `null`, and the voice
+transport reports a confidence for both tiers (minimum SR alternative confidence; worst-segment ASR
+score). On chat, `ChatRequest.asrConfidence` carries the voice-origin score (absent = typed input,
+unchanged): the server applies it through the governance monotone `tighten` bridge only — low/missing
+abstains to clinician review with `low_or_missing_asr_confidence_abstain_clinician_review`, high changes
+nothing, so a client-reported score can never loosen a decision. In the web chat dock a numeric
+confidence below the 0.7 floor also keeps the transcript in the composer for review instead of
+auto-sending. The guard's own decision table is unchanged (confidence was already consulted for
+`source:"voice"`; the chat path is `model_draft`, hence the tightening bridge rather than a new row).
+
 ### Expected ordering (external benchmarks — not our numbers)
 
 Voice of India (Josh Talks × AI4Bharat × IIT Madras; arXiv:2604.19151)

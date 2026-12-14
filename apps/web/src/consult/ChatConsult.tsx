@@ -16,6 +16,7 @@ import {
   type ChatResponse,
   type ConsultationSave,
 } from "@sancho/core";
+import { ASR_CONFIDENCE_FLOOR } from "@sancho/governance/guardrail";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   bookAppointment,
@@ -173,6 +174,9 @@ export function ChatConsult({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const transportRef = useRef<VoiceTransport | null>(null);
   const sendingRef = useRef(false);
+  // X10: ASR confidence of a voice transcript landed in the composer for review; the next send carries it
+  // to the server guard (tightening-only there). Consumed by the first sendMessage after it lands.
+  const pendingVoiceConfidenceRef = useRef<number | null | undefined>(undefined);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [voiceProcessing, setVoiceProcessing] = useState(false);
@@ -361,7 +365,7 @@ export function ChatConsult({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, asrConfidence?: number | null) => {
     // Synchronous ref guard: React state alone lets Enter+tap (or SR
     // auto-send + tap) pass twice before re-render — duplicate replies.
     if (!text.trim() || sendingRef.current) return;
@@ -371,6 +375,10 @@ export function ChatConsult({
     }
     sendingRef.current = true;
     playChime("tap");
+    // X10: an explicit confidence (voice auto-send) wins; otherwise consume any composer-landed voice
+    // confidence once. Typed sends carry no field and keep the pre-X10 server behaviour.
+    const voiceConfidence = asrConfidence !== undefined ? asrConfidence : pendingVoiceConfidenceRef.current;
+    pendingVoiceConfidenceRef.current = undefined;
     const userMsg: ChatThreadMessage = {
       role: "user",
       content: text.trim(),
@@ -390,6 +398,7 @@ export function ChatConsult({
         consentId: caseId,
         languageTag,
         messages: nextConversation.map((m) => ({ role: m.role, content: m.content })),
+        ...(voiceConfidence === undefined ? {} : { asrConfidence: voiceConfidence }),
       };
 
       const response = await fetch(apiPath("/v1/chat", {}), {
@@ -588,7 +597,7 @@ export function ChatConsult({
     const transport = createVoiceTransport(
       { languageTag: synthLang, consentId: caseId, caseId },
       {
-        onTranscript: (text, tier, autoSend) => {
+        onTranscript: (text, tier, autoSend, asrConfidence) => {
           setListening(false);
           setVoiceProcessing(false);
           setVoiceLevel(null);
@@ -597,11 +606,15 @@ export function ChatConsult({
           // Voice-to-voice turn: a finished on-device (browser SR) transcript
           // sends immediately and the reply is spoken back (autoSpeak).
           // Recorder/ASR transcripts land in the composer for review first.
-          if ((tier === "sr" || autoSend) && text.trim()) {
+          // X10: a numeric confidence below the guard floor also lands in the composer for review
+          // instead of auto-sending — low hearing must not speak an unreviewed send.
+          const lowConfidence = asrConfidence !== null && asrConfidence !== undefined && asrConfidence < ASR_CONFIDENCE_FLOOR;
+          if ((tier === "sr" || autoSend) && text.trim() && !lowConfidence) {
             setInput("");
-            void sendMessage(text);
+            void sendMessage(text, asrConfidence);
           } else {
             setInput(text);
+            pendingVoiceConfidenceRef.current = asrConfidence;
           }
         },
         // Live words while speaking (SR interim): the composer fills as the

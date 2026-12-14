@@ -1,15 +1,21 @@
+import { extractMonoPcm16Wav, ProviderStreamAbortedError } from "./asr-stream.js";
 import { ProviderHttpError } from "./timeout.js";
-import type { ProviderSet, RawCandidate } from "./types.js";
+import type { AsrStreamEvent, ProviderCall, ProviderSet, RawCandidate } from "./types.js";
 
 /**
- * UNVERIFIED. These paths, model names and response field names come from the design document. They were not checked
- * against Sarvam's API reference, which this environment cannot reach. Check every entry before the first live call,
- * and record any change in the report.
+ * UNVERIFIED against the live API (no Sarvam key is configured in this environment — presence checked
+ * 2026-12-14, values never read). The batch paths, model names and response field names come from the
+ * design document and were not checked against Sarvam's API reference. The realtime streaming endpoint
+ * below (X10) was read from Sarvam's official API reference on 2026-12-14
+ * (docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws): that part of the contract is
+ * documented, but still not live-verified — no live call has been made. Check every entry before the
+ * first live call, and record any change in the report.
  */
 export const SARVAM_ENDPOINTS = {
   baseUrl: "https://api.sarvam.ai",
   asrPath: "/speech-to-text",
   asrModel: "saaras:v4",
+  realtimeAsrPath: "/speech-to-text-realtime/ws",
   translatePath: "/translate",
   translateModel: "saaras:v4",
   ttsPath: "/text-to-speech",
@@ -20,10 +26,56 @@ export const SARVAM_ENDPOINTS = {
   extractModel: "sarvam-105b",
 } as const;
 
+/** Minimal socket surface the realtime streamer needs; tests inject a fake, production uses the global. */
+export interface SarvamSocketLike {
+  send(data: string): void;
+  close(): void;
+  onopen: (() => void) | null;
+  onmessage: ((event: { readonly data: unknown }) => void) | null;
+  onerror: (() => void) | null;
+  onclose: (() => void) | null;
+}
+
+export type SarvamSocketFactory = (url: string, protocols: readonly string[]) => SarvamSocketLike;
+
 export interface SarvamOptions {
   readonly apiKey: string;
   readonly fetch: typeof fetch;
   readonly baseUrl?: string;
+  /** Test seam for the realtime socket; defaults to the platform WebSocket constructor. */
+  readonly webSocket?: SarvamSocketFactory;
+}
+
+/** Language codes the realtime endpoint accepts (official reference, read 2026-12-14), plus `auto` LID. */
+const SARVAM_REALTIME_LANGUAGE_CODES: ReadonlySet<string> = new Set([
+  "en-IN", "hi-IN", "bn-IN", "kn-IN", "ml-IN", "mr-IN", "or-IN", "pa-IN", "ta-IN", "te-IN", "gu-IN",
+  "as-IN", "ur-IN", "ne-IN", "kok-IN", "ks-IN", "sd-IN", "sa-IN", "sat-IN", "mni-IN", "brx-IN", "mai-IN", "doi-IN",
+]);
+
+/**
+ * Maps a Sancho language tag to a realtime `language_code`: an already-valid Sarvam code passes through,
+ * a base language with a Sarvam `-IN` variant uses it, and anything else uses `auto` (the documented
+ * detection mode, which is also the only route back to a detected language on the wire).
+ */
+export function sarvamRealtimeLanguageCode(languageTag: string): string {
+  const trimmed = languageTag.trim();
+  if (SARVAM_REALTIME_LANGUAGE_CODES.has(trimmed)) {
+    return trimmed;
+  }
+  const base = trimmed.split("-")[0]?.toLowerCase() ?? "";
+  const candidate = `${base}-IN`;
+  return SARVAM_REALTIME_LANGUAGE_CODES.has(candidate) ? candidate : "auto";
+}
+
+/** Realtime socket URL for a REST base URL (`https://` -> `wss://`, `http://` -> `ws://`). */
+export function sarvamRealtimeUrl(baseUrl: string, languageCode: string): string {
+  const wsBase = baseUrl.trim().replace(/^https:/, "wss:").replace(/^http:/, "ws:").replace(/\/+$/, "");
+  const params = new URLSearchParams({
+    language_code: languageCode,
+    model: SARVAM_ENDPOINTS.asrModel,
+    return_timestamps: "true",
+  });
+  return `${wsBase}${SARVAM_ENDPOINTS.realtimeAsrPath}?${params.toString()}`;
 }
 
 const SARVAM_PROVIDER = "sarvam";
@@ -74,23 +126,210 @@ export function createSarvamProviders(options: SarvamOptions): ProviderSet {
     return send(path, { method: "POST", body: form }, signal);
   };
 
+  const transcribeBatch = async (call: ProviderCall & { readonly audio: Uint8Array; readonly fixtureId?: string }) => {
+    const reply = expectRecord(
+      await postFile(
+        SARVAM_ENDPOINTS.asrPath,
+        { model: SARVAM_ENDPOINTS.asrModel, language_code: call.languageTag },
+        call.audio,
+        call.signal,
+      ),
+    );
+    const languageTag =
+      typeof reply.language_code === "string" && reply.language_code.trim().length > 0 ? reply.language_code.trim() : undefined;
+    return {
+      provider: SARVAM_PROVIDER,
+      model: SARVAM_ENDPOINTS.asrModel,
+      transcript: expectString(reply.transcript),
+      ...(languageTag === undefined ? {} : { languageTag }),
+    };
+  };
+
+  const socketFactory: SarvamSocketFactory =
+    options.webSocket ??
+    ((url, protocols) => {
+      const ctor = (globalThis as { readonly WebSocket?: unknown }).WebSocket;
+      if (typeof ctor !== "function") {
+        throw new ProviderHttpError(502);
+      }
+      return new (ctor as new (url: string, protocols: readonly string[]) => SarvamSocketLike)(url, protocols);
+    });
+
+  /**
+   * Realtime streaming ASR (X10) against the documented Sarvam contract (read 2026-12-14, not
+   * live-verified — no key configured): `GET /speech-to-text-realtime/ws?language_code=…&model=saaras:v4&
+   * return_timestamps=true`, auth via the documented `api-subscription-key.<key>` subprotocol (the header
+   * route needs a non-browser client this codebase does not otherwise depend on), audio as JSON
+   * `{event:"audio_input", audio:<base64 linear16>}` frames, `{event:"end"}` to finish. The endpoint
+   * emits NO ASR confidence on partials or finals (only VAD confidence and, under `auto`, a language
+   * confidence) — segment confidence therefore stays honestly `null` here; the language confidence is
+   * deliberately not relabelled as ASR confidence. Non-WAV16 audio (webm/opus from MediaRecorder) cannot
+   * be framed as linear16 without a transcoder, so it falls back to the batch call as one final event.
+   */
+  async function* transcribeStream(
+    call: ProviderCall & { readonly audio: Uint8Array; readonly fixtureId?: string },
+  ): AsyncIterable<AsrStreamEvent> {
+    const pcm = extractMonoPcm16Wav(call.audio);
+    if (pcm === undefined) {
+      const batch = await transcribeBatch(call);
+      yield {
+        provider: batch.provider,
+        model: batch.model,
+        kind: "final",
+        text: batch.transcript,
+        confidence: null,
+        ...(batch.languageTag === undefined ? {} : { languageTag: batch.languageTag }),
+      };
+      return;
+    }
+    const languageCode = sarvamRealtimeLanguageCode(call.languageTag);
+    const socket = socketFactory(sarvamRealtimeUrl(base, languageCode), [
+      `api-subscription-key.${options.apiKey}`,
+    ]);
+    const incoming: string[] = [];
+    let opened = false;
+    let closed = false;
+    let wake: (() => void) | undefined;
+    const notify = (): void => {
+      const pending = wake;
+      wake = undefined;
+      pending?.();
+    };
+    const onAbort = (): void => {
+      try {
+        socket.close();
+      } catch {
+        // Already closing; the abort path below reports the abort regardless.
+      }
+      notify();
+    };
+    socket.onopen = () => {
+      opened = true;
+      notify();
+    };
+    socket.onmessage = (event) => {
+      incoming.push(String(event.data));
+      notify();
+    };
+    socket.onerror = () => {
+      closed = true;
+      notify();
+    };
+    socket.onclose = () => {
+      closed = true;
+      notify();
+    };
+    call.signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      while (!opened && !closed) {
+        if (call.signal.aborted) throw new ProviderStreamAbortedError();
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
+      }
+      if (call.signal.aborted) throw new ProviderStreamAbortedError();
+      if (!opened) throw new ProviderHttpError(502);
+      const frameBytes = Math.max(2, Math.floor(pcm.sampleRate / 10) * 2);
+      for (let offset = 0; offset < pcm.pcm.length; offset += frameBytes) {
+        if (call.signal.aborted) throw new ProviderStreamAbortedError();
+        const frame = pcm.pcm.subarray(offset, Math.min(pcm.pcm.length, offset + frameBytes));
+        socket.send(JSON.stringify({ event: "audio_input", audio: Buffer.from(frame).toString("base64") }));
+      }
+      socket.send(JSON.stringify({ event: "end" }));
+      const secondsToMs = (value: unknown): number | undefined => {
+        const seconds = typeof value === "number" ? value : typeof value === "string" ? Number(value) : Number.NaN;
+        return Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : undefined;
+      };
+      let sawFinal = false;
+      for (;;) {
+        while (incoming.length === 0 && !closed) {
+          if (call.signal.aborted) throw new ProviderStreamAbortedError();
+          await new Promise<void>((resolve) => {
+            wake = resolve;
+          });
+        }
+        if (incoming.length === 0) {
+          break;
+        }
+        const raw = incoming.shift() ?? "";
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw) as unknown;
+        } catch {
+          throw new ProviderHttpError(502);
+        }
+        const message = expectRecord(parsed);
+        const eventName = typeof message.event === "string" ? message.event : "";
+        if (eventName === "transcript.partial" || eventName === "transcript.final") {
+          const text = expectString(message.text);
+          const utteranceIndex =
+            typeof message.utterance_idx === "number" && Number.isFinite(message.utterance_idx)
+              ? Math.trunc(message.utterance_idx)
+              : undefined;
+          const detected =
+            typeof message.language === "string" && message.language.trim().length > 0 ? message.language.trim() : undefined;
+          const languageTag = detected ?? (languageCode === "auto" ? undefined : languageCode);
+          if (eventName === "transcript.partial") {
+            yield {
+              provider: SARVAM_PROVIDER,
+              model: SARVAM_ENDPOINTS.asrModel,
+              kind: "interim",
+              text,
+              confidence: null,
+              ...(languageTag === undefined ? {} : { languageTag }),
+              ...(utteranceIndex === undefined ? {} : { utteranceIndex }),
+            };
+          } else {
+            sawFinal = true;
+            const startMs = secondsToMs(message.start_s);
+            const endMs = secondsToMs(message.end_s);
+            yield {
+              provider: SARVAM_PROVIDER,
+              model: SARVAM_ENDPOINTS.asrModel,
+              kind: "final",
+              text,
+              confidence: null,
+              ...(languageTag === undefined ? {} : { languageTag }),
+              ...(utteranceIndex === undefined ? {} : { utteranceIndex }),
+              segment: {
+                text,
+                ...(startMs === undefined ? {} : { startMs }),
+                ...(endMs === undefined || (startMs !== undefined && endMs <= startMs) ? {} : { endMs }),
+                confidence: null,
+                ...(languageTag === undefined ? {} : { languageTag }),
+              },
+            };
+          }
+        } else if (eventName === "session.end") {
+          break;
+        } else if (eventName === "error") {
+          if (message.is_fatal === true) {
+            const status = Number(message.status_code);
+            throw new ProviderHttpError(Number.isFinite(status) && status >= 400 && status <= 599 ? Math.trunc(status) : 502);
+          }
+          // Non-fatal wire errors (for example chunk_too_large) keep the session open; nothing to emit.
+        }
+        // session.begin / vad.* / config.updated / pong carry no transcript and are ignored.
+      }
+      if (!sawFinal && !call.signal.aborted) {
+        // A clean close with no final and no error still yields no transcript callers can trust: the
+        // batch path would have answered. Report it as a provider error rather than an empty success.
+        throw new ProviderHttpError(502);
+      }
+    } finally {
+      call.signal.removeEventListener("abort", onAbort);
+      try {
+        socket.close();
+      } catch {
+        // Close is best-effort on every exit path.
+      }
+    }
+  }
+
   return {
     asr: {
-      async transcribe(call) {
-        const reply = expectRecord(
-          await postFile(
-            SARVAM_ENDPOINTS.asrPath,
-            { model: SARVAM_ENDPOINTS.asrModel, language_code: call.languageTag },
-            call.audio,
-            call.signal,
-          ),
-        );
-        return {
-          provider: SARVAM_PROVIDER,
-          model: SARVAM_ENDPOINTS.asrModel,
-          transcript: expectString(reply.transcript),
-        };
-      },
+      transcribe: transcribeBatch,
+      transcribeStream,
     },
     translate: {
       async translate(call) {

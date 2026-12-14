@@ -573,6 +573,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/deletions",
     "/v1/deletions/*",
     "/v1/asr",
+    "/v1/asr/stream",
     "/v1/lid",
     "/v1/translate",
     "/v1/tts",

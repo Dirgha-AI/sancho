@@ -10,8 +10,22 @@ export interface Fixture<Output> {
   readonly output: Output;
 }
 
+export interface DemoAsrOutput {
+  readonly transcript: string;
+  /** Fixture-declared score when a fixture chooses to carry one; shipped fixtures omit it (unknown, `null`). */
+  readonly confidence?: number;
+  readonly languageTag?: string;
+  readonly segments?: readonly {
+    readonly text: string;
+    readonly startMs?: number;
+    readonly endMs?: number;
+    readonly confidence: number | null;
+    readonly languageTag?: string;
+  }[];
+}
+
 export interface DemoFixtures {
-  readonly asr: readonly Fixture<{ readonly transcript: string }>[];
+  readonly asr: readonly Fixture<DemoAsrOutput>[];
   readonly lid: readonly Fixture<{ readonly languageTag: string }>[];
   readonly translate: readonly Fixture<{ readonly text: string }>[];
   readonly tts: readonly Fixture<{ readonly audioBase64: string }>[];
@@ -47,7 +61,20 @@ function checkOutput(route: FixtureRoute, output: unknown): void {
     throw new Error(INVALID);
   }
   const valid: Record<FixtureRoute, boolean> = {
-    asr: typeof output.transcript === "string",
+    asr:
+      typeof output.transcript === "string" &&
+      (output.confidence === undefined ||
+        (typeof output.confidence === "number" && Number.isFinite(output.confidence) && output.confidence >= 0 && output.confidence <= 1)) &&
+      (output.languageTag === undefined || (typeof output.languageTag === "string" && output.languageTag.length > 0)) &&
+      (output.segments === undefined ||
+        (Array.isArray(output.segments) &&
+          output.segments.every(
+            (segment) =>
+              isRecord(segment) &&
+              typeof segment.text === "string" &&
+              (segment.confidence === null ||
+                (typeof segment.confidence === "number" && Number.isFinite(segment.confidence) && segment.confidence >= 0 && segment.confidence <= 1)),
+          ))),
     lid: typeof output.languageTag === "string",
     translate: typeof output.text === "string",
     tts: typeof output.audioBase64 === "string",
@@ -150,7 +177,44 @@ export function createDemoProviders(fixtures: DemoFixtures): ProviderSet {
           fixtureId: call.fixtureId,
           bytes: call.audio,
         });
-        return { provider, model, transcript: fixture.output.transcript };
+        return {
+          provider,
+          model,
+          transcript: fixture.output.transcript,
+          ...(fixture.output.confidence === undefined ? {} : { confidence: fixture.output.confidence }),
+          ...(fixture.output.languageTag === undefined ? {} : { languageTag: fixture.output.languageTag }),
+          ...(fixture.output.segments === undefined ? {} : { segments: fixture.output.segments }),
+        };
+      },
+      // X10 fixture streaming: word-prefix interims, then the fixture final. Confidence stays `null` unless
+      // the fixture itself declares a score — a demo fixture must never invent a measurement.
+      async *transcribeStream(call) {
+        const fixture = pickFixture(forLanguage(fixtures.asr, call.languageTag), {
+          fixtureId: call.fixtureId,
+          bytes: call.audio,
+        });
+        const languageTag = fixture.output.languageTag ?? fixture.languageTag;
+        const words = fixture.output.transcript.trim().split(/\s+/).filter(Boolean);
+        for (let count = 1; count < words.length; count += 1) {
+          if (call.signal.aborted) return;
+          yield {
+            provider,
+            model,
+            kind: "interim" as const,
+            text: words.slice(0, count).join(" "),
+            confidence: null,
+            languageTag,
+          };
+        }
+        yield {
+          provider,
+          model,
+          kind: "final" as const,
+          text: fixture.output.transcript,
+          confidence: fixture.output.confidence ?? null,
+          languageTag,
+          ...(fixture.output.segments === undefined ? {} : { segments: fixture.output.segments }),
+        };
       },
     },
     translate: {

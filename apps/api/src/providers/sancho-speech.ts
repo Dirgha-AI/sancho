@@ -1,3 +1,4 @@
+import { aggregateSegmentConfidence, normalizeConfidence, parseAsrSegments } from "./asr-stream.js";
 import { ProviderHttpError } from "./timeout.js";
 import type { AsrProvider, TtsProvider } from "./types.js";
 
@@ -112,10 +113,21 @@ export function createSanchoSpeechAsrProvider(options: SanchoSpeechOptions): Asr
         throw new ProviderHttpError(502);
       }
 
+      // X10: forward detection detail only when the service actually sends it (`language` on every reply
+      // today; `confidence`/`segments` when a service build provides them). Malformed scores drop to
+      // absent, never to a guessed number.
+      const segments = parseAsrSegments(reply.segments);
+      const confidence =
+        normalizeConfidence(reply.confidence) ?? (segments === undefined ? null : aggregateSegmentConfidence(segments));
+      const languageTag =
+        typeof reply.language === "string" && reply.language.trim().length > 0 ? reply.language.trim() : undefined;
       return {
         provider: SANCHO_SPEECH_DEFAULTS.provider,
         model: SANCHO_SPEECH_DEFAULTS.asrModel,
         transcript: reply.text,
+        ...(confidence === null ? {} : { confidence }),
+        ...(languageTag === undefined ? {} : { languageTag }),
+        ...(segments === undefined ? {} : { segments }),
       };
     },
   };

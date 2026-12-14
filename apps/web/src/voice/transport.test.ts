@@ -250,6 +250,56 @@ describe("voice transport fallback chain", () => {
     transport.dispose();
   });
 
+  it("recorder tier reports the ASR confidence with the transcript (X10)", async () => {
+    vi.stubGlobal("window", {});
+    vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
+    stubMic(async () => fakeStream());
+    const fetchFn = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        result: { transcript: "quiet words", confidence: 0.4, segments: [{ text: "quiet", confidence: 0.4 }, { text: "words", confidence: 0.9 }] },
+        provenance: {
+          provider: "local",
+          model: "fixture",
+          language: "en",
+          consentId: CONSENT_ID,
+          timestamp: new Date().toISOString(),
+          retentionNote: "test fixture",
+        },
+      }),
+    })) as unknown as typeof fetch;
+    const seen: { text: string; confidence: number | null }[] = [];
+    const transport = createVoiceTransport(
+      { languageTag: "en", consentId: CONSENT_ID, caseId: CONSENT_ID, fetchFn },
+      { onTranscript: (text, _tier, _auto, confidence) => seen.push({ text, confidence }) },
+    );
+    await transport.start();
+    await transport.stop();
+    // Worst-segment confidence (0.4), not the aggregate the stub also sent at face value.
+    expect(seen).toEqual([{ text: "quiet words", confidence: 0.4 }]);
+    transport.dispose();
+  });
+
+  it("SR tier reports the minimum alternative confidence when the platform gives one (X10)", async () => {
+    vi.stubGlobal("window", { SpeechRecognition: FakeSpeechRecognition });
+    FakeSpeechRecognition.behavior = "ok";
+    const seen: { text: string; confidence: number | null }[] = [];
+    const transport = createVoiceTransport(
+      { languageTag: "en", consentId: CONSENT_ID, caseId: CONSENT_ID, fetchFn: asrFetch("never") },
+      { onTranscript: (text, _tier, _auto, confidence) => seen.push({ text, confidence }) },
+    );
+    await transport.start();
+    const rec = FakeSpeechRecognition.instances[0]!;
+    rec.onresult?.({
+      resultIndex: 0,
+      results: [[{ transcript: "first words", confidence: 0.92 }], [{ transcript: "second words", confidence: 0.61 }]],
+    } as never);
+    await transport.stop();
+    expect(seen).toEqual([{ text: "first words second words", confidence: 0.61 }]);
+    transport.dispose();
+  });
+
   it("without a consent id Tier 3 is unavailable instead of recording to nowhere", async () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
