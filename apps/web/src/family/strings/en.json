@@ -335,7 +335,7 @@
     "clinical": null
   },
   "share.ends_in_days": {
-    "text": "Sharing ends in {days} days",
+    "text": "Sharing ends in {days, plural, one {# day} other {# days}}",
     "review": "reviewed",
     "clinical": null
   },

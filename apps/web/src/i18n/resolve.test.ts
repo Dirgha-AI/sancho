@@ -2,7 +2,15 @@ import { bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/cor
 import { describe, expect, it } from "vitest";
 import { parseCatalog, type Catalog } from "./catalog";
 import { CATALOGS } from "./catalogs";
-import { applyDocumentLanguage, documentAttributes, resolveString } from "./resolve";
+import {
+  applyDocumentLanguage,
+  chatCopyComplete,
+  chatListedLanguages,
+  documentAttributes,
+  englishDraftText,
+  formatMessage,
+  resolveString,
+} from "./resolve";
 
 const registry = bundledRegistry;
 
@@ -121,6 +129,58 @@ describe("resolveString, clinical keys", () => {
     expect(result.draft).toBe(false);
     expect(result.text).toBe("");
     expect(result.notReviewed).toBe(true);
+  });
+});
+
+describe("formatMessage (minimal ICU)", () => {
+  it("fills simple placeholders and locale-formats numbers", () => {
+    expect(formatMessage("Question {current} of {total}", { current: 2, total: 5 })).toBe("Question 2 of 5");
+    expect(formatMessage("{n} files", { n: 1000 })).toBe("1,000 files");
+    expect(formatMessage("Hello {name}", { name: "Kamla" })).toBe("Hello Kamla");
+  });
+
+  it("selects plural arms by locale plural rules, with # formatted", () => {
+    const en = "Sharing ends in {days, plural, one {# day} other {# days}}";
+    expect(formatMessage(en, { days: 1 })).toBe("Sharing ends in 1 day");
+    expect(formatMessage(en, { days: 6 })).toBe("Sharing ends in 6 days");
+    expect(formatMessage(en, { days: 0 })).toBe("Sharing ends in 0 days");
+    const hi = "साझा करना {days, plural, one {# दिन} other {# दिनों}} में समाप्त होगा";
+    expect(formatMessage(hi, { days: 1 }, "hi")).toBe("साझा करना 1 दिन में समाप्त होगा");
+    expect(formatMessage(hi, { days: 5 }, "hi")).toBe("साझा करना 5 दिनों में समाप्त होगा");
+  });
+
+  it("leaves unrecognised placeholders untouched", () => {
+    expect(formatMessage("Hi {missing}", {})).toBe("Hi {missing}");
+    expect(formatMessage("{days, plural, one {# day} other {# days}}", { days: "six" })).toBe(
+      "{days, plural, one {# day} other {# days}}",
+    );
+    expect(formatMessage("{days, plural, one {# day}}", { days: 5 })).toBe("{days, plural, one {# day}}");
+    expect(formatMessage("Hello {name", { name: "Kamla" })).toBe("Hello {name");
+  });
+});
+
+describe("englishDraftText", () => {
+  it("returns the English consent draft with its clinical kind", () => {
+    const draft = englishDraftText("consent.intro", CATALOGS);
+    expect(draft?.clinical).toBe("consent");
+    expect(draft?.text).toContain("microphone is used");
+  });
+
+  it("returns undefined for a key English does not have", () => {
+    expect(englishDraftText("no.such.key", CATALOGS)).toBeUndefined();
+  });
+});
+
+describe("chatListedLanguages", () => {
+  it("lists only locales with complete real chat copy", () => {
+    expect(chatListedLanguages(registry, CATALOGS).map((entry) => entry.bcp47)).toEqual(["en", "hi", "hi-Latn"]);
+  });
+
+  it("reports partial or catalog-less locales as not chat-complete", () => {
+    expect(chatCopyComplete("ta", CATALOGS)).toBe(false);
+    expect(chatCopyComplete("ar", CATALOGS)).toBe(false);
+    expect(chatCopyComplete("fr", CATALOGS)).toBe(false);
+    expect(chatCopyComplete("hi-Latn", CATALOGS)).toBe(true);
   });
 });
 

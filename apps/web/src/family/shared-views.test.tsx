@@ -46,6 +46,17 @@ describe("ConsultantEvidenceView", () => {
     expect(markup).not.toContain("Plain summary");
   });
 
+  it("uses the singular ICU plural arm for one day left", () => {
+    const markup = renderToStaticMarkup(
+      <ConsultantEvidenceView
+        evidence={{ ...evidence, expiresAtISO: "2026-01-03T00:00:00.000Z" }}
+        nowISO="2026-01-02T12:00:00.000Z"
+      />,
+    );
+    expect(markup).toContain("Sharing ends in 1 day");
+    expect(markup).not.toContain("Sharing ends in 1 days");
+  });
+
   it("expired deep-link renders only the plain ended line (no claims, no reason)", () => {
     const markup = renderToStaticMarkup(
       <ConsultantEvidenceView evidence={evidence} nowISO="2026-01-08T00:00:00.000Z" />,

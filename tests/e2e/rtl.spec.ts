@@ -21,12 +21,30 @@ test("[R2.5] Arabic sets RTL metadata and request URLs contain no case content",
   expect(requests.some((url) => /Cough|Test%20Medicine|Test Medicine|Paracetamol/.test(url))).toBe(false);
 });
 
-test("[R2.5] Arabic chosen in Settings persists vc.lang and sets RTL on /intake", async ({ page }) => {
+test("[R2.5] Arabic stored preference persists via Settings and sets RTL on /intake", async ({ page }) => {
   await page.goto("/settings");
-  // Sole <select> on the page (SettingsScreen); option value is the bcp47 tag.
-  await page.locator("select").first().selectOption("ar");
+  // X22: Settings lists only languages with complete real chat copy, so
+  // Arabic is not offered as a new choice (sole <select> on the page;
+  // option value is the bcp47 tag).
+  await expect
+    .poll(() =>
+      page
+        .locator("select")
+        .first()
+        .locator("option")
+        .evaluateAll((elements) => elements.map((element) => element.value)),
+    )
+    .toEqual(["en", "hi", "hi-Latn"]);
+  // A listed choice persists vc.lang.
+  await page.locator("select").first().selectOption("hi");
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem("vc.lang"))).toBe("hi");
+  // A stored Arabic preference (returning user) is still honoured: Settings
+  // surfaces it as the current language and /intake keeps RTL metadata.
+  await page.evaluate(() => window.localStorage.setItem("vc.lang", "ar"));
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("select").first()).toHaveValue("ar");
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem("vc.lang"))).toBe("ar");
   await page.goto("/intake");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
