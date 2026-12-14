@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factMoments, playbackWindow, reachedEnd } from "./playback";
+import { factMoments, factPlaybackWindow, playbackWindow, reachedEnd } from "./playback";
 
 describe("playbackWindow", () => {
   it("converts a well-formed millisecond window to seconds", () => {
@@ -26,6 +26,24 @@ describe("reachedEnd", () => {
     expect(reachedEnd(8.99, window)).toBe(false);
     expect(reachedEnd(9, window)).toBe(true);
     expect(reachedEnd(10, window)).toBe(true);
+  });
+});
+
+describe("factPlaybackWindow (X23 FactRow inline playback)", () => {
+  it("derives the linked segment window even without a per-fact audio blob id", () => {
+    expect(factPlaybackWindow({ evidenceRef: { audioStartMs: 1200, audioEndMs: 3400 } })).toEqual({
+      startSeconds: 1.2,
+      stopSeconds: 3.4,
+    });
+  });
+
+  it("fails closed (plays nothing) for a missing, open-ended or inverted segment", () => {
+    expect(factPlaybackWindow({})).toBeNull();
+    expect(factPlaybackWindow({ evidenceRef: {} })).toBeNull();
+    expect(factPlaybackWindow({ evidenceRef: { audioStartMs: 1200 } })).toBeNull();
+    expect(factPlaybackWindow({ evidenceRef: { audioEndMs: 3400 } })).toBeNull();
+    expect(factPlaybackWindow({ evidenceRef: { audioStartMs: 3400, audioEndMs: 1200 } })).toBeNull();
+    expect(factPlaybackWindow({ evidenceRef: { audioStartMs: -1, audioEndMs: 3400 } })).toBeNull();
   });
 });
 
