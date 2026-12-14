@@ -596,7 +596,8 @@ pending-send resend, consultation auto-save):
 - **Chat pending send (`apps/web/src/consult/`).** Was lossy: the marker
   lived only in a React ref, so a reload with the bubble still unanswered
   stranded it (visible bubble, no Retry, no reconnect delivery). The
-  marker now persists beside the threads (`sancho.chat.pending-send.v1`)
+  marker now persists inside the sealed chat payload (X21; formerly the
+  plaintext `sancho.chat.pending-send.v1` localStorage key)
   with a stable per-bubble `Idempotency-Key` minted when the bubble is
   created; on remount the Retry affordance returns, reconnect resends via
   `pendingResendConversation` (refuses answered/superseded bubbles), and
@@ -618,10 +619,19 @@ pending-send resend, consultation auto-save):
   re-saved once on remount. Residual: an unanswered thread cannot be
   consultation-saved until its reply lands (by design — nothing to save
   yet beyond the pending bubble, which the chat path owns).
-- **Plaintext thread storage.** Chat threads still live in `localStorage`
-  (`sancho.chat.threads.v1`), including the pending marker's text. Moving
-  threads into the sealed Dexie store is X21; until then the offline queue
-  above must not be described as encrypted at rest.
+- **Encrypted thread storage (X21).** Chat threads and the pending marker
+  live sealed in the Dexie `chatThreads` table (v5) of the same `sancho`
+  database and shared `dek` as cases (`consult/thread-store.ts`): one
+  reserved row holds `{threads, pending, seedLanguage}` under `seal()`.
+  Legacy plaintext keys (`sancho.chat.threads.v1`,
+  `sancho.chat.pending-send.v1`, `sancho.chat.seedlang.v1`) are read once
+  to migrate, then scrubbed only after the sealed save succeeds; nothing
+  writes thread content to localStorage. Delete-all clears every Dexie
+  table (chatThreads included) and also scrubs the legacy keys so a
+  never-migrated copy cannot resurrect deleted threads. Residual: saves
+  are async (serialized per mount); a tab killed in the milliseconds
+  before the sealed put lands can still lose the last bubble, and if
+  IndexedDB is unavailable the chat runs in-memory only.
 - **Quota-pending writes.** `createPendingWrites` holds records that hit a
   Dexie quota error in an in-memory map only; a reload in that exact
   moment loses them. Persisting them would mean writing case records
