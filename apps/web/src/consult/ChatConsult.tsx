@@ -35,13 +35,19 @@ import type { VoiceTransport, VoiceTransportErrorKind } from "@/voice/transport"
 import { playChime } from "@/ui/sound";
 import { cn } from "@/ui/utils";
 import {
+  chatMessageIdempotencyKey,
+  clearPendingChatSend,
+  consultationIdempotencyKey,
   deriveThreadTitle,
+  loadPendingChatSend,
   loadThreads,
   pendingResendConversation,
+  savePendingChatSend,
   saveThreads,
   welcomeMessage,
   type ChatThread,
   type ChatThreadMessage,
+  type PendingChatSend,
 } from "./threads";
 
 const AppointmentCalendar = lazy(() =>
@@ -175,15 +181,21 @@ export function ChatConsult({
   const [voiceError, setVoiceError] = useState(false);
   // A user bubble whose delivery failed (offline send, or a provider error).
   // The bubble stays in the thread; this marker lets the Retry button and the
-  // browser `online` event resend it exactly once — no duplicate bubble.
-  const pendingSendRef = useRef<{ readonly threadId: string; readonly text: string } | null>(null);
-  const [hasPendingSend, setHasPendingSend] = useState(false);
-  const markPendingSend = (threadId: string, text: string) => {
-    pendingSendRef.current = { threadId, text };
+  // browser `online` event resend it exactly once — no duplicate bubble. The
+  // marker is also persisted beside the threads (X7) so a reload while the
+  // bubble is still unanswered resurrects Retry instead of stranding it.
+  const [initialPendingSend] = useState<PendingChatSend | null>(() => loadPendingChatSend(storage));
+  const pendingSendRef = useRef<PendingChatSend | null>(initialPendingSend);
+  const [hasPendingSend, setHasPendingSend] = useState(initialPendingSend !== null);
+  const markPendingSend = (threadId: string, text: string, idempotencyKey: string) => {
+    const pending: PendingChatSend = { threadId, text, idempotencyKey };
+    pendingSendRef.current = pending;
+    savePendingChatSend(storage, pending);
     setHasPendingSend(true);
   };
   const clearPendingSend = () => {
     pendingSendRef.current = null;
+    clearPendingChatSend(storage);
     setHasPendingSend(false);
   };
 
@@ -298,7 +310,10 @@ export function ChatConsult({
   // (SQLite on the demo appliance) — no manual save step in the UI.
   // Silent by design: the thread is already saved locally, and the next
   // reply retries the server save if this one failed.
-  const persistConsultation = async (msgs: readonly ChatThreadMessage[]): Promise<void> => {
+  const persistConsultation = async (
+    msgs: readonly ChatThreadMessage[],
+    threadId: string = activeThread.id,
+  ): Promise<void> => {
     if (msgs.length <= 1) return;
     try {
       const body: ConsultationSave = {
@@ -310,18 +325,41 @@ export function ChatConsult({
         method: "POST",
         headers: {
           "content-type": "application/json",
+          // X7: deterministic per snapshot, so a retry after a lost response
+          // reuses the same key and the server merge stays idempotent.
+          "Idempotency-Key": consultationIdempotencyKey(caseId, msgs),
         },
         body: JSON.stringify(body),
       });
       if (!response.ok) return;
       setThreads((prev) =>
-        prev.map((t) => (t.id === activeThread.id ? { ...t, savedForClinician: true } : t)),
+        prev.map((t) => (t.id === threadId ? { ...t, savedForClinician: true } : t)),
       );
-      setConsultationSaved(true);
+      if (threadId === activeThread.id) setConsultationSaved(true);
     } catch {
       // Local thread persistence already holds the conversation.
     }
   };
+
+  // X7 reload recovery for the consultation save itself: a thread whose last
+  // bubble was answered locally but whose POST never landed (offline after
+  // the reply, killed tab) is re-saved once on mount. Answered + unsaved is
+  // the only shape retried — an unanswered bubble belongs to the pending-send
+  // path below, and an already-saved thread is never re-posted.
+  const consultationRetryRef = useRef(false);
+  useEffect(() => {
+    if (consultationRetryRef.current || chatNotConfigured) return;
+    consultationRetryRef.current = true;
+    const thread = threads.find(
+      (t) =>
+        !t.savedForClinician &&
+        t.messages.length > 1 &&
+        t.messages[t.messages.length - 1]?.role === "assistant",
+    );
+    if (thread) void persistConsultation(thread.messages, thread.id);
+    // Mount-only recovery; later saves flow through sendMessage/resendPending.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sendMessage = async (text: string) => {
     // Synchronous ref guard: React state alone lets Enter+tap (or SR
@@ -333,7 +371,13 @@ export function ChatConsult({
     }
     sendingRef.current = true;
     playChime("tap");
-    const userMsg: ChatThreadMessage = { role: "user", content: text.trim(), timestamp: formatTime() };
+    const userMsg: ChatThreadMessage = {
+      role: "user",
+      content: text.trim(),
+      timestamp: formatTime(),
+      id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : undefined,
+    };
+    const idempotencyKey = chatMessageIdempotencyKey(activeThread.id, userMsg);
     const nextConversation = [...messages, userMsg];
     updateActiveMessages(() => nextConversation);
     setInput("");
@@ -352,13 +396,14 @@ export function ChatConsult({
         method: "POST",
         headers: {
           "content-type": "application/json",
+          "Idempotency-Key": idempotencyKey,
         },
         body: JSON.stringify(body),
       });
 
       if (!response.ok) {
         // Keep the bubble deliverable: Retry (or reconnect) resends it once.
-        markPendingSend(activeThread.id, text.trim());
+        markPendingSend(activeThread.id, text.trim(), idempotencyKey);
         if (response.status === 401) {
           setError(notConfiguredText);
         } else if (response.status === 403) {
@@ -393,7 +438,7 @@ export function ChatConsult({
     } catch {
       // Offline (or dropped) send: the bubble stays in the thread and is
       // marked pending so reconnect/Retry can deliver it exactly once.
-      markPendingSend(activeThread.id, text.trim());
+      markPendingSend(activeThread.id, text.trim(), idempotencyKey);
       setError(isHindi ? "नेटवर्क त्रुटि। कृपया अपना इंटरनेट जांचें।" : "Network error. Please check your connection and try again.");
     } finally {
       sendingRef.current = false;
@@ -417,7 +462,7 @@ export function ChatConsult({
     try {
       const response = await fetch(apiPath("/v1/chat", {}), {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "Idempotency-Key": pending.idempotencyKey },
         body: JSON.stringify({
           consentId: caseId,
           languageTag,
@@ -445,7 +490,7 @@ export function ChatConsult({
       setThreads((prev) =>
         prev.map((t) => (t.id === pending.threadId ? { ...t, messages: [...t.messages, assistantMsg] } : t)),
       );
-      void persistConsultation([...conversation, assistantMsg]);
+      void persistConsultation([...conversation, assistantMsg], pending.threadId);
       playChime("calm");
       if (autoSpeak) {
         void speakTextBilingual({
@@ -775,6 +820,10 @@ export function ChatConsult({
     </div>
   );
 
+  // X7: a pending marker restored after reload has no error text beside it,
+  // so the notice (and its Retry button) must render on the marker alone.
+  const pendingForActive = hasPendingSend && pendingSendRef.current?.threadId === activeThread.id;
+
   return (
     <div className="flex min-h-dvh bg-canvas">
       {/* Desktop persistent left sidebar */}
@@ -940,10 +989,10 @@ export function ChatConsult({
           </div>
         </div>
 
-        {error && (
+        {(error || pendingForActive) && (
           <div className="mx-auto mb-4 w-full max-w-2xl px-4">
-            <div role="alert" className="rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-base leading-relaxed text-danger">
-              <p>{error}</p>
+            <div role={error ? "alert" : "status"} className="rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-base leading-relaxed text-danger">
+              <p>{error || (isHindi ? "आपका आखिरी संदेश अभी भेजा नहीं गया है।" : "Your last message has not been sent yet.")}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {voiceError ? (
                   <Button
@@ -955,7 +1004,7 @@ export function ChatConsult({
                     {isHindi ? "फिर से बोलें" : "Try again"}
                   </Button>
                 ) : null}
-                {hasPendingSend && pendingSendRef.current?.threadId === activeThread.id ? (
+                {pendingForActive ? (
                   <Button
                     type="button"
                     variant="outline"

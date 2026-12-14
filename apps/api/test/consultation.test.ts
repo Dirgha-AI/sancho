@@ -511,4 +511,84 @@ describe("POST /v1/cases/:id/consultation", () => {
     expect(clinicianLegacyAppend.status).toBe(200);
     expect((await store.get(legacyId))?.transcriptOriginal).toContain("--- Consultation ---\n\nGuide: Clinician legacy note");
   });
+
+  it("is idempotent for whole-thread snapshot saves: growth replaces, identical retry is a no-op (X7)", async () => {
+    const { app, store } = setupDemo();
+    const caseId = createCaseId();
+    const snapshot1 = {
+      caseId,
+      languageTag: "en",
+      messages: [
+        { role: "user", content: "Synthetic snapshot fever" },
+        { role: "assistant", content: "Synthetic snapshot reply one" },
+      ],
+    };
+    const first = await app.request(`/v1/cases/${caseId}/consultation`, postJson(snapshot1, { "Idempotency-Key": `consult:${caseId}:2:abc12345` }));
+    expect(first.status).toBe(200);
+    const afterFirst = await store.get(caseId);
+    const t1 = "Patient: Synthetic snapshot fever\nGuide: Synthetic snapshot reply one";
+    expect(afterFirst?.transcriptOriginal).toBe(t1);
+    expect(afterFirst?.auditEvents).toHaveLength(1);
+
+    // Identical retry after a lost response: same key, same body -> no change, no new audit event.
+    const retry = await app.request(`/v1/cases/${caseId}/consultation`, postJson(snapshot1, { "Idempotency-Key": `consult:${caseId}:2:abc12345` }));
+    expect(retry.status).toBe(200);
+    const afterRetry = await store.get(caseId);
+    expect(afterRetry?.transcriptOriginal).toBe(t1);
+    expect(afterRetry?.auditEvents).toHaveLength(1);
+
+    // Grown snapshot (next reply re-saved with the whole thread): replaces, never duplicates T1.
+    const snapshot2 = {
+      caseId,
+      languageTag: "en",
+      messages: [
+        ...snapshot1.messages,
+        { role: "user", content: "Synthetic snapshot follow-up" },
+        { role: "assistant", content: "Synthetic snapshot reply two" },
+      ],
+    };
+    const grown = await app.request(`/v1/cases/${caseId}/consultation`, postJson(snapshot2, { "Idempotency-Key": `consult:${caseId}:4:def67890` }));
+    expect(grown.status).toBe(200);
+    const t2 = `${t1}\nPatient: Synthetic snapshot follow-up\nGuide: Synthetic snapshot reply two`;
+    expect((await store.get(caseId))?.transcriptOriginal).toBe(t2);
+  });
+
+  it("snapshot growth against a rich intake transcript replaces only the consultation section, spans intact (X7)", async () => {
+    const { app, store } = setupDemo();
+    const caseId = createCaseId();
+    const { record, spanStart, spanEnd, spanText } = makeRichExistingCase(caseId);
+    await store.upsert(record);
+
+    const first = await app.request(`/v1/cases/${caseId}/consultation`, postJson({
+      caseId, languageTag: "en",
+      messages: [{ role: "user", content: "Snapshot turn one" }, { role: "assistant", content: "Snapshot answer one" }],
+    }));
+    expect(first.status).toBe(200);
+    const grown = await app.request(`/v1/cases/${caseId}/consultation`, postJson({
+      caseId, languageTag: "en",
+      messages: [
+        { role: "user", content: "Snapshot turn one" },
+        { role: "assistant", content: "Snapshot answer one" },
+        { role: "user", content: "Snapshot turn two" },
+      ],
+    }));
+    expect(grown.status).toBe(200);
+    const stored = await store.get(caseId);
+    expect(stored?.transcriptOriginal).toBe(
+      `${record.transcriptOriginal}\n\n--- Consultation ---\n\nPatient: Snapshot turn one\nGuide: Snapshot answer one\nPatient: Snapshot turn two`,
+    );
+    expect(stored?.transcriptOriginal?.slice(spanStart, spanEnd)).toBe(spanText);
+  });
+
+  it("rejects an oversized/blank Idempotency-Key on consultation saves (X7)", async () => {
+    const { app, store } = setupDemo();
+    const caseId = createCaseId();
+    const payload = { caseId, languageTag: "en", messages: [{ role: "user", content: "Synthetic key check" }] };
+    const oversized = await app.request(`/v1/cases/${caseId}/consultation`, postJson(payload, { "Idempotency-Key": "k".repeat(300) }));
+    expect(oversized.status).toBe(400);
+    expect(ErrorBodySchema.parse(await oversized.json())).toEqual({
+      error: expect.objectContaining({ code: "invalid_request", fields: ["Idempotency-Key"] }),
+    });
+    expect(await store.get(caseId)).toBeUndefined();
+  });
 });

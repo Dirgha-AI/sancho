@@ -135,6 +135,28 @@ describe("createQueue.runOnce", () => {
     expect(storescope.queueStates["c1"]).toBe("sent");
   });
 
+  it("resends after a network failure with the same Idempotency-Key (lost-response proof, X7)", async () => {
+    const storescope = fakeStore({ c1: caseRecord("c1") });
+    const keys: string[] = [];
+    let calls = 0;
+    const queue = createQueue({
+      store: storescope as never,
+      post: async (_path, _body, _signal, headers) => {
+        keys.push(headers?.["Idempotency-Key"] ?? "");
+        calls += 1;
+        if (calls === 1) throw new Error("response lost");
+        return new Response("{}", { status: 201 });
+      },
+      online: () => true,
+      now: () => AT,
+    });
+    await queue.runOnce();
+    expect(storescope.queueStates).toEqual({});
+    await queue.runOnce(true);
+    expect(keys).toEqual(["c1", "c1"]);
+    expect(storescope.queueStates["c1"]).toBe("sent");
+  });
+
   it("drops an upload whose case is gone", async () => {
     const storescope = fakeStore({});
     storescope.uploads.push({ id: "gone", kind: "case", state: "queued", attempts: 0, nextAttemptAt: 0 });

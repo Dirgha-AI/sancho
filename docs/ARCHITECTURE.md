@@ -564,6 +564,60 @@ and upload queue (Flow 1), not from the service worker.
 - `apps/web/android/app/src/main/java/org/dirgha/sancho/MainActivity.java`
 - `apps/web/vite.config.ts`
 
+**Offline sync audit — duplicate and loss cases (X7).** Every write path that
+can run while offline was traced end to end (Dexie upload queue, chat
+pending-send resend, consultation auto-save):
+
+- **Case upload queue (`apps/web/src/queue/`, Dexie `uploads` table).**
+  Already sound: the case ID is sent as `Idempotency-Key`, the server
+  upserts by case ID (`POST /v1/cases` returns 200 on replay), network
+  failures keep a backoff `retrying` row, and a 4xx parks the row as
+  `failed` instead of looping. A response lost after the server stored the
+  case therefore replays the same key and the same record — one stored
+  case, one extra `case_updated` audit event. Residual: the two local
+  writes that mark a case sent (`setQueueState` + `updateUpload`) are not
+  one transaction, so a crash exactly between them replays the upload
+  (safe per above, never a duplicate case).
+- **Chat pending send (`apps/web/src/consult/`).** Was lossy: the marker
+  lived only in a React ref, so a reload with the bubble still unanswered
+  stranded it (visible bubble, no Retry, no reconnect delivery). The
+  marker now persists beside the threads (`sancho.chat.pending-send.v1`)
+  with a stable per-bubble `Idempotency-Key` minted when the bubble is
+  created; on remount the Retry affordance returns, reconnect resends via
+  `pendingResendConversation` (refuses answered/superseded bubbles), and
+  the marker is cleared only on a delivered reply. Honest limit: `/v1/chat`
+  is stateless generation with no server-side key store yet, so a reply
+  lost in transit is regenerated on resend (one assistant bubble is ever
+  stored locally; the provider may be called twice). Server-side key
+  honouring on provider writes is X11.
+- **Consultation auto-save (`POST /v1/cases/:id/consultation`).** Was
+  duplicating: the client re-posts the whole thread after every reply and
+  the server appended the full formatted snapshot each time, so exchange 1
+  appeared once, then again inside exchange 2's copy, and so on. The
+  server now merges by snapshot (`mergeConsultationTranscript`): a
+  snapshot extending the stored consultation section replaces that section
+  (intake transcript and fact spans at offset 0 never move), a
+  byte-identical retry is a no-op with no new audit event, and a genuinely
+  separate consultation still appends. The client sends a deterministic
+  per-snapshot `Idempotency-Key`; an answered-but-unsaved thread is also
+  re-saved once on remount. Residual: an unanswered thread cannot be
+  consultation-saved until its reply lands (by design — nothing to save
+  yet beyond the pending bubble, which the chat path owns).
+- **Plaintext thread storage.** Chat threads still live in `localStorage`
+  (`sancho.chat.threads.v1`), including the pending marker's text. Moving
+  threads into the sealed Dexie store is X21; until then the offline queue
+  above must not be described as encrypted at rest.
+- **Quota-pending writes.** `createPendingWrites` holds records that hit a
+  Dexie quota error in an in-memory map only; a reload in that exact
+  moment loses them. Persisting them would mean writing case records
+  outside the sealed store, so this stays a documented residual: under
+  quota pressure the pending count is visible to the caller, and the fix
+  belongs with storage eviction, not a plaintext spill file.
+
+Proof: queue resend-same-key unit test, pending-marker reload unit tests,
+consultation snapshot idempotency API tests, and the airplane-mode reload
+e2e in `tests/e2e/demo-flow.spec.ts` ([X7]).
+
 ---
 
 ## 8. Enterprise boundaries — present versus embedder prerequisites

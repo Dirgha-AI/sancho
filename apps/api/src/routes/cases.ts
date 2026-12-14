@@ -56,6 +56,42 @@ function formatConsultationTranscript(
     .join("\n");
 }
 
+const CONSULTATION_MARKER = "\n\n--- Consultation ---\n\n";
+const SPEAKER_PREFIXES = ["Patient: ", "Guide: ", "System: "] as const;
+
+/**
+ * Merge one consultation snapshot into the stored transcript (X7 idempotency).
+ * The web client re-saves the WHOLE thread after every reply, so a snapshot
+ * that starts with the previously stored consultation section REPLACES that
+ * section instead of appending a duplicate copy (a byte-identical retry then
+ * leaves the transcript untouched). A snapshot that does not extend the last
+ * section is a genuinely separate consultation and keeps the append
+ * behaviour. Content before the last marker (intake transcript) never moves,
+ * so existing fact evidence spans at fixed offsets stay invariant.
+ */
+export function mergeConsultationTranscript(
+  existingTranscript: string | undefined,
+  consultationText: string,
+): string {
+  if (existingTranscript === undefined || existingTranscript.length === 0) return consultationText;
+  const markerIndex = existingTranscript.lastIndexOf(CONSULTATION_MARKER);
+  if (markerIndex >= 0) {
+    const head = existingTranscript.slice(0, markerIndex + CONSULTATION_MARKER.length);
+    const lastSection = existingTranscript.slice(markerIndex + CONSULTATION_MARKER.length);
+    return consultationText.startsWith(lastSection)
+      ? `${head}${consultationText}`
+      : `${existingTranscript}${CONSULTATION_MARKER}${consultationText}`;
+  }
+  if (existingTranscript === consultationText) return existingTranscript;
+  const looksFormatted = SPEAKER_PREFIXES.some((prefix) => existingTranscript.startsWith(prefix));
+  if (looksFormatted && consultationText.startsWith(existingTranscript)) return consultationText;
+  return `${existingTranscript}${CONSULTATION_MARKER}${consultationText}`;
+}
+
+function sameStringList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
 /** Server-derived consent lifetime on live upsert (F-02): one year from the server clock, never client-supplied. */
 export const SERVER_CONSENT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -666,17 +702,21 @@ export function registerCaseRoutes(
     if (parsed.data.caseId !== id) {
       throw new ApiError("invalid_request", ["caseId"]);
     }
+    // X7: the key itself is not trusted as proof of anything (tenant/subject
+    // checks below still run first for the write), but a present key must be
+    // a bounded token. Deduplication is by snapshot content (see
+    // mergeConsultationTranscript), so a retry after a lost response — with
+    // or without the header — leaves the stored transcript unchanged.
+    const idempotencyKey = c.req.header("Idempotency-Key");
+    if (idempotencyKey !== undefined && !/^[^\s]{1,256}$/.test(idempotencyKey)) {
+      throw new ApiError("invalid_request", ["Idempotency-Key"]);
+    }
 
     const language = lookupLanguage(bundledRegistry, parsed.data.languageTag);
     const { context, existing } = await authorizeCaseWrite(c, id);
 
     const consultationText = formatConsultationTranscript(parsed.data.messages);
-    const existingTranscript = existing?.transcriptOriginal;
-    // Keep any non-empty transcript verbatim at offset 0 so existing fact.evidenceRef.span slices stay invariant.
-    const transcriptOriginal =
-      existingTranscript !== undefined && existingTranscript.length > 0
-        ? `${existingTranscript}\n\n--- Consultation ---\n\n${consultationText}`
-        : consultationText;
+    const transcriptOriginal = mergeConsultationTranscript(existing?.transcriptOriginal, consultationText);
 
     const record = CaseRecord.parse(
       existing !== undefined
@@ -708,6 +748,22 @@ export function registerCaseRoutes(
             auditEvents: [],
           },
     );
+
+    // Byte-identical retry (lost response re-sent by the client): the merged
+    // record equals the stored one, so skip the write and the duplicate
+    // audit event entirely — the retry is a no-op, not a second update.
+    if (
+      existing !== undefined &&
+      record.transcriptOriginal === existing.transcriptOriginal &&
+      record.languageDetected === existing.languageDetected &&
+      sameStringList(record.languagesSpoken, existing.languagesSpoken) &&
+      sameStringList(record.scriptsObserved, existing.scriptsObserved)
+    ) {
+      return c.json(
+        ConsultationSaveResponseSchema.parse({ ok: true, caseId: id, messageCount: parsed.data.messages.length }),
+        200,
+      );
+    }
 
     const { created } = await store.upsert(record, context.organizationId, context.subjectId);
     const event = caseAuditEvent(context, id, created ? "case_created" : "case_updated", { created });

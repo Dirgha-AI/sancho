@@ -144,3 +144,54 @@ test("[R2.3] offline capture uploads exactly once when connectivity returns", as
   expect(uploads.consultation).toBe(1);
   await expect(page.locator("main").getByText(HINDI_FEVER_CHIP, { exact: true })).toHaveCount(1);
 });
+test("[X7] airplane-mode reload keeps the pending bubble and delivers exactly once on reconnect", async ({ page, context }) => {
+  const uploads = recordChatUploads(page);
+  await openChat(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(page.getByRole("button", { name: new RegExp(HINDI_FEVER_CHIP) })).toBeVisible();
+  // Installed-PWA shape: wait for the service worker, then reload once while
+  // online so the client is SW-controlled before the airplane-mode reload.
+  await page.evaluate(async () => { await navigator.serviceWorker?.ready; });
+  await page.reload();
+  await expect(page.getByRole("button", { name: new RegExp(HINDI_FEVER_CHIP) })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.getByLabel("अपनी परेशानी लिखें").fill(EMERGENCY_TEXT);
+  await page.getByRole("button", { name: "भेजें" }).click();
+  await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
+  await expectThreadSaved(page, EMERGENCY_TEXT);
+  // The pending marker is persisted beside the threads, not only in memory.
+  await expect.poll(
+    async () => (await page.evaluate(() => window.localStorage.getItem("sancho.chat.pending-send.v1") ?? "")).includes(EMERGENCY_TEXT),
+    { timeout: 5_000 },
+  ).toBe(true);
+  expect(uploads.chat).toBe(0);
+
+  // Airplane-mode reload: app shell comes from the service worker; the
+  // unanswered bubble and its Retry affordance survive the remount.
+  await page.reload();
+  await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "फिर प्रयास करें" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(EMERGENCY_REPLY_112);
+  expect(uploads.chat).toBe(0);
+  expect(uploads.consultation).toBe(0);
+
+  // Reconnect: exactly one chat POST and one consultation save, one bubble.
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => uploads.chat, { timeout: 10_000 }).toBe(1);
+  await expect(page.locator("main")).toContainText(EMERGENCY_REPLY_112);
+  await expect.poll(() => uploads.consultation, { timeout: 10_000 }).toBe(1);
+  await page.waitForTimeout(2000);
+  expect(uploads.chat).toBe(1);
+  expect(uploads.consultation).toBe(1);
+  await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+
+  // Remount after delivery: marker consumed, nothing re-uploads.
+  await page.reload();
+  await page.waitForTimeout(1500);
+  expect(uploads.chat).toBe(1);
+  expect(uploads.consultation).toBe(1);
+  await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
+});

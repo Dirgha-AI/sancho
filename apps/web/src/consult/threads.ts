@@ -3,6 +3,8 @@ export interface ChatThreadMessage {
   readonly content: string;
   readonly timestamp: string;
   readonly isWelcome?: boolean;
+  /** Stable local id for bubbles created by this client; legacy bubbles have none. */
+  readonly id?: string;
 }
 
 export interface ChatThread {
@@ -154,6 +156,93 @@ export function saveThreads(storage: Storage | null | undefined, threads: readon
     storage.setItem(CHAT_THREADS_STORAGE_KEY, JSON.stringify(threads));
   } catch {
     // Ignore quota errors
+  }
+}
+
+/** Small deterministic FNV-1a digest used only to build snapshot keys (not security). */
+export function stableSnapshotHash(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+/**
+ * Stable key for one outgoing chat bubble. A bubble id minted at send time
+ * wins; legacy bubbles without an id fall back to thread + timestamp + text
+ * digests, which stay identical across a resend of the same stored bubble.
+ */
+export function chatMessageIdempotencyKey(threadId: string, message: ChatThreadMessage): string {
+  return message.id ?? `${threadId}:${stableSnapshotHash(`${message.timestamp}\n${message.content}`)}`;
+}
+
+/**
+ * Stable key for a whole consultation snapshot. The same case + message list
+ * always yields the same key (so a retry after a lost response reuses it);
+ * any content change yields a different key.
+ */
+export function consultationIdempotencyKey(
+  caseId: string,
+  messages: readonly ChatThreadMessage[],
+): string {
+  const body = messages.map((m) => `${m.role}:${m.content}`).join("\n");
+  return `consult:${caseId}:${messages.length}:${stableSnapshotHash(body)}`;
+}
+
+export const PENDING_SEND_STORAGE_KEY = "sancho.chat.pending-send.v1";
+
+export interface PendingChatSend {
+  readonly threadId: string;
+  readonly text: string;
+  readonly idempotencyKey: string;
+}
+
+function isPendingChatSend(value: unknown): value is PendingChatSend {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.threadId === "string" && record.threadId.trim().length > 0 &&
+    typeof record.text === "string" && record.text.trim().length > 0 &&
+    typeof record.idempotencyKey === "string" && record.idempotencyKey.trim().length > 0 &&
+    record.idempotencyKey.length <= 256
+  );
+}
+
+/**
+ * Persist the failed-send marker next to the threads themselves, so a reload
+ * (or a fresh mount after the tab was killed while offline) still knows the
+ * unanswered bubble must be resent exactly once. Corrupt or partial values
+ * are treated as absent rather than trusted.
+ */
+export function loadPendingChatSend(storage: Storage | null | undefined): PendingChatSend | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(PENDING_SEND_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return isPendingChatSend(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingChatSend(storage: Storage | null | undefined, pending: PendingChatSend): void {
+  if (!storage) return;
+  try {
+    storage.setItem(PENDING_SEND_STORAGE_KEY, JSON.stringify(pending));
+  } catch {
+    // Ignore quota errors; the in-memory marker still covers this session.
+  }
+}
+
+export function clearPendingChatSend(storage: Storage | null | undefined): void {
+  if (!storage) return;
+  try {
+    storage.removeItem(PENDING_SEND_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
   }
 }
 
