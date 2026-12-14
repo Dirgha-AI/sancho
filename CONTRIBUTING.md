@@ -44,6 +44,17 @@ cd <repository-directory>
 npm ci
 ```
 
+### Versioning — one release version
+
+There is one release version: the root `package.json` `version` (the
+`v0.2.2` line). The workspace packages (`@sancho/core`,
+`@sancho/governance`, `@sancho/cloud-adapters`, `@sancho/api`,
+`@sancho/web`) are private (`"private": true`, never published) and
+carry the placeholder `0.0.0` — do not bump them separately or quote
+them as release versions. When the root version changes, the systemd
+unit `Description`, the README badges/measured line, and this note
+move with it in the same change.
+
 ### Crew service (Python 3.12, optional)
 
 ```bash
@@ -61,8 +72,9 @@ Run the gates before opening a PR, and again before requesting merge if the
 branch has moved. From the repo root:
 
 ```bash
-npm run gates                 # typecheck → lint → test → build → size →
-                              # licences → security-audit → e2e, then report
+npm run gates                 # typecheck → lint → guardrail-explorer →
+                              # test → build → size → licences →
+                              # security-audit → e2e, then report
 cat tests/results/gates.json  # every step must be "pass", none "not_run"
 ```
 
@@ -80,15 +92,17 @@ npm run e2e
 npm run demo:offline          # offline demo path, network refused
 npm run licences              # every dependency must be registered
 node scripts/notices.mjs --check   # THIRD_PARTY_NOTICES.md up to date?
+node scripts/check-docs.mjs         # markdown links, stale versions, i18n parity
 ```
 
 Notes:
 
 - `npm run gates` stops at the first failing step. Fix that step; do not
   work around the harness.
-- The notices check is **not** part of `npm run gates`. If your PR adds a
-  dependency or a font, run `npm run licences`, regenerate notices with
-  `npm run notices`, and confirm `node scripts/notices.mjs --check` passes.
+- The notices check is **not** part of the local `npm run gates` (CI runs
+  it in the `gates` job, X18). If your PR adds a dependency or a font,
+  run `npm run licences`, regenerate notices with `npm run notices`,
+  and confirm `node scripts/notices.mjs --check` passes.
 - If a branch adds new gate scripts (for example a trace harness), run them
   too and say so in the PR. A command that does not exist on your branch is
   not a pass — do not report it as one.

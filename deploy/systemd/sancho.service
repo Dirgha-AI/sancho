@@ -1,5 +1,5 @@
 [Unit]
-Description=Sancho demo server (Dirgha-AI/sancho v0.2.0)
+Description=Sancho demo server (Dirgha-AI/sancho v0.2.2)
 After=network.target
 
 [Service]

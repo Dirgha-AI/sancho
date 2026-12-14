@@ -56,8 +56,7 @@ flowchart TD
         REC["Receipt issuance - Ed25519"]
         PROV["Provider routes - speech and model providers"]
         CREWGW["Crew bridge route"]
-        SCIM["SCIM routes - embedder supplied directory"]
-        ST["Case store - memory, file, or SQLite"]
+        ST["Case store - memory, file, SQLite, or Postgres (embedder pool)"]
     end
     subgraph CREW["Crew sidecar - services/dirgha-crew"]
         RUN["Offline runner and tool gate"]
@@ -93,7 +92,6 @@ flowchart TD
     MCP --> RUN
     RUN --> R14
     TEN -.-> EXT
-    SCIM -.-> ST
 ```
 
 **Actors.** Patient or caregiver on their own device; a clinician reviewing
@@ -110,7 +108,8 @@ case for clinician review. An approved instruction and its signed receipt
 come back through the approval flow (Flow 3 and Flow 6).
 
 **Fail-closed points.** The system defaults to local-only when cloud consent
-is off. The gateway refuses to start in live mode without an auth secret.
+is off. The gateway refuses to start in live mode without an auth secret or
+OIDC configuration.
 Unknown or missing safety states abstain to clinician review rather than
 clearing a case (Flow 2 and Flow 5).
 
@@ -272,7 +271,7 @@ flowchart TD
     subgraph GW["Gateway path - live builds (R3)"]
         G1["Gateway case source - needs-review list"] --> G2["Submit approval to gateway"]
         G2 --> G3["Tenant and clinician-approval check"]
-        G3 --> G4["Signature check when trusted keys configured"]
+        G3 --> G4["Signature check - trusted keys configured or live mode"]
         G4 --> G5["Instruction, audit entry, receipt before store write"]
         G5 --> G6["Append-only store write"]
         G6 --> G7["Tenant FHIR export endpoint"]
@@ -638,9 +637,11 @@ e2e in `tests/e2e/demo-flow.spec.ts` ([X7]).
 
 ## 8. Enterprise boundaries — present versus embedder prerequisites
 
-Tenant authentication is present in the standalone server. SCIM and
-Postgres are present as embedder-facing libraries and helpers; supplying
-the backing service is a deployment prerequisite. Customer-managed
+Tenant authentication is present in the standalone server. Postgres
+is present as an embedder-facing library and helper; supplying the
+backing service is a deployment prerequisite. SCIM provisioning was
+removed (§8 fail-closed points): the former SCIM routes return 404 in
+all modes and the clinic IdP owns user lifecycle. Customer-managed
 encryption keys are likewise helper-facing, but the standalone server
 also carries a local key-file KMS provider (X16) so
 `SANCHO_CMEK_ENABLED=true` boots sovereign deployments with no external
@@ -659,10 +660,6 @@ flowchart TD
     HAND --> ST{"Store kind"}
     ST -->|memory, file, or SQLite| LS["Standalone server store"]
     ST -->|Postgres| PG["Embedder-supplied database pool required"]
-    SCIM["SCIM user endpoints"] --> ADM{"Org admin in same tenant?"}
-    ADM -->|no| E2
-    ADM -->|yes, no directory supplied| E3["503 provider not configured"]
-    ADM -->|yes, directory supplied| DIR["Embedder directory"]
     CMEK["Encryption helper"] -.->|"embedder key service and key id"| KMS["Key-management service"]
 ```
 
@@ -671,13 +668,11 @@ clinician, and organisation-admin roles, the embedder application supplying
 a database pool, key service, or directory, and the standalone server.
 
 **Inputs and outputs.** In live mode the server refuses to start without an
-auth secret, verifies bearer tokens (signature, algorithm, expiry, issuer,
+auth secret or OIDC configuration, verifies bearer tokens (signature, algorithm, expiry, issuer,
 not-before), builds the tenant context from verified claims only — never
 from tenant headers — and authorises per resource and action. Demo mode
-short-circuits to one synthetic tenant for local demonstration. SCIM user
-management requires organisation-admin authority in the same tenant and
-returns provider-not-configured until an embedder supplies a directory
-listener. The Postgres store runs its queries in a tenant-scoped
+short-circuits to one synthetic tenant for local demonstration. The
+Postgres store runs its queries in a tenant-scoped
 transaction with row-level security enabled, and the encryption helper
 performs envelope encryption with key-service-wrapped data keys, refusing
 inactive keys for new wraps while retired keys remain decrypt-only during
@@ -685,7 +680,7 @@ rotation (see the CMEK subsection below).
 
 **Fail-closed points.**
 
-- Missing auth secret in live mode stops startup; bad or expired tokens get
+- Missing auth secret **and** OIDC configuration in live mode stops startup; bad or expired tokens get
   401 and cross-tenant actions get 403.
 - SCIM provisioning was removed: the former SCIM routes now return 404
   `not_found` in all modes (the clinic IdP owns user lifecycle).
@@ -697,9 +692,12 @@ rotation (see the CMEK subsection below).
 - Trusted clinician keys and receipt-signing keys are deployment
   configuration: pin them in production (see Flow 3 and Flow 6).
 
-**Current limits.** Row-level-security *policies* are embedder-provided (this
-base enables none), as are subject-isolation hardening and store-level
-encryption wiring for the standalone stores; the encryption
+**Current limits.** Row-level-security *policies* ship in
+`postgres-schema.sql` (and its `POSTGRES_RLS_SCHEMA` mirror) since X14,
+but applying them is an operator step owned by a privileged database
+role — the app role itself cannot; subject-isolation hardening beyond
+those policies and store-level encryption wiring for the standalone
+stores are still embedder/deploy-time work; the encryption
 helper and the AAD-bound `PhiCodec` are available to embedders today, but
 the built-in case stores do not yet route their stored records through the
 codec — enabling CMEK at boot wires the helper, it does not by itself
@@ -891,9 +889,10 @@ for rotation) and pass it via `AppDeps.kms` / `AppDeps.cmek`.
 
 ## 9. Surfaces and roles — one ledger, five rules per role
 
-> Status: **design landed in the dual-surface specification; enforcement is
-> integrating in scratch trees** (see the status box in §13). The patient
-> surface in §1 already follows most of this today.
+> Status: **specification for the role surfaces** (see the status box in
+> §13). The patient surface in §1 already follows most of this today;
+> regulator and lab surfaces ship as APIs (§11–§13) and are not wired
+> into the standalone server unless configured.
 
 Every role looks at the same underlying event ledger through its own
 projection. Five rules apply to every role, with no exceptions:
@@ -952,14 +951,21 @@ from OSS patterns, real recorder RMS, still-level watchdog) plus
 `VoiceOrb.test.tsx` — 23 tests passed, full web suite 254 passed over 45 files
 (orb integration report, 2026-12-13). Canonical plain-build initial-route
 gzip size moved 186.60 KiB (pre-orb, at `5f5dc0d`) → **186.59 KiB**
-(post-orb; budget under 200 KiB) in the same report. Historical: the current
-measured initial route is 192.55 KiB (see README).
+(post-orb; budget under 200 KiB) in the same report. The current
+measured initial route is quoted in `README.md` (measured with
+`npm run gates`); the figures here are that report's history.
 
 ## 11. Lab evidence board flow
 
-> Status: **NOT YET IN PUBLIC BUILD.** Built and tested in the lab scratch
-> tree (E3 lab PR5 report, 2026-12-13); the public build today ships only the
-> labelled replay research screen in §4. Numbers below are from that report.
+> Status: **API shipped, standalone server unconfigured, no web board
+> UI.** The lab engine and evidence-board routes are registered by
+> `createApp` (`apps/api/src/lab/`) and fail closed (unconfigured)
+> unless an embedder supplies a lab engine/pseudonym secret — the
+> standalone server supplies neither, so the live service reports the
+> lab unconfigured. The patient web build ships only the labelled
+> replay research screen in §4; there is no live literature retrieval.
+> Numbers below are the original lab report (2026-12-13), kept as
+> history.
 
 Flow: **consent → snapshot → brief → board → signed receipt → follow-ups.**
 
@@ -994,13 +1000,13 @@ Evidence (lab PR5 report): API targeted set 6 files / **62 tests passed**
 (53 pre-existing + 9 receipt tests); web research+i18n 7 files / **69 tests
 passed** (65 prior + 4 receipt tests); typechecks clean in api, core, and web.
 
-## 12. Audit ledger and deletion lifecycle (integrating — not yet in the public build)
+## 12. Audit ledger and deletion lifecycle (shipped in the public build)
 
-> Status: **NOT YET IN PUBLIC BUILD.** Built and tested in the audit and
-> deletion scratch trees (E5 reports, 2026-12-13). The public build today
-> has case-bound audit events inside case records and a synchronous
-> hard-delete; the platform ledger, catalogue emission, and deletion SLA
-> below are the integration targets. Numbers are from those reports.
+> Status: **SHIPPED in the public build.** The platform audit ledger
+> and catalogue emission (§12.1) and the deletion lifecycle (§12.2) are
+> wired in the standalone server — see the X13 wiring note in §12.2.
+> Numbers below are from the original scratch reports (2026-12-13),
+> kept as history.
 
 ### 12.1 Audit ledger + catalogue emission
 
@@ -1024,9 +1030,11 @@ presence flags, never values).
 Evidence (audit PR3 report): new `audit-catalogue.test.ts` — **34 tests
 passed** (per-class emission, payload allowlists, sentinel scans,
 fail-closed vs fail-open, cross-tenant safety); targeted set **19 files /
-282 tests passed**; api/core/governance typechecks pass. Explicitly not in
-that slice: SCIM rows (descoped, asserted zero), the audit query/export
-endpoint (next PR), and the Postgres ledger table.
+282 tests passed**; api/core/governance typechecks pass. Explicitly not in that original
+slice: SCIM rows (descoped, asserted zero — SCIM routes were later
+removed entirely, §8), a general audit query/export endpoint beyond
+the regulator trace/bundle endpoints, and a Postgres-backed ledger
+store (the standalone server uses a JSON-file ledger).
 
 ### 12.2 Deletion lifecycle — certificates and tombstone replay
 
@@ -1074,26 +1082,30 @@ a valid connection string, or with the `pg` driver missing, exits boot with
 a named error — there is no silent fallback). No DDL is applied at boot; the
 operator applies the migration first.
 
-Evidence (deletion PR6a report): targeted set **14 files / 251 tests passed,
+Evidence at landing (deletion PR6a report, 2026-12-13; historical): targeted set **14 files / 251 tests passed,
 5 skipped** (live-Postgres tests skip cleanly without their env var and
 refuse any database whose name lacks `test`); licence gate passes over
 **41 direct dependencies** including `pg` 8.23.1 (MIT). Boot itself is
-typecheck/build-verified only in that slice — composed boot was not run.
+typecheck/build-verified only in that slice — composed boot was not
+run then; composed boot on SQLite is now exercised by the X13
+continuity tests in §12.2.
 
 ## 13. Status honesty box — shipped in public vs integrating
 
-Verified against the public tree at `04578d9` when this section was written.
-"Integrating" means built and tested in a scratch tree, **not in the public
-build** — do not demo integrating items as shipped.
+Verified against this tree on 2026-12-14 (post-X18 main `412e98f`, plus
+the X19 doc refresh). "Not in the standalone server" means the code
+ships (library/embedder surface) but `server.ts` does not configure
+it, so the live service reports it unconfigured — do not demo those
+as live.
 
-| Shipped in public build (`04578d9`) | Integrating in scratch — NOT YET IN PUBLIC BUILD |
+| Shipped in public build | Not in the standalone server / not yet shipped |
 |---|---|
-| Patient voice/tap intake, emergency `tel:112` screen, clinician demo workspace with two-step approval (local preview in demo mode), research **replay** screen (labelled, synthetic), guardrail explorer + governance `guardAction`, signed clinician receipts + offline verifier, Android shell + offline WebView smoke test (`938d822`), level-driven voice orb (`3cedd58`: `VoiceOrb.tsx`, RMS-driven, still-level watchdog) | Lab engine + evidence board + signed board receipt (lab scratch; §11) |
-| Case-bound audit events inside case records; synchronous hard-delete | Platform audit ledger + catalogue emission (§12.1, audit scratch) |
-| — | Deletion request queue, purge worker, certificates, tombstone replay, env-gated Postgres register (§12.2, deletion scratch) |
-| Web appointments calendar + local store (`apps/web/src/appointments`) | Appointments server API, encrypted vault, ICS/Google sync (appointments scratch; PR-6 OAuth is dark-merge in flight there) |
-| Demo compose (`docker-compose.yml`) | Sovereign compose bundle (render-proven via `docker compose config` + env checker; **not bootable** until the database schema-helper functions land — see §8 prerequisites) |
-| Clinician queue screen (demo case) | Voice-first clinician inbox + approve-by-voice mirror (design + scratch in progress; not in public) |
+| Patient voice/tap intake, emergency `tel:112` screen, clinician review (demo-case workspace in demo builds; gateway case-store inbox + server-enforced signature approval in live builds, R3; OIDC bearer auth, X5), research **replay** screen (labelled, synthetic), guardrail explorer + governance `guardAction`, signed clinician receipts with pinning (X15) + offline verifier, Android shell + offline WebView smoke test, level-driven voice orb | Lab evidence-board **web UI** and live literature retrieval — lab API routes ship config-gated (§11); the standalone server does not configure the lab |
+| Platform audit ledger + catalogue emission (§12.1); regulator audit-event/trace/bundle endpoints; JSON-file ledger for any case-store kind when `SANCHO_AUDIT_LEDGER_PATH` is set (W13) | Postgres-backed audit ledger store (standalone ledger is JSON-file or in-memory) |
+| Deletion register, tombstone replay, purge scheduler on the SQLite/Postgres stores, signed deletion certificates (X13); Postgres RLS policies + unified `app.tenant_id` GUC shipped in the schema (X14, operator-applied) | Sovereign compose full boot on Postgres is not proven in this environment (render/config-checked; schema applies as an owner step) |
+| Appointments: web calendar + local store, and API routes registered by `createApp` (in-memory store by default in the standalone server) | Durable appointments sync (ICS/Google) — needs an embedder-supplied persistent appointment store |
+| Live host: `sancho` systemd unit + SQLite store + daily backups (optional age encryption, X17) + readiness/metrics/request-id (X3; metrics off unless enabled); demo compose (`docker-compose.yml`) for a local look | CMEK encryption of stored case records — the local KMS provider boots (X16) but the built-in stores do not yet route records through `PhiCodec` (§8) |
+| Clinician inbox reads the case store in live builds (R3) | Approve-by-voice clinician mirror (§9/§10 design; X23) |
 
 ---
 
