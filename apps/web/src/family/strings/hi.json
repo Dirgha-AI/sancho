@@ -335,7 +335,7 @@
     "clinical": null
   },
   "share.ends_in_days": {
-    "text": "साझा करना {days} दिनों में समाप्त होगा",
+    "text": "साझा करना {days, plural, one {# दिन} other {# दिनों}} में समाप्त होगा",
     "review": "machine_draft",
     "clinical": null
   },

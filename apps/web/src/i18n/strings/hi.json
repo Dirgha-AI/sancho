@@ -276,57 +276,57 @@
   },
   "voiceNotes.edited": {
     "text": "Edited transcript",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.saveEdit": {
     "text": "Save transcript edit",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.cancelEdit": {
     "text": "Cancel",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.edit": {
     "text": "Edit transcript",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.retry": {
     "text": "Retry transcription",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.timestamps": {
     "text": "Timestamped segments",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.noTimestamps": {
     "text": "No timestamps are available for this transcript.",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.history": {
     "text": "Edit history",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportTxt": {
     "text": "Export TXT",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportJson": {
     "text": "Export JSON",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.handoffSaved": {
     "text": "Draft clinician handoff saved on this device.",
-    "review": "reviewed",
+    "review": "machine_draft",
     "clinical": null
   },
   "dashboard.kicker": {
