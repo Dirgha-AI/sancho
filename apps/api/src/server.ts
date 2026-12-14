@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
+import { DEMO_TENANT_CONTEXT } from "@sancho/core";
 import type { SigningKeyPair } from "@sancho/governance";
 import type { AuditLedgerStore } from "./audit/audit-ledger.js";
 import { resolveAuditLedger } from "./audit/audit-ledger-resolution.js";
@@ -19,7 +20,14 @@ import {
   MemoryDeletionRequestStore,
   type DeletionRequestStore,
 } from "./store/deletion-store.js";
+import { runDeletionPurgeWorker } from "./store/deletion-purge-worker.js";
+import {
+  createDeletionWorkerScheduler,
+  resolveDeletionWorkerIntervalMs,
+  type DeletionWorkerHandle,
+} from "./store/deletion-worker-scheduler.js";
 import { createPgPool, type PgPoolHandle } from "./store/pg-pool-factory.js";
+import { PostgresDeletionRequestStore } from "./store/postgres-deletion-request-store.js";
 import { PostgresRlsCaseStore } from "./store/postgres-rls-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
 
@@ -145,11 +153,9 @@ try {
         ? new MemoryDeletionRequestStore()
         : new JsonFileDeletionRequestStore(pathToFileURL(join(config.dataDir, "deletion-requests.json")));
   }
-  // NOTE (step 9): the deletion purge scheduler is deliberately NOT started
-  // here — it needs a fixed tenant list at construction and the CaseStore
-  // interface exposes no tenant enumeration (source PR6a deferral, PR6b).
-  // Embedders start `createDeletionWorkerScheduler` themselves; there is no
-  // shutdown-hook pattern in this server to stop it from yet.
+  // The deletion purge scheduler starts below (X13), once the app and its
+  // ledger exist: it sweeps verified/purging register entries (crash resumes
+  // and registers verified without a synchronous DELETE purge).
 } catch (error) {
   // E5 PR3 `boot_refused` for the store/postgres startup refusals.
   console.error(
@@ -259,6 +265,58 @@ if (bootLedger !== undefined) {
     geminiKeyPresent: config.geminiKeyPresent,
     authJwtSecretPresent: config.authJwtSecretPresent,
     dirghaCrewUrlPresent: config.dirghaCrewUrlPresent,
+  });
+}
+
+// X13: deletion purge scheduler (started here, in the standalone server only —
+// `createApp` embedders keep owning their own loop). Tenants are re-enumerated
+// from the case store on every pass (live + tombstoned organisations, plus the
+// demo tenant in demo mode), so tenants created after boot are swept without a
+// restart. The first pass runs at startup to resume any entry a crashed run
+// left `purging`. Purge audit rows go to the app ledger directly (the
+// catalogue fallback: exactly once, no second platform-sink write). Failures
+// log the error message only (store errors are PHI-free by construction) and
+// the scheduler backs off; an *invalid interval env* refuses startup instead.
+const schedulerDeletionStore: DeletionRequestStore | undefined =
+  deletionStore ?? (deletionPgPool !== undefined ? new PostgresDeletionRequestStore(deletionPgPool) : undefined);
+let deletionScheduler: DeletionWorkerHandle | undefined;
+if (schedulerDeletionStore !== undefined) {
+  const enumerateDeletionTenants = async (): Promise<readonly string[]> => {
+    const tenants = new Set<string>();
+    if (store.organizationIds !== undefined) {
+      for (const organizationId of await store.organizationIds()) tenants.add(organizationId);
+    }
+    if (config.demoMode) tenants.add(DEMO_TENANT_CONTEXT.organizationId);
+    return [...tenants];
+  };
+  try {
+    deletionScheduler = createDeletionWorkerScheduler({
+      deps: {
+        caseStore: store,
+        deletionStore: schedulerDeletionStore,
+        ...(receiptSigningKeys === undefined
+          ? {}
+          : { certificateSigner: { keys: receiptSigningKeys, keyLabel: "receipt-signing-key" } }),
+        ...(bootLedger === undefined ? {} : { auditLedger: bootLedger }),
+        now: () => new Date(),
+      },
+      organizationIds: await enumerateDeletionTenants(),
+      intervalMs: resolveDeletionWorkerIntervalMs(process.env),
+      runImmediatelyOnStart: true,
+      runOnce: async (deps) => runDeletionPurgeWorker(deps, { organizationIds: await enumerateDeletionTenants() }),
+      onError: (error) =>
+        console.error(`deletion worker pass failed: ${error instanceof Error ? error.message : "unknown error"}`),
+    });
+    deletionScheduler.start();
+  } catch (error) {
+    console.error(bootRefusedLogLine("store_unavailable", { store_unavailable: true }));
+    console.error(error instanceof Error ? error.message : "deletion worker could not start");
+    process.exit(1);
+  }
+}
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, () => {
+    void deletionScheduler?.stop().then(() => process.exit(0));
   });
 }
 

@@ -10,11 +10,17 @@ import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
   consentRecordMatches,
+  mediaBlobIds,
   mergeCaseRecord,
+  parseCaseTombstoneStub,
   type CaseListFilter,
   type CaseListPage,
   type CaseStore,
+  type CaseTombstoneStub,
   type ConsentCheckOptions,
+  type TombstoneCaseInput,
+  type TombstoneCaseResult,
+  type TombstoneShreddedCounts,
 } from "./case-store.js";
 
 const SCHEMA = `
@@ -60,6 +66,12 @@ const SCHEMA = `
     case_id TEXT PRIMARY KEY REFERENCES cases (id) ON DELETE CASCADE,
     record_json TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS case_tombstones (
+    case_id TEXT PRIMARY KEY,
+    organization_id TEXT,
+    stub_json TEXT NOT NULL,
+    deleted_at TEXT NOT NULL
+  );
 `;
 
 function invalidDatabase(): Error {
@@ -93,6 +105,44 @@ function storedSubject(row: Record<string, SQLInputValue> | undefined): string |
 
 function isUniqueViolation(error: unknown): boolean {
   return error instanceof Error && error.message.includes("UNIQUE constraint failed");
+}
+
+const ZERO_SHREDDED: TombstoneShreddedCounts = {
+  facts: 0,
+  answers: 0,
+  ocrCandidates: 0,
+  prescriptions: 0,
+  consents: 0,
+  auditEvents: 0,
+  provenanceEntries: 0,
+  mediaBlobs: 0,
+  receiptPresent: false,
+};
+
+/**
+ * Parses one tombstone side row strictly: the stored stub must be a valid minimal stub for this
+ * case id, and the denormalised organisation/deletion columns must agree with it. Anything else
+ * is an invalid database (fail closed, like an unparsable case row).
+ */
+function storedTombstone(row: Record<string, SQLInputValue> | undefined): CaseTombstoneStub | undefined {
+  if (row === undefined) return undefined;
+  const json = row.stub_json;
+  const caseId = row.case_id;
+  if (typeof json !== "string" || typeof caseId !== "string") throw invalidDatabase();
+  let stub: CaseTombstoneStub | undefined;
+  try {
+    stub = parseCaseTombstoneStub(JSON.parse(json) as unknown);
+  } catch {
+    throw invalidDatabase();
+  }
+  if (stub === undefined || stub.caseId !== caseId) throw invalidDatabase();
+  const organizationId = row.organization_id;
+  if (organizationId !== undefined && organizationId !== null) {
+    if (typeof organizationId !== "string" || organizationId !== stub.organizationId) throw invalidDatabase();
+  }
+  const deletedAt = row.deleted_at;
+  if (typeof deletedAt !== "string" || deletedAt !== stub.deletedAtISO) throw invalidDatabase();
+  return stub;
 }
 
 /** Durable WAL-backed case storage. Each mutation is one SQLite transaction. */
@@ -170,6 +220,12 @@ export class SqliteCaseStore implements CaseStore {
     return this.db.prepare("SELECT record_json, organization_id, subject_id FROM cases WHERE id = ?").get(id);
   }
 
+  private tombstoneRow(id: string): Record<string, SQLInputValue> | undefined {
+    return this.db
+      .prepare("SELECT case_id, organization_id, stub_json, deleted_at FROM case_tombstones WHERE case_id = ?")
+      .get(id);
+  }
+
   async get(id: string): Promise<CaseRecord | undefined> {
     return storedRecord(this.caseRow(id));
   }
@@ -218,6 +274,12 @@ export class SqliteCaseStore implements CaseStore {
     subjectId?: string,
   ): Promise<{ readonly created: boolean }> {
     return this.transaction(() => {
+        // A tombstoned id is retired forever: re-upserting it can never resurrect the case.
+        const tombstone = this.tombstoneRow(record.id);
+        if (tombstone !== undefined) {
+          storedTombstone(tombstone);
+          throw new ApiError("conflict");
+        }
         const row = this.caseRow(record.id);
         const existing = storedRecord(row);
         const owner = storedOrganization(row);
@@ -258,7 +320,26 @@ export class SqliteCaseStore implements CaseStore {
   }
 
   async organizationFor(id: string): Promise<string | undefined> {
-    return storedOrganization(this.caseRow(id));
+    const live = storedOrganization(this.caseRow(id));
+    if (live !== undefined) return live;
+    // A tombstone still resolves its organisation so the deletion register can route by tenant.
+    return storedTombstone(this.tombstoneRow(id))?.organizationId;
+  }
+
+  async organizationIds(): Promise<readonly string[]> {
+    const rows = this.db
+      .prepare(
+        "SELECT organization_id FROM cases WHERE organization_id IS NOT NULL " +
+          "UNION SELECT organization_id FROM case_tombstones WHERE organization_id IS NOT NULL",
+      )
+      .all();
+    const organizations = new Set<string>();
+    for (const row of rows) {
+      const organizationId = (row as Record<string, SQLInputValue>).organization_id;
+      if (typeof organizationId !== "string" || organizationId.length === 0) throw invalidDatabase();
+      organizations.add(organizationId);
+    }
+    return [...organizations].sort();
   }
 
   async subjectFor(id: string): Promise<string | undefined> {
@@ -357,8 +438,81 @@ export class SqliteCaseStore implements CaseStore {
 
   async delete(id: string): Promise<void> {
     return this.transaction(() => {
-      const result = this.db.prepare("DELETE FROM cases WHERE id = ?").run(id);
-      if (Number(result.changes) !== 1) throw new ApiError("not_found");
+      const removedCase = this.db.prepare("DELETE FROM cases WHERE id = ?").run(id);
+      const removedTombstone = this.db.prepare("DELETE FROM case_tombstones WHERE case_id = ?").run(id);
+      if (Number(removedCase.changes) + Number(removedTombstone.changes) === 0) {
+        throw new ApiError("not_found");
+      }
+    });
+  }
+
+  async tombstoneFor(id: string): Promise<CaseTombstoneStub | undefined> {
+    const stub = storedTombstone(this.tombstoneRow(id));
+    return stub === undefined ? undefined : structuredClone(stub);
+  }
+
+  async tombstoneCase(id: string, input: TombstoneCaseInput): Promise<TombstoneCaseResult> {
+    return this.transaction(() => {
+      const existingTombstone = storedTombstone(this.tombstoneRow(id));
+      if (existingTombstone !== undefined) {
+        // Idempotent: the stub (and its single case_deleted entry) is returned unchanged.
+        return {
+          stub: structuredClone(existingTombstone),
+          alreadyTombstoned: true,
+          shredded: { ...ZERO_SHREDDED },
+        };
+      }
+      const row = this.caseRow(id);
+      if (row === undefined) throw new ApiError("not_found");
+      const record = storedRecord(row);
+      if (record === undefined) throw new ApiError("not_found");
+      const organizationId = storedOrganization(row);
+      const provenanceCount = this.db.prepare("SELECT COUNT(*) AS count FROM provenance WHERE case_id = ?").get(id);
+      const rawProvenanceEntries = provenanceCount?.count;
+      const provenanceEntries =
+        typeof rawProvenanceEntries === "bigint" ? Number(rawProvenanceEntries) : rawProvenanceEntries;
+      if (typeof provenanceEntries !== "number" || !Number.isSafeInteger(provenanceEntries) || provenanceEntries < 0) {
+        throw invalidDatabase();
+      }
+      const receipt = this.db.prepare("SELECT 1 AS present FROM receipts WHERE case_id = ?").get(id);
+      const shredded: TombstoneShreddedCounts = {
+        facts: record.facts.length,
+        answers: record.answers.length,
+        ocrCandidates: record.ocrCandidates.length,
+        prescriptions: record.prescriptions.length,
+        consents: record.consents.length,
+        auditEvents: record.auditEvents.length,
+        provenanceEntries,
+        mediaBlobs: mediaBlobIds(record).size,
+        receiptPresent: receipt !== undefined,
+      };
+      const stub: CaseTombstoneStub = {
+        caseId: id,
+        ...(organizationId === undefined ? {} : { organizationId }),
+        deletedAtISO: input.deletedAtISO,
+        ...(input.deletionId === undefined ? {} : { deletionId: input.deletionId }),
+        audit: [
+          {
+            action: "case_deleted",
+            atISO: input.deletedAtISO,
+            ...(input.deletionId === undefined ? {} : { deletionId: input.deletionId }),
+            ...(input.actorRef === undefined ? {} : { actorRef: input.actorRef }),
+          },
+        ],
+      };
+      // Shred every child row explicitly (the case row delete cascades as backstop), then retire
+      // the id behind its stub in the same transaction: a restored backup carrying the live case
+      // is re-tombstoned by certificate replay, never silently served.
+      for (const table of ["prescriptions", "audit_events", "provenance", "consents", "receipts"] as const) {
+        this.db.prepare(`DELETE FROM ${table} WHERE case_id = ?`).run(id);
+      }
+      this.db.prepare("DELETE FROM cases WHERE id = ?").run(id);
+      this.db
+        .prepare(
+          "INSERT INTO case_tombstones (case_id, organization_id, stub_json, deleted_at) VALUES (?, ?, ?, ?)",
+        )
+        .run(id, organizationId ?? null, JSON.stringify(stub), input.deletedAtISO);
+      return { stub: structuredClone(stub), alreadyTombstoned: false, shredded };
     });
   }
 

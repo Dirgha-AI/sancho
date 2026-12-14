@@ -93,7 +93,8 @@ function parseStateQuery(c: Context): DeletionRequestState | undefined {
  * Registers the register-first deletion-request routes (E5-T4 PR1): create/idempotent replay under a case, tenant
  * list/detail reads, and the stage-2 `requested -> verified` transition only. Nothing here calls `CaseStore.delete`,
  * begins a purge, places a hold, or issues a certificate (the PR2 worker issues it; PR3 surfaces the
- * stored certificate additively) — the existing `DELETE /v1/cases/:id -> 204` is unchanged.
+ * stored certificate additively). The case `DELETE /v1/cases/:id -> 204` route separately drives this
+ * register (create/verify/purge synchronously, X13) — these routes themselves never purge.
  *
  * Auth mirrors `DELETE /v1/cases/:id` (`routes/cases.ts` `requireCase(c, id, "delete")`): the case's organization is
  * resolved with `organizationFor`, the `delete` tenant action is required, and demo mode follows the same

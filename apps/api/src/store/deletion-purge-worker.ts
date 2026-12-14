@@ -19,9 +19,10 @@ import { emitCatalogueEvent, type CatalogueAuditDeps } from "../audit/catalogue-
 /**
  * Purge worker core (E5-T4 PR2): takes verified deletion-register entries to `purged`.
  *
- * Scope is deliberately the memory/JSON case stores: shredding goes through the optional
- * `tombstoneCase` capability, so a store without it (SQLite today, Postgres in PR2) is skipped
- * fail-closed with reason `unsupported_store` and its register entry stays `verified`.
+ * Scope is the built-in case stores (memory/JSON/SQLite/Postgres all implement the tombstone
+ * capability since X13): shredding goes through the optional `tombstoneCase` capability, so an
+ * embedder store without it is skipped fail-closed with reason `unsupported_store` and its
+ * register entry stays `verified`.
  * No route or interval timer lives here — invoking these functions is the worker
  * (design §3.2 poll/cron lands with deployment). PR3: the purged transition issues a
  * signed deletion certificate (governance Ed25519, see `deletion-certificate.ts`) bound

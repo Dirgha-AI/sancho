@@ -29,7 +29,8 @@ import {
 /**
  * Deletion-request register (E5-T4 PR0): records and state transitions only.
  * Nothing here purges a case, touches `CaseStore`, or serves a route — the
- * existing `DELETE /v1/cases/:id` behaviour is unchanged. Route wiring is
+ * `DELETE /v1/cases/:id` route drives this register (create/verify/purge, X13)
+ * from the route layer. Route wiring is
  * PR1, the purge worker PR2, and signed-certificate storage PR3: a
  * certificate supplied to `completePurge` is validated against the record
  * and stored beside it (memory/JSON), retrievable per tenant. PR4 adds the

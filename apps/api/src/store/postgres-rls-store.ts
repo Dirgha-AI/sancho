@@ -7,11 +7,17 @@ import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
   consentRecordMatches,
+  mediaBlobIds,
   mergeCaseRecord,
+  parseCaseTombstoneStub,
   type CaseListFilter,
   type CaseListPage,
   type CaseStore,
+  type CaseTombstoneStub,
   type ConsentCheckOptions,
+  type TombstoneCaseInput,
+  type TombstoneCaseResult,
+  type TombstoneShreddedCounts,
 } from "./case-store.js";
 
 export interface PostgresQueryResult<R = Record<string, unknown>> {
@@ -85,6 +91,13 @@ export const POSTGRES_RLS_SCHEMA = `
     record_json JSONB NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS case_tombstones (
+    case_id UUID PRIMARY KEY,
+    organization_id TEXT,
+    stub_json JSONB NOT NULL,
+    deleted_at TIMESTAMPTZ NOT NULL
+  );
+
   -- Row Level Security policies
   ALTER TABLE cases ENABLE ROW LEVEL SECURITY;
   ALTER TABLE prescriptions ENABLE ROW LEVEL SECURITY;
@@ -93,6 +106,42 @@ export const POSTGRES_RLS_SCHEMA = `
   ALTER TABLE consents ENABLE ROW LEVEL SECURITY;
   ALTER TABLE receipts ENABLE ROW LEVEL SECURITY;
 `;
+
+const ZERO_SHREDDED: TombstoneShreddedCounts = {
+  facts: 0,
+  answers: 0,
+  ocrCandidates: 0,
+  prescriptions: 0,
+  consents: 0,
+  auditEvents: 0,
+  provenanceEntries: 0,
+  mediaBlobs: 0,
+  receiptPresent: false,
+};
+
+function invalidDatabase(): Error {
+  return new Error("case store database is invalid");
+}
+
+/**
+ * Parses one tombstone side row strictly: a valid minimal stub for this case id whose
+ * denormalised organisation/deletion columns agree with it. Anything else fails closed.
+ */
+function storedTombstone(row: { case_id: unknown; organization_id?: unknown; stub_json: unknown; deleted_at?: unknown } | undefined): CaseTombstoneStub | undefined {
+  if (row === undefined) return undefined;
+  if (typeof row.case_id !== "string") throw invalidDatabase();
+  const raw = typeof row.stub_json === "string" ? JSON.parse(row.stub_json) as unknown : row.stub_json;
+  const stub = parseCaseTombstoneStub(raw);
+  if (stub === undefined || stub.caseId !== row.case_id) throw invalidDatabase();
+  if (row.organization_id !== undefined && row.organization_id !== null) {
+    if (typeof row.organization_id !== "string" || row.organization_id !== stub.organizationId) {
+      throw invalidDatabase();
+    }
+  }
+  // `deleted_at` is not compared: TIMESTAMPTZ round-trips through the driver may
+  // normalise the text form, while the stub JSON carries the exact instant.
+  return stub;
+}
 
 export class PostgresRlsCaseStore implements CaseStore {
   constructor(private readonly pool: PostgresPool) {}
@@ -232,6 +281,15 @@ export class PostgresRlsCaseStore implements CaseStore {
   ): Promise<{ readonly created: boolean }> {
     const org = organizationId ? OrganizationId.parse(organizationId) : undefined;
     return this.withTenant(org, async (client) => {
+      // A tombstoned id is retired forever: re-upserting it can never resurrect the case.
+      const tombstoneRes = await client.query<{ case_id: string; organization_id: string | null; stub_json: string | object }>(
+        "SELECT case_id, organization_id, stub_json FROM case_tombstones WHERE case_id = $1",
+        [record.id],
+      );
+      if (tombstoneRes.rows.length > 0) {
+        storedTombstone(tombstoneRes.rows[0]);
+        throw new ApiError("conflict");
+      }
       const existingRes = await client.query<{ record_json: string | object; organization_id: string }>(
         "SELECT record_json, organization_id FROM cases WHERE id = $1 FOR UPDATE",
         [record.id],
@@ -288,7 +346,23 @@ export class PostgresRlsCaseStore implements CaseStore {
       "SELECT organization_id FROM cases WHERE id = $1",
       [id],
     );
-    return res.rows[0]?.organization_id;
+    if (res.rows[0]?.organization_id !== undefined) return res.rows[0].organization_id;
+    // A tombstone still resolves its organisation so the deletion register can route by tenant.
+    const stub = await this.tombstoneFor(id);
+    return stub?.organizationId;
+  }
+
+  async organizationIds(): Promise<readonly string[]> {
+    const res = await this.pool.query<{ organization_id: string | null }>(
+      "SELECT organization_id FROM cases WHERE organization_id IS NOT NULL " +
+        "UNION SELECT organization_id FROM case_tombstones WHERE organization_id IS NOT NULL",
+    );
+    const organizations = new Set<string>();
+    for (const row of res.rows) {
+      if (typeof row.organization_id !== "string" || row.organization_id.length === 0) throw invalidDatabase();
+      organizations.add(row.organization_id);
+    }
+    return [...organizations].sort();
   }
 
   async subjectFor(id: string): Promise<string | undefined> {
@@ -422,7 +496,97 @@ export class PostgresRlsCaseStore implements CaseStore {
     const org = await this.organizationFor(id);
     await this.withTenant(org, async (client) => {
       const res = await client.query("DELETE FROM cases WHERE id = $1 RETURNING id", [id]);
-      if (res.rowCount === 0) throw new ApiError("not_found");
+      const tombstone = await client.query(
+        "DELETE FROM case_tombstones WHERE case_id = $1 RETURNING case_id",
+        [id],
+      );
+      if (res.rowCount === 0 && tombstone.rowCount === 0) throw new ApiError("not_found");
+    });
+  }
+
+  async tombstoneFor(id: string): Promise<CaseTombstoneStub | undefined> {
+    const res = await this.pool.query<{ case_id: string; organization_id: string | null; stub_json: string | object }>(
+      "SELECT case_id, organization_id, stub_json FROM case_tombstones WHERE case_id = $1",
+      [id],
+    );
+    const row = res.rows[0];
+    if (row === undefined) return undefined;
+    return structuredClone(storedTombstone(row) as CaseTombstoneStub);
+  }
+
+  async tombstoneCase(id: string, input: TombstoneCaseInput): Promise<TombstoneCaseResult> {
+    const org = await this.organizationFor(id);
+    return this.withTenant(org, async (client) => {
+      const tombstoneRes = await client.query<{ case_id: string; organization_id: string | null; stub_json: string | object }>(
+        "SELECT case_id, organization_id, stub_json FROM case_tombstones WHERE case_id = $1",
+        [id],
+      );
+      const existingTombstone =
+        tombstoneRes.rows[0] === undefined ? undefined : storedTombstone(tombstoneRes.rows[0]);
+      if (existingTombstone !== undefined) {
+        // Idempotent: the stub (and its single case_deleted entry) is returned unchanged.
+        return {
+          stub: structuredClone(existingTombstone),
+          alreadyTombstoned: true,
+          shredded: { ...ZERO_SHREDDED },
+        };
+      }
+      const res = await client.query<{ record_json: string | object; organization_id: string }>(
+        "SELECT record_json, organization_id FROM cases WHERE id = $1 FOR UPDATE",
+        [id],
+      );
+      const row = res.rows[0];
+      if (row === undefined) throw new ApiError("not_found");
+      const raw = typeof row.record_json === "string" ? JSON.parse(row.record_json) : row.record_json;
+      const record = CaseRecord.parse(raw);
+      if (typeof row.organization_id !== "string" || row.organization_id.length === 0) throw invalidDatabase();
+      const organizationId = row.organization_id;
+      const countRes = await client.query<{ count: number | string }>(
+        "SELECT COUNT(*)::int AS count FROM provenance WHERE case_id = $1",
+        [id],
+      );
+      const provenanceEntries = Number(countRes.rows[0]?.count);
+      if (!Number.isSafeInteger(provenanceEntries) || provenanceEntries < 0) throw invalidDatabase();
+      const receiptRes = await client.query(
+        "SELECT 1 AS present FROM receipts WHERE case_id = $1",
+        [id],
+      );
+      const shredded: TombstoneShreddedCounts = {
+        facts: record.facts.length,
+        answers: record.answers.length,
+        ocrCandidates: record.ocrCandidates.length,
+        prescriptions: record.prescriptions.length,
+        consents: record.consents.length,
+        auditEvents: record.auditEvents.length,
+        provenanceEntries,
+        mediaBlobs: mediaBlobIds(record).size,
+        receiptPresent: receiptRes.rows.length > 0,
+      };
+      const stub: CaseTombstoneStub = {
+        caseId: id,
+        organizationId,
+        deletedAtISO: input.deletedAtISO,
+        ...(input.deletionId === undefined ? {} : { deletionId: input.deletionId }),
+        audit: [
+          {
+            action: "case_deleted",
+            atISO: input.deletedAtISO,
+            ...(input.deletionId === undefined ? {} : { deletionId: input.deletionId }),
+            ...(input.actorRef === undefined ? {} : { actorRef: input.actorRef }),
+          },
+        ],
+      };
+      // Shred every child row explicitly (the case row delete cascades as backstop), then retire
+      // the id behind its stub in the same transaction.
+      for (const table of ["prescriptions", "audit_events", "provenance", "consents", "receipts"] as const) {
+        await client.query(`DELETE FROM ${table} WHERE case_id = $1`, [id]);
+      }
+      await client.query("DELETE FROM cases WHERE id = $1 RETURNING id", [id]);
+      await client.query(
+        "INSERT INTO case_tombstones (case_id, organization_id, stub_json, deleted_at) VALUES ($1, $2, $3, $4)",
+        [id, organizationId, JSON.stringify(stub), input.deletedAtISO],
+      );
+      return { stub: structuredClone(stub), alreadyTombstoned: false, shredded };
     });
   }
 

@@ -37,6 +37,8 @@ import { issueApprovalReceipt } from "../governance/receipt-issuance.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
 import { clientAddress, type RateLimiter } from "../middleware/rate-limit.js";
 import type { CaseStore } from "../store/case-store.js";
+import { purgeDeletionRequest } from "../store/deletion-purge-worker.js";
+import { pseudonymisedSubjectRef, type DeletionRequestStore } from "../store/deletion-store.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -253,6 +255,13 @@ export function registerCaseRoutes(
   rateLimit?: RateLimiter,
   /** W6 proxy trust for the limiter key; omitted falls back to `TRUST_PROXY` env in `clientAddress`. */
   trustProxy?: boolean,
+  /**
+   * X13: the deletion-request register. When wired (createApp always wires one), `DELETE /v1/cases/:id`
+   * creates/reuses + verifies a register entry and purges through the purge worker (tombstone +
+   * signed certificate) instead of the legacy hard delete below. Omitted only by direct registrations
+   * (tests/embedders that never wired a register), which keep the legacy hard-delete path.
+   */
+  deletionStore?: DeletionRequestStore,
 ): void {
   async function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
@@ -601,25 +610,103 @@ export function registerCaseRoutes(
     const id = requireUuid(c.req.param("id"), "id");
     const context = await requireCase(c, id, "delete");
     // A case-bound event would be erased with the case, so `case_deleted` goes to the
-    // platform sink first (design §1.2/§3.3). Fail-closed: a throwing sink aborts the
-    // deletion and the case remains. Exactly once: in `createApp` the platform sink
+    // platform sink before the shred (design §1.2/§3.3). Fail-closed: a throwing sink aborts
+    // the deletion and the case remains. Exactly once: in `createApp` the platform sink
     // already writes the ledger entry; the direct ledger append is only the fallback
     // for a caller that wires a ledger without a platform sink.
-    const platformEvent = createPlatformAuditEvent({
-      now,
-      ...auditActor(context),
-      action: "case_deleted",
-      organizationId: context.organizationId,
-      caseId: id,
-      route: sanitizeRoute(c.req.method, c.req.path),
-      metadata: { case_deleted: true },
-    });
-    if (platformAudit !== undefined) {
-      await platformAudit(platformEvent);
-    } else if (auditLedger !== undefined) {
-      await auditLedger.append(platformEventToLedgerDraft(platformEvent));
+    const emitCaseDeleted = async (): Promise<void> => {
+      const platformEvent = createPlatformAuditEvent({
+        now,
+        ...auditActor(context),
+        action: "case_deleted",
+        organizationId: context.organizationId,
+        caseId: id,
+        route: sanitizeRoute(c.req.method, c.req.path),
+        metadata: { case_deleted: true },
+      });
+      if (platformAudit !== undefined) {
+        await platformAudit(platformEvent);
+      } else if (auditLedger !== undefined) {
+        await auditLedger.append(platformEventToLedgerDraft(platformEvent));
+      }
+    };
+
+    if (deletionStore === undefined) {
+      // Direct registration without a register (legacy path): hard delete after emission.
+      await emitCaseDeleted();
+      await store.delete(id);
+      return c.body(null, 204);
     }
-    await store.delete(id);
+
+    // X13 register-first path: a live case is deleted only through the deletion register —
+    // create/reuse the entry, verify it as the authenticated caller, then purge (tombstone
+    // shred + signed certificate in the register). No hard-delete bypass remains in the app.
+    if ((await store.get(id)) === undefined) {
+      throw new ApiError("not_found");
+    }
+    if (store.tombstoneCase === undefined || store.tombstoneFor === undefined) {
+      throw new Error("case store does not support tombstone deletion");
+    }
+    const organizationId = (await store.organizationFor(id)) ?? context.organizationId;
+    const atISO = new Date(now()).toISOString();
+    let entry = await deletionStore.getForCase(organizationId, id);
+    if (entry?.state === "legal_hold_paused" || entry?.legalHold || entry?.state === "rejected") {
+      // A held or rejected deletion does not delete: fail closed before any emission or shred,
+      // so the case (and its legal-hold protection) remains exactly as it was.
+      throw new ApiError("conflict", ["state"]);
+    }
+    if (entry === undefined) {
+      entry = await deletionStore.create({
+        organizationId,
+        caseId: id,
+        subjectRef: pseudonymisedSubjectRef(context.subjectId),
+        reasonCode: "subject_request",
+        requestedAtISO: atISO,
+      });
+    }
+    if (entry.state === "requested") {
+      entry = await deletionStore.verify(organizationId, entry.id, {
+        atISO,
+        verifiedByRef: pseudonymisedSubjectRef(context.subjectId),
+      });
+    }
+    // Emission sits between verify and purge: a throwing sink leaves the case live (the entry
+    // stays verified and the scheduler or a retry completes it), never deleted-without-audit.
+    await emitCaseDeleted();
+    if (entry.state === "purged") {
+      // A restored backup resurrecting a case whose register entry already purged (certificate
+      // replay not yet run): retire it under the same deletion id instead of serving it.
+      await store.tombstoneCase(id, {
+        deletedAtISO: atISO,
+        deletionId: entry.id,
+        ...(entry.verifiedByRef === undefined ? {} : { actorRef: entry.verifiedByRef }),
+      });
+      return c.body(null, 204);
+    }
+    // The purge worker's own `deletion_purged` catalogue emission is deliberately not wired
+    // here: this route emits the fail-closed `case_deleted` platform event above, so exactly
+    // one platform event records a route-driven deletion. Scheduler-driven purges emit
+    // `deletion_purged` instead. Certificates are signed with the app receipt key when one
+    // is pinned (durable identity), else the worker's labelled ephemeral signer.
+    const outcome = await purgeDeletionRequest(
+      {
+        caseStore: store,
+        deletionStore,
+        certificateSigner: { keys: receiptSigningKeys, keyLabel: "receipt-signing-key" },
+        now: () => new Date(now()),
+      },
+      { organizationId, deletionId: entry.id, atISO },
+    );
+    if (outcome.kind !== "purged") {
+      if (
+        outcome.reason === "legal_hold_paused" ||
+        outcome.reason === "rejected" ||
+        outcome.reason === "not_verified"
+      ) {
+        throw new ApiError("conflict", ["state"]);
+      }
+      throw new Error("deletion purge could not complete");
+    }
     return c.body(null, 204);
   });
 

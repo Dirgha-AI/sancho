@@ -62,6 +62,13 @@ CREATE TABLE IF NOT EXISTS receipts (
   record_json JSONB NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS case_tombstones (
+  case_id UUID PRIMARY KEY,
+  organization_id TEXT,
+  stub_json JSONB NOT NULL,
+  deleted_at TIMESTAMPTZ NOT NULL
+);
+
 CREATE OR REPLACE FUNCTION sancho_reject_append_only_update()
 RETURNS TRIGGER AS $$
 BEGIN

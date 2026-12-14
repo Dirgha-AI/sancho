@@ -78,6 +78,7 @@ class MockPostgresPool implements PostgresPool {
   readonly provenance = new Map<number, { case_id: string; record_json: string }>();
   readonly consents = new Map<string, { case_id: string; id: string; kind: string; granted: boolean; record_json: string }>();
   readonly receipts = new Map<string, { case_id: string; record_json: string }>();
+  readonly tombstones = new Map<string, { case_id: string; organization_id: string | null; stub_json: string }>();
 
   async connect(): Promise<PostgresClient> {
     return {
@@ -169,6 +170,68 @@ class MockPostgresPool implements PostgresPool {
             return { rows: [], rowCount: 0 };
           }
           return { rows: [found as unknown as R], rowCount: 1 };
+        }
+
+        if (trimmed.startsWith("SELECT 1 FROM cases WHERE id = $1")) {
+          const id = params[0] as string;
+          const found = this.cases.get(id);
+          if (!found || (this.currentTenant && found.organization_id !== this.currentTenant)) {
+            return { rows: [], rowCount: 0 };
+          }
+          return { rows: [{ "?column?": 1 } as unknown as R], rowCount: 1 };
+        }
+
+        // Tombstones (X13)
+        if (trimmed.startsWith("SELECT case_id, organization_id, stub_json FROM case_tombstones WHERE case_id = $1")) {
+          const id = params[0] as string;
+          const found = this.tombstones.get(id);
+          return found ? { rows: [found as unknown as R], rowCount: 1 } : { rows: [], rowCount: 0 };
+        }
+        if (trimmed.startsWith("INSERT INTO case_tombstones")) {
+          const [caseId, org, stub] = params as [string, string | null, string];
+          this.tombstones.set(caseId, { case_id: caseId, organization_id: org, stub_json: stub });
+          return { rows: [], rowCount: 1 };
+        }
+        if (trimmed.startsWith("DELETE FROM case_tombstones WHERE case_id = $1")) {
+          const id = params[0] as string;
+          const existed = this.tombstones.delete(id);
+          return { rows: existed ? [{ case_id: id } as unknown as R] : [], rowCount: existed ? 1 : 0 };
+        }
+        if (trimmed.startsWith("SELECT organization_id FROM cases WHERE organization_id IS NOT NULL")) {
+          const organizations = new Set<string>();
+          for (const found of this.cases.values()) organizations.add(found.organization_id);
+          for (const found of this.tombstones.values()) {
+            if (found.organization_id !== null) organizations.add(found.organization_id);
+          }
+          return {
+            rows: [...organizations].map((organization_id) => ({ organization_id }) as unknown as R),
+            rowCount: organizations.size,
+          };
+        }
+        if (trimmed.startsWith("SELECT COUNT(*)::int AS count FROM provenance WHERE case_id = $1")) {
+          const caseId = params[0] as string;
+          const count = [...this.provenance.values()].filter((row) => row.case_id === caseId).length;
+          return { rows: [{ count } as unknown as R], rowCount: 1 };
+        }
+        if (trimmed.startsWith("SELECT 1 AS present FROM receipts WHERE case_id = $1")) {
+          const caseId = params[0] as string;
+          const found = this.receipts.has(caseId);
+          return { rows: found ? [{ present: 1 } as unknown as R] : [], rowCount: found ? 1 : 0 };
+        }
+        if (trimmed.startsWith("INSERT INTO provenance")) {
+          const [caseId, json] = params as [string, string];
+          const id = this.provenance.size + 1;
+          this.provenance.set(id, { case_id: caseId, record_json: json });
+          return { rows: [], rowCount: 1 };
+        }
+        if (trimmed.startsWith("DELETE FROM ") && trimmed.includes("WHERE case_id = $1")) {
+          const caseId = params[0] as string;
+          for (const [key, row] of [...this.prescriptions.entries()]) if (row.case_id === caseId) this.prescriptions.delete(key);
+          for (const [key, row] of [...this.auditEvents.entries()]) if (row.case_id === caseId) this.auditEvents.delete(key);
+          for (const [key, row] of [...this.provenance.entries()]) if (row.case_id === caseId) this.provenance.delete(key);
+          for (const [key, row] of [...this.consents.entries()]) if (row.case_id === caseId) this.consents.delete(key);
+          this.receipts.delete(caseId);
+          return { rows: [], rowCount: 1 };
         }
 
         // Cases DELETE
@@ -271,5 +334,78 @@ describe("PostgresRlsCaseStore", () => {
     expect(updated?.clinicianStatus).toBe("needs_review");
     expect(updated?.prescriptions).toEqual([]);
     expect(await store.receiptFor(syntheticCase.id)).toBeUndefined();
+  });
+
+  it("tombstones a case (X13): shreds every child row, retires the id, and re-tombstones idempotently", async () => {
+    const syntheticCase = makeCase();
+    const pool = new MockPostgresPool();
+    const store = new PostgresRlsCaseStore(pool);
+    await store.upsert(syntheticCase, "org-alpha");
+    const prescription = makePrescription();
+    const audit = makeAudit(syntheticCase.id);
+    const receipt = receiptForApproval(syntheticCase.id, prescription, audit.id);
+    await store.approve(syntheticCase.id, prescription, audit, receipt);
+    await store.appendProvenance(syntheticCase.id, {
+      provider: "demo-fixture",
+      model: "SYNTHETIC-MARKER",
+      language: "en",
+      consentId: createUuidV4(),
+      timestamp: at(7),
+      retentionNote: "Synthetic demo data, not retained.",
+    });
+
+    const deletedAtISO = "2026-12-12T02:00:00.000Z";
+    const result = await store.tombstoneCase?.(syntheticCase.id, {
+      deletedAtISO,
+      deletionId: "11111111-1111-4111-8111-111111111111",
+      actorRef: "digest:sha256:synthetic",
+    });
+    expect(result?.alreadyTombstoned).toBe(false);
+    expect(result?.shredded).toMatchObject({
+      prescriptions: 1,
+      auditEvents: 1,
+      provenanceEntries: 1,
+      receiptPresent: true,
+    });
+    expect(result?.stub).toEqual({
+      caseId: syntheticCase.id,
+      organizationId: "org-alpha",
+      deletedAtISO,
+      deletionId: "11111111-1111-4111-8111-111111111111",
+      audit: [
+        {
+          action: "case_deleted",
+          atISO: deletedAtISO,
+          deletionId: "11111111-1111-4111-8111-111111111111",
+          actorRef: "digest:sha256:synthetic",
+        },
+      ],
+    });
+    expect(JSON.stringify(result?.stub)).not.toContain("SYNTHETIC-MARKER");
+
+    // Every read surface treats the case as absent; the stub still routes by tenant.
+    expect(await store.get(syntheticCase.id, "org-alpha")).toBeUndefined();
+    expect(await store.list({ limit: 20, organizationId: "org-alpha" })).toEqual({ items: [] });
+    expect(await store.receiptFor(syntheticCase.id)).toBeUndefined();
+    expect(await store.organizationFor(syntheticCase.id)).toBe("org-alpha");
+    expect(await store.organizationIds?.()).toEqual(["org-alpha"]);
+    await expect(store.upsert(syntheticCase, "org-alpha")).rejects.toMatchObject({ code: "conflict" });
+    await expect(store.appendProvenance(syntheticCase.id, {
+      provider: "demo-fixture",
+      model: "fixture",
+      language: "en",
+      consentId: createUuidV4(),
+      timestamp: at(8),
+      retentionNote: "Synthetic demo data, not retained.",
+    })).rejects.toMatchObject({ code: "not_found" });
+
+    // Idempotent re-tombstone and unknown ids.
+    const again = await store.tombstoneCase?.(syntheticCase.id, { deletedAtISO: "2026-12-12T03:00:00.000Z" });
+    expect(again?.alreadyTombstoned).toBe(true);
+    expect(again?.stub).toEqual(result?.stub);
+    expect((await store.tombstoneFor?.(syntheticCase.id))?.audit).toHaveLength(1);
+    await expect(
+      store.tombstoneCase?.(createCaseId(), { deletedAtISO }),
+    ).rejects.toMatchObject({ code: "not_found" });
   });
 });

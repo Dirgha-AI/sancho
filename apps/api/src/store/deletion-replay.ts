@@ -14,8 +14,8 @@ import { deletionCaseIdDigest } from "./deletion-store.js";
  * is called at that store open/restore helper level by the embedder/operator —
  * store constructors stay synchronous and never replay implicitly.
  *
- * Scope is the memory/JSON case stores (the `tombstoneCase` capability): a store
- * without it reports every certificate `unsupported_store` and nothing is
+ * Scope is the built-in case stores (the `tombstoneCase` capability: memory/JSON/SQLite/
+ * Postgres): a store without it reports every certificate `unsupported_store` and nothing is
  * deleted silently. Replay is idempotent — tombstoned cases leave the live
  * enumeration, so a second run replays nothing and adds no second audit entry.
  *

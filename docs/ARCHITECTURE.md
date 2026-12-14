@@ -987,6 +987,23 @@ reads return as-if-shredded.
 must replay tombstones into the restored store (`applyTombstonesOnRestore`)
 so a deleted case cannot resurrect — the certificate store is the replay
 source, and the restored case carries the deletion id with no marker content.
+
+**X13 wiring (2026-12-14):** the built-in SQLite and Postgres case stores
+implement `tombstoneCase` (a `case_tombstones` side table; child rows shredded
+in one transaction, the id retired forever, the stub still resolving its
+tenant). `DELETE /v1/cases/:id` in the composed app now drives the register —
+create/reuse, verify as the caller, then purge (tombstone + signed
+certificate) — instead of a hard delete; a legal hold or rejected entry
+answers 409 with the case untouched, and an embedder store without tombstone
+support fails closed (500) before any shred. Direct `registerCaseRoutes`
+registrations without a register keep the legacy hard-delete path. The
+standalone server starts the deletion purge scheduler
+(`SANCHO_DELETION_WORKER_INTERVAL_MS`, default 5 min, immediate first sweep),
+re-enumerating tenants from the case store on every pass; route-driven
+deletions emit the fail-closed `case_deleted` platform event, scheduler-driven
+purges emit `deletion_purged`. Proven end to end on SQLite:
+delete → backup → restore → replay → case absent, certificate verifies
+(`apps/api/test/deletion-continuity.test.ts`).
 The Postgres register is env-gated and fail-closed (`SANCHO_DELETION_STORE`
 unset keeps today's JSON/memory behaviour byte-for-byte; `postgres` without
 a valid connection string, or with the `pg` driver missing, exits boot with

@@ -164,14 +164,21 @@ export interface CaseStore {
   delete(id: string): Promise<void>;
   /**
    * Replaces the stored case with a tombstone stub: the record, its provenance side rows and any
-   * receipt are shredded (in memory, or by rewriting the JSON file in a new generation), and one
-   * minimal `case_deleted` audit entry is kept on the stub. Optional so stores without tombstone
-   * support (SQLite/Postgres in PR2) do not pretend: the purge worker skips them fail-closed.
-   * Throws `not_found` when the case is unknown; re-tombstoning is an idempotent no-op.
+   * receipt are shredded (in memory, by rewriting the JSON file in a new generation, or by deleting
+   * the SQLite/Postgres rows behind a stub side row), and one minimal `case_deleted` audit entry is
+   * kept on the stub. Optional so embedder stores without tombstone support do not pretend: the
+   * purge worker skips them fail-closed. Throws `not_found` when the case is unknown;
+   * re-tombstoning is an idempotent no-op.
    */
   tombstoneCase?(id: string, input: TombstoneCaseInput): Promise<TombstoneCaseResult>;
   /** The tombstone stub for a purged case, or undefined when the case is live or unknown. */
   tombstoneFor?(id: string): Promise<CaseTombstoneStub | undefined>;
+  /**
+   * Distinct organisation ids holding a live case or a tombstone stub (unowned cases excluded),
+   * sorted. The standalone server's deletion purge scheduler sweeps these tenants; embedder
+   * stores without it are swept only for tenants the embedder names.
+   */
+  organizationIds?(): Promise<readonly string[]>;
   /**
    * True when `consentId` names a granted record of `kind` on a stored case. The voice lane uses this to refuse a
    * room token until the microphone and cloud-processing consents are both on record.
@@ -222,7 +229,7 @@ function liveReceipt(stored: StoredCase | undefined): SignedReceiptType | undefi
 }
 
 /** Distinct media blob ids a record references; detaching the record detaches every one of them. */
-function mediaBlobIds(record: CaseRecord): ReadonlySet<string> {
+export function mediaBlobIds(record: CaseRecord): ReadonlySet<string> {
   const ids = new Set<string>();
   if (record.originalAudioBlobId !== undefined) ids.add(record.originalAudioBlobId);
   for (const answer of record.answers) {
@@ -564,6 +571,17 @@ abstract class BaseCaseStore implements CaseStore {
     });
   }
 
+  organizationIds(): Promise<readonly string[]> {
+    return this.read((state) => {
+      const organizations = new Set<string>();
+      for (const stored of state.values()) {
+        const organizationId = liveOrganization(stored);
+        if (organizationId !== undefined) organizations.add(organizationId);
+      }
+      return [...organizations].sort();
+    });
+  }
+
   provenanceFor(id: string): Promise<readonly Provenance[]> {
     return this.read((state) => {
       const stored = state.get(id);
@@ -637,8 +655,11 @@ interface StoredFile {
 const TOMBSTONE_STUB_KEYS: ReadonlySet<string> = new Set(["caseId", "organizationId", "deletedAtISO", "deletionId", "audit"]);
 const TOMBSTONE_AUDIT_KEYS: ReadonlySet<string> = new Set(["action", "atISO", "deletionId", "actorRef"]);
 
-/** Validates a persisted stub strictly: known keys only, so no clinical free text can hide on one. */
-function parseTombstoneStub(value: unknown): CaseTombstoneStub | undefined {
+/**
+ * Validates a persisted stub strictly: known keys only, so no clinical free text can hide on one.
+ * Shared by every durable store's tombstone side row (JSON entries, SQLite and Postgres alike).
+ */
+export function parseCaseTombstoneStub(value: unknown): CaseTombstoneStub | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
   const stub = value as Record<string, unknown>;
   if (Object.keys(stub).some((key) => !TOMBSTONE_STUB_KEYS.has(key))) return undefined;
@@ -693,7 +714,7 @@ function loadState(file: URL): CaseMap {
   for (const entry of parsed.cases) {
     if (entry.tombstone !== undefined) {
       // A tombstone entry replaces the case outright; any record/provenance beside it is refused.
-      const stub = parseTombstoneStub(entry.tombstone);
+      const stub = parseCaseTombstoneStub(entry.tombstone);
       if (
         stub === undefined ||
         entry.record !== undefined ||

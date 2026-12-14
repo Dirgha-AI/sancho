@@ -59,6 +59,24 @@ install -o sancho -g sancho -m 0600 <backup>/data/sancho.db /var/lib/sancho/sanc
 # when present in the backup:
 install -o sancho -g sancho -m 0600 <backup>/data/audit-ledger.json /var/lib/sancho/audit-ledger.json
 install -o sancho -g sancho -m 0600 <backup>/data/deletion-requests.json /var/lib/sancho/deletion-requests.json
+# Tombstone replay BEFORE serving (X13): a snapshot taken before a purge would
+# otherwise resurrect the case. Replays every certificate in the restored
+# register into the restored SQLite store; run as the service user so WAL
+# sidecars stay sancho-owned. Prints counts only.
+cd /root/sancho-final
+runuser -u sancho -- node --input-type=module -e '
+import { SqliteCaseStore } from "./apps/api/dist/store/sqlite-case-store.js";
+import { JsonFileDeletionRequestStore } from "./apps/api/dist/store/deletion-store.js";
+import { applyTombstonesOnRestore } from "./apps/api/dist/store/deletion-replay.js";
+import { pathToFileURL } from "node:url";
+const store = new SqliteCaseStore("/var/lib/sancho/sancho.db");
+const register = new JsonFileDeletionRequestStore(pathToFileURL("/var/lib/sancho/deletion-requests.json"));
+const certificates = [];
+for (const org of await store.organizationIds()) certificates.push(...await register.listCertificates(org));
+const summary = await applyTombstonesOnRestore(store, certificates);
+console.log(`tombstone replay: replayed=${summary.replayedCount} ignored=${summary.ignoredCount}`);
+store.close();
+'
 install -o root -g sancho -m 0640 <backup>/config/env/sancho.env /etc/sancho/sancho.env
 install -m 0644 <backup>/config/systemd/sancho.service /etc/systemd/system/sancho.service
 systemctl daemon-reload && systemctl start sancho

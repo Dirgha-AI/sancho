@@ -665,6 +665,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     mode,
     caseRateLimit,
     trustProxy,
+    deletionStore,
   );
   registerDeletionRoutes(
     app,

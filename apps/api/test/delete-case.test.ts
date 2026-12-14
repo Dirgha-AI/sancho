@@ -110,12 +110,17 @@ describe("DELETE /v1/cases/:id with the JSON file store", () => {
     const response = await app.request(`/v1/cases/${record.id}`, { method: "DELETE" });
     expect(response.status).toBe(204);
 
+    // X13: DELETE now purges through the deletion register, so the file keeps only the minimal
+    // tombstone stub (which carries the retired case id as its routing key) — the consent id,
+    // the provenance marker and every other shredded reference are gone for good.
     const text = await readFile(join(folder, "delete-cases.json"), "utf8");
-    expect(text).not.toContain(record.id);
+    expect(text).toContain('"tombstone"');
+    expect(text).toContain(record.id);
     expect(text).not.toContain(consentId);
     expect(text).not.toContain(MARKER);
 
     const restarted = new JsonFileCaseStore(file);
     await assertDeletedEverywhere(restarted, record);
+    expect((await restarted.tombstoneFor?.(record.id))?.deletionId).toBeDefined();
   });
 });
