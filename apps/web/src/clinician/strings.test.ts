@@ -23,7 +23,10 @@ describe("clinician catalog split (size fix)", () => {
     const en = CATALOGS.get("en");
     expect(en?.["clinicianInbox.title"]).toBeDefined();
     expect(
-      Object.keys(en ?? {}).filter((key) => key.startsWith("clinicianInbox.") || key.startsWith("clinicianHome.")),
+      Object.keys(en ?? {}).filter(
+        (key) =>
+          key.startsWith("clinicianInbox.") || key.startsWith("clinicianHome.") || key.startsWith("clinicianCase."),
+      ),
     ).toHaveLength(Object.keys(enStrings).length);
   });
 });

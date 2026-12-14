@@ -32,10 +32,10 @@ This table reports catalog state only; it does not rerun that resolution.
 | apps/web/src/checkin/strings | ar | 45 | 0 | 0 | 45 | 0 | 0 | 0 |
 | apps/web/src/checkin/strings | hi | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
 | apps/web/src/checkin/strings | ta | 45 | 0 | 0 | 45 | 0 | 0 | 0 |
-| apps/web/src/clinician/strings | en | 27 | 27 | 0 | 0 | — | — | 27 |
-| apps/web/src/clinician/strings | ar | 27 | 0 | 0 | 27 | 0 | 0 | 0 |
-| apps/web/src/clinician/strings | hi | 27 | 0 | 27 | 0 | 0 | 0 | 27 |
-| apps/web/src/clinician/strings | ta | 27 | 0 | 0 | 27 | 0 | 0 | 0 |
+| apps/web/src/clinician/strings | en | 112 | 112 | 0 | 0 | — | — | 112 |
+| apps/web/src/clinician/strings | ar | 112 | 0 | 0 | 112 | 0 | 0 | 0 |
+| apps/web/src/clinician/strings | hi | 112 | 0 | 112 | 0 | 0 | 0 | 112 |
+| apps/web/src/clinician/strings | ta | 112 | 0 | 0 | 112 | 0 | 0 | 0 |
 | apps/web/src/explainer/strings | en | 18 | 18 | 0 | 0 | — | — | 18 |
 | apps/web/src/explainer/strings | ar | 18 | 0 | 0 | 18 | 0 | 0 | 0 |
 | apps/web/src/explainer/strings | hi | 18 | 0 | 18 | 0 | 0 | 0 | 18 |

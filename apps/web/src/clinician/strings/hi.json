@@ -133,5 +133,430 @@
     "text": "ब्रिफ़ ज़ोर से नहीं पढ़ा जा सका।",
     "review": "machine_draft",
     "clinical": null
+  },
+  "clinicianCase.syntheticCase": {
+    "text": "कृत्रिम मामला · {id}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workspaceTitle": {
+    "text": "चिकित्सक साक्ष्य कार्यक्षेत्र",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusNeedsReview": {
+    "text": "चिकित्सकीय समीक्षा आवश्यक है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusApproved": {
+    "text": "स्वीकृत",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusDraft": {
+    "text": "मसौदा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.language": {
+    "text": "भाषा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.queueState": {
+    "text": "कतार स्थिति",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagState": {
+    "text": "खतरा संकेत स्थिति",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.age": {
+    "text": "समय",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hours": {
+    "text": "{hours} घंटे",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioEvidence": {
+    "text": "ऑडियो साक्ष्य",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioUnavailable": {
+    "text": "इस ब्राउज़र में ऑडियो प्लेबैक उपलब्ध नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioLinkedNote": {
+    "text": "मूल ऑडियो इस मामले से जुड़ा हुआ है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.showSourceEvidence": {
+    "text": "स्रोत साक्ष्य दिखाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.source": {
+    "text": "स्रोत",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalText": {
+    "text": "मूल पाठ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.notSupplied": {
+    "text": "नहीं दिया गया",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptSpan": {
+    "text": "ट्रांसक्रिप्ट अंश",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.charactersSpan": {
+    "text": "अक्षर {start}–{end}: “{text}”",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.answer": {
+    "text": "उत्तर",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptStatus": {
+    "text": "ट्रांसक्रिप्ट {status}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceMessage": {
+    "text": "स्रोत संदेश",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segment": {
+    "text": "खंड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentRange": {
+    "text": "{start}–{end} मि.से.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentFrom": {
+    "text": "{start} मि.से. से",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audio": {
+    "text": "ऑडियो",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.linkedAudioAvailable": {
+    "text": "लिंक किया गया ऑडियो साक्ष्य उपलब्ध है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.briefTitle": {
+    "text": "एआई द्वारा तैयार प्रारंभिक विवरण",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceLinkedFacts": {
+    "text": "स्रोत से जुड़े तथ्य",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptEvidence": {
+    "text": "ट्रांसक्रिप्ट साक्ष्य",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalTranscript": {
+    "text": "मूल ट्रांसक्रिप्ट",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptNotAvailable": {
+    "text": "उपलब्ध नहीं है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.englishTranslation": {
+    "text": "अंग्रेज़ी अनुवाद",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.translationNotAvailable": {
+    "text": "अनुवाद उपलब्ध नहीं है",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.unknownFields": {
+    "text": "अज्ञात फ़ील्ड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noUnknownFields": {
+    "text": "कोई अज्ञात फ़ील्ड दर्ज नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagStateLine": {
+    "text": "खतरा संकेत स्थिति:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.highlightSourceSegment": {
+    "text": "स्रोत खंड हाइलाइट करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noLinkedSource": {
+    "text": "कोई लिंक किया गया स्रोत खंड नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineRange": {
+    "text": "खंड {start}–{end} मि.से.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineFrom": {
+    "text": "{start} मि.से. से खंड",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playSegment": {
+    "text": "लिंक किया गया ऑडियो खंड सुनें ({start}–{stop}से.)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.stopSegment": {
+    "text": "लिंक किया गया ऑडियो खंड रोकें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.photoCandidates": {
+    "text": "फ़ोटो उम्मीदवार",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrUnconfirmed": {
+    "text": "अपुष्ट, फ़ोटो से",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrNote": {
+    "text": "स्पष्ट चिकित्सकीय स्वीकृति आवश्यक है। रिमाइंडर बनाने के लिए इसका उपयोग नहीं होता है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noPhotoCandidates": {
+    "text": "कोई फ़ोटो उम्मीदवार नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditTimeline": {
+    "text": "ऑडिट समयरेखा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApproved": {
+    "text": "दवा स्वीकृत की गई और रिमाइंडर बनाया गया",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditFact": {
+    "text": "तथ्य {action}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noClinicianChanges": {
+    "text": "अभी तक चिकित्सक के कोई बदलाव दर्ज नहीं हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldMedicineName": {
+    "text": "दवा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldStrength": {
+    "text": "शक्ति",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDose": {
+    "text": "खुराक",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldFrequency": {
+    "text": "अंतराल",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDuration": {
+    "text": "अवधि",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldInstructionText": {
+    "text": "निर्देश",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.structuredPrescription": {
+    "text": "संरचित पर्चा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approveAndCreateReminder": {
+    "text": "स्वीकृत करें और रिमाइंडर बनाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvedReminderCreated": {
+    "text": "स्वीकृत। चिकित्सक द्वारा स्वीकृत निर्देश से रिमाइंडर बनाया गया।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hearReportExplained": {
+    "text": "अपनी रिपोर्ट की समझ सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmReminder": {
+    "text": "रिमाइंडर की पुष्टि करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.completeEveryField": {
+    "text": "स्वीकृत करने से पहले हर फ़ील्ड भरें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.cancel": {
+    "text": "रद्द करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmApproval": {
+    "text": "स्वीकृति की पुष्टि करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalFailed": {
+    "text": "स्वीकृति पूरी नहीं हो सकी। कृपया पर्चा जाँचकर पुनः प्रयास करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalIncomplete": {
+    "text": "कुछ पर्चा फ़ील्ड अभी भी अधूरी हैं। स्वीकृत करने से पहले हर फ़ील्ड भरकर उसकी पुष्टि करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalCaseNotFound": {
+    "text": "यह मामला नहीं मिला। मामला पुनः खोलकर प्रयास करें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactGranted": {
+    "text": "स्वीकृत। {count} ठीक समय वाले रिमाइंडर निर्धारित किए गए।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactDenied": {
+    "text": "स्वीकृत। {count} ठीक समय वाले रिमाइंडर निर्धारित किए गए; सूचना अनुमति अस्वीकृत है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactRequired": {
+    "text": "स्वीकृत। ठीक अलार्म अनुमति आवश्यक है; रिमाइंडर सान्चो के भीतर उपलब्ध रहेंगे।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderBrowserEnabled": {
+    "text": "स्वीकृत। सान्चो चल रहा हो तो ऐप में और ब्राउज़र पृष्ठभूमि रिमाइंडर सक्षम हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderInAppDenied": {
+    "text": "स्वीकृत। सान्चो खुला हो तो ऐप के भीतर रिमाइंडर सक्रिय हैं; सूचना अनुमति उपलब्ध नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderNativeFailed": {
+    "text": "स्वीकृत। मूल रिमाइंडर निर्धारण विफल रहा; रिमाइंडर सान्चो के भीतर उपलब्ध रहेंगे।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.backToQueue": {
+    "text": "चिकित्सक कतार पर वापस जाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factReview": {
+    "text": "तथ्य समीक्षा",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmFact": {
+    "text": "तथ्य की पुष्टि करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.editFact": {
+    "text": "तथ्य बदलें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.rejectFact": {
+    "text": "तथ्य अस्वीकार करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factActionsNote": {
+    "text": "ये क्रियाएँ मूल साक्ष्य को सुरक्षित रखती हैं और ऑडिट घटना लिखती हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.interoperability": {
+    "text": "अंतःक्रियाशीलता",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhir": {
+    "text": "FHIR R4 निर्यात करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhirNote": {
+    "text": "स्थानीय दस्तावेज़ बंडल निर्यात करता है। MedicationRequest केवल मेल खाते चिकित्सक-स्वीकृत निर्देशों के लिए दिखाई देते हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMomentTitle": {
+    "text": "किसी तथ्य के पीछे का क्षण सुनें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMoment": {
+    "text": "“{key}” सुनें ({start}–{stop}से.)",
+    "review": "machine_draft",
+    "clinical": null
   }
 }
