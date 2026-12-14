@@ -52,6 +52,12 @@ jobs:
       - name: FHIR bundle shape check
         run: npm run check-fhir
 
+      # ASR bake-off harness in fixture mode: no network, no keys. It runs
+      # the demo-fixture provider over the golden set (harness self-check),
+      # never a live provider (scripts/eval-asr.mjs; --live is operator-only).
+      - name: ASR eval (fixture mode)
+        run: npm run eval-asr
+
       - name: Size
         run: npm run size
 

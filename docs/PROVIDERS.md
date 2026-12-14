@@ -116,3 +116,84 @@ ASR call via OpenRouter and a TTS call via ElevenLabs, each with live
 provenance. Unit tests cover the report
 (whitespace-only counts as unconfigured, Whisper needs key + URL, the
 Nebius env name, env-file parsing) and the fail-closed routes.
+
+## ASR bake-off harness: `scripts/eval-asr.mjs` (X2)
+
+Measures ASR providers against a golden set instead of asserting quality.
+The golden set is the existing ASR demo fixtures
+(`fixtures/api/asr/fixtures.json`, 5 references: `en`, `hi`, `hi-Latn`,
+`ta`, `ar`) paired in file order with `fixtures/synthetic/audio/case-01.wav`
+… `case-05.wav`. Those WAVs are 8 kHz tones — transport fixtures, not
+speaker recordings (`fixtures/README.md`) — and the repo contains **no
+speech audio at all**. That fact bounds every number below:
+
+- **Fixture mode (default; the CI gate)** runs the `demo-fixture` provider
+  (lookup by `fixtureId`, exactly as `providers/demo.ts`), makes no network
+  call and needs no key. Its WER of 0 is a harness self-check of the
+  normalisation / word-edit-distance / aggregation plumbing, **not** a
+  speech-quality result.
+- **Live mode (`--live`)** calls every *configured* live ASR provider using
+  the exact app contracts (OpenRouter ASR `openai/whisper-large-v3-turbo`
+  (override `SANCHO_OPENROUTER_ASR_MODEL`) returning `text`; Whisper URL
+  `whisper-1` returning the custom endpoint's `transcript` field, as
+  `whisper-http.ts` expects; Sarvam `saaras:v4` returning `transcript` —
+  note `sarvam.ts` itself marks those paths/fields UNVERIFIED against
+  Sarvam's API reference, so a first live Sarvam run must re-verify the
+  contract before its numbers mean anything). On tone audio, live WER
+  measures only "tones are not speech".
+- WER is plain normalised word WER (NFC, lower-cased, punctuation dropped),
+  aggregated corpus-style (total edits / total reference words, so it can
+  exceed 100%); a failed call counts as all-deletions and increments
+  `errors`. It gives no credit for orthographic variation, so Indic scores
+  here are conservative and are **not** comparable to OI-WER (below).
+  Latency is nearest-rank p50/p95 over attempted calls. Cost/call is `$0`
+  for the fixture provider (no network call) and UNMEASURED live: no price
+  table exists in this repo and no response here carries a price.
+- Reports hold counts, WER, latencies and error kinds only — no transcript
+  text, no env values, no upstream bodies. Exit 1 if any measured provider
+  reported a call error; exit 2 on a bad argument.
+
+```sh
+npm run eval-asr                                             # fixture mode (CI-safe)
+node scripts/eval-asr.mjs --env-file /etc/sancho/sancho.env  # booleans from the live env, still fixture-only
+node scripts/eval-asr.mjs --live --env-file /etc/sancho/sancho.env --json   # operator live run
+```
+
+### Results (actual runs only; speech WER is UNMEASURED)
+
+Run 2026-12-14 (X2), golden n=5, 43 reference words. Fixture mode and one
+`--live` tone-transport run against the live env (values never printed):
+
+| Provider | Mode | Configured (live env) | n | WER | Latency p50 / p95 | Cost/call |
+|---|---|---|---|---|---|---|
+| demo-fixture (`fixture-v1`) | fixture | n/a | 5 | 0.00% overall and per language (`en`/`hi`/`hi-Latn`/`ta`/`ar`) — harness self-check only | 0.0 ms / 0.3 ms (local) | $0 |
+| openrouter-asr (`openai/whisper-large-v3-turbo`) | live, tone audio | CONFIGURED | 5 | 100.00% overall and per language on tones (expected: tones are not speech); **speech WER UNMEASURED** | 1002.7 ms / 1266.4 ms on 0.25 s clips (per language 597.4–1266.4 ms, n=1 each) | UNMEASURED |
+| whisper-asr (`whisper-1`) | live | UNCONFIGURED | 0 | UNMEASURED | UNMEASURED | UNMEASURED |
+| sarvam (`saaras:v4`) | live | UNCONFIGURED | 0 | UNMEASURED (contract also UNVERIFIED, see `sarvam.ts`) | UNMEASURED | UNMEASURED |
+
+Template for future runs — copy this table, fill only from an actual
+`--live` run, and add speech fixtures first (consented or synthetic
+*speech* with human-checked references; never patient recordings, per
+`fixtures/README.md`):
+
+| Provider | Language | n (speech) | WER | Latency p50 / p95 | Cost/call | Run date / mode |
+|---|---|---|---|---|---|---|
+| openrouter-asr | en/hi/hi-Latn/ta/ar | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED | — |
+| whisper-asr | en/hi/hi-Latn/ta/ar | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED | — |
+| sarvam | en/hi/hi-Latn/ta/ar | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED | — |
+
+### Expected ordering (external benchmarks — not our numbers)
+
+Voice of India (Josh Talks × AI4Bharat × IIT Madras; arXiv:2604.19151)
+benchmarks unscripted telephonic speech in 15 Indian languages with
+OI-WER, a metric that credits valid orthographic variation. It reports
+Sarvam Audio with the lowest WER in 13 of 15 languages, while still
+exceeding 20% on Bhojpuri and Maithili — i.e. Indic-optimised ASR should
+be expected to lead on real Indic speech, with low-resource languages
+remaining hard for every system. The queue item also names BharatVoice;
+no authoritative public BharatVoice ASR numbers were found in web search
+on 2026-12-14, so none are attributed here. Expectation to test with real
+speech fixtures (not a claim): Sarvam first on Indic languages, the
+Whisper family (OpenRouter `whisper-large-v3-turbo`, self-hosted Whisper
+URL) relatively stronger on English than on low-resource Indic languages.
+Until speech golden audio exists, every live speech row stays UNMEASURED.
