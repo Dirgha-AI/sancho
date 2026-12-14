@@ -42,7 +42,12 @@ You need:
 git clone <repository-url>
 cd <repository-directory>
 npm ci
+git config core.hooksPath .githooks   # pre-commit secret scan (X20)
 ```
+
+The hook runs `gitleaks protect --staged --redact` when gitleaks is on
+`PATH`, with a grep fallback over the staged blobs. See
+`docs/ops/automation.md`.
 
 ### Versioning — one release version
 
