@@ -25,6 +25,7 @@
         "licences": "node scripts/licences.mjs",
         "security-audit": "node scripts/security-audit.mjs",
     "check-providers": "node scripts/check-providers.mjs",
+        "check-fhir": "node scripts/check-fhir.mjs",
         "notices": "node scripts/notices.mjs",
         "gates": "node scripts/gates.mjs",
         "report": "node scripts/report.mjs",

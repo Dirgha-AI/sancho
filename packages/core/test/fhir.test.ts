@@ -107,16 +107,22 @@ describe("FHIR R4 export", () => {
     expect(bundle.resourceType).toBe("Bundle");
     expect(bundle.type).toBe("document");
     expect(bundle.entry[0]?.resource.resourceType).toBe("Composition");
-    expect(bundle.total).toBe(bundle.entry.length);
+    expect("total" in bundle).toBe(false);
     expect(resources(bundle, "Patient")).toEqual([
       expect.objectContaining({ id: record.id, identifier: [{ system: "urn:sancho:pseudonymous-case", value: record.id }] }),
     ]);
     expect(JSON.stringify(resources(bundle, "Patient"))).not.toContain("telecom");
     const fullUrls = new Set(bundle.entry.map((entry) => entry.fullUrl));
+    const urnUuid = /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
     for (const entry of bundle.entry) {
-      expect(entry.fullUrl).toBe(`urn:uuid:${entry.resource.id}`);
+      expect(entry.fullUrl).toMatch(urnUuid);
       expect(fullUrls.has(entry.fullUrl)).toBe(true);
     }
+    // The Patient keeps the case UUID; derived resources get their own UUIDs.
+    expect(resources(bundle, "Patient")[0]?.id).toBe(record.id);
+    expect(bundle.entry.find((entry) => entry.resource.resourceType === "Patient")?.fullUrl).toBe(
+      `urn:uuid:${record.id}`,
+    );
     const composition = resources(bundle, "Composition")[0];
     for (const section of (composition?.section ?? []) as { entry: { reference: string }[] }[]) {
       for (const item of section.entry) expect(fullUrls.has(item.reference)).toBe(true);
@@ -127,22 +133,23 @@ describe("FHIR R4 export", () => {
   it("preserves original-language evidence beside the English translation", () => {
     const bundle = toFhirR4Bundle(makeRecord());
     const document = resources(bundle, "DocumentReference")[0];
-    const content = document?.content as { language: string; title: string; data: string }[];
-    const original = content.find((item) => item.title === "Original-language evidence");
-    const translation = content.find((item) => item.title === "English translation");
+    const content = document?.content as {
+      attachment: { language: string; title: string; data: string; contentType: string };
+    }[];
+    const attachments = content.map((item) => item.attachment);
+    const original = attachments.find((item) => item.title === "Original-language evidence");
+    const translation = attachments.find((item) => item.title === "English translation");
 
+    expect(original?.contentType).toBe("text/plain; charset=utf-8");
     expect(original?.language).toBe("hi");
     expect(Buffer.from(original?.data ?? "", "base64").toString("utf8")).toBe(ORIGINAL);
     expect(translation?.language).toBe("en");
     expect(Buffer.from(translation?.data ?? "", "base64").toString("utf8")).toBe(ENGLISH);
     const observation = resources(bundle, "Observation")[0];
     expect(observation?.valueString).toBe("chest pain");
-    expect(observation?.note).toEqual([
-      {
-        text: "सीने में दर्द",
-        extension: [{ url: "urn:sancho:annotation-language", valueCode: "hi" }],
-      },
-    ]);
+    // No undeclared extension: R4 Annotation.text has no language element and
+    // strict validators reject custom extensions not defined in a loaded IG.
+    expect(observation?.note).toEqual([{ text: "सीने में दर्द" }]);
   });
 
   it("emits MedicationRequest only for a matching clinician approval audit event", () => {
@@ -168,20 +175,42 @@ describe("FHIR R4 export", () => {
       dosageInstruction: [{ patientInstruction: value.instructionText }],
     });
     expect(JSON.stringify(bundle)).not.toContain("SYNTHETIC-UNAPPROVED-MEDICINE");
+    const provenance = resources(bundle, "Provenance")[0];
+    const entity = provenance?.entity as { role: unknown; what: { reference?: string } }[];
+    const medicationFullUrl = bundle.entry.find((entry) => entry.resource.resourceType === "MedicationRequest")?.fullUrl;
+    expect(entity).toContainEqual({ role: "source", what: { reference: medicationFullUrl } });
   });
 
   it("records processing provenance and targets the evidence resources", () => {
     const bundle = toFhirR4Bundle(makeRecord());
     const provenance = resources(bundle, "Provenance")[0];
     expect(provenance?.agent).toEqual([
-      { type: { text: "asr" }, who: { display: "synthetic-provider synthetic-model" } },
+      {
+        type: {
+          coding: [
+            {
+              system: "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+              code: "assembler",
+            },
+          ],
+          text: "asr",
+        },
+        who: { display: "synthetic-provider synthetic-model" },
+      },
     ]);
+    const fullUrlOf = (type: string) =>
+      bundle.entry.find((entry) => entry.resource.resourceType === type)?.fullUrl;
     expect(provenance?.target).toEqual(
       expect.arrayContaining([
-        { reference: `urn:uuid:document-${bundle.identifier.value}` },
-        { reference: `urn:uuid:${bundle.entry.find((entry) => entry.resource.resourceType === "Observation")?.resource.id}` },
+        { reference: fullUrlOf("DocumentReference") },
+        { reference: fullUrlOf("Observation") },
       ]),
     );
+    const entity = provenance?.entity as { role: unknown; what: unknown }[];
+    for (const item of entity) {
+      expect(item.role).toBe("derivation");
+      expect(item.what).toEqual({ reference: expect.stringMatching(/^urn:uuid:/) });
+    }
   });
 });
 
@@ -209,6 +238,32 @@ describe("validateFhirR4Bundle", () => {
     expect(validateFhirR4Bundle(reordered).map((problem) => problem.path)).toContain("entry[0].resource");
   });
 
+  it("flags the base-R4 defects the HL7 validator rejects", () => {
+    const bundle = toFhirR4Bundle(makeRecord());
+    const damaged = JSON.parse(JSON.stringify(bundle)) as Record<string, unknown> & {
+      entry: { fullUrl: string; resource: Record<string, unknown> }[];
+    };
+    damaged["total"] = damaged.entry.length;
+    damaged.entry[2]!.fullUrl = "urn:uuid:observation-not-a-uuid";
+    const document = damaged.entry.find((entry) => entry.resource["resourceType"] === "DocumentReference");
+    document!.resource["content"] = [{ contentType: "text/plain", data: "eA==" }];
+    const provenance = damaged.entry.find((entry) => entry.resource["resourceType"] === "Provenance");
+    provenance!.resource["entity"] = [{ role: { coding: [] }, what: [{ reference: "urn:uuid:x" }] }];
+    const observation = damaged.entry.find((entry) => entry.resource["resourceType"] === "Observation");
+    observation!.resource["note"] = [{ text: "x", extension: [{ url: "urn:sancho:annotation-language" }] }];
+
+    const paths = validateFhirR4Bundle(damaged).map((problem) => problem.path);
+    expect(paths).toContain("total");
+    expect(paths).toContain("entry[2].fullUrl");
+    const documentIndex = damaged.entry.indexOf(document!);
+    expect(paths).toContain(`entry[${documentIndex}].resource.content[0].attachment`);
+    const provenanceIndex = damaged.entry.indexOf(provenance!);
+    expect(paths).toContain(`entry[${provenanceIndex}].resource.entity[0].role`);
+    expect(paths).toContain(`entry[${provenanceIndex}].resource.entity[0].what`);
+    const observationIndex = damaged.entry.indexOf(observation!);
+    expect(paths).toContain(`entry[${observationIndex}].resource.note[0].extension`);
+  });
+
   it("rejects a non-document bundle and a non-object", () => {
     expect(validateFhirR4Bundle({ resourceType: "Bundle", type: "collection", entry: [] }).length).toBeGreaterThan(0);
     expect(validateFhirR4Bundle(null)).toEqual([{ path: "bundle", message: "not an object" }]);
@@ -220,7 +275,7 @@ describe("validateFhirR4Bundle", () => {
   function bundleWithAppointment(appointment: Record<string, unknown>) {
     const bundle = toFhirR4Bundle(makeRecord());
     const entry = [...bundle.entry, { fullUrl: `urn:uuid:${String(appointment.id)}`, resource: appointment as FhirResource }];
-    return { ...bundle, total: entry.length, entry };
+    return { ...bundle, entry };
   }
 
   function validAppointment(): Record<string, unknown> {

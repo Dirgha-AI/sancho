@@ -16,14 +16,92 @@ export interface FhirR4Bundle {
   readonly type: "document";
   readonly identifier: { readonly system: string; readonly value: string };
   readonly timestamp: string;
-  readonly total: number;
   readonly entry: readonly FhirBundleEntry[];
 }
 
 const UCUM = "http://unitsofmeasure.org";
 
+// `urn:uuid:` values must be valid lowercase UUIDs, but resource ids here are
+// prefixed (`observation-<fact uuid>`). Each derived resource kind XORs a fixed
+// tag into the first byte of the embedded UUID and sets RFC 4122 version/
+// variant bits, so the mapping is deterministic, injective per kind for a given
+// underlying UUID, and the Patient keeps the case UUID unchanged.
+const RESOURCE_UUID_TAGS: Readonly<Record<string, number>> = {
+  Composition: 0x11,
+  Observation: 0x22,
+  DocumentReference: 0x33,
+  MedicationRequest: 0x44,
+  Provenance: 0x55,
+};
+
+const EMBEDDED_UUID = /([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+
+function formatUuid(bytes: readonly number[]): string {
+  const hex = bytes.map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join("-");
+}
+
+function uuidForResource(resourceType: string, resourceId: string): string {
+  const tag = RESOURCE_UUID_TAGS[resourceType] ?? 0;
+  const match = EMBEDDED_UUID.exec(resourceId);
+  if (match !== null && match[1] !== undefined) {
+    const hex = match[1].replaceAll("-", "").toLowerCase();
+    const bytes = Array.from({ length: 16 }, (_byte, index) => Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16));
+    if (tag === 0) return formatUuid(bytes);
+    bytes[0] = (bytes[0] ?? 0) ^ tag;
+    bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x50;
+    bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+    return formatUuid(bytes);
+  }
+  // Fallback for non-UUID ids (unreachable for schema-validated TypeScript
+  // records): deterministic FNV-1a expansion, mirrored in the Python twin.
+  const seed = new TextEncoder().encode(`${resourceType}:${resourceId}`);
+  const bytes: number[] = [];
+  for (let block = 0; block < 4; block += 1) {
+    let hash = (2166136261 ^ Math.imul(block + 1, 0x9e3779b1)) >>> 0;
+    for (const byte of seed) {
+      hash = Math.imul(hash ^ byte, 16777619) >>> 0;
+    }
+    bytes.push(hash & 0xff, (hash >>> 8) & 0xff, (hash >>> 16) & 0xff, (hash >>> 24) & 0xff);
+  }
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x50;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  return formatUuid(bytes);
+}
+
 function reference(resource: FhirResource): { readonly reference: string } {
-  return { reference: `urn:uuid:${resource.id}` };
+  return { reference: `urn:uuid:${uuidForResource(resource.resourceType, resource.id)}` };
+}
+
+// Provenance agent roles step stages onto the R4 participant-type value set;
+// the original stage text is preserved.
+const PROVENANCE_AGENT_TYPE_SYSTEM = "http://terminology.hl7.org/CodeSystem/provenance-participant-type";
+const PROVENANCE_AGENT_TYPE_CODES: ReadonlySet<string> = new Set([
+  "enterer",
+  "performer",
+  "author",
+  "verifier",
+  "legal",
+  "attester",
+  "informant",
+  "custodian",
+  "assembler",
+  "composer",
+]);
+
+function provenanceAgentType(stage: string): {
+  readonly coding: readonly { readonly system: string; readonly code: string }[];
+  readonly text: string;
+} {
+  return {
+    coding: [
+      {
+        system: PROVENANCE_AGENT_TYPE_SYSTEM,
+        code: PROVENANCE_AGENT_TYPE_CODES.has(stage) ? stage : "assembler",
+      },
+    ],
+    text: stage,
+  };
 }
 
 function base64Utf8(value: string): string {
@@ -67,15 +145,13 @@ function observationFor(record: CaseRecord, fact: ReportedFact): FhirResource {
     subject: reference({ resourceType: "Patient", id: record.id }),
     effectiveDateTime: record.createdAtISO,
     valueString: fact.clinicianValue ?? fact.value,
+    // R4 Annotation.text has no language element and an undeclared custom
+    // extension here is rejected by strict validators; the evidence language
+    // is carried by the DocumentReference attachment language instead.
     ...(fact.originalText === undefined
       ? {}
       : {
-          note: [
-            {
-              text: fact.originalText,
-              extension: [{ url: "urn:sancho:annotation-language", valueCode: fact.language }],
-            },
-          ],
+          note: [{ text: fact.originalText }],
         }),
   };
 }
@@ -88,20 +164,24 @@ function documentReferenceFor(record: CaseRecord): FhirResource | undefined {
       ? []
       : [
           {
-            contentType: "text/plain; charset=utf-8",
-            language: originalLanguage,
-            data: base64Utf8(record.transcriptOriginal),
-            title: "Original-language evidence",
+            attachment: {
+              contentType: "text/plain; charset=utf-8",
+              language: originalLanguage,
+              data: base64Utf8(record.transcriptOriginal),
+              title: "Original-language evidence",
+            },
           },
         ]),
     ...(record.transcriptEnglish === undefined
       ? []
       : [
           {
-            contentType: "text/plain; charset=utf-8",
-            language: "en",
-            data: base64Utf8(record.transcriptEnglish),
-            title: "English translation",
+            attachment: {
+              contentType: "text/plain; charset=utf-8",
+              language: "en",
+              data: base64Utf8(record.transcriptEnglish),
+              title: "English translation",
+            },
           },
         ]),
   ];
@@ -193,32 +273,25 @@ export function toFhirR4Bundle(input: CaseRecord): FhirR4Bundle {
     target: targets.map(reference),
     agent:
       record.provenance.length === 0
-        ? [{ type: { text: "assembler" }, who: { display: "Sancho" } }]
+        ? [{ type: provenanceAgentType("assembler"), who: { display: "Sancho" } }]
         : record.provenance.map((step) => ({
-            type: { text: step.stage },
+            type: provenanceAgentType(step.stage),
             who: { display: `${step.provider} ${step.model}` },
           })),
     entity: targets.map((resource) => ({
-      role: {
-        coding: [
-          {
-            system: "http://hl7.org/fhir/R4/provenance-entity-role",
-            code: resource.resourceType === "MedicationRequest" ? "source" : "derivation",
-          },
-        ],
-      },
-      what: [reference(resource)],
+      role: resource.resourceType === "MedicationRequest" ? "source" : "derivation",
+      what: reference(resource),
     })),
   };
   const resources = [composition, patient, ...evidence, ...medications, provenance];
+  // No `total`: R4 invariant bdl-1 allows it only on search/history bundles.
   return {
     resourceType: "Bundle",
     type: "document",
     identifier: { system: "urn:sancho:case-bundle", value: record.id },
     timestamp: record.createdAtISO,
-    total: resources.length,
     entry: resources.map((resource) => ({
-      fullUrl: `urn:uuid:${resource.id}`,
+      fullUrl: `urn:uuid:${uuidForResource(resource.resourceType, resource.id)}`,
       resource,
     })),
   };
@@ -238,6 +311,16 @@ const COMPOSITION_STATUSES: ReadonlySet<string> = new Set([
 
 // FHIR R4 Appointment.status enumeration. `toFhirAppointment` (appointments/fhir.ts)
 // emits only the subset it maps to (proposed/booked/cancelled/fulfilled/no-show).
+const URN_UUID_FULL_URL = /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const PROVENANCE_ENTITY_ROLES: ReadonlySet<string> = new Set([
+  "derivation",
+  "revision",
+  "quotation",
+  "source",
+  "removal",
+]);
+
 const APPOINTMENT_STATUSES: ReadonlySet<string> = new Set([
   "proposed",
   "pending",
@@ -289,6 +372,15 @@ export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
     }
   });
 
+  entries.forEach((entry, index) => {
+    if (typeof entry.fullUrl === "string" && entry.fullUrl.startsWith("urn:uuid:") && !URN_UUID_FULL_URL.test(entry.fullUrl)) {
+      problems.push({
+        path: `entry[${index}].fullUrl`,
+        message: "urn:uuid fullUrl must be a valid lowercase UUID",
+      });
+    }
+  });
+
   const first = resources[0];
   if (first !== null && first !== undefined && first.resourceType !== "Composition") {
     problems.push({ path: "entry[0].resource", message: "a document bundle starts with a Composition" });
@@ -311,7 +403,35 @@ export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
         if (typeof resource.status !== "string") problems.push({ path: `${path}.status`, message: "missing" });
         if (!isRecord(resource.code)) problems.push({ path: `${path}.code`, message: "missing" });
         if (!hasReference(resource.subject)) problems.push({ path: `${path}.subject`, message: "missing subject reference" });
+        if (Array.isArray(resource.note)) {
+          resource.note.forEach((note, noteIndex) => {
+            if (isRecord(note) && note.extension !== undefined) {
+              problems.push({
+                path: `${path}.note[${noteIndex}].extension`,
+                message: "extensions must be defined in a loaded IG",
+              });
+            }
+          });
+        }
         break;
+      case "DocumentReference": {
+        if (!Array.isArray(resource.content) || resource.content.length === 0) {
+          problems.push({ path: `${path}.content`, message: "missing content" });
+        } else {
+          resource.content.forEach((item, contentIndex) => {
+            const attachment = isRecord(item) ? item.attachment : undefined;
+            if (!isRecord(attachment)) {
+              problems.push({
+                path: `${path}.content[${contentIndex}].attachment`,
+                message: "missing (R4 content wraps an Attachment)",
+              });
+            } else if (typeof attachment.contentType !== "string") {
+              problems.push({ path: `${path}.content[${contentIndex}].attachment.contentType`, message: "missing" });
+            }
+          });
+        }
+        break;
+      }
       case "Provenance": {
         // R4 names this element `recorded`; `recordedAt` is not a FHIR element.
         if (typeof resource.recorded !== "string") {
@@ -323,6 +443,23 @@ export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
         }
         if (!Array.isArray(resource.agent) || resource.agent.length === 0) {
           problems.push({ path: `${path}.agent`, message: "missing" });
+        }
+        if (Array.isArray(resource.entity)) {
+          resource.entity.forEach((entity, entityIndex) => {
+            if (!isRecord(entity)) {
+              problems.push({ path: `${path}.entity[${entityIndex}]`, message: "missing" });
+              return;
+            }
+            if (typeof entity.role !== "string" || !PROVENANCE_ENTITY_ROLES.has(entity.role)) {
+              problems.push({
+                path: `${path}.entity[${entityIndex}].role`,
+                message: "must be a provenance-entity-role code",
+              });
+            }
+            if (!hasReference(entity.what)) {
+              problems.push({ path: `${path}.entity[${entityIndex}].what`, message: "must be a single Reference" });
+            }
+          });
         }
         break;
       }
@@ -365,8 +502,12 @@ export function validateFhirR4Bundle(bundle: unknown): FhirProblem[] {
     }
   });
 
-  if (typeof bundle.total === "number" && bundle.total !== resources.length) {
-    problems.push({ path: "total", message: "does not match the entry count" });
+  if (bundle.total !== undefined) {
+    if (bundle.type === "document") {
+      problems.push({ path: "total", message: "total only when a search or history (bdl-1)" });
+    } else if (typeof bundle.total === "number" && bundle.total !== resources.length) {
+      problems.push({ path: "total", message: "does not match the entry count" });
+    }
   }
 
   return problems;

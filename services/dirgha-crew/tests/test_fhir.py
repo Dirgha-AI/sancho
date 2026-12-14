@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -99,7 +100,7 @@ def test_document_bundle_structure_and_references() -> None:
     assert bundle["resourceType"] == "Bundle"
     assert bundle["type"] == "document"
     assert bundle["entry"][0]["resource"]["resourceType"] == "Composition"
-    assert bundle["total"] == len(bundle["entry"])
+    assert "total" not in bundle
     assert resources(bundle, "Patient") == [
         {
             "resourceType": "Patient",
@@ -109,8 +110,15 @@ def test_document_bundle_structure_and_references() -> None:
     ]
     assert "telecom" not in json.dumps(resources(bundle, "Patient"))
     full_urls = {entry["fullUrl"] for entry in bundle["entry"]}
+    urn_uuid = re.compile(
+        r"^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    )
     for entry in bundle["entry"]:
-        assert entry["fullUrl"] == f"urn:uuid:{entry['resource']['id']}"
+        assert urn_uuid.match(entry["fullUrl"]), entry["fullUrl"]
+    patient_entry = next(
+        entry for entry in bundle["entry"] if entry["resource"]["resourceType"] == "Patient"
+    )
+    assert patient_entry["fullUrl"] == f"urn:uuid:{CASE_ID}"
     composition = resources(bundle, "Composition")[0]
     for section in composition["section"]:
         for item in section["entry"]:
@@ -121,7 +129,8 @@ def test_document_bundle_structure_and_references() -> None:
 def test_original_evidence_beside_english_translation() -> None:
     bundle = fhir.build_fhir_r4_bundle(make_case())
     document = resources(bundle, "DocumentReference")[0]
-    by_title = {item["title"]: item for item in document["content"]}
+    by_title = {item["attachment"]["title"]: item["attachment"] for item in document["content"]}
+    assert by_title["Original-language evidence"]["contentType"] == "text/plain; charset=utf-8"
     assert by_title["Original-language evidence"]["language"] == "hi"
     assert base64.b64decode(by_title["Original-language evidence"]["data"]).decode("utf-8") == ORIGINAL
     assert by_title["English translation"]["language"] == "en"
@@ -129,12 +138,9 @@ def test_original_evidence_beside_english_translation() -> None:
     observation = resources(bundle, "Observation")[0]
     assert observation["status"] == "preliminary"
     assert observation["valueString"] == "chest pain"
-    assert observation["note"] == [
-        {
-            "text": "सीने में दर्द",
-            "extension": [{"url": "urn:sancho:annotation-language", "valueCode": "hi"}],
-        }
-    ]
+    # No undeclared extension: strict validators reject custom extensions not
+    # defined in a loaded IG; language rides the DocumentReference attachment.
+    assert observation["note"] == [{"text": "सीने में दर्द"}]
 
 
 def test_medication_request_only_for_matching_clinician_approval() -> None:
@@ -158,18 +164,44 @@ def test_medication_request_only_for_matching_clinician_approval() -> None:
     assert medications[0]["medicationCodeableConcept"] == {"text": "Synthetic Medicine 10 mg"}
     assert medications[0]["dosageInstruction"][0]["patientInstruction"] == "Take one tablet each morning."
     assert "SYNTHETIC-UNAPPROVED-MEDICINE" not in json.dumps(bundle, ensure_ascii=False)
+    provenance = resources(bundle, "Provenance")[0]
+    med_ref = {
+        "reference": next(
+            entry["fullUrl"]
+            for entry in bundle["entry"]
+            if entry["resource"]["resourceType"] == "MedicationRequest"
+        )
+    }
+    assert {"role": "source", "what": med_ref} in provenance["entity"]
 
 
 def test_provenance_records_processing_steps_and_targets() -> None:
     bundle = fhir.build_fhir_r4_bundle(make_case())
     provenance = resources(bundle, "Provenance")[0]
     assert provenance["agent"] == [
-        {"type": {"text": "asr"}, "who": {"display": "synthetic-provider synthetic-model"}}
+        {
+            "type": {
+                "coding": [
+                    {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "assembler",
+                    }
+                ],
+                "text": "asr",
+            },
+            "who": {"display": "synthetic-provider synthetic-model"},
+        }
     ]
     assert provenance["recorded"] == AT
     targets = {item["reference"] for item in provenance["target"]}
-    assert f"urn:uuid:document-{CASE_ID}" in targets
-    assert f"urn:uuid:observation-{FACT_ID}" in targets
+    full_url_of = {
+        entry["resource"]["resourceType"]: entry["fullUrl"] for entry in bundle["entry"]
+    }
+    assert full_url_of["DocumentReference"] in targets
+    assert full_url_of["Observation"] in targets
+    for entity in provenance["entity"]:
+        assert entity["role"] == "derivation"
+        assert entity["what"]["reference"].startswith("urn:uuid:")
 
 
 def test_validator_accepts_built_bundle_and_flags_structural_damage() -> None:
@@ -191,6 +223,34 @@ def test_validator_accepts_built_bundle_and_flags_structural_damage() -> None:
 
     assert fhir.validate_fhir_r4_bundle({"resourceType": "Bundle", "type": "collection", "entry": []})
     assert fhir.validate_fhir_r4_bundle(None) == [{"path": "bundle", "message": "not an object"}]
+
+    damaged = copy.deepcopy(bundle)
+    damaged["total"] = len(damaged["entry"])
+    damaged["entry"][2]["fullUrl"] = "urn:uuid:observation-not-a-uuid"
+    for entry in damaged["entry"]:
+        resource = entry["resource"]
+        if resource["resourceType"] == "DocumentReference":
+            resource["content"] = [{"contentType": "text/plain", "data": "eA=="}]
+        elif resource["resourceType"] == "Provenance":
+            resource["entity"] = [{"role": {"coding": []}, "what": [{"reference": "urn:uuid:x"}]}]
+        elif resource["resourceType"] == "Observation":
+            resource["note"] = [{"text": "x", "extension": [{"url": "urn:sancho:annotation-language"}]}]
+    damaged_paths = [p["path"] for p in fhir.validate_fhir_r4_bundle(damaged)]
+    assert "total" in damaged_paths
+    assert "entry[2].fullUrl" in damaged_paths
+    doc_index = next(
+        i for i, e in enumerate(damaged["entry"]) if e["resource"]["resourceType"] == "DocumentReference"
+    )
+    assert f"entry[{doc_index}].resource.content[0].attachment" in damaged_paths
+    prov_index = next(
+        i for i, e in enumerate(damaged["entry"]) if e["resource"]["resourceType"] == "Provenance"
+    )
+    assert f"entry[{prov_index}].resource.entity[0].role" in damaged_paths
+    assert f"entry[{prov_index}].resource.entity[0].what" in damaged_paths
+    obs_index = next(
+        i for i, e in enumerate(damaged["entry"]) if e["resource"]["resourceType"] == "Observation"
+    )
+    assert f"entry[{obs_index}].resource.note[0].extension" in damaged_paths
 
 
 def test_malformed_case_is_refused_without_a_partial_bundle() -> None:

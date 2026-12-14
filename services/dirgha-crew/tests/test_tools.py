@@ -127,7 +127,8 @@ def test_fhir_export_builds_a_real_document_bundle() -> None:
     assert bundle["resourceType"] == "Bundle"
     assert bundle["type"] == "document"
     assert bundle["entry"][0]["resource"]["resourceType"] == "Composition"
-    assert bundle["total"] == len(bundle["entry"]) == 5
+    assert "total" not in bundle
+    assert len(bundle["entry"]) == 5
 
 
 def test_fhir_export_without_a_case_refuses_rather_than_fabricating() -> None:

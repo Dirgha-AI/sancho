@@ -96,7 +96,16 @@ See the ABDM section in `.env.example`. The live systemd env
 ### What runs in CI today
 
 - Offline structural check: `validateFhirR4Bundle` in `packages/core`
-  (unit-tested, part of `npm run gates` via `npm test`).
+  (unit-tested, part of `npm run gates` via `npm test`). It now also flags
+  the base-R4 shapes the HL7 validator rejects: `Bundle.total` on a document
+  bundle, non-UUID `urn:uuid:` fullUrls, `DocumentReference.content` without
+  an `attachment`, malformed `Provenance.entity` role/what, and extensions
+  on `Observation.note`.
+- `npm run check-fhir` (`scripts/check-fhir.mjs`): builds three synthetic
+  bundles (base, clinician-approved medication, English-only transcript),
+  runs the structural check on each, and — when `FHIR_VALIDATOR_JAR` is set —
+  validates all three with the HL7 jar (see below). CI runs it in structural
+  mode only; the jar is not downloaded in CI.
 - `scripts/validate-fhir.mjs` (manual): structural check always;
   `FHIR_VALIDATOR_URL` optionally posts the synthetic bundle to a local
   HAPI validator wrapper (base R4 only). It can now also write the bundle:
@@ -114,9 +123,13 @@ gate set, so per the R5 brief the exact command is documented here instead.
 ### Exact validator command (verified 2026-12-13)
 
 ```bash
-# 1. Build the synthetic bundle (no real data) and write it to a file:
+# 1. Build the synthetic bundles (no real data). Either the single-bundle
+#    script, or the three-bundle set with the structural check:
 npm run build -w packages/core   # if packages/core/dist is stale
 FHIR_BUNDLE_OUT=/tmp/sancho-bundle.json node scripts/validate-fhir.mjs
+# or: FHIR_VALIDATOR_JAR=/path/validator_cli.jar npm run check-fhir
+#     (validates the whole set in one jar invocation; steps 2-3 then apply
+#     to any single bundle file it writes)
 
 # 2. Download the official validator jar (HL7 GitHub releases):
 curl -fsSL https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar -o validator_cli.jar
@@ -134,38 +147,47 @@ terminology packages into `~/.fhir/packages`): download `package.tgz` from
 java -jar validator_cli.jar /tmp/sancho-bundle.json -version 4.0.1 -ig /path/to/ndhm-package.tgz
 ```
 
-### Result of the verification run (2026-12-13, synthetic bundle only)
+### Result of the verification run (2026-12-14, synthetic bundle set)
 
-Both command forms ran to completion (loader reached `ndhm.in#6.5.0`, 132
-IG resources). **Result: 22 errors, 8 warnings — the current Sancho bundle
-does not pass base FHIR R4 validation, before any NRCeS profile rules.**
-These are pre-existing builder defects in `packages/core/src/fhir.ts`
-(mirrored in the Python twin, so a fix needs both):
+Superseding the 2026-12-13 run (22 errors, 8 warnings on one bundle), the
+builder defects are fixed in `packages/core/src/fhir.ts` and mirrored in
+the Python twin (`services/dirgha-crew/dirgha_crew/fhir.py`):
 
-- `DocumentReference.content[]` puts `contentType`/`language`/`data`/`title`
-  directly on the content element; R4 requires `content[].attachment{...}`
-  (`minimum required = 1, but only found 0` for `content.attachment`).
-- `Provenance.entity[].what` is sent as an array; R4 `what` is a single
-  Reference. `entity[].role` shape is also rejected by the validator.
-- `Bundle.total` violates `bdl-1` ("total only when a search or history")
-  on a document bundle.
-- Entry `fullUrl` values (`urn:uuid:composition-<case-id>`, etc.) are not
-  valid UUIDs.
-- The `urn:sancho:annotation-language` extension on `Observation.note` is
-  not defined/allowed there; `urn:sancho:reported-fact` coding system is
-  unknown to the validator (warning).
-- Narrative (`dom-6`) and performer recommendations are unmet (warnings).
+- `DocumentReference.content[].attachment{contentType,language,data,title}`.
+- `Provenance.entity[].role` is a provenance-entity-role code string
+  (`derivation`/`source`) and `entity[].what` is a single Reference;
+  `agent[].type` carries a `provenance-participant-type` coding
+  (`assembler` unless the stage itself is a participant-type code, original
+  stage preserved as `text`).
+- No `Bundle.total` on document bundles (invariant `bdl-1`).
+- `fullUrl`/reference `urn:uuid:` values are valid lowercase UUIDs derived
+  deterministically per resource kind from the embedded case/fact/
+  prescription UUID (the Patient keeps the case UUID unchanged).
+- The undefined `urn:sancho:annotation-language` extension on
+  `Observation.note` is dropped (R4 Annotation has no language element);
+  the evidence language is carried by the DocumentReference attachment.
 
-Fixing the builder to pass base R4, then mapping the Composition to an
-NRCeS profile (e.g. `OPConsultRecord` / `DocumentBundle` with the profile's
-type coding) so `-ig ndhm.in#6.5.0` can pass, is follow-up work beyond this
-skeleton item. Until then, do not claim NRCeS conformance for Sancho
-bundles; the offline structural check is the only automated FHIR gate.
+`FHIR_VALIDATOR_JAR=validator_cli.jar npm run check-fhir` (validator
+7.0.10, `-version 4.0.1 -ig ndhm.in#6.5.0`, 2026-12-14) now reports, per
+synthetic bundle: base **0 errors, 7 warnings**; approved-medication
+**0 errors, 8 warnings**; English-only **0 errors, 4 warnings** (19 warnings
+total). A bundle built by the Python twin also validates at 0 errors.
+The remaining warnings are best-practice only: missing narrative (`dom-6`)
+on DomainResources, the Observation performer recommendation, and the
+undefined `urn:sancho:reported-fact` coding system.
+
+This is **base FHIR R4 validation with the NRCeS IG loaded**, not NRCeS
+conformance: the bundles carry no `meta.profile`, so no NRCeS profile was
+applied (validator output says "validating against Base FHIR Standard").
+Mapping the Composition to an NRCeS profile (e.g. `OPConsultRecord` /
+`DocumentBundle` with the profile's type coding) remains follow-up work.
+Do not claim NRCeS conformance for Sancho bundles yet.
 
 ## Next steps for the owner
 
 1. Obtain sandbox client ID/secret (`https://sbxai.abdm.gov.in`) and, when
    ready, set the `ABDM_*` env vars in the server env file only.
-2. Decide the builder-fix follow-up (above) together with the Python twin.
+2. Map the Composition to an NRCeS profile (above) — base R4 now validates
+   at 0 errors, profile conformance is not yet claimed.
 3. Plan the OTP/RSA/consent journey (steps 1–4 above) as its own item; only
    then wire routes/UI behind existing consent + auth gates.

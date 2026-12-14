@@ -46,6 +46,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Structural FHIR shape check over the synthetic bundle set. The HL7
+      # validator jar (~197 MB, needs Java + package downloads) is not run
+      # in CI; set FHIR_VALIDATOR_JAR locally to run it (scripts/check-fhir.mjs).
+      - name: FHIR bundle shape check
+        run: npm run check-fhir
+
       - name: Size
         run: npm run size
 
