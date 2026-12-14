@@ -183,6 +183,13 @@ export interface CaseStore {
     options?: ConsentCheckOptions,
   ): Promise<boolean>;
   hasCloudConsent(consentId: string, organizationId?: string, options?: ConsentCheckOptions): Promise<boolean>;
+  /**
+   * X3 readiness probe: prove the backend accepts writes without changing its
+   * contents (rolled-back insert, or an atomic rewrite of the current state).
+   * Optional: embedder stores without it fall back to a read probe in
+   * `observability/readiness.ts`. Resolves false instead of throwing.
+   */
+  probeWritable?(): Promise<boolean>;
 }
 
 type StoredCase =
@@ -588,6 +595,22 @@ abstract class BaseCaseStore implements CaseStore {
 
   hasCloudConsent(consentId: string, organizationId?: string, options: ConsentCheckOptions = {}): Promise<boolean> {
     return this.hasConsent(consentId, "cloud_processing", organizationId, options);
+  }
+
+  /**
+   * Re-persists the current state through this store's own `persist` (a no-op
+   * for memory, an atomic temp-file+rename rewrite for the JSON file), proving
+   * writability without changing contents. Serialised like every other access.
+   */
+  async probeWritable(): Promise<boolean> {
+    try {
+      await this.serial(async () => {
+        await this.persist(new Map(this.state));
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 

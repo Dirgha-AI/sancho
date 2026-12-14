@@ -42,6 +42,22 @@ describe("createLogger", () => {
       consentFlags: { cloud_processing: true },
     });
   });
+
+  it("keeps an explicit requestId correlation field (X3)", () => {
+    const lines: string[] = [];
+    createLogger((line) => lines.push(line)).log({
+      requestId: "123e4567-e89b-42d3-a456-426614174000",
+      route: "/v1/tts",
+      status: 200,
+      durationMs: 3,
+    });
+    expect(JSON.parse(lines[0] ?? "{}")).toEqual({
+      requestId: "123e4567-e89b-42d3-a456-426614174000",
+      route: "/v1/tts",
+      status: 200,
+      durationMs: 3,
+    });
+  });
 });
 
 describe("error envelope", () => {

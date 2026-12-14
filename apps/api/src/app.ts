@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { matchedRoutes } from "hono/route";
 import { bundledRegistry } from "@sancho/core";
 import { generateSigningKeyPair, type SigningKeyPair } from "@sancho/governance";
 import { ApiError, errorBody, statusFor } from "./errors.js";
@@ -27,6 +28,12 @@ import {
   type CspMode,
 } from "./middleware/security-headers.js";
 import { createRateLimiter, parseTrustProxy } from "./middleware/rate-limit.js";
+import { createRequestIdMiddleware } from "./middleware/request-id.js";
+import { MetricsRegistry } from "./observability/metrics.js";
+import {
+  evaluateReadiness,
+  type ReadinessProbes,
+} from "./observability/readiness.js";
 import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
@@ -89,6 +96,13 @@ export interface AppOptions {
    * trusted local reverse proxy). Defaults to the `TRUST_PROXY` env value (`"true"` only), else false.
    */
   readonly trustProxy?: boolean;
+  /**
+   * X3: enable the privacy-safe aggregate metrics endpoint (`GET /v1/metrics`).
+   * Defaults to the `SANCHO_METRICS_ENABLED` env value (`"true"` only), else false
+   * (endpoint answers 404). Metrics carry counts by route template/status class
+   * and duration buckets only — never request ids, paths with identifiers, or PHI.
+   */
+  readonly metricsEnabled?: boolean;
   readonly jwtSecret?: string;
   readonly jwtIssuer?: string;
   readonly providerMode?: ProviderMode;
@@ -225,6 +239,13 @@ export interface AppDeps {
    * for durability. A Postgres ledger backend is deferred (see audit-ledger.ts).
    */
   readonly auditLedger?: AuditLedgerStore;
+  /**
+   * X3 readiness probe overrides (tests/embedders). Each override replaces the
+   * backend's own writable probe for `GET /v1/ready`; a throwing override reads
+   * as not-writable. Unset overrides use the store/ledger probes (or the read
+   * fallback) in `observability/readiness.ts`.
+   */
+  readonly readinessProbes?: ReadinessProbes;
 }
 
 const DEFAULT_WEB_ORIGIN = "http://127.0.0.1:5173";
@@ -259,6 +280,13 @@ const auditLedgers = new WeakMap<object, AuditLedgerStore>();
 /** The audit ledger wired into an app created by `createApp`, or undefined for a foreign app object. */
 export function auditLedgerFor(app: Hono): AuditLedgerStore | undefined {
   return auditLedgers.get(app);
+}
+
+const metricsRegistries = new WeakMap<object, MetricsRegistry>();
+
+/** The metrics registry wired into an app created by `createApp`, or undefined for a foreign app object. */
+export function metricsFor(app: Hono): MetricsRegistry | undefined {
+  return metricsRegistries.get(app);
 }
 
 export function resolveCaseStore(deps: Pick<AppDeps, "store" | "postgresPool">): CaseStore {
@@ -441,6 +469,26 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     fixtures: deps.fixtures,
   });
 
+  // X3: request-id propagation is outermost on `/v1/*` so every response (incl.
+  // errors) carries `X-Request-Id` and structured logs inherit it via ALS; the
+  // metrics recorder times the downstream chain. Neither touches request bodies.
+  app.use("/v1/*", createRequestIdMiddleware());
+  const metrics = new MetricsRegistry(serverNow);
+  metricsRegistries.set(app, metrics);
+  const metricsEnabled =
+    options.metricsEnabled ?? (process.env.SANCHO_METRICS_ENABLED ?? "").trim().toLowerCase() === "true";
+  app.use("/v1/*", async (c, next) => {
+    const started = serverNow();
+    await next();
+    // Only a matched endpoint route contributes its template; middleware matches
+    // (ALL) and not-found requests contribute `undefined` -> the registry's
+    // `unmatched` bucket, so concrete request paths never reach metrics.
+    const routeTemplate = matchedRoutes(c)
+      .filter((route) => route.method !== "ALL" && route.path.startsWith("/v1/"))
+      .at(-1)?.path;
+    metrics.record(routeTemplate, c.res.status, serverNow() - started);
+  });
+
   // Only the configured web origin gets an Access-Control-Allow-Origin header. Other origins get none.
   app.use(
     "/v1/*",
@@ -448,13 +496,13 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
       origin: (origin) => (origin === webOrigin ? origin : null),
       credentials: false,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-      allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization"],
-      exposeHeaders: [],
+      allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization", "X-Request-Id"],
+      exposeHeaders: ["X-Request-Id"],
       maxAge: 600,
     }),
   );
 
-  // Order is part of the design: CORS -> security headers -> origin guard -> tenant auth.
+  // Order is part of the design: request-id/metrics -> CORS -> security headers -> origin guard -> tenant auth.
   const cspMode: CspMode = options.cspMode ?? (options.demoMode ? "report-only" : "enforce");
   const deployedHttps = options.deployedHttps ?? webOrigin.startsWith("https://");
   const apiSecurityHeaders = createSecurityHeadersMiddleware("api", { mode: cspMode, deployedHttps });
@@ -506,6 +554,9 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     app.use(path, requireTenant);
   }
 
+  // X3 split: `/v1/health` is liveness only (process up; body shape unchanged for
+  // existing probes), `/v1/ready` is readiness (store+ledger writable, providers
+  // reported as booleans — see observability/readiness.ts).
   app.get("/v1/health", (c) =>
     c.json({
       status: "ok",
@@ -513,6 +564,30 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
       providers: { configured },
     }),
   );
+
+  app.get("/v1/ready", async (c) => {
+    const result = await evaluateReadiness({
+      store,
+      ledger: auditLedger,
+      providersConfigured: configured,
+      probes: deps.readinessProbes,
+    });
+    return c.json(
+      {
+        status: result.ready ? "ready" : "not_ready",
+        ready: result.ready,
+        demoMode: options.demoMode,
+        checks: result.checks,
+      },
+      result.ready ? 200 : 503,
+    );
+  });
+
+  // X3: privacy-safe aggregate metrics, env/option-gated (default off -> 404).
+  app.get("/v1/metrics", (c) => {
+    if (!metricsEnabled) return c.json(errorBody("not_found"), 404);
+    return c.json({ enabled: true, ...metrics.snapshot() });
+  });
 
   app.get("/v1/capabilities", (c) =>
     c.json({

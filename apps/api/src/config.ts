@@ -45,6 +45,12 @@ export interface ApiConfig {
    * proxy). Default false: forwarded headers are ignored and the socket peer is the limiter key.
    */
   readonly trustProxy: boolean;
+  /**
+   * True only when SANCHO_METRICS_ENABLED is exactly "true" (X3): the privacy-safe
+   * aggregate metrics endpoint (`GET /v1/metrics`) then answers; unset/blank/false
+   * (the default) leaves it 404. A switch, never a secret.
+   */
+  readonly metricsEnabled: boolean;
   /** True when ABDM_CLIENT_ID is set to a non-blank value. The ID itself is never stored. */
   readonly abdmClientIdPresent: boolean;
   /** True when ABDM_CLIENT_SECRET is set to a non-blank value. The secret itself is never stored. */
@@ -90,6 +96,7 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * SANCHO_DELETION_PG_CONNECTION_STRING (fail closed without one), any other value is rejected. The connection
  * string itself is never stored in the returned config. SANCHO_CMEK_ENABLED must be "true" or "false" when
  * set. TRUST_PROXY must be "true" or "false" when set (default false; see the `trustProxy` field).
+ * SANCHO_METRICS_ENABLED must be "true" or "false" when set (default false; see `metricsEnabled`).
  * Live mode requires AUTH_JWT_SECRET. DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
  * endpoint without credentials, query or fragment. SANCHO_CSP_MODE must be enforce or report-only when set
  * (default: report-only in demo, enforce in live). SANCHO_CSP_IDP_ORIGIN, when set, must be a bare https
@@ -231,6 +238,12 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const trustProxy = rawTrustProxy === "true";
 
+  const rawMetricsEnabled = (env.SANCHO_METRICS_ENABLED ?? "").trim().toLowerCase();
+  if (rawMetricsEnabled !== "" && rawMetricsEnabled !== "true" && rawMetricsEnabled !== "false") {
+    throw new ConfigError("SANCHO_METRICS_ENABLED must be true or false");
+  }
+  const metricsEnabled = rawMetricsEnabled === "true";
+
   const rawCspMode = (env.SANCHO_CSP_MODE ?? "").trim().toLowerCase();
   if (rawCspMode !== "" && rawCspMode !== "enforce" && rawCspMode !== "report-only") {
     throw new ConfigError("SANCHO_CSP_MODE must be enforce or report-only");
@@ -268,6 +281,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     deletionPostgresConnectionStringPresent,
     cmekEnabled,
     trustProxy,
+    metricsEnabled,
     abdmClientIdPresent: (env.ABDM_CLIENT_ID ?? "").trim().length > 0,
     abdmClientSecretPresent: (env.ABDM_CLIENT_SECRET ?? "").trim().length > 0,
     dirghaCrewUrl: dirghaCrewUrl.length > 0 ? dirghaCrewUrl : undefined,

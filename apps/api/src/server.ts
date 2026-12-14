@@ -201,6 +201,7 @@ const app = createApp(
     webOrigin: config.webOrigin,
     cspMode: config.cspMode,
     trustProxy: config.trustProxy,
+    metricsEnabled: config.metricsEnabled,
     jwtSecret: process.env.AUTH_JWT_SECRET,
     jwtIssuer: config.authJwtIssuer,
     providerMode: config.providerMode,

@@ -314,6 +314,7 @@ describe("log lines", () => {
     const line = harness.logs[0] ?? "";
     expect(line).not.toContain(marker);
     const allowed: readonly (keyof LogLine)[] = [
+      "requestId",
       "route",
       "status",
       "durationMs",

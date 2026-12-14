@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { CaseRecord, ConsentRecord, OrganizationId, type AuditEvent, type Prescription } from "@sancho/core";
 import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
@@ -95,6 +96,36 @@ export const POSTGRES_RLS_SCHEMA = `
 
 export class PostgresRlsCaseStore implements CaseStore {
   constructor(private readonly pool: PostgresPool) {}
+
+  /**
+   * X3 readiness probe: insert a throwaway probe row under a probe tenant GUC
+   * and roll the transaction back, proving the database accepts writes (and
+   * that RLS policies admit writes for a properly-scoped tenant) while leaving
+   * contents unchanged. Resolves false instead of throwing.
+   */
+  async probeWritable(): Promise<boolean> {
+    let client: PostgresClient | undefined;
+    try {
+      client = await this.pool.connect();
+      await client.query("BEGIN");
+      await client.query("SET LOCAL app.current_tenant_id = $1", ["sancho-readiness-probe"]);
+      await client.query(
+        "INSERT INTO cases (id, organization_id, record_json, created_at, clinician_status) VALUES ($1, $2, $3, CURRENT_TIMESTAMP, 'draft')",
+        [randomUUID(), "sancho-readiness-probe", "{}"],
+      );
+      await client.query("ROLLBACK");
+      return true;
+    } catch {
+      try {
+        await client?.query("ROLLBACK");
+      } catch {
+        // Preserve the original failure as `false`.
+      }
+      return false;
+    } finally {
+      client?.release();
+    }
+  }
 
   private async withTenant<T>(tenantId: string | undefined, work: (client: PostgresClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();

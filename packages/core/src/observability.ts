@@ -11,11 +11,29 @@ const safeToken = z.string().min(1).max(120).regex(SAFE_TOKEN).refine((value) =>
   message: "telemetry strings cannot contain secrets, URLs, or identifiers",
 });
 
+/**
+ * Correlation id for one request (X3). A generated UUID is a correlation token, not a
+ * patient/case identifier, so UUIDs are allowed here even though other telemetry fields
+ * reject them; any other value must be a short safe token with no secret markers.
+ */
+const REQUEST_ID_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REQUEST_ID_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const requestId = z
+  .string()
+  .min(1)
+  .max(128)
+  .regex(REQUEST_ID_TOKEN, "requestId must be a correlation token")
+  .refine(
+    (value) => REQUEST_ID_UUID.test(value) || !SECRET_OR_IDENTIFIER.test(value),
+    { message: "requestId cannot contain secrets or URLs" },
+  );
+
 const route = z.string().regex(ROUTE_TEMPLATE, "route must be a route template");
 const language = z.string().regex(LANGUAGE, "language must be a language tag");
 const appVersion = z.string().regex(APP_VERSION, "app version must be a compact version");
 
 export const PrivacySafeEventSchema = z.object({
+  requestId: requestId.optional(),
   route,
   status: z.number().int().min(100).max(599),
   durationMs: z.number().finite().min(0).max(86_400_000),

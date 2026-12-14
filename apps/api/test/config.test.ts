@@ -25,6 +25,7 @@ describe("loadConfig", () => {
       deletionPostgresConnectionStringPresent: false,
       cmekEnabled: false,
       trustProxy: false,
+      metricsEnabled: false,
       abdmClientIdPresent: false,
       abdmClientSecretPresent: false,
       dirghaCrewUrl: undefined,
@@ -199,6 +200,15 @@ describe("loadConfig", () => {
     expect(loadConfig({ DEMO_MODE: "true", TRUST_PROXY: " TRUE " }).trustProxy).toBe(true);
     expect(() => loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "yes" })).toThrow(/TRUST_PROXY/);
     expect(() => loadConfig({ DEMO_MODE: "true", TRUST_PROXY: "1" })).toThrow(/TRUST_PROXY/);
+  });
+
+  it("parses SANCHO_METRICS_ENABLED strictly, defaulting to false (X3)", () => {
+    expect(loadConfig({ DEMO_MODE: "true" }).metricsEnabled).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: "false" }).metricsEnabled).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: "  " }).metricsEnabled).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: " TRUE " }).metricsEnabled).toBe(true);
+    expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: "yes" })).toThrow(/SANCHO_METRICS_ENABLED/);
+    expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: "1" })).toThrow(/SANCHO_METRICS_ENABLED/);
   });
 
   it("records ABDM credential presence only, never the values (R5)", () => {

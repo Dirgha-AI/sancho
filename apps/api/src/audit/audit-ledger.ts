@@ -111,6 +111,13 @@ export interface AuditLedgerStore {
   entriesFor(organizationId: string): Promise<readonly AuditLedgerEntry[]>;
   /** Walks one tenant's chain: linkage, sequence contiguity, duplicates and per-entry hashes. */
   verify(organizationId: string): Promise<AuditLedgerVerification>;
+  /**
+   * X3 readiness probe: prove the backend accepts writes without appending a
+   * (polluting) entry — the file backend rewrites the current entries
+   * atomically, the memory backend is a no-op. Optional for embedder stores;
+   * readiness falls back to a sentinel-chain verify without it. Never throws.
+   */
+  probeWritable?(): Promise<boolean>;
 }
 
 /** Resolves the partition key: a verified tenant id, or the pre-auth sentinel. */
@@ -301,6 +308,18 @@ abstract class BaseAuditLedgerStore implements AuditLedgerStore {
 
   verify(organizationId: string): Promise<AuditLedgerVerification> {
     return this.serial(async () => verifyAuditLedgerEntries(this.chainFor(organizationId), organizationId));
+  }
+
+  /** Re-persists the current entries through this store's own `persist` (see {@link AuditLedgerStore.probeWritable}). */
+  async probeWritable(): Promise<boolean> {
+    try {
+      await this.serial(async () => {
+        await this.persist([...this.entries]);
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 

@@ -670,6 +670,37 @@ so a later integration does not redesign the auth boundary:
 - `apps/api/src/store/postgres-rls-store.ts`, `apps/api/src/crypto/cmek-manager.ts`
 - [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md)
 
+### Observability — liveness, readiness, metrics, request ids (X3)
+
+- **Liveness vs readiness.** `GET /v1/health` is liveness only: the process is up
+  (body unchanged: `status`, `demoMode`, `providers.configured`). `GET /v1/ready`
+  is readiness: it probes case-store and audit-ledger *writability* (each backend's
+  `probeWritable()` — rolled-back insert for SQLite/Postgres, atomic rewrite of
+  current state for memory/JSON-file stores; embedder stores without a probe fall
+  back to a read probe) plus provider configuration booleans, answering 503
+  `not_ready` when either store is unwritable and never echoing probe errors.
+  Provider configuration is reported but does not gate readiness — provider routes
+  already fail closed per-route, and an offline deployment may legitimately run
+  without providers.
+- **Metrics.** `GET /v1/metrics` answers only when `SANCHO_METRICS_ENABLED=true`
+  (config-validated; default off → 404). It reports aggregate counts only —
+  uptime, totals by status class, by matched route *template* (never concrete
+  paths/ids), and duration histogram buckets — with bounded cardinality
+  (unmatched routes collapse to one bucket). Health/ready/metrics probes
+  themselves are excluded from the counts. Do not expose it publicly.
+- **Request ids.** Every `/v1/*` response carries `X-Request-Id`: a valid inbound
+  id is honoured, otherwise a UUID is minted. The id is bound in
+  `AsyncLocalStorage`, so the privacy-safe structured logs (`createLogger`, core
+  `PrivacySafeEvent.requestId`) inherit it anywhere in the request without
+  threading it through call sites. It is correlation metadata only, validated
+  against secret/URL markers, and never a case/patient identifier.
+
+**Key files.**
+
+- `apps/api/src/observability/readiness.ts`, `apps/api/src/observability/metrics.ts`
+- `apps/api/src/middleware/request-id.ts`, `apps/api/src/logger.ts`
+- `packages/core/src/observability.ts` (the `requestId` log field)
+
 ---
 
 ## 9. Surfaces and roles — one ledger, five rules per role

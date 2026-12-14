@@ -1,10 +1,11 @@
 import { createPrivacySafeLogger, type PrivacySafeEvent } from "@sancho/core";
+import { currentRequestId } from "./middleware/request-id.js";
 
 /** API compatibility name for the shared privacy-safe event contract. */
 export type LogLine = PrivacySafeEvent;
 
 const SHARED_KEYS: readonly (keyof PrivacySafeEvent)[] = [
-  "route", "status", "durationMs", "provider", "model", "language", "consentFlags", "queueOutcome", "appVersion", "errorClass",
+  "requestId", "route", "status", "durationMs", "provider", "model", "language", "consentFlags", "queueOutcome", "appVersion", "errorClass",
 ];
 
 /**
@@ -15,8 +16,12 @@ export function createLogger(sink: (line: string) => void): { log(entry: LogLine
   const logger = createPrivacySafeLogger(sink);
   return {
     log(entry): void {
+      // X3: an explicit requestId wins; otherwise the id bound by the request-id
+      // middleware for this async context propagates into the structured line.
+      const withRequestId: LogLine =
+        entry.requestId !== undefined ? entry : (currentRequestId() !== undefined ? { ...entry, requestId: currentRequestId() } : entry);
       const safe = Object.fromEntries(
-        SHARED_KEYS.filter((key) => entry[key] !== undefined).map((key) => [key, entry[key]]),
+        SHARED_KEYS.filter((key) => withRequestId[key] !== undefined).map((key) => [key, withRequestId[key]]),
       ) as LogLine;
       logger.log(safe);
     },

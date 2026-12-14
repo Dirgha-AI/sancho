@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
@@ -117,6 +118,36 @@ export class SqliteCaseStore implements CaseStore {
 
   close(): void {
     this.db.close();
+  }
+
+  /**
+   * X3 readiness probe: insert a throwaway probe row inside an immediate
+   * transaction and roll it back, proving the database file accepts writes
+   * while leaving contents unchanged. Resolves false instead of throwing.
+   */
+  async probeWritable(): Promise<boolean> {
+    let began = false;
+    try {
+      this.db.exec("BEGIN IMMEDIATE");
+      began = true;
+      this.db
+        .prepare(
+          "INSERT INTO cases (id, record_json, organization_id, subject_id, created_at, clinician_status) VALUES (?, ?, NULL, NULL, ?, 'draft')",
+        )
+        .run(`sancho-readiness-probe-${randomUUID()}`, "{}", new Date().toISOString());
+      this.db.exec("ROLLBACK");
+      began = false;
+      return true;
+    } catch {
+      if (began) {
+        try {
+          this.db.exec("ROLLBACK");
+        } catch {
+          // Preserve the original failure as `false`.
+        }
+      }
+      return false;
+    }
   }
 
   private transaction<T>(work: () => T): T {
