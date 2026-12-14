@@ -42,7 +42,10 @@ contents 0600) and prunes timestamp directories older than 30 days:
   present (both writers use temp-file + rename) and JSON-validated;
 - `config/env/sancho.env` (0600), `config/systemd/` (the `sancho` unit
   and this backup's own unit/timer), `config/caddy/` (`Caddyfile` +
-  the `61-sancho.conf` site block);
+  the `61-sancho.conf` site block), `config/automation/` (the host
+  queue file with its automation-definitions appendix and the heartbeat
+  log, each when present — X20; absent on sovereign hosts is recorded
+  in `BACKUP-META.txt` as `automation_queue: absent`, never fatal);
 - `BACKUP-META.txt` and `SHA256SUMS` — names and digests only, never
   file contents or env values.
 
