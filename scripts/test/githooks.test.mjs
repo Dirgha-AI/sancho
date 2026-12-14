@@ -85,6 +85,20 @@ describe.skipIf(!hasGit || !existsSync(hookSource))("pre-commit secret hook (X20
     }
   });
 
+  it.skipIf(!hasFallbackTools)("grep fallback also blocks a synthetic private-key fixture", () => {
+    const { root, git, hookPath } = makeRepo();
+    try {
+      stage(root, git, "leak.txt", `${FAKE_KEY_HEAD}\n${FAKE_BODY}\n${FAKE_KEY_TAIL}\n`);
+      const run = runHook(root, hookPath, { ...process.env, PATH: FALLBACK_PATH });
+      expect(run.status).toBe(1);
+      const output = `${run.stdout}\n${run.stderr}`;
+      expect(output).toMatch(/private-key/);
+      expect(output).not.toContain(FAKE_BODY);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it.skipIf(!hasFallbackTools)("grep fallback blocks a provider assignment without echoing the value", () => {
     const { root, git, hookPath } = makeRepo();
     try {

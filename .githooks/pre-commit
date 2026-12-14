@@ -54,7 +54,7 @@ while IFS= read -r file; do
     # value is explicitly a synthetic fixture (same convention as
     # scripts/lib/security.mjs). Print only file + rule, never content.
     if git -C "$repo_root" show ":$file" 2>/dev/null \
-       | grep -I -E "$pattern" 2>/dev/null \
+       | grep -I -E -e "$pattern" 2>/dev/null \
        | grep -v -i 'synthetic' >/dev/null 2>&1; then
       echo "pre-commit: secret rule $rule in staged file $file" >&2
       blocked=1
