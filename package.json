@@ -27,6 +27,7 @@
     "check-providers": "node scripts/check-providers.mjs",
     "check-fhir": "node scripts/check-fhir.mjs",
     "eval-asr": "node scripts/eval-asr.mjs",
+    "load-baseline": "node scripts/load-baseline.mjs",
         "notices": "node scripts/notices.mjs",
         "gates": "node scripts/gates.mjs",
         "report": "node scripts/report.mjs",

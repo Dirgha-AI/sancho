@@ -701,6 +701,49 @@ so a later integration does not redesign the auth boundary:
 - `apps/api/src/middleware/request-id.ts`, `apps/api/src/logger.ts`
 - `packages/core/src/observability.ts` (the `requestId` log field)
 
+### Load baseline and SLO targets (X4)
+
+- **Harness.** `npm run load-baseline` (`scripts/load-baseline.mjs`; build the
+  API first) boots the built API on an ephemeral loopback port in demo mode
+  with an in-memory case store and one seeded synthetic consented case, then
+  hammers three endpoints at a fixed concurrency (default 10, 200 requests
+  per endpoint): `GET /v1/health`, `GET /v1/cases`, and `POST /v1/chat`
+  against the demo-fixture provider (no network, no keys). It records
+  requests/second and nearest-rank p50/p95/p99 per endpoint, status counts
+  and error counts; bodies are never recorded. Exit code is 1 when any
+  endpoint misses its SLO below. Flags: `--concurrency`, `--requests`,
+  `--timeout-ms`, `--json`.
+- **Rate-limit caveat.** Production provider routes keep the W6 per-client
+  limiter (60 calls/minute). Above that cap a single-key run would measure
+  the limiter's fast 429s, not the server, so the ephemeral server alone is
+  created with proxy trust on and each request carries a unique synthetic
+  `X-Forwarded-For` key. This rotates only the limiter bucket on the
+  throwaway local server; production wiring is unchanged.
+- **Measured baseline (2026-12-14, this host, defaults above; treat as a
+  local reference point, numbers move between runs):**
+
+  | Endpoint | req/s | p50 | p95 | p99 | errors |
+  | --- | --- | --- | --- | --- | --- |
+  | `GET /v1/health` | 577.9 | 11.6 ms | 46.7 ms | 85.8 ms | 0/200 |
+  | `GET /v1/cases` | 773.7 | 12.0 ms | 21.4 ms | 22.7 ms | 0/200 |
+  | `POST /v1/chat` (fixture) | 168.2 | 60.6 ms | 79.3 ms | 91.5 ms | 0/200 |
+
+  A repeat default run on the same host gave 580.0 / 921.3 / 220.7 req/s
+  with p95s of 45.0 / 17.7 / 60.4 ms, so the table is a snapshot within
+  run-to-run noise, not a capacity claim. The chat-fixture route is the
+  slowest of the three (consent-checked provider work, including provenance
+  and audit appends per call, versus plain reads); at baseline scale it
+  stays well inside its SLO, so no bottleneck fix was made.
+- **SLO targets (local demo-fixture path, loopback, in-memory store,
+  concurrency 10).** These bound the harness path only — live chat latency
+  is dominated by the network provider and is not claimed here:
+
+  | Endpoint | p95 target | error budget |
+  | --- | --- | --- |
+  | `GET /v1/health` | ≤ 100 ms | 0 |
+  | `GET /v1/cases` | ≤ 100 ms | 0 |
+  | `POST /v1/chat` (fixture) | ≤ 250 ms | 0 |
+
 ---
 
 ## 9. Surfaces and roles — one ledger, five rules per role
