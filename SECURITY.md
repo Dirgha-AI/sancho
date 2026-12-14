@@ -5,13 +5,8 @@
 Please report suspected vulnerabilities **privately**. Do not open a public
 issue, pull request, or discussion for a security problem.
 
-- Preferred: GitHub private vulnerability reporting for this repository,
-  if enabled.
-- Otherwise: email **[OWNER-EMAIL]**.
-
-> Maintainer note (remove before publishing once resolved): replace
-> `[OWNER-EMAIL]` with a monitored disclosure address, and delete or keep
-> the private-reporting bullet according to whether that feature is enabled.
+- Preferred: GitHub private vulnerability reporting for this repository
+  (enabled — use the repository's **Report a vulnerability** flow).
 
 In your report, please include:
 

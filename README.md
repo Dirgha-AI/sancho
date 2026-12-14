@@ -11,13 +11,13 @@ can create a reminder or a prescription. The computer never diagnoses.
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/unit_tests-2195_passing-lightgrey.svg" alt="2,195 Vitest tests passing, measured 2026-12-13 (5 live-PostgreSQL tests skipped); run npm run gates on your tree">
-  <img src="https://img.shields.io/badge/e2e_tests-59_of_59-lightgrey.svg" alt="59 end-to-end tests passing in 9 files, measured 2026-12-13">
-  <img src="https://img.shields.io/badge/initial_route-192.55_KiB-lightgrey.svg" alt="Initial route 192.55 KiB, plain build, measured 2026-12-13">
+  <img src="https://img.shields.io/badge/unit_tests-2553_passing-lightgrey.svg" alt="2,553 Vitest tests passing, measured 2026-12-14 (9 live-PostgreSQL tests skipped); run npm run gates on your tree">
+  <img src="https://img.shields.io/badge/e2e_tests-60_of_60-lightgrey.svg" alt="60 end-to-end tests passing in 9 files, measured 2026-12-14">
+  <img src="https://img.shields.io/badge/initial_route-193.51_KiB-lightgrey.svg" alt="Initial route 193.51 KiB, plain build, measured 2026-12-14">
 </p>
 
 <p align="center">
-  <a href="https://sancho.dirgha.ai"><strong>Live demo: sancho.dirgha.ai</strong></a> — synthetic demo data, served from this host on port 4000 behind Caddy; a public demo, not a production service.
+  <a href="https://sancho.dirgha.ai"><strong>Live demo: sancho.dirgha.ai</strong></a> — synthetic demo data, served from this host by the `sancho` systemd unit (SQLite case store) on port 4000 behind Caddy; a public demo, not a production service.
 </p>
 
 > **The whole product in three steps**
@@ -37,15 +37,16 @@ can create a reminder or a prescription. The computer never diagnoses.
 
 **New here?** Start with the [personal research plan](#the-personal-research-plan) below, then [Architecture & flows](docs/ARCHITECTURE.md).
 
-Measured on this tree (tagged `v0.2.2`, 2026-12-13): initial route **192.55 KiB**
-gzip for a plain build (budget under 200 KiB; **194.12 KiB** for the
+Measured on this tree (2026-12-14, `npm run gates`): initial route **193.51 KiB**
+gzip for a plain build (budget under 200 KiB; **195.08 KiB** for the
 e2e-mode build with `VITE_DEMO_MODE=true` and `VITE_DESIGN_GALLERY=true`).
-Vitest: **2,195 passing** across the workspaces plus the root tests/scripts
-config (5 live-PostgreSQL tests skipped). Playwright e2e: **59/59 passing**
-in 9 spec files. How these were measured is in
-Measured results below — counts are evidence about
-the code, not proof of clinical safety. Run `npm run gates` on the tree
-you have to reproduce them.
+Vitest: **2,553 passing** across the workspaces plus the root tests/scripts
+config (9 live-PostgreSQL tests skipped). Playwright e2e: **60/60 passing**
+in 9 spec files. How these were measured: run `npm run gates` on this tree —
+step results land in `tests/results/gates.json`, unit counts in
+`tests/results/unit.json`, e2e counts in `tests/results/e2e.json`,
+and bundle size from `scripts/size.mjs`. Counts are evidence about
+the code, not proof of clinical safety.
 
 **Words used in this README, defined once:** FHIR (Fast Healthcare
 Interoperability Resources) is the health-data exchange standard; here it
@@ -89,6 +90,9 @@ lines, no microphone, no live model reply) and in the preset data at
 `apps/web/src/intake/pathways.ts`. In the demo case her stated medicine and
 symptoms reach the clinician labelled as **unconfirmed candidates**.
 Nothing becomes a fact until the clinician confirms it.
+Demo builds also show the `Demo data — synthetic, not real patient
+data` badge at the top of every screen (R1); live builds render
+no badge.
 
 ---
 
@@ -189,7 +193,7 @@ apps/web — PWA* + Android shell         apps/api — Hono API gateway**
 +---------------------------+           |   services/dirgha-crew (Python)  |
    |   native plugins:                   |     4 ADK agents, Rule 14 gate,  |
    |   alarms, audio, vault              |     MCP* / HTTP sidecar           |
-   +-> Android (Capacitor 8)            +----------------------------------+
+   +-> Android (Capacitor 9)            +----------------------------------+
 * PWA = progressive web app (installable web app that works offline).
   RBAC = role-based access control. 403 = HTTP "forbidden" response.
 ** Hono is the web framework used for the API.
@@ -237,7 +241,9 @@ System overview and flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
    approval creates a reminder and a FHIR `MedicationRequest` (the FHIR
    medicine-instruction record). The gateway path checks the clinician's
    signature against pinned trusted keys and fails closed (`403`, nothing
-   stored) when keys are configured and the signature is missing or wrong.
+   stored) when keys are configured and the signature is missing or
+   wrong — and in live mode it also refuses unsigned approvals when no
+   keys are pinned. Demo mode keeps the unsigned demo path.
 4. **Receipts.** A successful gateway approval seals a seven-field BLAKE3 +
    Ed25519 receipt before the record is stored. Anyone can verify it
    offline in a browser at `/receipt` — the page loads the bundled demo
@@ -251,11 +257,14 @@ System overview and flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 5. **Research plan.** Consent (default off per fresh tab) → snapshot preview → labelled
    replay brief with spoken summary → evidence-board step (unavailable for the replay fixture).
 
-Enterprise-shaped controls also exist as code and config —
-customer-managed encryption keys (CMEK) via a key-management service (KMS),
-PostgreSQL row-level security (RLS), tenant-scoped JWT (JSON Web Token)
-auth — but the standalone build ships none of the external services they
-need (identity provider, managed KMS, database). Treat them as deployment
+Enterprise-shaped controls exist as code and config — OIDC/JWKS
+bearer auth (X5), customer-managed encryption keys (CMEK) via a local
+key-file KMS provider or an embedder-supplied KMS (X16), PostgreSQL
+row-level security (RLS) policies shipped in the schema for the
+operator to apply (X14), tenant-scoped JWT (JSON Web Token) auth —
+but the standalone build ships none of the external services they
+need (identity provider, managed KMS, database server), and the live
+host deployment below runs none of them. Treat them as deployment
 prerequisites, not a live enterprise deployment.
 Architecture decision record: [`docs/decisions/0001-governance-boundary.md`](docs/decisions/0001-governance-boundary.md).
 
@@ -263,7 +272,8 @@ Architecture decision record: [`docs/decisions/0001-governance-boundary.md`](doc
 
 ## Quickstart
 
-You need **Node 22 or newer** (check: `node --version`) and **npm**. Python 3.12 is
+You need **Node 24 or newer** (the `engines` floor in `package.json`;
+check: `node --version`) and **npm**. Python 3.12 is
 only needed for the optional crew service. Everything below uses synthetic
 data and needs **no API keys**.
 
@@ -277,7 +287,10 @@ Serves the app on `http://localhost:4000` (check `/v1/health` and
 `/receipt`). Demo mode is on and the case store is in-memory; nothing is
 written to disk and no network services are called (with no provider keys
 set — exported provider keys in your shell are passed through and their
-live slices merge into demo mode when present).
+live slices merge into demo mode when present). This compose file is
+the local look only — the live `sancho.dirgha.ai` host runs the systemd
+unit described in [Honest scope](#honest-scope-what-is-not-claimed),
+not this appliance.
 
 ### Option B — Offline CLI demo (no Docker, no network)
 
@@ -355,7 +368,25 @@ it. Spoken answers always have a tap mirror. Voice tiers below are from the
 bundled language registry — read the last column first.
 
 | Language | Tag | Voice / tap / text | Spoken questions (TTS) | Phrase-pack review |
-| :---
+| :--- | :--- | :--- | :--- | :--- |
+| English | `en` | Voice + tap | Yes (machine draft) | `machine_draft` |
+| Hindi | `hi` | Voice + tap | Yes (machine draft) | `machine_draft` |
+| Hinglish (Hindi, Latin script) | `hi-Latn` | Voice + tap | No (`voice_no_tts`) | `machine_draft` |
+| Tamil | `ta` | Voice + tap | Yes (machine draft) | `machine_draft` |
+| Arabic (right-to-left, RTL) | `ar` | Transcribe-only + tap/text | No | `machine_draft` |
+| French | `fr` | Text + tap only | No | `machine_draft` |
+| Spanish | `es` | Text + tap only | No | `machine_draft` |
+
+**The honesty line:** every bundled pack — including English — is
+`machine_draft` for red-flag phrases: generated by a machine, **not yet
+reviewed by a native speaker or clinician**. So spoken red-flag phrases
+do not route cases yet, and no spoken case is ever cleared as "negative
+by answer". Spoken cases fail closed as `unclear` for a clinician. Tap
+answers work today. (The registry's other review fields differ per
+locale — e.g. Arabic medicine/TTS and French/Spanish consent/medicine/
+TTS are `missing`, and Hinglish has no TTS; see
+`packages/core/src/language/data/languages.json` and the generated
+[i18n coverage](docs/i18n-coverage.md) matrix.)
 
 ## Honest scope: what is not claimed
 
@@ -380,12 +411,15 @@ working should be assumed not claimed.
   law) or other compliance certification, and no third-party FHIR server
   validation is claimed.
 - **Demo deployment only.** `sancho.dirgha.ai` serves this tree from the
-  host on port 4000 behind Caddy (the `docker-compose.yml` appliance), in
-  demo mode with synthetic data and an in-memory case store unless
-  configured otherwise. That is a public demo, not a production service.
-  Production still needs an external identity provider, managed key
-  custody, backups, and a clinical evaluation with reviewed phrase packs
-  and configured provider credentials.
+  host behind Caddy, running the `sancho` systemd unit
+  (`deploy/systemd/sancho.service`: unprivileged `sancho` user, env in
+  `/etc/sancho/sancho.env`, loopback `127.0.0.1:4000`) in demo mode with
+  synthetic data and a durable SQLite case store (plus a JSON audit
+  ledger) under `/var/lib/sancho` — not the `docker-compose.yml` demo
+  appliance, and not an in-memory store. That is a public demo, not a
+  production service. Production still needs an external identity
+  provider, managed key custody, backups, and a clinical evaluation with
+  reviewed phrase packs and configured provider credentials.
 
 **Roadmap pointers (in this repo):**
 [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) (guard wiring) ·
