@@ -5,7 +5,10 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { CaseRecord, ConsentRecord, type AuditEvent, type Prescription } from "@sancho/core";
 import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
-import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
+import {
+  approvalReceiptValidFor,
+  type ApprovalReceiptTrustOptions,
+} from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
@@ -15,6 +18,7 @@ import {
   parseCaseTombstoneStub,
   type CaseListFilter,
   type CaseListPage,
+  type CaseStoreOptions,
   type CaseStore,
   type CaseTombstoneStub,
   type ConsentCheckOptions,
@@ -148,8 +152,10 @@ function storedTombstone(row: Record<string, SQLInputValue> | undefined): CaseTo
 /** Durable WAL-backed case storage. Each mutation is one SQLite transaction. */
 export class SqliteCaseStore implements CaseStore {
   private readonly db: DatabaseSync;
+  private readonly receiptTrust: ApprovalReceiptTrustOptions;
 
-  constructor(path: string) {
+  constructor(path: string, options: CaseStoreOptions = {}) {
+    this.receiptTrust = options.receiptTrust ?? {};
     const location = path === ":memory:" ? path : resolve(path);
     if (location !== ":memory:") mkdirSync(dirname(location), { recursive: true });
     this.db = new DatabaseSync(location, { enableForeignKeyConstraints: true });
@@ -364,7 +370,7 @@ export class SqliteCaseStore implements CaseStore {
 
   async approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void> {
     return this.transaction(() => {
-      if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription)) {
+      if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription, this.receiptTrust)) {
         throw new ApiError("conflict", ["receipt"]);
       }
       const existing = storedRecord(this.caseRow(id));
@@ -406,7 +412,7 @@ export class SqliteCaseStore implements CaseStore {
     const record = storedRecord(this.caseRow(id));
     if (
       record === undefined ||
-      !record.prescriptions.some((item) => approvalReceiptValidFor(receipt, id, item))
+      !record.prescriptions.some((item) => approvalReceiptValidFor(receipt, id, item, this.receiptTrust))
     ) {
       throw invalidDatabase();
     }

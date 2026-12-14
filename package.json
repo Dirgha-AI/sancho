@@ -25,6 +25,7 @@
         "licences": "node scripts/licences.mjs",
         "security-audit": "node scripts/security-audit.mjs",
     "check-providers": "node scripts/check-providers.mjs",
+    "gen-receipt-key": "node scripts/gen-receipt-key.mjs",
     "check-fhir": "node scripts/check-fhir.mjs",
     "check-docs": "node scripts/check-docs.mjs",
     "eval-asr": "node scripts/eval-asr.mjs",

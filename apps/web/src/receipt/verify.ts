@@ -36,6 +36,71 @@ export interface SignedReceipt {
 export interface VerifyResult {
   readonly valid: boolean;
   readonly reason: string;
+  /**
+   * Which key trust decided this check (X15): `pinned` when a build-configured
+   * expected public key was enforced, `embedded_tofu` when the proof's own
+   * embedded key was trusted (demo builds only — the UI labels it visibly),
+   * `refused_unpinned_live` when a live build had no pin and refused.
+   */
+  readonly trust: ReceiptTrustMode;
+}
+
+/** How a receipt check resolves its signing-key trust (X15). */
+export type ReceiptTrustMode = "pinned" | "embedded_tofu" | "refused_unpinned_live";
+
+export interface VerifyReceiptOptions {
+  /**
+   * Pinned expected Ed25519 public key (SPKI PEM), build-configured via
+   * `VITE_RECEIPT_PUBLIC_KEY_PEM`. Explicit `""` means "no pin"; `undefined`
+   * reads the build env. When a pin is present it always wins, demo or live.
+   */
+  readonly pinnedPublicKey?: string;
+  /**
+   * Demo-build override: `true` allows embedded-key TOFU (labelled in the UI).
+   * `undefined` reads the build env (`VITE_DEMO_MODE !== "false"` is demo).
+   * In live mode without a pin every receipt is refused.
+   */
+  readonly demoMode?: boolean;
+}
+
+export interface ReceiptTrustResolution {
+  readonly mode: ReceiptTrustMode;
+  /** Canonical PEM body of the pin when mode is `pinned` and the pin is well-formed; otherwise undefined. */
+  readonly pinnedKeyBody?: string;
+  /** True when a pin was supplied but is not a usable PEM public key. */
+  readonly pinnedKeyInvalid: boolean;
+}
+
+/** The base64 body of a PEM public key (headers/whitespace removed), or undefined when not PEM-shaped. */
+export function publicKeyBody(pem: string): string | undefined {
+  const normalized = pem.includes("\\n") ? pem.replaceAll("\\n", "\n") : pem;
+  if (!normalized.includes("-----BEGIN PUBLIC KEY-----") || !normalized.includes("-----END PUBLIC KEY-----")) {
+    return undefined;
+  }
+  const body = normalized
+    .replace(/-----BEGIN PUBLIC KEY-----/, "")
+    .replace(/-----END PUBLIC KEY-----/, "")
+    .replace(/\s+/g, "");
+  return /^[A-Za-z0-9+/]+={0,2}$/.test(body) && body.length > 0 ? body : undefined;
+}
+
+/**
+ * Resolves the trust mode for a check (X15): a non-blank pin (explicit option
+ * or the `VITE_RECEIPT_PUBLIC_KEY_PEM` build env) pins the check; otherwise
+ * demo builds fall back to embedded-key TOFU and live builds refuse.
+ */
+export function resolveReceiptTrust(options: VerifyReceiptOptions = {}): ReceiptTrustResolution {
+  const pinnedRaw = options.pinnedPublicKey ?? import.meta.env.VITE_RECEIPT_PUBLIC_KEY_PEM;
+  if (pinnedRaw !== undefined && pinnedRaw.trim().length > 0) {
+    const body = publicKeyBody(pinnedRaw);
+    return body === undefined
+      ? { mode: "pinned", pinnedKeyInvalid: true }
+      : { mode: "pinned", pinnedKeyBody: body, pinnedKeyInvalid: false };
+  }
+  const demo = options.demoMode ?? import.meta.env.VITE_DEMO_MODE !== "false";
+  return demo
+    ? { mode: "embedded_tofu", pinnedKeyInvalid: false }
+    : { mode: "refused_unpinned_live", pinnedKeyInvalid: false };
 }
 
 const HEX = /^[0-9a-f]*$/;
@@ -193,13 +258,34 @@ export function parseSignedReceiptJson(text: string): SignedReceipt | undefined 
   return parseSignedReceipt(parsed);
 }
 
-/** Verifies the signature with WebCrypto. Fails closed on any malformed input. */
-export async function verifySignedReceipt(signed: SignedReceipt): Promise<VerifyResult> {
+/**
+ * Verifies the signature with WebCrypto, under the trust mode resolved from
+ * `options`/the build env (X15). Fails closed on any malformed input: a
+ * malformed pin, a pin that does not match the embedded key, or a live build
+ * with no pin each produce a fixed not-valid reason — never a fallback to
+ * trusting the embedded key.
+ */
+export async function verifySignedReceipt(
+  signed: SignedReceipt,
+  options: VerifyReceiptOptions = {},
+): Promise<VerifyResult> {
+  const trust = resolveReceiptTrust(options);
   if (parseSignedReceipt(signed) === undefined) {
-    return { valid: false, reason: "invalid_receipt" };
+    return { valid: false, reason: "invalid_receipt", trust: trust.mode };
+  }
+  if (trust.mode === "refused_unpinned_live") {
+    return { valid: false, reason: "pinned_key_required", trust: trust.mode };
+  }
+  if (trust.mode === "pinned") {
+    if (trust.pinnedKeyInvalid || trust.pinnedKeyBody === undefined) {
+      return { valid: false, reason: "pinned_key_invalid", trust: trust.mode };
+    }
+    if (publicKeyBody(signed.publicKey) !== trust.pinnedKeyBody) {
+      return { valid: false, reason: "pinned_key_mismatch", trust: trust.mode };
+    }
   }
   if (typeof crypto === "undefined" || crypto.subtle === undefined) {
-    return { valid: false, reason: "no_webcrypto" };
+    return { valid: false, reason: "no_webcrypto", trust: trust.mode };
   }
   try {
     const data = encode(canonicalise(signed.receipt));
@@ -207,8 +293,14 @@ export async function verifySignedReceipt(signed: SignedReceipt): Promise<Verify
       "verify",
     ]);
     const ok = await crypto.subtle.verify("Ed25519", key, hexToBytes(signed.signature), data);
-    return ok ? { valid: true, reason: "signature_valid" } : { valid: false, reason: "signature_invalid" };
+    return ok
+      ? { valid: true, reason: "signature_valid", trust: trust.mode }
+      : { valid: false, reason: "signature_invalid", trust: trust.mode };
   } catch (error) {
-    return { valid: false, reason: error instanceof Error ? error.message : "verify_failed" };
+    return {
+      valid: false,
+      reason: error instanceof Error ? error.message : "verify_failed",
+      trust: trust.mode,
+    };
   }
 }

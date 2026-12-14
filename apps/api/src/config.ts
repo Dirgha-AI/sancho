@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { canonicalPublicKeyPem } from "@sancho/governance";
 import type { CspMode } from "./middleware/security-headers.js";
 import { OidcConfigError, parseJwks } from "./middleware/auth.js";
 
@@ -68,6 +69,15 @@ export interface ApiConfig {
    * (the default) leaves it 404. A switch, never a secret.
    */
   readonly metricsEnabled: boolean;
+  /**
+   * True when RECEIPT_PINNED_PUBLIC_KEY_PEM is set to a valid Ed25519 public
+   * key (X15): approval receipts must be signed under exactly that pinned
+   * key. The public value itself is read by server.ts (like OIDC_JWKS_JSON);
+   * only this presence boolean is recorded here. Blank = no explicit pin
+   * (server.ts then defaults to the signing key's public half, or refuses
+   * embedded-key receipts in live mode).
+   */
+  readonly receiptPinnedPublicKeyPresent: boolean;
   /** True when ABDM_CLIENT_ID is set to a non-blank value. The ID itself is never stored. */
   readonly abdmClientIdPresent: boolean;
   /** True when ABDM_CLIENT_SECRET is set to a non-blank value. The secret itself is never stored. */
@@ -114,6 +124,7 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * string itself is never stored in the returned config. SANCHO_CMEK_ENABLED must be "true" or "false" when
  * set. TRUST_PROXY must be "true" or "false" when set (default false; see the `trustProxy` field).
  * SANCHO_METRICS_ENABLED must be "true" or "false" when set (default false; see `metricsEnabled`).
+ * RECEIPT_PINNED_PUBLIC_KEY_PEM, when non-blank, must be a valid Ed25519 public key (X15; presence only recorded).
  * Live mode requires AUTH_JWT_SECRET or an OIDC configuration (X5: OIDC_ISSUER_URL and/or a valid public
  * OIDC_JWKS_JSON, optional OIDC_AUDIENCE, OIDC_ROLES_CLAIM/OIDC_ORG_CLAIM dotted claim paths).
  * DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
@@ -291,6 +302,18 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   }
   const metricsEnabled = rawMetricsEnabled === "true";
 
+  // X15 receipt trust pinning: a non-blank pin must be a valid Ed25519 public
+  // key (fail closed at startup); its value is never stored in the config.
+  const receiptPinnedRaw = (env.RECEIPT_PINNED_PUBLIC_KEY_PEM ?? "").trim();
+  if (receiptPinnedRaw.length > 0) {
+    try {
+      canonicalPublicKeyPem(receiptPinnedRaw);
+    } catch {
+      throw new ConfigError("RECEIPT_PINNED_PUBLIC_KEY_PEM must be a valid Ed25519 public key");
+    }
+  }
+  const receiptPinnedPublicKeyPresent = receiptPinnedRaw.length > 0;
+
   const rawCspMode = (env.SANCHO_CSP_MODE ?? "").trim().toLowerCase();
   if (rawCspMode !== "" && rawCspMode !== "enforce" && rawCspMode !== "report-only") {
     throw new ConfigError("SANCHO_CSP_MODE must be enforce or report-only");
@@ -335,6 +358,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     cmekEnabled,
     trustProxy,
     metricsEnabled,
+    receiptPinnedPublicKeyPresent,
     abdmClientIdPresent: (env.ABDM_CLIENT_ID ?? "").trim().length > 0,
     abdmClientSecretPresent: (env.ABDM_CLIENT_SECRET ?? "").trim().length > 0,
     dirghaCrewUrl: dirghaCrewUrl.length > 0 ? dirghaCrewUrl : undefined,

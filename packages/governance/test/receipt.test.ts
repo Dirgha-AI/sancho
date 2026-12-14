@@ -5,8 +5,10 @@ import { digestOf } from "../src/digest.js";
 import { generateSigningKeyPair } from "../src/keys.js";
 import {
   RECEIPT_FIELDS,
+  canonicalPublicKeyPem,
   createReceipt,
   payloadHash,
+  receiptPublicKeyMatches,
   verifyReceipt,
   verifyReceiptBinding,
   type ReceiptInput,
@@ -93,6 +95,40 @@ describe("receipt", () => {
   it("fails closed on a malformed envelope", () => {
     expect(verifyReceipt({ receipt: {}, signature: "zz", publicKey: 1 })).toBe(false);
     expect(verifyReceipt(null)).toBe(false);
+  });
+
+  it("pinned mode (X15): the expected key verifies, a different signer does not", () => {
+    const signed = createReceipt(input(), KEYS);
+    expect(verifyReceipt(signed, { expectedPublicKey: KEYS.publicKeyPem })).toBe(true);
+    const other = generateSigningKeyPair();
+    expect(verifyReceipt(signed, { expectedPublicKey: other.publicKeyPem })).toBe(false);
+    // A self-consistent receipt from the other key still fails against this pin:
+    // embedded-key TOFU must not override the pin.
+    const foreign = createReceipt(input(), other);
+    expect(verifyReceipt(foreign)).toBe(true);
+    expect(verifyReceipt(foreign, { expectedPublicKey: KEYS.publicKeyPem })).toBe(false);
+  });
+
+  it("pinned mode accepts the pin spelled with literal \\n escapes and extra whitespace", () => {
+    const signed = createReceipt(input(), KEYS);
+    const escaped = KEYS.publicKeyPem.replaceAll("\n", "\\n");
+    expect(verifyReceipt(signed, { expectedPublicKey: escaped })).toBe(true);
+    expect(receiptPublicKeyMatches(signed.publicKey, `  ${escaped}  `)).toBe(true);
+    expect(canonicalPublicKeyPem(escaped)).toBe(KEYS.publicKeyPem);
+  });
+
+  it("requirePinnedKey fails closed without a pin, even for a valid embedded receipt (X15 live default)", () => {
+    const signed = createReceipt(input(), KEYS);
+    expect(verifyReceipt(signed, { requirePinnedKey: true })).toBe(false);
+    expect(verifyReceipt(signed, { requirePinnedKey: true, expectedPublicKey: "   " })).toBe(false);
+    expect(verifyReceipt(signed, { requirePinnedKey: true, expectedPublicKey: KEYS.publicKeyPem })).toBe(true);
+  });
+
+  it("pinned mode fails closed on a malformed expected key", () => {
+    const signed = createReceipt(input(), KEYS);
+    expect(verifyReceipt(signed, { expectedPublicKey: "not-a-pem" })).toBe(false);
+    expect(receiptPublicKeyMatches(signed.publicKey, "not-a-pem")).toBe(false);
+    expect(() => canonicalPublicKeyPem("not-a-pem")).toThrow();
   });
 
   it("payloadHash and the receipt agree", () => {

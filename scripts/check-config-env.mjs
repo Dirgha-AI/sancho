@@ -74,6 +74,9 @@ export const SOVEREIGN_SUBSET = new Set([
   "SANCHO_NEBIUS_MODEL",
   "PROVIDER_MODE",
   "RECEIPT_SIGNING_PRIVATE_KEY_PEM",
+  // X15 receipt trust pinning (config.ts validates the public pin; server.ts
+  // reads its value): blank = signing-key public half, else live-refused.
+  "RECEIPT_PINNED_PUBLIC_KEY_PEM",
   "SANCHO_CMEK_ENABLED",
   "SANCHO_DATABASE_URL",
   "SARVAM_API_KEY",

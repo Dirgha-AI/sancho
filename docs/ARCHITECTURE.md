@@ -496,6 +496,15 @@ offline with strict exact-key parsing and canonicalisation.
 
 - A signing key that fails to load stops startup; otherwise a per-process
   ephemeral key is used with a warning, so pinning is a deployment choice.
+- Receipt trust is pinned, not embedded (X15): the API accepts an expected
+  public key (`RECEIPT_PINNED_PUBLIC_KEY_PEM`, defaulting to the signing
+  key's public half; live mode without either refuses approval receipts in
+  the case stores) and the web build accepts `VITE_RECEIPT_PUBLIC_KEY_PEM`.
+  Embedded-key self-verification remains only in demo builds, where the
+  receipt page labels it visibly as a demo check; a configured pin always
+  wins. Generate the operator key pair with `npm run gen-receipt-key`
+  (0600 file on explicit `--write` only, key never printed); the live-flip
+  trio is documented in `docs/ops/backup.md`.
 - Malformed receipts, extra fields, a missing WebCrypto implementation, or
   a bad signature each produce a fixed not-verified reason; server error
   bodies are never displayed.

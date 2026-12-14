@@ -1,3 +1,4 @@
+import { generateSigningKeyPair } from "@sancho/governance";
 import { describe, expect, it } from "vitest";
 import { ConfigError, loadConfig } from "../src/config.js";
 
@@ -32,6 +33,7 @@ describe("loadConfig", () => {
       cmekEnabled: false,
       trustProxy: false,
       metricsEnabled: false,
+      receiptPinnedPublicKeyPresent: false,
       abdmClientIdPresent: false,
       abdmClientSecretPresent: false,
       dirghaCrewUrl: undefined,
@@ -215,6 +217,27 @@ describe("loadConfig", () => {
     expect(loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: " TRUE " }).metricsEnabled).toBe(true);
     expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: "yes" })).toThrow(/SANCHO_METRICS_ENABLED/);
     expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_METRICS_ENABLED: "1" })).toThrow(/SANCHO_METRICS_ENABLED/);
+  });
+
+  it("validates RECEIPT_PINNED_PUBLIC_KEY_PEM as an Ed25519 public key, presence only (X15)", () => {
+    expect(loadConfig({ DEMO_MODE: "true" }).receiptPinnedPublicKeyPresent).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", RECEIPT_PINNED_PUBLIC_KEY_PEM: "  " }).receiptPinnedPublicKeyPresent).toBe(
+      false,
+    );
+    const { publicKeyPem } = generateSigningKeyPair();
+    expect(
+      loadConfig({ DEMO_MODE: "true", RECEIPT_PINNED_PUBLIC_KEY_PEM: publicKeyPem }).receiptPinnedPublicKeyPresent,
+    ).toBe(true);
+    // The literal-\n env spelling validates too.
+    expect(
+      loadConfig({
+        DEMO_MODE: "true",
+        RECEIPT_PINNED_PUBLIC_KEY_PEM: publicKeyPem.replaceAll("\n", "\\n"),
+      }).receiptPinnedPublicKeyPresent,
+    ).toBe(true);
+    expect(() =>
+      loadConfig({ DEMO_MODE: "true", RECEIPT_PINNED_PUBLIC_KEY_PEM: "not-a-pem" }),
+    ).toThrow(/RECEIPT_PINNED_PUBLIC_KEY_PEM/);
   });
 
   it("records ABDM credential presence only, never the values (R5)", () => {

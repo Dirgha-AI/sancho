@@ -44,6 +44,10 @@ RUN npm run build -w packages/core \
 # which the private builder does not copy but the public runtime needs.
 FROM builder AS builder-prod
 ENV VITE_DEMO_MODE=false
+# X15: pinned receipt public key for the live web bundle (public key only,
+# never a secret). Blank = live receipt checks refuse (pinned_key_required).
+ARG VITE_RECEIPT_PUBLIC_KEY_PEM=
+ENV VITE_RECEIPT_PUBLIC_KEY_PEM=$VITE_RECEIPT_PUBLIC_KEY_PEM
 RUN npm run build -w apps/web && npm prune --omit=dev
 
 # Sovereign production runtime (runtime-prod): live mode, fail-closed

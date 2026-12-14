@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import demoReceipt from "./demo-receipt.json";
 import {
   blake3Hex,
@@ -6,9 +6,15 @@ import {
   parseSignedReceipt,
   parseSignedReceiptJson,
   payloadMatches,
+  publicKeyBody,
+  resolveReceiptTrust,
   verifySignedReceipt,
   type SignedReceipt,
 } from "./verify";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const signed = demoReceipt as SignedReceipt;
 
@@ -25,9 +31,9 @@ describe("blake3Hex", () => {
 });
 
 describe("verifySignedReceipt", () => {
-  it("verifies the demo receipt with WebCrypto and no network", async () => {
+  it("verifies the demo receipt with WebCrypto and no network (embedded TOFU in demo)", async () => {
     const result = await verifySignedReceipt(signed);
-    expect(result).toEqual({ valid: true, reason: "signature_valid" });
+    expect(result).toEqual({ valid: true, reason: "signature_valid", trust: "embedded_tofu" });
   });
 
   it("fails when a signed field is tampered with", async () => {
@@ -101,13 +107,75 @@ describe("parseSignedReceipt", () => {
   it("verifies a pasted receipt and fails closed when a pasted field is tampered with", async () => {
     const pasted = parseSignedReceiptJson(JSON.stringify(signed));
     if (pasted === undefined) throw new Error("demo receipt did not parse");
-    expect(await verifySignedReceipt(pasted)).toEqual({ valid: true, reason: "signature_valid" });
+    expect(await verifySignedReceipt(pasted)).toEqual({
+      valid: true,
+      reason: "signature_valid",
+      trust: "embedded_tofu",
+    });
 
     const tampered = parseSignedReceiptJson(
       JSON.stringify(mutated((draft) => { receiptOf(draft).payloadHash = "0".repeat(64); })),
     );
     if (tampered === undefined) throw new Error("tampered receipt did not parse");
     expect((await verifySignedReceipt(tampered)).valid).toBe(false);
+  });
+});
+
+describe("receipt trust pinning (X15)", () => {
+  const OTHER_PEM =
+    "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n-----END PUBLIC KEY-----\n";
+
+  it("pinned mode: the demo receipt verifies against its own pinned key, trust=pinned", async () => {
+    expect(await verifySignedReceipt(signed, { pinnedPublicKey: signed.publicKey })).toEqual({
+      valid: true,
+      reason: "signature_valid",
+      trust: "pinned",
+    });
+    // The pin spelled with literal \n escapes (env-var transport) still matches.
+    const escaped = signed.publicKey.replaceAll("\n", "\\n");
+    expect((await verifySignedReceipt(signed, { pinnedPublicKey: escaped })).valid).toBe(true);
+  });
+
+  it("pinned mode: a different pinned key refuses a self-consistent receipt", async () => {
+    expect(await verifySignedReceipt(signed, { pinnedPublicKey: OTHER_PEM })).toEqual({
+      valid: false,
+      reason: "pinned_key_mismatch",
+      trust: "pinned",
+    });
+    // A pin wins even in demo mode: no silent embedded fallback.
+    expect((await verifySignedReceipt(signed, { pinnedPublicKey: OTHER_PEM, demoMode: true })).valid).toBe(false);
+  });
+
+  it("pinned mode fails closed on a malformed pin", async () => {
+    expect(await verifySignedReceipt(signed, { pinnedPublicKey: "not-a-pem" })).toEqual({
+      valid: false,
+      reason: "pinned_key_invalid",
+      trust: "pinned",
+    });
+  });
+
+  it("live mode without a pin refuses every receipt (no embedded TOFU)", async () => {
+    expect(await verifySignedReceipt(signed, { pinnedPublicKey: "", demoMode: false })).toEqual({
+      valid: false,
+      reason: "pinned_key_required",
+      trust: "refused_unpinned_live",
+    });
+  });
+
+  it("resolves trust from the build env when no option is given", () => {
+    vi.stubEnv("VITE_DEMO_MODE", "false");
+    vi.stubEnv("VITE_RECEIPT_PUBLIC_KEY_PEM", signed.publicKey);
+    expect(resolveReceiptTrust().mode).toBe("pinned");
+    vi.stubEnv("VITE_RECEIPT_PUBLIC_KEY_PEM", "");
+    expect(resolveReceiptTrust().mode).toBe("refused_unpinned_live");
+    vi.stubEnv("VITE_DEMO_MODE", "true");
+    expect(resolveReceiptTrust().mode).toBe("embedded_tofu");
+  });
+
+  it("publicKeyBody extracts the DER body and rejects non-PEM text", () => {
+    expect(publicKeyBody(signed.publicKey)).toMatch(/^[A-Za-z0-9+/]+={0,2}$/);
+    expect(publicKeyBody("not-a-pem")).toBeUndefined();
+    expect(publicKeyBody(signed.publicKey.replaceAll("\n", "\\n"))).toBe(publicKeyBody(signed.publicKey));
   });
 });
 

@@ -56,14 +56,46 @@ export function issueApprovalReceipt(input: {
 }
 
 /**
+ * Trust options for approval-receipt verification (X15). `expectedPublicKey`
+ * is the pinned Ed25519 public key receipts must be signed under;
+ * `requirePinnedKey` refuses embedded-key TOFU outright (the live default).
+ */
+export interface ApprovalReceiptTrustOptions {
+  readonly expectedPublicKey?: string;
+  readonly requirePinnedKey?: boolean;
+}
+
+/**
+ * Resolves the verification trust for a deployment: an explicit pin wins,
+ * else the signing key's own public half is the pin (a server only persists
+ * receipts it issued under its pinned key), else live mode requires a pin
+ * and demo mode keeps embedded-key verification. Pure; `server.ts` wires it
+ * into the case stores.
+ */
+export function resolveApprovalReceiptTrust(input: {
+  readonly demoMode: boolean;
+  readonly pinnedPublicKey?: string;
+  readonly signingPublicKey?: string;
+}): ApprovalReceiptTrustOptions {
+  const pin = (input.pinnedPublicKey ?? "").trim() || (input.signingPublicKey ?? "").trim();
+  if (pin.length > 0) {
+    return { expectedPublicKey: pin };
+  }
+  return input.demoMode ? {} : { requirePinnedKey: true };
+}
+
+/**
  * True only for a well-formed receipt whose signature validates and whose
  * digests bind it to exactly this case, prescription and policy. Fails closed
- * on any shape, key, field or digest problem.
+ * on any shape, key, field or digest problem. With trust options (X15) the
+ * embedded key must also be the pinned expected key; `requirePinnedKey`
+ * without one refuses embedded-key TOFU entirely.
  */
 export function approvalReceiptValidFor(
   receipt: unknown,
   caseId: string,
   prescription: Prescription,
+  options: ApprovalReceiptTrustOptions = {},
 ): receipt is SignedReceipt {
   const parsed = SignedReceipt.safeParse(receipt);
   if (!parsed.success) {
@@ -76,7 +108,10 @@ export function approvalReceiptValidFor(
     signed.receipt.timestamp === prescription.approvedAtISO &&
     signed.receipt.actor.type === "clinician" &&
     signed.receipt.actor.id === prescription.clinicianId &&
-    verifyReceipt(signed) &&
+    verifyReceipt(signed, {
+      ...(options.expectedPublicKey === undefined ? {} : { expectedPublicKey: options.expectedPublicKey }),
+      ...(options.requirePinnedKey === undefined ? {} : { requirePinnedKey: options.requirePinnedKey }),
+    }) &&
     verifyReceiptBinding(signed, approvalReceiptPayload(caseId, prescription), APPROVAL_RECEIPT_POLICY)
   );
 }

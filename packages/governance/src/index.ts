@@ -31,10 +31,14 @@ export {
   payloadHash,
   policyDigest,
   receiptMessage,
+  canonicalPublicKeyPem,
+  receiptPublicKeyMatches,
   verifyReceipt,
   verifyReceiptBinding,
   verifySignature,
+  verifySignatureWithKey,
   type ReceiptInput,
+  type ReceiptVerificationOptions,
 } from "./receipt.js";
 export {
   APPROVAL_REQUIRED_ACTIONS,

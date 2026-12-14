@@ -80,6 +80,10 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runtime-prod
+      args:
+        # X15: pinned receipt public key baked into the live web bundle
+        # (public key only). Blank = live receipt checks refuse.
+        VITE_RECEIPT_PUBLIC_KEY_PEM: "${VITE_RECEIPT_PUBLIC_KEY_PEM-}"
     container_name: sancho
     restart: unless-stopped
     depends_on:
@@ -120,6 +124,10 @@ services:
       # no reader on this base and are not used here).
       CLINICIAN_TRUSTED_KEYS: "${CLINICIAN_TRUSTED_KEYS:-}"
       RECEIPT_SIGNING_PRIVATE_KEY_PEM: "${RECEIPT_SIGNING_PRIVATE_KEY_PEM-}"
+      # X15: pinned expected receipt public key (public only). Blank = the
+      # signing key's public half is the pin; with neither, live approval
+      # receipts are refused fail-closed.
+      RECEIPT_PINNED_PUBLIC_KEY_PEM: "${RECEIPT_PINNED_PUBLIC_KEY_PEM-}"
       # Provider passthroughs: blank = that provider is unavailable and
       # the API falls back per its config defaults. PROVIDER_MODE lands
       # with the T7.7 mock seam: unset/blank in the operator env gives

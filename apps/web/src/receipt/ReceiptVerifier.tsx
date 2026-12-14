@@ -5,7 +5,9 @@ import demoReceipt from "./demo-receipt.json";
 import {
   parseSignedReceipt,
   parseSignedReceiptJson,
+  resolveReceiptTrust,
   verifySignedReceipt,
+  type ReceiptTrustMode,
   type SignedReceipt,
   type VerifyResult,
 } from "./verify";
@@ -48,6 +50,39 @@ const REASON_MESSAGES: Readonly<Record<string, { readonly en: string; readonly h
     en: "This browser cannot check proofs. Try a recent browser.",
     hi: "यह ब्राउज़र प्रमाण नहीं जाँच सकता। हाल का ब्राउज़र आज़माएँ।",
   },
+  pinned_key_mismatch: {
+    en: "This proof was signed with a different key than your clinic pinned. Please ask the clinic.",
+    hi: "यह प्रमाण आपके क्लिनिक की पिन की गई कुंजी से अलग कुंजी से हस्ताक्षरित है। कृपया क्लिनिक से पूछें।",
+  },
+  pinned_key_required: {
+    en: "This clinic has not pinned a key for checking proofs, so this proof cannot be accepted yet. Please ask the clinic.",
+    hi: "इस क्लिनिक ने प्रमाण जाँचने के लिए कुंजी पिन नहीं की है, इसलिए यह प्रमाण अभी स्वीकार नहीं किया जा सकता। कृपया क्लिनिक से पूछें।",
+  },
+  pinned_key_invalid: {
+    en: "The pinned checking key in this version is not usable. Please ask the clinic.",
+    hi: "इस संस्करण की पिन की गई जाँच कुंजी उपयोगी नहीं है। कृपया क्लिनिक से पूछें।",
+  },
+};
+
+/**
+ * Visible trust label (X15): what key trust decided this check. In demo
+ * builds the embedded-key TOFU mode is labelled on the patient page itself —
+ * never presented as clinic trust; pinned mode says whose key was enforced;
+ * a live build with no pin says proofs cannot be accepted yet.
+ */
+const TRUST_LABELS: Readonly<Record<ReceiptTrustMode, { readonly en: string; readonly hi: string }>> = {
+  pinned: {
+    en: "Your clinic pinned the key used for this check.",
+    hi: "आपके क्लिनिक ने इस जाँच के लिए कुंजी पिन की है।",
+  },
+  embedded_tofu: {
+    en: "Demo check: this proof carries its own key, so this only shows the record has not changed since it was issued here. It does not prove the clinic issued it.",
+    hi: "डेमो जाँच: इस प्रमाण के साथ उसकी अपनी कुंजी है, इसलिए यह केवल दिखाता है कि रिकॉर्ड जारी होने के बाद नहीं बदला है। यह साबित नहीं करता कि क्लिनिक ने इसे जारी किया है।",
+  },
+  refused_unpinned_live: {
+    en: "Your clinic has not pinned a proof-checking key for this version, so proofs cannot be accepted here yet.",
+    hi: "आपके क्लिनिक ने इस संस्करण के लिए प्रमाण-जाँच कुंजी पिन नहीं की है, इसलिए यहाँ प्रमाण अभी स्वीकार नहीं किए जा सकते।",
+  },
 };
 
 function reasonMessage(code: string | undefined, isHindi: boolean): string {
@@ -72,11 +107,25 @@ function reasonMessage(code: string | undefined, isHindi: boolean): string {
 export function ReceiptVerifier({
   text,
   languageTag = "en",
+  pinnedPublicKey,
+  demoMode,
 }: {
   readonly text: (key: string) => string;
   readonly languageTag?: string;
+  /**
+   * X15 trust overrides for embedders/tests. Defaults read the build env:
+   * `VITE_RECEIPT_PUBLIC_KEY_PEM` (the pinned clinic public key) and
+   * `VITE_DEMO_MODE` (demo builds only may fall back to embedded-key TOFU,
+   * visibly labelled; live builds without a pin refuse every proof).
+   */
+  readonly pinnedPublicKey?: string;
+  readonly demoMode?: boolean;
 }): React.JSX.Element {
   const isHindi = languageTag === "hi" || languageTag.startsWith("hi-");
+  const trustMode = resolveReceiptTrust({
+    ...(pinnedPublicKey === undefined ? {} : { pinnedPublicKey }),
+    ...(demoMode === undefined ? {} : { demoMode }),
+  }).mode;
   // Clinician verifier tools stay unmounted until the patient-facing page's
   // collapsed disclosure is opened, so no technical chrome reaches patients.
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -151,7 +200,10 @@ export function ReceiptVerifier({
     }
     let cancelled = false;
     setPhase("checking");
-    void verifySignedReceipt(candidate).then((verified) => {
+    void verifySignedReceipt(candidate, {
+      ...(pinnedPublicKey === undefined ? {} : { pinnedPublicKey }),
+      ...(demoMode === undefined ? {} : { demoMode }),
+    }).then((verified) => {
       if (!cancelled) {
         setResult(verified);
         setPhase("done");
@@ -160,7 +212,7 @@ export function ReceiptVerifier({
     return () => {
       cancelled = true;
     };
-  }, [candidate]);
+  }, [candidate, pinnedPublicKey, demoMode]);
 
   const blockingError = pasteInvalid
     ? "invalid_receipt_json"
@@ -212,6 +264,10 @@ export function ReceiptVerifier({
                 ? `${text("receipt.verified")} — ${reasonMessage(result?.reason, isHindi)}`
                 : `${text("receipt.notVerified")} — ${reasonMessage(result?.reason, isHindi)}`}
         </span>
+      </p>
+
+      <p role="note" data-testid="receipt-trust-label" className="text-xs text-ink-muted">
+        {isHindi ? TRUST_LABELS[trustMode].hi : TRUST_LABELS[trustMode].en}
       </p>
 
       {valid || checking ? null : (

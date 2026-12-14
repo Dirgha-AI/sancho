@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { CaseRecord, ConsentRecord, OrganizationId, type AuditEvent, type Prescription } from "@sancho/core";
 import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
-import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
+import {
+  approvalReceiptValidFor,
+  type ApprovalReceiptTrustOptions,
+} from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
 import {
   appendApprovalToRecord,
@@ -12,6 +15,7 @@ import {
   parseCaseTombstoneStub,
   type CaseListFilter,
   type CaseListPage,
+  type CaseStoreOptions,
   type CaseStore,
   type CaseTombstoneStub,
   type ConsentCheckOptions,
@@ -290,7 +294,14 @@ function storedTombstone(row: { case_id: unknown; organization_id?: unknown; stu
 }
 
 export class PostgresRlsCaseStore implements CaseStore {
-  constructor(private readonly pool: PostgresPool) {}
+  private readonly receiptTrust: ApprovalReceiptTrustOptions;
+
+  constructor(
+    private readonly pool: PostgresPool,
+    options: CaseStoreOptions = {},
+  ) {
+    this.receiptTrust = options.receiptTrust ?? {};
+  }
 
   /**
    * X3 readiness probe: insert a throwaway probe row under a probe tenant GUC
@@ -571,7 +582,7 @@ export class PostgresRlsCaseStore implements CaseStore {
   }
 
   async approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void> {
-    if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription)) {
+    if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription, this.receiptTrust)) {
       throw new ApiError("conflict", ["receipt"]);
     }
     const org = await this.organizationFor(id);
@@ -634,7 +645,7 @@ export class PostgresRlsCaseStore implements CaseStore {
       if (!caseRow) throw new Error("case store database is invalid");
       const caseRaw = typeof caseRow.record_json === "string" ? JSON.parse(caseRow.record_json) : caseRow.record_json;
       const record = CaseRecord.parse(caseRaw);
-      if (!record.prescriptions.some((item) => approvalReceiptValidFor(receipt, id, item))) {
+      if (!record.prescriptions.some((item) => approvalReceiptValidFor(receipt, id, item, this.receiptTrust))) {
         throw new Error("case store database is invalid");
       }
       return receipt;

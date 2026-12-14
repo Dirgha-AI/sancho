@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
 import { DEMO_TENANT_CONTEXT } from "@sancho/core";
-import type { SigningKeyPair } from "@sancho/governance";
+import { canonicalPublicKeyPem, type SigningKeyPair } from "@sancho/governance";
 import type { AuditLedgerStore } from "./audit/audit-ledger.js";
 import { resolveAuditLedger } from "./audit/audit-ledger-resolution.js";
 import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js";
@@ -13,7 +13,10 @@ import { loadConfig, loadDotEnv, ConfigError, DELETION_PG_CONNECTION_STRING_ENV 
 import { seedDemoCasesForConfig } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
 import { registerWebShell } from "./web-shell.js";
-import { signingKeyPairFromPrivateKeyPem } from "./governance/receipt-issuance.js";
+import {
+  resolveApprovalReceiptTrust,
+  signingKeyPairFromPrivateKeyPem,
+} from "./governance/receipt-issuance.js";
 import { JsonFileCaseStore, MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import {
   JsonFileDeletionRequestStore,
@@ -83,6 +86,37 @@ function receiptSigningKeyPair(): SigningKeyPair | undefined {
 }
 
 const receiptSigningKeys = receiptSigningKeyPair();
+
+/**
+ * X15 receipt trust pinning: the expected Ed25519 public key approval
+ * receipts must verify under. An explicit RECEIPT_PINNED_PUBLIC_KEY_PEM pin
+ * wins (canonicalised here; malformed refuses startup like the signing key);
+ * otherwise the configured signing key's public half is the pin. Resolution
+ * into store trust options lives in receipt-issuance.ts: live mode without
+ * either refuses embedded-key receipts, demo mode keeps embedded checks.
+ */
+function receiptPinnedPublicKey(): string | undefined {
+  const raw = process.env.RECEIPT_PINNED_PUBLIC_KEY_PEM;
+  if (raw === undefined || raw.trim() === "") return undefined;
+  try {
+    return canonicalPublicKeyPem(raw);
+  } catch {
+    console.error(bootRefusedLogLine("receipt_key_invalid", { receipt_key_invalid: true }));
+    console.error("RECEIPT_PINNED_PUBLIC_KEY_PEM must be a valid Ed25519 public key");
+    process.exit(1);
+  }
+}
+
+const receiptTrust = resolveApprovalReceiptTrust({
+  demoMode: config.demoMode,
+  pinnedPublicKey: receiptPinnedPublicKey(),
+  signingPublicKey: receiptSigningKeys?.publicKeyPem,
+});
+if (!config.demoMode && receiptTrust.expectedPublicKey === undefined) {
+  console.warn(
+    "WARNING: live mode has no pinned receipt public key (set RECEIPT_PINNED_PUBLIC_KEY_PEM or RECEIPT_SIGNING_PRIVATE_KEY_PEM); approval receipts will be refused until one is pinned.",
+  );
+}
 // Resolved before any store is opened or demo cases are seeded, so an
 // invalid CLINICIAN_TRUSTED_KEYS refuses startup with no side effects.
 const clinicianTrustedKeys = trustedClinicianKeys();
@@ -110,14 +144,14 @@ try {
     if (connectionString.trim() === "") {
       throw new Error("DATABASE_URL is required when CASE_STORE=postgres");
     }
-    store = new PostgresRlsCaseStore(await createPgPool(connectionString.trim()));
+    store = new PostgresRlsCaseStore(await createPgPool(connectionString.trim()), { receiptTrust });
   } else {
     store =
       config.caseStore === "sqlite"
-        ? new SqliteCaseStore(resolve(config.sqlitePath))
+        ? new SqliteCaseStore(resolve(config.sqlitePath), { receiptTrust })
         : config.caseStore === "json" || config.caseStore === "file"
-          ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")))
-          : new MemoryCaseStore();
+          ? new JsonFileCaseStore(pathToFileURL(join(config.dataDir, "cases.json")), { receiptTrust })
+          : new MemoryCaseStore({ receiptTrust });
   }
   // W13 ledger durability: a non-blank SANCHO_AUDIT_LEDGER_PATH selects a
   // JsonFileAuditLedgerStore at that path for ANY case-store kind (incl.

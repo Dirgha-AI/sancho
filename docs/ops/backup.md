@@ -24,10 +24,8 @@ store is durable SQLite in the service state directory
 audit ledger is a JSON file in the same directory
 (`SANCHO_AUDIT_LEDGER_PATH=/var/lib/sancho/audit-ledger.json`), and the
 memory store remains only for local demo deployments. Flipping
-`DEMO_MODE` to false is a separate owner step: it requires an
-operator-provided `AUTH_JWT_SECRET`, pinned `CLINICIAN_TRUSTED_KEYS`, and
-the OIDC wiring documented in `docs/ARCHITECTURE.md` — none of which R4
-invents.
+`DEMO_MODE` to false is a separate owner step — the live-flip trio below
+(X15) — none of which R4 invents.
 
 `sancho-backup.timer` runs `deploy/backup/sancho-backup.sh` daily
 (installed at `/usr/local/lib/sancho/sancho-backup.sh`). Each run writes
@@ -89,6 +87,47 @@ temp directory and boot the built API against the copy on a spare port
 (`CASE_STORE=sqlite SQLITE_PATH=<temp>/sancho.db DATA_DIR=<temp>
 SANCHO_AUDIT_LEDGER_PATH=<temp>/audit-ledger.json API_PORT=4899`), then
 check `/v1/health` and `/v1/cases` before discarding the copy.
+
+## Live-flip trio (receipt pinning, X15)
+
+`DEMO_MODE=false` is only honest when all three trust anchors are pinned
+by the operator; the server boots without them in some cases, but the
+corresponding capability refuses fail-closed until they are set:
+
+1. **Auth** — `AUTH_JWT_SECRET` set, or OIDC configured
+   (`OIDC_ISSUER_URL`/`OIDC_JWKS_JSON`; see `docs/ARCHITECTURE.md` §8).
+   Live mode without either refuses to boot.
+2. **Clinician approvals** — `CLINICIAN_TRUSTED_KEYS` pinned to the
+   clinicians' Ed25519 public keys. Blank keeps booting with a loud
+   warning, but live approvals themselves are refused (R3).
+3. **Receipts** — an Ed25519 receipt key pair, pinned on both sides:
+   - server signing: `RECEIPT_SIGNING_PRIVATE_KEY_PEM` (generate with
+     `npm run gen-receipt-key -- --write <file>`; writes a 0600 file only
+     on that explicit flag and never prints the key; back the file up
+     with the env, never commit it);
+   - server verification pin: `RECEIPT_PINNED_PUBLIC_KEY_PEM` (the public
+     half; blank defaults to the signing key's public half). With
+     neither set, live mode logs a loud boot warning and the case stores
+     refuse approval receipts — embedded-key receipts are not accepted
+     as clinic-issued in live mode;
+   - web verification pin: `VITE_RECEIPT_PUBLIC_KEY_PEM` at **build**
+     time (same public key; Docker `builder-prod` build arg, passed by
+     the sovereign compose file). A live web build without it refuses
+     every proof on `/receipt` (`pinned_key_required`).
+
+Extract the public half from the generated 0600 file with
+`openssl pkey -in <file> -pubout -outform PEM` — public output, safe to
+pin in env and build args. The private key is never printed by the
+generator and must stay out of git, logs, and this repo alongside the
+backed-up env file (which the daily backup already carries at 0600).
+
+Embedded-key (TOFU) verification survives **only in demo builds**, where
+the `/receipt` page visibly labels it ("Demo check: this proof carries
+its own key… It does not prove the clinic issued it."). A pin, once
+configured, always wins — demo included. Rotation: generate a new pair,
+rebuild the web with the new public pin, then move the server env;
+receipts under the old key stop verifying as pinned once the web pin
+moves, so rotate deliberately.
 
 ## Configuration (non-secret env only)
 

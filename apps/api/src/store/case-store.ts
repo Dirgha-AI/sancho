@@ -13,8 +13,21 @@ import {
 } from "@sancho/core";
 import { SignedReceipt, type SignedReceipt as SignedReceiptType } from "@sancho/governance";
 import { ApiError } from "../errors.js";
-import { approvalReceiptValidFor } from "../governance/receipt-issuance.js";
+import {
+  approvalReceiptValidFor,
+  type ApprovalReceiptTrustOptions,
+} from "../governance/receipt-issuance.js";
 import type { Provenance } from "../provenance.js";
+
+/**
+ * Optional store wiring (X15): `receiptTrust` pins approval-receipt
+ * verification to an expected public key (or refuses embedded-key TOFU via
+ * `requirePinnedKey`). Omitted keeps the historical embedded-key check.
+ * The standalone server resolves it from the receipt key pair / pin env.
+ */
+export interface CaseStoreOptions {
+  readonly receiptTrust?: ApprovalReceiptTrustOptions;
+}
 
 export interface CaseListFilter {
   readonly status?: CaseStatus;
@@ -337,6 +350,11 @@ export function appendApprovalToRecord(
 abstract class BaseCaseStore implements CaseStore {
   protected state: CaseMap = new Map();
   private queue: Promise<unknown> = Promise.resolve();
+  protected readonly receiptTrust: ApprovalReceiptTrustOptions;
+
+  constructor(options: CaseStoreOptions = {}) {
+    this.receiptTrust = options.receiptTrust ?? {};
+  }
 
   /** Saves the whole state. Called before the new state replaces the old one, so a failed save changes nothing. */
   protected abstract persist(next: CaseMap): Promise<void>;
@@ -470,7 +488,7 @@ abstract class BaseCaseStore implements CaseStore {
 
   approve(id: string, prescription: Prescription, event: AuditEvent, receipt?: SignedReceiptType): Promise<void> {
     return this.mutate((draft) => {
-      if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription)) {
+      if (receipt !== undefined && !approvalReceiptValidFor(receipt, id, prescription, this.receiptTrust)) {
         throw new ApiError("conflict", ["receipt"]);
       }
       const existing = draft.get(id);
@@ -694,7 +712,7 @@ export function parseCaseTombstoneStub(value: unknown): CaseTombstoneStub | unde
   };
 }
 
-function loadState(file: URL): CaseMap {
+function loadState(file: URL, receiptTrust: ApprovalReceiptTrustOptions = {}): CaseMap {
   const state: CaseMap = new Map();
   const path = fileURLToPath(file);
   if (!existsSync(path)) {
@@ -741,7 +759,9 @@ function loadState(file: URL): CaseMap {
       const parsed = SignedReceipt.safeParse(entry.receipt);
       if (
         !parsed.success ||
-        !record.data.prescriptions.some((item) => approvalReceiptValidFor(parsed.data, record.data.id, item))
+        !record.data.prescriptions.some((item) =>
+          approvalReceiptValidFor(parsed.data, record.data.id, item, receiptTrust),
+        )
       ) {
         throw unreadable();
       }
@@ -766,10 +786,10 @@ function loadState(file: URL): CaseMap {
 export class JsonFileCaseStore extends BaseCaseStore {
   private readonly file: URL;
 
-  constructor(file: URL) {
-    super();
+  constructor(file: URL, options: CaseStoreOptions = {}) {
+    super(options);
     this.file = file;
-    this.state = loadState(file);
+    this.state = loadState(file, options.receiptTrust ?? {});
   }
 
   protected async persist(next: CaseMap): Promise<void> {
