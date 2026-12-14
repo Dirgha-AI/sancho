@@ -1,0 +1,123 @@
+name: Release
+
+# Tagged releases only (queue item X18): push a `v*` tag whose number has
+# a matching `## [x.y.z]` section in CHANGELOG.md and this workflow
+# builds, size-checks, generates the CycloneDX SBOM, packages the built
+# web/API trees, writes SHA256SUMS, attests build provenance for the
+# tarball + SBOM + SHA256SUMS (actions/attest-build-provenance), and
+# creates the GitHub Release with the CHANGELOG section as its body and
+# the artifacts attached. Cosign signing is NOT wired here: it stays
+# owner-gated per docs/ops/release-signing.md, and nothing in this
+# workflow fabricates a signature. Actions are pinned by commit SHA.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the GitHub Release and upload assets
+      id-token: write # OIDC for build-provenance attestations
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Plain production build (no demo/design-gallery flags) + size gate.
+      - name: Build
+        run: npm run build
+
+      - name: Size check
+        run: npm run size
+
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format=cyclonedx > sbom.cyclonedx.json
+
+      # Package exactly what was built and size-checked: the web dist
+      # (served shell) and the API dist it runs against, plus the SBOM.
+      - name: Package release tarball and checksums
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p "release/sancho-${VERSION}"
+          cp -r apps/web/dist "release/sancho-${VERSION}/web-dist"
+          cp -r apps/api/dist "release/sancho-${VERSION}/api-dist"
+          cp sbom.cyclonedx.json "release/sancho-${VERSION}/"
+          tar -czf "sancho-${VERSION}.tar.gz" -C release "sancho-${VERSION}"
+          sha256sum "sancho-${VERSION}.tar.gz" sbom.cyclonedx.json > SHA256SUMS
+          cat SHA256SUMS
+
+      # Release body = the CHANGELOG section for this tag's version.
+      # Fail closed when the section is missing: a mistagged or
+      # undocumented release must not ship with invented notes.
+      - name: Extract CHANGELOG section for this tag
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          tag = os.environ["VERSION"]
+          ver = tag[1:] if tag.startswith("v") else tag
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## \[{re.escape(ver)}\].*$", text, re.M)
+          if not m:
+              sys.exit(f"No CHANGELOG.md section for [{ver}] (tag {tag}); refusing to invent release notes")
+          rest = text[m.end():]
+          nxt = re.search(r"^## \[", rest, re.M)
+          section = (rest[:nxt.start()] if nxt else rest).strip()
+          open("release-notes.md", "w", encoding="utf-8").write(f"# Sancho {tag}\n\n{section}\n")
+          print(f"release notes from CHANGELOG [{ver}]: {len(section)} chars")
+          PY
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            sancho-${{ github.ref_name }}.tar.gz
+            sbom.cyclonedx.json
+            SHA256SUMS
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sancho-${{ github.ref_name }}
+          path: |
+            sancho-${{ github.ref_name }}.tar.gz
+            sbom.cyclonedx.json
+            SHA256SUMS
+          if-no-files-found: error
+
+      # Create the release on first run; on a re-run, replace its assets
+      # in place instead of failing on the duplicate tag.
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          assets=("sancho-${VERSION}.tar.gz" sbom.cyclonedx.json SHA256SUMS)
+          if gh release view "${VERSION}" >/dev/null 2>&1; then
+            gh release upload "${VERSION}" "${assets[@]}" --clobber
+          else
+            gh release create "${VERSION}" \
+              --title "Sancho ${VERSION}" \
+              --notes-file release-notes.md \
+              "${assets[@]}"
+          fi
