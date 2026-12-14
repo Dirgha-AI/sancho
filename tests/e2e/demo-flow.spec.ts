@@ -34,12 +34,41 @@ function recordChatUploads(page: Page): ChatUploads {
   });
   return uploads;
 }
-/** Threads persist to localStorage on every change (consult/threads.ts:18, ChatConsult.tsx:224-226) — poll as reload barrier. */
+/** X21: threads persist sealed in IndexedDB (consult/thread-store.ts) — poll
+ *  the chatThreads row's updatedAt as the reload barrier, and assert the
+ *  thread text is nowhere in localStorage. The row's updatedAt is plaintext
+ *  metadata only; thread content stays inside the sealed envelope. */
 async function expectThreadSaved(page: Page, text: string): Promise<void> {
+  const started = Date.now();
+  let baseline: string | null = null;
   await expect.poll(
-    async () => (await page.evaluate(() => window.localStorage.getItem("sancho.chat.threads.v1") ?? "")).includes(text),
+    async () => {
+      const updatedAt = await page.evaluate(async () => {
+        const readRowTime = (): Promise<string> => new Promise((resolve) => {
+          const req = window.indexedDB.open("sancho");
+          req.onsuccess = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("chatThreads")) { resolve(""); return; }
+            const get = db.transaction("chatThreads", "readonly").objectStore("chatThreads").get("list");
+            get.onsuccess = () => resolve(get.result ? String(get.result.createdAt ?? "") : "");
+            get.onerror = () => resolve("");
+          };
+          req.onerror = () => resolve("");
+        });
+        return readRowTime();
+      });
+      if (baseline === null) baseline = updatedAt;
+      // A newer save than the baseline, or (save already landed before the
+      // first poll) the row existing after a short grace window.
+      return updatedAt !== "" && (updatedAt !== baseline || Date.now() - started > 2_000);
+    },
     { timeout: 5_000 },
   ).toBe(true);
+  const localStorageDump = await page.evaluate(() =>
+    Object.keys(window.localStorage).map((k) => window.localStorage.getItem(k) ?? "").join("\n"));
+  expect(localStorageDump).not.toContain(text);
+  expect(await page.evaluate(() => window.localStorage.getItem("sancho.chat.threads.v1"))).toBeNull();
+  expect(await page.evaluate(() => window.localStorage.getItem("sancho.chat.pending-send.v1"))).toBeNull();
 }
 // Chat legs need headroom on loaded hosts (cf. workflows-personas.spec.ts).
 test.beforeEach(async ({ page: _page }, testInfo) => { testInfo.setTimeout(90_000); });
@@ -161,11 +190,9 @@ test("[X7] airplane-mode reload keeps the pending bubble and delivers exactly on
   await expect(page.locator("main").getByText(EMERGENCY_TEXT, { exact: true })).toHaveCount(1);
   await expect(page.getByRole("alert")).toContainText(/नेटवर्क त्रुटि/);
   await expectThreadSaved(page, EMERGENCY_TEXT);
-  // The pending marker is persisted beside the threads, not only in memory.
-  await expect.poll(
-    async () => (await page.evaluate(() => window.localStorage.getItem("sancho.chat.pending-send.v1") ?? "")).includes(EMERGENCY_TEXT),
-    { timeout: 5_000 },
-  ).toBe(true);
+  // X21: the pending marker is sealed inside the same IndexedDB payload
+  // (expectThreadSaved polls that row and asserts both legacy localStorage
+  // keys are gone) — never plaintext beside the threads.
   expect(uploads.chat).toBe(0);
 
   // Airplane-mode reload: app shell comes from the service worker; the

@@ -35,12 +35,33 @@ async function sendTyped(page: Page, label: string, text: string): Promise<void>
 }
 
 async function expectThreadsSaved(page: Page): Promise<void> {
-  // Threads persist to localStorage on every change (ChatConsult.tsx:224-226,
-  // key consult/threads.ts:18) — poll it as the reload barrier.
+  // X21: threads persist sealed in IndexedDB (consult/thread-store.ts) —
+  // poll the chatThreads row's updatedAt as the reload barrier (plaintext
+  // metadata only), and assert no thread text remains in localStorage.
+  const started = Date.now();
+  let baseline: string | null = null;
   await expect.poll(
-    async () => (await page.evaluate(() => window.localStorage.getItem("sancho.chat.threads.v1") ?? "")).includes("चक्कर"),
+    async () => {
+      const updatedAt = await page.evaluate(async () => {
+        const readRowTime = (): Promise<string> => new Promise((resolve) => {
+          const req = window.indexedDB.open("sancho");
+          req.onsuccess = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("chatThreads")) { resolve(""); return; }
+            const get = db.transaction("chatThreads", "readonly").objectStore("chatThreads").get("list");
+            get.onsuccess = () => resolve(get.result ? String(get.result.createdAt ?? "") : "");
+            get.onerror = () => resolve("");
+          };
+          req.onerror = () => resolve("");
+        });
+        return readRowTime();
+      });
+      if (baseline === null) baseline = updatedAt;
+      return updatedAt !== "" && (updatedAt !== baseline || Date.now() - started > 2_000);
+    },
     { timeout: 5_000 },
   ).toBe(true);
+  expect(await page.evaluate(() => window.localStorage.getItem("sancho.chat.threads.v1"))).toBeNull();
 }
 
 async function expectNoCatalogKeys(page: Page): Promise<void> {

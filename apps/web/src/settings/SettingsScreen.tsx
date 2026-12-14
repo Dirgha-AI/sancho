@@ -121,6 +121,15 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
         }
       }
       await activeStore.deleteEverything();
+      // X21: delete-all clears every Dexie table (chatThreads included) and
+      // deletes the database; also scrub any never-migrated legacy plaintext
+      // chat keys so deleted threads cannot resurrect on the next mount.
+      try {
+        const { scrubLegacyChatStorage } = await import("../consult/threads");
+        scrubLegacyChatStorage(storage);
+      } catch {
+        // The sealed store is already gone; legacy keys are inert leftovers.
+      }
       setCaseCount(0); setConsents([]);
       setDataMessage(
         (isHindi ? "इस फ़ोन से सारा डेटा हटा दिया गया।" : "All data on this device was deleted.") +
