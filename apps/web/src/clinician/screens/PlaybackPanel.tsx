@@ -1,7 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CaseRecord } from "@sancho/core";
 import { openLocalStore } from "@/store/local";
+import { useStrings } from "@/i18n/useStrings";
+import "../strings";
 import { factMoments, reachedEnd, type PlaybackWindow } from "../model/playback";
+
+/**
+ * Object URL for the case's on-device audio (X23: shared by the panel and by
+ * FactRow inline playback), or null while unavailable / when disabled. The
+ * audio is read from the on-device store, so it never leaves the device and
+ * playback works with no network. The URL is revoked on cleanup.
+ */
+export function useCaseAudioSrc(recordId: string, enabled = true): string | null {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let objectUrl: string | null = null;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const store = await openLocalStore();
+        const media = await store.readMediaBytes(recordId);
+        const audio = media.find((entry) => entry.kind === "audio");
+        if (audio === undefined || cancelled) return;
+        // Copy onto an explicit ArrayBuffer so the bytes are a valid BlobPart.
+        const bytes = new Uint8Array(new ArrayBuffer(audio.bytes.length));
+        bytes.set(audio.bytes);
+        objectUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/webm" }));
+        setSrc(objectUrl);
+      } catch {
+        // No on-device audio for this case: playback stays unavailable.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl !== null) URL.revokeObjectURL(objectUrl);
+      setSrc(null);
+    };
+  }, [recordId, enabled]);
+  return src;
+}
 
 /**
  * Plays the exact seconds of the patient's own recording that a fact came from
@@ -12,34 +50,11 @@ import { factMoments, reachedEnd, type PlaybackWindow } from "../model/playback"
  * window — the panel never plays the whole recording as a stand-in for a span.
  */
 export function PlaybackPanel({ record }: { readonly record: CaseRecord }): React.JSX.Element | null {
+  const { text } = useStrings();
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const moments = factMoments(record.facts);
-
-  useEffect(() => {
-    let objectUrl: string | null = null;
-    let cancelled = false;
-    void (async () => {
-      try {
-        const store = await openLocalStore();
-        const media = await store.readMediaBytes(record.id);
-        const audio = media.find((entry) => entry.kind === "audio");
-        if (audio === undefined || cancelled) return;
-        // Copy onto an explicit ArrayBuffer so the bytes are a valid BlobPart.
-        const bytes = new Uint8Array(new ArrayBuffer(audio.bytes.length));
-        bytes.set(audio.bytes);
-        objectUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/webm" }));
-        setSrc(objectUrl);
-      } catch {
-        // No on-device audio for this case: the panel stays hidden.
-      }
-    })();
-    return () => {
-      cancelled = true;
-      if (objectUrl !== null) URL.revokeObjectURL(objectUrl);
-    };
-  }, [record.id]);
+  const src = useCaseAudioSrc(record.id, moments.length > 0);
 
   const play = useCallback((factId: string, window: PlaybackWindow) => {
     const audio = audioRef.current;
@@ -65,7 +80,7 @@ export function PlaybackPanel({ record }: { readonly record: CaseRecord }): Reac
   return (
     <section aria-labelledby="moments-title" className="rounded-xl border bg-muted/30 p-4">
       <h2 id="moments-title" className="text-sm font-semibold">
-        Play the moment behind a fact
+        {text("clinicianCase.playMomentTitle")}
       </h2>
       <audio
         ref={audioRef}
@@ -74,9 +89,9 @@ export function PlaybackPanel({ record }: { readonly record: CaseRecord }): Reac
         preload="metadata"
         src={src}
         onTimeUpdate={onTimeUpdate}
-        aria-label="Patient audio evidence"
+        aria-label={text("clinicianCase.audioEvidence")}
       >
-        Audio playback is unavailable in this browser.
+        {text("clinicianCase.audioUnavailable")}
       </audio>
       <ul className="mt-2 grid gap-1">
         {moments.map((moment) => (
@@ -86,7 +101,11 @@ export function PlaybackPanel({ record }: { readonly record: CaseRecord }): Reac
               className="rounded border px-3 py-1 text-sm"
               onClick={() => play(moment.factId, moment.window)}
             >
-              {`Play “${moment.key}” (${moment.window.startSeconds.toFixed(1)}–${moment.window.stopSeconds.toFixed(1)}s)`}
+              {text("clinicianCase.playMoment", {
+                key: moment.key,
+                start: moment.window.startSeconds.toFixed(1),
+                stop: moment.window.stopSeconds.toFixed(1),
+              })}
             </button>
           </li>
         ))}

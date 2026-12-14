@@ -26,6 +26,24 @@ export function reachedEnd(currentSeconds: number, window: PlaybackWindow): bool
   return currentSeconds >= window.stopSeconds;
 }
 
+/**
+ * The linked audio segment of one fact (X23), for inline seek-and-play in its
+ * row. Unlike `factMoments`, this does not require a per-fact audio blob id:
+ * the case recording is the audio being played, and the fact's segment range
+ * selects where in it to start. Fails closed to `null` (play nothing) when
+ * the range is missing, empty or inverted — never the whole recording.
+ */
+export function factPlaybackWindow(fact: {
+  readonly evidenceRef?: {
+    readonly audioStartMs?: number;
+    readonly audioEndMs?: number;
+  };
+}): PlaybackWindow | null {
+  const ref = fact.evidenceRef;
+  if (ref === undefined) return null;
+  return playbackWindow(ref.audioStartMs ?? Number.NaN, ref.audioEndMs ?? Number.NaN);
+}
+
 /** The moments a case can play, one per fact that carries a time window. */
 export function factMoments(
   facts: readonly {

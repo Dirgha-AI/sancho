@@ -66,6 +66,60 @@ describe("X6 linked evidence in the clinician brief", () => {
     expect(markup).toContain(" today");
   });
 
+  it("X23: a fact with a linked audio segment gets an inline seek-and-play button for that segment", () => {
+    const record = recordWithFacts(
+      [
+        {
+          id: FACT_ID,
+          key: "symptom",
+          value: "chest pain",
+          source: "patient_text",
+          confirmed: false,
+          language: "en",
+          originalText: "chest pain",
+          reviewStatus: "drafted",
+          evidenceRef: {
+            answerId: "30000000-0000-4000-8000-000000000001",
+            sourceMessageId: "msg-synthetic-1",
+            audioStartMs: 1200,
+            audioEndMs: 3400,
+            span: { start: 7, end: 17, text: "chest pain" },
+          },
+        },
+      ],
+      "I have chest pain today",
+    );
+
+    const markup = renderToStaticMarkup(<BriefPanel record={record} />);
+    // Catalog text (en) with the segment window formatted in seconds.
+    expect(markup).toContain("Play linked audio segment (1.2–3.4s)");
+    // Static render has not loaded the on-device audio, so the button is
+    // present but disabled (seek-and-play enables once the audio is ready).
+    expect(markup).toContain("disabled");
+  });
+
+  it("X23: a fact without a linked audio segment gets no inline playback button", () => {
+    const record = recordWithFacts(
+      [
+        {
+          id: UNLINKED_FACT_ID,
+          key: "caregiver_note",
+          value: "mother reports fever",
+          source: "caregiver",
+          confirmed: false,
+          language: "en",
+          originalText: "fever",
+          reviewStatus: "drafted",
+        },
+      ],
+      "mother reports fever today",
+    );
+
+    const markup = renderToStaticMarkup(<BriefPanel record={record} />);
+    expect(markup).not.toContain("Play linked audio segment");
+    expect(markup).not.toContain("Stop linked audio segment");
+  });
+
   it("shows no linked source (and no mark) for a fact without an evidence link", () => {
     const record = recordWithFacts(
       [
