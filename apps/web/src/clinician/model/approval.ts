@@ -13,6 +13,23 @@ export function nextApprovalStep(step: ApprovalStep, event: ApprovalEvent): Appr
   return step;
 }
 
+/**
+ * Plain clinician-facing text for an approval failure (X23). The raw error
+ * message is never shown: known internal failures map to a fixed catalog
+ * key, and everything else (including non-Error throws and gateway errors)
+ * collapses to the generic message. `text` is the caller's catalog resolver,
+ * so this stays pure and unit-testable without the i18n registry.
+ */
+export function approvalErrorMessage(
+  error: unknown,
+  text: (key: string) => string,
+): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message.startsWith("incomplete_approval:")) return text("clinicianCase.approvalIncomplete");
+  if (message === "case not found") return text("clinicianCase.approvalCaseNotFound");
+  return text("clinicianCase.approvalFailed");
+}
+
 export async function approveCase(input: { caseId: string; draft: PrescriptionDraft; clinicianId: string; now: string; confirmedInDialog: true; registry: readonly LanguageEntry[] }, deps: { source: CaseSource; approveOnGateway: ((caseId: string, body: unknown) => Promise<ApprovedInstruction>) | null; newAuditId: () => string }): Promise<{ record: CaseRecord; instruction: ApprovedInstruction }> {
   const state = approvalState(input.draft, input.registry);
   if (!state.enabled) throw new Error(`incomplete_approval:${[...state.missing, ...state.unconfirmed].join(",")}`);

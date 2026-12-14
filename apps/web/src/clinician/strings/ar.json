@@ -133,5 +133,430 @@
     "text": "",
     "review": "missing",
     "clinical": null
+  },
+  "clinicianCase.syntheticCase": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.workspaceTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.statusNeedsReview": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.statusApproved": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.statusDraft": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.language": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.queueState": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.redFlagState": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.age": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.hours": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.audioEvidence": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.audioUnavailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.audioLinkedNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.showSourceEvidence": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.source": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.originalText": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.notSupplied": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.transcriptSpan": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.charactersSpan": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.answer": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.transcriptStatus": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.sourceMessage": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.segment": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.segmentRange": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.segmentFrom": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.audio": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.linkedAudioAvailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.briefTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.sourceLinkedFacts": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.transcriptEvidence": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.originalTranscript": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.transcriptNotAvailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.englishTranslation": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.translationNotAvailable": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.unknownFields": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.noUnknownFields": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.redFlagStateLine": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.highlightSourceSegment": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.noLinkedSource": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineRange": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineFrom": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.playSegment": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.stopSegment": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.photoCandidates": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.ocrUnconfirmed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.ocrNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.noPhotoCandidates": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.auditTimeline": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.auditApproved": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.auditFact": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.noClinicianChanges": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.fieldMedicineName": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.fieldStrength": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.fieldDose": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.fieldFrequency": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.fieldDuration": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.fieldInstructionText": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.structuredPrescription": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.approveAndCreateReminder": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.approvedReminderCreated": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.hearReportExplained": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.confirmReminder": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.completeEveryField": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.cancel": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.confirmApproval": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.approvalFailed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.approvalIncomplete": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.approvalCaseNotFound": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactGranted": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactDenied": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactRequired": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.reminderBrowserEnabled": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.reminderInAppDenied": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.reminderNativeFailed": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.backToQueue": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.factReview": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.confirmFact": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.editFact": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.rejectFact": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.factActionsNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.interoperability": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.exportFhir": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.exportFhirNote": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.playMomentTitle": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
+  },
+  "clinicianCase.playMoment": {
+    "text": "",
+    "review": "missing",
+    "clinical": null
   }
 }

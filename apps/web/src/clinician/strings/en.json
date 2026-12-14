@@ -133,5 +133,430 @@
     "text": "The brief could not be read aloud.",
     "review": "reviewed",
     "clinical": null
+  },
+  "clinicianCase.syntheticCase": {
+    "text": "Synthetic case · {id}",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.workspaceTitle": {
+    "text": "Clinician evidence workspace",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.statusNeedsReview": {
+    "text": "Needs clinician review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.statusApproved": {
+    "text": "Approved",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.statusDraft": {
+    "text": "Draft",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.language": {
+    "text": "Language",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.queueState": {
+    "text": "Queue state",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.redFlagState": {
+    "text": "Red-flag state",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.age": {
+    "text": "Age",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.hours": {
+    "text": "{hours} hours",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.audioEvidence": {
+    "text": "Audio evidence",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.audioUnavailable": {
+    "text": "Audio playback is unavailable in this browser.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.audioLinkedNote": {
+    "text": "Original audio remains linked to this case.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.showSourceEvidence": {
+    "text": "Show source evidence",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.source": {
+    "text": "Source",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.originalText": {
+    "text": "Original text",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.notSupplied": {
+    "text": "Not supplied",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.transcriptSpan": {
+    "text": "Transcript span",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.charactersSpan": {
+    "text": "Characters {start}–{end}: “{text}”",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.answer": {
+    "text": "Answer",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.transcriptStatus": {
+    "text": "transcript {status}",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.sourceMessage": {
+    "text": "Source message",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.segment": {
+    "text": "Segment",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.segmentRange": {
+    "text": "{start}–{end} ms",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.segmentFrom": {
+    "text": "{start} ms",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.audio": {
+    "text": "Audio",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.linkedAudioAvailable": {
+    "text": "Linked audio evidence available",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.briefTitle": {
+    "text": "AI-drafted intake brief",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.sourceLinkedFacts": {
+    "text": "Source-linked facts",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.transcriptEvidence": {
+    "text": "Transcript evidence",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.originalTranscript": {
+    "text": "Original transcript",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.transcriptNotAvailable": {
+    "text": "Not available",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.englishTranslation": {
+    "text": "English translation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.translationNotAvailable": {
+    "text": "Translation not available",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.unknownFields": {
+    "text": "Unknown fields",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.noUnknownFields": {
+    "text": "No unknown fields recorded.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.redFlagStateLine": {
+    "text": "Red-flag state:",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.highlightSourceSegment": {
+    "text": "Highlight source segment",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.noLinkedSource": {
+    "text": "No linked source segment.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineRange": {
+    "text": "segment {start}–{end} ms",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineFrom": {
+    "text": "segment from {start} ms",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.playSegment": {
+    "text": "Play linked audio segment ({start}–{stop}s)",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.stopSegment": {
+    "text": "Stop linked audio segment",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.photoCandidates": {
+    "text": "Photo candidates",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.ocrUnconfirmed": {
+    "text": "Unconfirmed, from photo",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.ocrNote": {
+    "text": "Requires explicit clinician approval. Not used to create a reminder.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.noPhotoCandidates": {
+    "text": "No photo candidates.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.auditTimeline": {
+    "text": "Audit timeline",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.auditApproved": {
+    "text": "Prescription approved and reminder created",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.auditFact": {
+    "text": "Fact {action}",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.noClinicianChanges": {
+    "text": "No clinician changes recorded yet.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.fieldMedicineName": {
+    "text": "Medicine",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.fieldStrength": {
+    "text": "Strength",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.fieldDose": {
+    "text": "Dose",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.fieldFrequency": {
+    "text": "Frequency",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.fieldDuration": {
+    "text": "Duration",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.fieldInstructionText": {
+    "text": "Instructions",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.structuredPrescription": {
+    "text": "Structured prescription",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.approveAndCreateReminder": {
+    "text": "Approve and create reminder",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.approvedReminderCreated": {
+    "text": "Approved. Reminder created from the clinician-approved instruction.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.hearReportExplained": {
+    "text": "Hear your report explained",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.confirmReminder": {
+    "text": "Confirm reminder",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.completeEveryField": {
+    "text": "Complete every field before approving.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.cancel": {
+    "text": "Cancel",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.confirmApproval": {
+    "text": "Confirm approval",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.approvalFailed": {
+    "text": "Approval failed. Please review the prescription and try again.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.approvalIncomplete": {
+    "text": "Some prescription fields are still incomplete. Complete every field and confirm each one before approving.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.approvalCaseNotFound": {
+    "text": "This case could not be found. Reload the case and try again.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactGranted": {
+    "text": "Approved. {count} exact reminders scheduled.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactDenied": {
+    "text": "Approved. {count} exact reminders scheduled; notification permission is denied.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactRequired": {
+    "text": "Approved. Exact alarm permission is required; reminders remain available inside Sancho.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.reminderBrowserEnabled": {
+    "text": "Approved. In-app and browser background reminders are enabled while Sancho is running.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.reminderInAppDenied": {
+    "text": "Approved. In-app reminders are active while Sancho is open; notification permission is unavailable.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.reminderNativeFailed": {
+    "text": "Approved. Native reminder scheduling failed; reminders remain available inside Sancho.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.backToQueue": {
+    "text": "Back to Clinician queue",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.factReview": {
+    "text": "Fact review",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.confirmFact": {
+    "text": "Confirm fact",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.editFact": {
+    "text": "Edit fact",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.rejectFact": {
+    "text": "Reject fact",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.factActionsNote": {
+    "text": "These actions preserve the original evidence and write an audit event.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.interoperability": {
+    "text": "Interoperability",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.exportFhir": {
+    "text": "Export FHIR R4",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.exportFhirNote": {
+    "text": "Exports a local document bundle. MedicationRequest resources appear only for matching clinician-approved instructions.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.playMomentTitle": {
+    "text": "Play the moment behind a fact",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.playMoment": {
+    "text": "Play “{key}” ({start}–{stop}s)",
+    "review": "reviewed",
+    "clinical": null
   }
 }
