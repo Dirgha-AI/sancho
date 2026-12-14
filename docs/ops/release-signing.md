@@ -1,11 +1,17 @@
 # Release signing (cosign) — operator runbook
 
-Status: **documented, not yet wired.** No signing key, keyless identity, or
+Status: **cosign documented, not yet wired; GitHub build provenance
+wired (X18).** No cosign signing key, keyless cosign identity, or cosign
 signature exists for Sancho release artifacts today, and nothing in this
-repository fabricates one. Unsigned artifacts must be described as unsigned
-until the owner provisions an identity (below) and a signing step lands in a
-release workflow. The Gates workflow already publishes an *unsigned*
-CycloneDX SBOM artifact (`sbom.cyclonedx.json`, queue item X8).
+repository fabricates one. The tag-triggered release workflow
+(`.github/workflows/release.yml`, queue item X18) builds the release
+tarball, generates the CycloneDX SBOM, writes `SHA256SUMS`, and attaches
+*GitHub build-provenance attestations*
+(`actions/attest-build-provenance`) for those files — provenance, not a
+cosign signature. The Gates workflow also publishes an *unsigned*
+CycloneDX SBOM artifact (`sbom.cyclonedx.json`, queue item X8). Until the
+owner provisions a cosign identity (below) and a cosign signing step
+lands, artifacts must be described as cosign-unsigned.
 
 ## Choose one identity model
 
@@ -66,12 +72,16 @@ identity — stop the rollout, do not fall back to unsigned trust.
 ## Wiring checklist (owner-gated, not done by X8)
 
 - [ ] Pick keyless vs key-based and record the identity in this file.
-- [ ] Add a release workflow (tags `v*`) that builds, generates the SBOM,
-      checksums, signs by digest/blob as above, and attaches
-      `.sig`/certificate material to the GitHub Release.
+- [x] Add a release workflow (tags `v*`) that builds, generates the SBOM,
+      checksums, and attaches GitHub build-provenance attestations
+      (`.github/workflows/release.yml`, X18).
+- [ ] Add cosign signing by digest/blob as above to that workflow, and
+      attach `.sig`/certificate material to the GitHub Release.
 - [ ] Publish the verifier command (exact identity regexp or pinned public
       key) in the release notes.
 - [ ] Drill: sign a throwaway blob in CI, verify it offline, revoke/rotate
       the identity once on a test artifact before the first real release.
 
-Until every box is checked, treat every Sancho artifact as unsigned.
+Until the cosign boxes are checked, treat every Sancho artifact as
+cosign-unsigned (tag-built release artifacts additionally carry GitHub
+build-provenance attestations, verifiable with `gh attestation verify`).
