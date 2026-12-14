@@ -21,6 +21,13 @@
  *  4. Coverage freshness — docs/i18n-coverage.md must byte-match the
  *     coverage generated from the current catalogs + language registry.
  *     Regenerate with: node scripts/check-docs.mjs --write-coverage
+ *  5. Reviewed-copy honesty — a non-English entry marked `reviewed` whose
+ *     text is byte-identical to English is a failure (identical-to-en copy
+ *     is not localized text, whatever its flag says; mark it
+ *     `machine_draft`), and a non-English clinical entry marked `reviewed`
+ *     is a failure until native-reviewer sign-off is recorded. Coverage
+ *     also reports which registry locales are listed for chat (complete
+ *     real chat copy only).
  */
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -152,6 +159,7 @@ function countLocale(enEntries, localeEntries, locale, keyFilter = null) {
     machineDraft: 0,
     missing: 0,
     identicalToEn: 0,
+    reviewedIdenticalToEn: 0,
     realCopy: 0,
   };
   for (const key of Object.keys(enEntries)) {
@@ -164,7 +172,10 @@ function countLocale(enEntries, localeEntries, locale, keyFilter = null) {
     if (!usable || entry.review === "missing") {
       summary.missing += 1;
     } else {
-      if (locale !== "en" && entry.text === enEntries[key].text) summary.identicalToEn += 1;
+      if (locale !== "en" && entry.text === enEntries[key].text) {
+        summary.identicalToEn += 1;
+        if (entry.review === "reviewed") summary.reviewedIdenticalToEn += 1;
+      }
       if (locale === "en" || entry.text !== enEntries[key].text) summary.realCopy += 1;
     }
   }
@@ -247,6 +258,41 @@ export function analyzeCatalogSurfaces(surfaces) {
             message: `${locale} has ${extra.length} extra key(s) vs en: ${extra.slice(0, 5).join(", ")}`,
           });
         }
+        const identicalReviewed = enKeys.filter((key) => {
+          const candidate = entries[key];
+          return (
+            candidate?.review === "reviewed" &&
+            typeof candidate?.text === "string" &&
+            candidate.text !== "" &&
+            candidate.text === enEntries[key].text
+          );
+        });
+        if (identicalReviewed.length > 0) {
+          problems.push({
+            file: surface,
+            line: 0,
+            kind: "i18n-reviewed-identical",
+            message:
+              `${locale} has ${identicalReviewed.length} entr${identicalReviewed.length === 1 ? "y" : "ies"} ` +
+              `marked reviewed but identical to en (${identicalReviewed.slice(0, 5).join(", ")}); ` +
+              "identical-to-en copy cannot be reviewed — mark machine_draft until localized text exists",
+          });
+        }
+        const clinicalReviewed = enKeys.filter((key) => {
+          const candidate = entries[key];
+          return candidate?.review === "reviewed" && typeof candidate?.clinical === "string";
+        });
+        if (clinicalReviewed.length > 0) {
+          problems.push({
+            file: surface,
+            line: 0,
+            kind: "i18n-clinical-reviewed",
+            message:
+              `${locale} has ${clinicalReviewed.length} clinical entr${clinicalReviewed.length === 1 ? "y" : "ies"} ` +
+              `marked reviewed (${clinicalReviewed.slice(0, 5).join(", ")}); ` +
+              "clinical packs stay machine_draft until native-reviewer sign-off is recorded",
+          });
+        }
       }
       summaries.push({ surface, ...countLocale(enEntries, entries, locale) });
     }
@@ -256,15 +302,15 @@ export function analyzeCatalogSurfaces(surfaces) {
 
 function summaryTable(rows, keyFilter = null, surfacesByName = null) {
   const lines = [
-    "| Surface | Locale | Keys | Reviewed | Machine draft | Missing/empty | Identical to en | Real copy |",
-    "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    "| Surface | Locale | Keys | Reviewed | Machine draft | Missing/empty | Identical to en | Reviewed identical to en | Real copy |",
+    "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
   ];
   for (const row of rows) {
-    let { total, reviewed, machineDraft, missing, identicalToEn, realCopy } = row;
+    let { total, reviewed, machineDraft, missing, identicalToEn, reviewedIdenticalToEn, realCopy } = row;
     if (keyFilter !== null) {
       const enEntries = surfacesByName.get(row.surface).locales.en;
       const localeEntries = surfacesByName.get(row.surface).locales[row.locale];
-      ({ total, reviewed, machineDraft, missing, identicalToEn, realCopy } = countLocale(
+      ({ total, reviewed, machineDraft, missing, identicalToEn, reviewedIdenticalToEn, realCopy } = countLocale(
         enEntries,
         localeEntries,
         row.locale,
@@ -272,10 +318,48 @@ function summaryTable(rows, keyFilter = null, surfacesByName = null) {
       ));
     }
     lines.push(
-      `| ${row.surface} | ${row.locale} | ${total} | ${reviewed} | ${machineDraft} | ${missing} | ${row.locale === "en" ? "—" : identicalToEn} | ${realCopy} |`,
+      `| ${row.surface} | ${row.locale} | ${total} | ${reviewed} | ${machineDraft} | ${missing} | ${row.locale === "en" ? "—" : identicalToEn} | ${row.locale === "en" ? "—" : reviewedIdenticalToEn} | ${realCopy} |`,
     );
   }
   return lines.join("\n");
+}
+
+/** Real chat-copy count for one registry locale over the patient catalog chat keys. */
+function chatRealCopyCount(patientSurface, tag) {
+  const enEntries = patientSurface?.locales.en;
+  if (enEntries === undefined) return { real: 0, total: 0 };
+  const base = tag.split("-")[0];
+  const localeEntries = patientSurface.locales[tag] ?? patientSurface.locales[base];
+  let real = 0;
+  let total = 0;
+  for (const key of Object.keys(enEntries)) {
+    if (!CHAT_KEY_PREFIXES.some((prefix) => key.startsWith(prefix))) continue;
+    total += 1;
+    if (tag === "en") {
+      if (typeof enEntries[key]?.text === "string" && enEntries[key].text !== "") real += 1;
+      continue;
+    }
+    const entry = localeEntries?.[key];
+    if (typeof entry?.text === "string" && entry.text !== "" && entry.text !== enEntries[key].text) real += 1;
+  }
+  return { real, total };
+}
+
+/**
+ * Registry tags listed for chat (Settings offers a language for the guided
+ * intake/chat flow) only when the locale has real copy for every chat key
+ * of the main patient catalog; `en` is the reference. Mirrors
+ * `chatListedLanguages` in apps/web/src/i18n/resolve.ts — keep both in sync.
+ */
+export function chatListedTags(surfaces, registryEntries) {
+  const patient = surfaces.find((entry) => entry.surface === PATIENT_CATALOG_SURFACE);
+  if (patient === undefined) return [];
+  return registryEntries
+    .filter((entry) => {
+      const { real, total } = chatRealCopyCount(patient, entry.bcp47);
+      return total > 0 && real === total;
+    })
+    .map((entry) => entry.bcp47);
 }
 
 /**
@@ -303,6 +387,13 @@ export function buildCoverageReport(surfaces, registryEntries) {
     "  localized text in that locale, whatever its review flag says.",
     "- `Real copy` — entries with non-empty text that is actual locale text",
     "  (for English, simply non-empty).",
+    "- `Reviewed identical to en` — (non-English locales) entries marked",
+    "  `reviewed` whose text is byte-identical to English. That is a gate",
+    "  failure: identical-to-en copy cannot be reviewed, so the check fails",
+    "  until those entries are marked `machine_draft` (or given real",
+    "  localized text). Clinical entries in non-English locales likewise",
+    "  stay `machine_draft`: a `reviewed` clinical entry fails the gate",
+    "  until native-reviewer sign-off is recorded.",
     "",
     "At runtime a missing or clinical-unreviewed string falls back per",
     "`apps/web/src/i18n/resolve.ts` (English first for clinical text, then Hindi).",
@@ -334,6 +425,26 @@ export function buildCoverageReport(surfaces, registryEntries) {
     "has its own text for those keys; a locale whose real-copy count is 0 there has",
     "no localized chat text in the catalog (English copies and/or missing entries",
     "only), so its chat strings come from the English fallback.",
+    "",
+    "## Languages listed for chat (Settings)",
+    "",
+    "Settings offers a language for the guided intake/chat flow only when",
+    "that locale has real copy for every chat key in the main patient",
+    "catalog (non-empty and not identical to English; `en` is the",
+    "reference). A locale with only partial or English-copied chat keys",
+    "is not listed until its chat copy is real. This mirrors",
+    "`chatListedLanguages` in `apps/web/src/i18n/resolve.ts`, which",
+    "Settings uses at runtime.",
+    "",
+    "| BCP47 | Chat keys with real copy | Chat keys | Listed for chat in Settings |",
+    "| :--- | ---: | ---: | :--- |",
+  );
+  const listed = new Set(chatListedTags(sorted, registryEntries));
+  for (const entry of registryEntries) {
+    const { real, total } = chatRealCopyCount(patient, entry.bcp47);
+    lines.push(`| ${entry.bcp47} | ${real} | ${total} | ${listed.has(entry.bcp47) ? "yes" : "no"} |`);
+  }
+  lines.push(
     "",
     "## Language registry locales",
     "",

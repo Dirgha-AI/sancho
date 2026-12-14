@@ -71,7 +71,7 @@ export function ConsultantEvidenceView({
       <PageHeader title={text("share.evidence_title")} back={routePath("settings")} backLabel={text("share.back_to_settings")} />
       {daysLeft !== null ? (
         <p className="text-sm text-muted-foreground">
-          {text("share.ends_in_days").replace("{days}", String(daysLeft))}
+          {text("share.ends_in_days", { days: daysLeft })}
         </p>
       ) : null}
       <ul className="grid gap-3">

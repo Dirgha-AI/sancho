@@ -12,6 +12,8 @@ import {
   Wrench,
 } from "@phosphor-icons/react";
 import { browserStorage, readLargeText, writeLargeText, applyTextSize } from "../i18n/prefs";
+import { CATALOGS } from "../i18n/catalogs";
+import { chatListedLanguages } from "../i18n/resolve";
 import { LANGUAGE_CHANGE_EVENT, useStrings } from "../i18n/useStrings";
 import { Button } from "../ui/button";
 import { InfoTip } from "../ui/InfoTip";
@@ -168,6 +170,17 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
 
   const consentLabels = isHindi ? CONSENT_LABELS_HI : CONSENT_LABELS_EN;
 
+  // Only languages with complete real chat copy are offered for chat; a
+  // language already stored on this device stays selectable so its choice
+  // is never silently discarded or shown blank.
+  const listedLanguages = chatListedLanguages(bundledRegistry, CATALOGS);
+  const currentLanguageEntry = bundledRegistry.find((x) => x.bcp47 === language);
+  const languageOptions =
+    currentLanguageEntry !== undefined &&
+    !listedLanguages.some((x) => x.bcp47 === currentLanguageEntry.bcp47)
+      ? [...listedLanguages, currentLanguageEntry]
+      : listedLanguages;
+
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-7 p-6">
       <div className="flex items-center justify-between gap-3">
@@ -211,7 +224,7 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
             }}
             className="min-h-12 min-w-0 max-w-full rounded-lg border border-input bg-background px-3 text-base"
           >
-            {bundledRegistry.map((x) => <option key={x.bcp47} value={x.bcp47}>{x.nativeName} · {x.englishName}</option>)}
+            {languageOptions.map((x) => <option key={x.bcp47} value={x.bcp47}>{x.nativeName} · {x.englishName}</option>)}
           </select>
         </label>
 
