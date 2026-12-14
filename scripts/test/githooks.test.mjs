@@ -50,11 +50,6 @@ function stage(root, git, name, content) {
   expect(git(["add", name]).status, `git add ${name}`).toBe(0);
 }
 
-function unstage(root, git, name) {
-  git(["rm", "--cached", "-q", "--ignore-unmatch", name]);
-  rmSync(path.join(root, name), { force: true });
-}
-
 function runHook(root, hookPath, env) {
   return spawnSync("sh", [hookPath], { cwd: root, encoding: "utf8", env });
 }
