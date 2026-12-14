@@ -17,8 +17,13 @@ export interface ChatThread {
   readonly messages: readonly ChatThreadMessage[];
 }
 
+/**
+ * Legacy plaintext keys (X21): read ONLY to migrate existing threads into
+ * the sealed Dexie store (`./thread-store.ts`), then scrubbed. Nothing may
+ * write thread content to localStorage anymore.
+ */
 export const CHAT_THREADS_STORAGE_KEY = "sancho.chat.threads.v1";
-const SEED_LANGUAGE_KEY = "sancho.chat.seedlang.v1";
+export const SEED_LANGUAGE_KEY = "sancho.chat.seedlang.v1";
 
 export function welcomeMessage(isHindi: boolean, timestamp: string): ChatThreadMessage {
   return {
@@ -106,37 +111,68 @@ export function seedThreads(isHindi: boolean): readonly ChatThread[] {
   ];
 }
 
-export function loadThreads(storage: Storage | null | undefined, isHindi: boolean): readonly ChatThread[] {
-  const language = isHindi ? "hi" : "en";
-  if (!storage) return seedThreads(isHindi);
-
-  let stored: readonly ChatThread[] | undefined;
-  try {
-    const raw = storage.getItem(CHAT_THREADS_STORAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as unknown) : undefined;
-    if (Array.isArray(parsed) && parsed.length > 0) stored = parsed as readonly ChatThread[];
-  } catch {
-    // Fallback cleanly
-  }
-
-  const seeds = seedThreads(isHindi);
-  const remember = () => {
-    try {
-      storage.setItem(SEED_LANGUAGE_KEY, language);
-    } catch {
-      // Ignore quota errors
-    }
+function parseChatThreadMessage(value: unknown): ChatThreadMessage | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  if (record.role !== "user" && record.role !== "assistant") return null;
+  if (typeof record.content !== "string" || typeof record.timestamp !== "string") return null;
+  return {
+    role: record.role,
+    content: record.content,
+    timestamp: record.timestamp,
+    ...(typeof record.id === "string" && record.id.length > 0 ? { id: record.id } : {}),
+    ...(record.isWelcome === true ? { isWelcome: true } : {}),
   };
+}
 
-  if (!stored) {
-    saveThreads(storage, seeds);
-    remember();
-    return seeds;
-  }
-  if (storage.getItem(SEED_LANGUAGE_KEY) === language) return stored;
+function parseChatThread(value: unknown): ChatThread | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  if (typeof record.id !== "string" || record.id.trim().length === 0) return null;
+  if (
+    typeof record.titleEn !== "string" || typeof record.titleHi !== "string" ||
+    typeof record.dateLabelEn !== "string" || typeof record.dateLabelHi !== "string" ||
+    !Array.isArray(record.messages)
+  ) return null;
+  const messages = record.messages.map(parseChatThreadMessage).filter((m): m is ChatThreadMessage => m !== null);
+  return {
+    id: record.id,
+    titleEn: record.titleEn,
+    titleHi: record.titleHi,
+    dateLabelEn: record.dateLabelEn,
+    dateLabelHi: record.dateLabelHi,
+    ...(record.savedForClinician === true ? { savedForClinician: true } : {}),
+    messages,
+  };
+}
 
-  // The demo history is fixture text, so it follows the active language. Threads the patient
-  // extended with their own messages are kept exactly as they wrote them.
+/**
+ * Validate an untrusted thread list (sealed payload or legacy plaintext):
+ * invalid threads/messages are dropped rather than trusted or crashed on.
+ * Returns undefined when nothing usable remains.
+ */
+export function parseChatThreads(value: unknown): readonly ChatThread[] | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const threads = value.map(parseChatThread).filter((t): t is ChatThread => t !== null);
+  return threads.length > 0 ? threads : undefined;
+}
+
+/**
+ * Pure seed/language reconciliation (formerly inside the plaintext loader):
+ * no stored threads => seeds; same seed language => stored as-is; language
+ * switch => fixture demo threads follow the active language unless the
+ * patient extended them, missing seeds are appended.
+ */
+export function reconcileChatThreads(
+  stored: readonly ChatThread[] | undefined,
+  seedLanguage: string | null | undefined,
+  isHindi: boolean,
+): { readonly threads: readonly ChatThread[]; readonly seedLanguage: "en" | "hi" } {
+  const language: "en" | "hi" = isHindi ? "hi" : "en";
+  const seeds = seedThreads(isHindi);
+  if (!stored) return { threads: seeds, seedLanguage: language };
+  if (seedLanguage === language) return { threads: stored, seedLanguage: language };
+
   const fresh = new Map(seeds.map((thread) => [thread.id, thread]));
   const merged = stored.map((thread) => {
     const replacement = fresh.get(thread.id);
@@ -145,17 +181,39 @@ export function loadThreads(storage: Storage | null | undefined, isHindi: boolea
   for (const seed of seeds) {
     if (!merged.some((thread) => thread.id === seed.id)) merged.push(seed);
   }
-  saveThreads(storage, merged);
-  remember();
-  return merged;
+  return { threads: merged, seedLanguage: language };
 }
 
-export function saveThreads(storage: Storage | null | undefined, threads: readonly ChatThread[]): void {
-  if (!storage) return;
+/** Read-only legacy preview/migration source. Never writes. */
+export function readLegacyChatThreads(storage: Storage | null | undefined): readonly ChatThread[] | undefined {
+  if (!storage) return undefined;
   try {
-    storage.setItem(CHAT_THREADS_STORAGE_KEY, JSON.stringify(threads));
+    const raw = storage.getItem(CHAT_THREADS_STORAGE_KEY);
+    return parseChatThreads(raw ? (JSON.parse(raw) as unknown) : undefined);
   } catch {
-    // Ignore quota errors
+    return undefined;
+  }
+}
+
+/** Read-only legacy seed-language marker. Never writes. */
+export function readLegacySeedLanguage(storage: Storage | null | undefined): string | null {
+  if (!storage) return null;
+  try {
+    return storage.getItem(SEED_LANGUAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Remove every legacy plaintext chat key. Call only after the sealed save succeeds (or on delete-all). */
+export function scrubLegacyChatStorage(storage: Storage | null | undefined): void {
+  if (!storage) return;
+  for (const key of [CHAT_THREADS_STORAGE_KEY, SEED_LANGUAGE_KEY, PENDING_SEND_STORAGE_KEY]) {
+    try {
+      storage.removeItem(key);
+    } catch {
+      // Ignore storage errors; a later mount retries the scrub.
+    }
   }
 }
 
@@ -199,50 +257,33 @@ export interface PendingChatSend {
   readonly idempotencyKey: string;
 }
 
-function isPendingChatSend(value: unknown): value is PendingChatSend {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+/** Validate an untrusted pending marker (sealed payload or legacy plaintext). */
+export function parsePendingChatSend(value: unknown): PendingChatSend | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  return (
-    typeof record.threadId === "string" && record.threadId.trim().length > 0 &&
-    typeof record.text === "string" && record.text.trim().length > 0 &&
-    typeof record.idempotencyKey === "string" && record.idempotencyKey.trim().length > 0 &&
-    record.idempotencyKey.length <= 256
-  );
+  if (
+    typeof record.threadId !== "string" || record.threadId.trim().length === 0 ||
+    typeof record.text !== "string" || record.text.trim().length === 0 ||
+    typeof record.idempotencyKey !== "string" || record.idempotencyKey.trim().length === 0 ||
+    record.idempotencyKey.length > 256
+  ) return null;
+  return { threadId: record.threadId, text: record.text, idempotencyKey: record.idempotencyKey };
 }
 
 /**
- * Persist the failed-send marker next to the threads themselves, so a reload
- * (or a fresh mount after the tab was killed while offline) still knows the
- * unanswered bubble must be resent exactly once. Corrupt or partial values
- * are treated as absent rather than trusted.
+ * Read-only legacy pending-marker reader, kept ONLY as the X21 migration
+ * source and the pre-hydration preview. The marker itself now lives inside
+ * the sealed chat payload (`./thread-store.ts`); corrupt or partial legacy
+ * values are treated as absent rather than trusted.
  */
 export function loadPendingChatSend(storage: Storage | null | undefined): PendingChatSend | null {
   if (!storage) return null;
   try {
     const raw = storage.getItem(PENDING_SEND_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as unknown;
-    return isPendingChatSend(parsed) ? parsed : null;
+    return parsePendingChatSend(JSON.parse(raw) as unknown);
   } catch {
     return null;
-  }
-}
-
-export function savePendingChatSend(storage: Storage | null | undefined, pending: PendingChatSend): void {
-  if (!storage) return;
-  try {
-    storage.setItem(PENDING_SEND_STORAGE_KEY, JSON.stringify(pending));
-  } catch {
-    // Ignore quota errors; the in-memory marker still covers this session.
-  }
-}
-
-export function clearPendingChatSend(storage: Storage | null | undefined): void {
-  if (!storage) return;
-  try {
-    storage.removeItem(PENDING_SEND_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors.
   }
 }
 
