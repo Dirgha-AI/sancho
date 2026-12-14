@@ -1,3 +1,4 @@
+import { emergencyReplyFor, isEmergencyText } from "@sancho/core";
 import type { ChatProvider } from "./types.js";
 
 const DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free";
@@ -17,13 +18,6 @@ const SYSTEM_PROMPT = [
   "Under 45 words. Warm, plain, no jargon, no markdown.",
 ].join(" ");
 
-const EMERGENCY =
-  /chest pain|trouble breathing|shortness of breath|breathless|faint|साँस|सांस|सीने|बेहोश|seene mein dard|ألم في الصدر/i;
-
-const EMERGENCY_REPLY = {
-  hi: "यह गंभीर लक्षण हो सकता है। कृपया तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ।",
-  en: "This could be serious. Please call 112 or go to the nearest hospital now.",
-} as const;
 
 export interface NemotronChatOptions {
   readonly apiKey: string;
@@ -42,11 +36,11 @@ export function createNemotronChatProvider(options: NemotronChatOptions): ChatPr
       const isHindi = call.languageTag === "hi" || call.languageTag === "hi-Latn" || /[ऀ-ॿ]/.test(said);
 
       // Red-flag routing stays deterministic and never depends on a model response.
-      if (EMERGENCY.test(said)) {
+      if (isEmergencyText(said)) {
         return {
           provider: "deterministic-safety",
           model: "red-flag-rule-v1",
-          text: isHindi ? EMERGENCY_REPLY.hi : EMERGENCY_REPLY.en,
+          text: emergencyReplyFor(isHindi),
         };
       }
 

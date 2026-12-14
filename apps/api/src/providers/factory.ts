@@ -71,6 +71,143 @@ function mergeProviders(...slices: Array<ProviderSetOptions | undefined>): Provi
   return any ? (result as ProviderSetOptions) : undefined;
 }
 
+/**
+ * Provider slice names (X11 explicit precedence table). A slice is one
+ * `create*ProviderSet` result; `mergeProviders` lets later slices win
+ * per route, so the order below is the precedence order (low to high).
+ */
+export type ProviderSliceName =
+  | "demo-fixtures"
+  | "demo-chat"
+  | "heygen-tts"
+  | "openrouter-chat"
+  | "openrouter-asr"
+  | "server-tts"
+  | "nebius-chat"
+  | "subq-chat"
+  | "gemini"
+  | "sarvam"
+  | "smallest-tts"
+  | "wisprflow-asr"
+  | "whisper-asr"
+  | "sancho-speech";
+
+/** Factory branches. The sarvam branch splits on key presence, as before. */
+export type ProviderFactoryBranch = "demo" | "gemini" | "wisprflow" | "whisper" | "sarvam" | "sarvam-fallback";
+
+/** Routes each slice can serve when instantiated (a slice may be absent without its key). */
+export const PROVIDER_SLICE_ROUTES: Readonly<Record<ProviderSliceName, readonly Route[]>> = {
+  "demo-fixtures": ["asr", "translate", "tts", "ocr", "extract", "lid"],
+  "demo-chat": ["chat"],
+  "heygen-tts": ["tts"],
+  "openrouter-chat": ["chat"],
+  "openrouter-asr": ["asr"],
+  // ElevenLabs TTS with the free HeyGen TTS fallback wrapper (factory below).
+  "server-tts": ["tts"],
+  "nebius-chat": ["chat"],
+  "subq-chat": ["chat"],
+  gemini: ["ocr", "extract", "chat"],
+  sarvam: ["asr", "translate", "tts", "ocr", "extract", "lid"],
+  "smallest-tts": ["tts"],
+  "wisprflow-asr": ["asr"],
+  "whisper-asr": ["asr"],
+  "sancho-speech": ["asr", "tts"],
+};
+
+/**
+ * Explicit route precedence config (X11): per branch, the slice merge
+ * order, low to high. This is the exact order the factory used to
+ * spell out inline per branch, so current winners are unchanged:
+ * e.g. chat in live branches is gemini > subq > nebius > openrouter,
+ * sarvam stays primary for its own routes, and sancho-speech wins
+ * asr/tts whenever configured. Changing a winner is now a one-line
+ * table change guarded by the factory precedence tests.
+ */
+export const FACTORY_SLICE_ORDER: Readonly<Record<ProviderFactoryBranch, readonly ProviderSliceName[]>> = {
+  demo: [
+    "demo-fixtures",
+    "demo-chat",
+    "heygen-tts",
+    "openrouter-chat",
+    "openrouter-asr",
+    "server-tts",
+    "nebius-chat",
+    "subq-chat",
+    "sancho-speech",
+  ],
+  gemini: [
+    "smallest-tts",
+    "heygen-tts",
+    "openrouter-chat",
+    "openrouter-asr",
+    "server-tts",
+    "nebius-chat",
+    "subq-chat",
+    "gemini",
+    "sancho-speech",
+  ],
+  wisprflow: [
+    "openrouter-asr",
+    "server-tts",
+    "wisprflow-asr",
+    "smallest-tts",
+    "heygen-tts",
+    "openrouter-chat",
+    "nebius-chat",
+    "subq-chat",
+    "gemini",
+    "sancho-speech",
+  ],
+  whisper: [
+    "openrouter-asr",
+    "server-tts",
+    "whisper-asr",
+    "smallest-tts",
+    "heygen-tts",
+    "openrouter-chat",
+    "nebius-chat",
+    "subq-chat",
+    "gemini",
+    "sancho-speech",
+  ],
+  sarvam: [
+    "openrouter-chat",
+    "openrouter-asr",
+    "server-tts",
+    "nebius-chat",
+    "subq-chat",
+    "gemini",
+    "sarvam",
+    "smallest-tts",
+    "heygen-tts",
+    "sancho-speech",
+  ],
+  "sarvam-fallback": [
+    "smallest-tts",
+    "heygen-tts",
+    "openrouter-chat",
+    "openrouter-asr",
+    "server-tts",
+    "nebius-chat",
+    "subq-chat",
+    "gemini",
+    "sancho-speech",
+  ],
+};
+
+/** Ordered slices serving one route in one branch (last entry wins when configured). */
+export function providerPrecedenceFor(branch: ProviderFactoryBranch, route: Route): readonly ProviderSliceName[] {
+  return FACTORY_SLICE_ORDER[branch].filter((slice) => PROVIDER_SLICE_ROUTES[slice].includes(route));
+}
+
+/** Merges named slices in the branch table order (later slices win per route). */
+function mergeBranchSlices(
+  branch: ProviderFactoryBranch,
+  slices: Partial<Record<ProviderSliceName, ProviderSetOptions | undefined>>,
+): ProviderSetOptions | undefined {
+  return mergeProviders(...FACTORY_SLICE_ORDER[branch].map((name) => slices[name]));
+}
+
 /** Demo mode always wins over live configuration so the default path never touches the network. */
 export function createProviders(input: ProviderFactoryInput): ProviderFactoryResult {
   const mode: ProviderMode = input.demoMode ? "demo" : (input.providerMode ?? "sarvam");
@@ -150,34 +287,34 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
   // is set, self-hosted CPU ASR/TTS overrides the demo speech fixtures.
   if (mode === "demo") {
     const fixtures = input.fixtures ?? loadFixtures(DEFAULT_FIXTURE_ROOT);
-    const providers = mergeProviders(
-      createDemoProviders(fixtures),
-      { chat: createDemoChatProvider() },
-      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      openRouterProviders,
-      openRouterAsrProviders,
-      serverTtsProviders,
-      nebiusProviders,
-      subqProviders,
-      sanchoSpeechProviders,
-    );
+    const providers = mergeBranchSlices("demo", {
+      "demo-fixtures": createDemoProviders(fixtures),
+      "demo-chat": { chat: createDemoChatProvider() },
+      "heygen-tts": createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      "openrouter-chat": openRouterProviders,
+      "openrouter-asr": openRouterAsrProviders,
+      "server-tts": serverTtsProviders,
+      "nebius-chat": nebiusProviders,
+      "subq-chat": subqProviders,
+      "sancho-speech": sanchoSpeechProviders,
+    });
     return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
   }
   if (mode === "gemini") {
     if ((input.geminiKey ?? "").trim().length === 0) {
       return { providers: undefined, configured: false, mode, supportedRoutes: GEMINI_ROUTES };
     }
-    const providers = mergeProviders(
-      createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
-      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      openRouterProviders,
-      openRouterAsrProviders,
-      serverTtsProviders,
-      nebiusProviders,
-      subqProviders,
-      geminiProviders,
-      sanchoSpeechProviders,
-    );
+    const providers = mergeBranchSlices("gemini", {
+      "smallest-tts": createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+      "heygen-tts": createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      "openrouter-chat": openRouterProviders,
+      "openrouter-asr": openRouterAsrProviders,
+      "server-tts": serverTtsProviders,
+      "nebius-chat": nebiusProviders,
+      "subq-chat": subqProviders,
+      gemini: geminiProviders,
+      "sancho-speech": sanchoSpeechProviders,
+    });
     return { providers, configured: providers !== undefined, mode, supportedRoutes: GEMINI_ROUTES };
   }
   if (mode === "wisprflow") {
@@ -185,18 +322,18 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     if (key.length === 0) {
       return { providers: undefined, configured: false, mode, supportedRoutes: WISPRFLOW_ROUTES };
     }
-    const providers = mergeProviders(
-      openRouterAsrProviders,
-      serverTtsProviders,
-      { asr: createWisprFlowAsrProvider({ apiKey: key, apiUrl: input.wisprflowApiUrl, fetch }) },
-      createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
-      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      openRouterProviders,
-      nebiusProviders,
-      subqProviders,
-      geminiProviders,
-      sanchoSpeechProviders,
-    );
+    const providers = mergeBranchSlices("wisprflow", {
+      "openrouter-asr": openRouterAsrProviders,
+      "server-tts": serverTtsProviders,
+      "wisprflow-asr": { asr: createWisprFlowAsrProvider({ apiKey: key, apiUrl: input.wisprflowApiUrl, fetch }) },
+      "smallest-tts": createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+      "heygen-tts": createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      "openrouter-chat": openRouterProviders,
+      "nebius-chat": nebiusProviders,
+      "subq-chat": subqProviders,
+      gemini: geminiProviders,
+      "sancho-speech": sanchoSpeechProviders,
+    });
     return { providers, configured: providers !== undefined, mode, supportedRoutes: WISPRFLOW_ROUTES };
   }
   if (mode === "whisper") {
@@ -205,33 +342,33 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
     if (key.length === 0 || url.length === 0) {
       return { providers: undefined, configured: false, mode, supportedRoutes: WHISPER_ROUTES };
     }
-    const providers = mergeProviders(
-      openRouterAsrProviders,
-      serverTtsProviders,
-      { asr: createWhisperAsrProvider({ apiKey: key, apiUrl: url, fetch }) },
-      createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
-      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      openRouterProviders,
-      nebiusProviders,
-      subqProviders,
-      geminiProviders,
-      sanchoSpeechProviders,
-    );
+    const providers = mergeBranchSlices("whisper", {
+      "openrouter-asr": openRouterAsrProviders,
+      "server-tts": serverTtsProviders,
+      "whisper-asr": { asr: createWhisperAsrProvider({ apiKey: key, apiUrl: url, fetch }) },
+      "smallest-tts": createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+      "heygen-tts": createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      "openrouter-chat": openRouterProviders,
+      "nebius-chat": nebiusProviders,
+      "subq-chat": subqProviders,
+      gemini: geminiProviders,
+      "sancho-speech": sanchoSpeechProviders,
+    });
     return { providers, configured: providers !== undefined, mode, supportedRoutes: WHISPER_ROUTES };
   }
   const key = (input.sarvamKey ?? "").trim();
   if (key.length === 0) {
-    const providers = mergeProviders(
-      createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
-      createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-      openRouterProviders,
-      openRouterAsrProviders,
-      serverTtsProviders,
-      nebiusProviders,
-      subqProviders,
-      geminiProviders,
-      sanchoSpeechProviders,
-    );
+    const providers = mergeBranchSlices("sarvam-fallback", {
+      "smallest-tts": createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+      "heygen-tts": createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+      "openrouter-chat": openRouterProviders,
+      "openrouter-asr": openRouterAsrProviders,
+      "server-tts": serverTtsProviders,
+      "nebius-chat": nebiusProviders,
+      "subq-chat": subqProviders,
+      gemini: geminiProviders,
+      "sancho-speech": sanchoSpeechProviders,
+    });
     return { providers, configured: providers !== undefined, mode, supportedRoutes: ALL_ROUTES };
   }
   // Gemini comes first so Sarvam stays primary for the routes it serves
@@ -240,17 +377,17 @@ export function createProviders(input: ProviderFactoryInput): ProviderFactoryRes
   // slices sit before Gemini (Nebius after OpenRouter) so chat precedence
   // matches the other live branches; Sarvam, merged after Gemini, stays
   // primary for every route it serves.
-  const providers = mergeProviders(
-    openRouterProviders,
-    openRouterAsrProviders,
-    serverTtsProviders,
-    nebiusProviders,
-      subqProviders,
-    geminiProviders,
-    createSarvamProviders({ apiKey: key, fetch }),
-    createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
-    createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
-    sanchoSpeechProviders,
-  );
+  const providers = mergeBranchSlices("sarvam", {
+    "openrouter-chat": openRouterProviders,
+    "openrouter-asr": openRouterAsrProviders,
+    "server-tts": serverTtsProviders,
+    "nebius-chat": nebiusProviders,
+    "subq-chat": subqProviders,
+    gemini: geminiProviders,
+    sarvam: createSarvamProviders({ apiKey: key, fetch }),
+    "smallest-tts": createSmallestProviderSet({ apiKey: input.smallestKey, fetch }),
+    "heygen-tts": createHeyGenProviderSet({ apiKey: input.heyGenKey ?? "", fetch }),
+    "sancho-speech": sanchoSpeechProviders,
+  });
   return { providers, configured: true, mode, supportedRoutes: ALL_ROUTES };
 }

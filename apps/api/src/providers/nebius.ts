@@ -1,3 +1,4 @@
+import { emergencyReplyFor, isEmergencyText } from "@sancho/core";
 import { ProviderHttpError } from "./timeout.js";
 import type { ChatProvider } from "./types.js";
 
@@ -34,13 +35,6 @@ const SYSTEM_PROMPT = [
   "Under 45 words. Warm, plain, no jargon, no markdown.",
 ].join(" ");
 
-const EMERGENCY =
-  /chest pain|trouble breathing|shortness of breath|breathless|faint|heavy bleeding|bleeding heavily|साँस|सांस|सीने|बेहोश|भारी रक्तस्राव|seene mein dard|ألم في الصدر/i;
-
-const EMERGENCY_REPLY = {
-  hi: "यह गंभीर लक्षण हो सकता है। कृपया तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ।",
-  en: "This could be serious. Please call 112 or go to the nearest hospital now.",
-} as const;
 
 /** Env override for the Nebius chat model slug (SANCHO_NEBIUS_MODEL). Blank/unset gives the default model. */
 export function nebiusModelFromEnv(env: Readonly<Record<string, string | undefined>> = process.env): string {
@@ -89,11 +83,11 @@ export function createNebiusChatProvider(options: NebiusChatOptions): ChatProvid
       /[\u0900-\u097F]/.test(said);
 
     // Red-flag routing stays deterministic and never depends on upstream model latency.
-    if (EMERGENCY.test(said)) {
+    if (isEmergencyText(said)) {
       return {
         provider: "deterministic-safety",
         model: "red-flag-rule-v1",
-        text: isHindi ? EMERGENCY_REPLY.hi : EMERGENCY_REPLY.en,
+        text: emergencyReplyFor(isHindi),
       };
     }
 

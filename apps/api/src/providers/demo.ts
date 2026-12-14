@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { emergencyReplyFor, isEmergencyText } from "@sancho/core";
 import { ApiError } from "../errors.js";
 import type { ChatProvider, ProviderSet, RawCandidate } from "./types.js";
 
@@ -279,14 +280,11 @@ export function createDemoChatProvider(): ChatProvider {
         call.languageTag === "hi-Latn" ||
         /[\u0900-\u097F]/.test(said);
 
-      const emergency = /chest pain|trouble breathing|shortness of breath|breathless|साँस|सांस|सीने|seene mein dard|ألم في الصدر/i.test(said);
-      if (emergency) {
+      if (isEmergencyText(said)) {
         return {
           provider: "demo-fixture",
           model: "fixture-v1",
-          text: isHindi
-            ? "यह गंभीर लक्षण हो सकता है। कृपया तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ।"
-            : "This could be serious. Please call 112 or go to the nearest hospital now.",
+          text: emergencyReplyFor(isHindi),
         };
       }
 

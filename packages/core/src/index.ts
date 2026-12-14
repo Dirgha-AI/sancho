@@ -53,6 +53,21 @@ export {
 } from "./redflags/pack.js";
 export { evaluateRedFlags, type RedFlagInput, type RedFlagResult } from "./redflags/evaluate.js";
 export { EMERGENCY_DIAL_TARGET, routeRedFlags, type RoutingDecision } from "./redflags/route.js";
+export {
+  EMERGENCY_REPLY_EN,
+  EMERGENCY_REPLY_HI,
+  EMERGENCY_TEXT_PATTERN,
+  emergencyReplyFor,
+  isEmergencyText,
+} from "./redflags/emergency.js";
+export {
+  OUTPUT_GUARD_SAFE_REPLY_EN,
+  OUTPUT_GUARD_SAFE_REPLY_HI,
+  checkLiveChatOutput,
+  outputGuardSafeReply,
+  type OutputGuardCategory,
+  type OutputGuardResult,
+} from "./output-guard.js";
 export { BriefSchema, compileBrief, type Brief } from "./brief/brief.js";
 export { createApprovedInstruction, buildReminder, type ApprovedResult, type MissingFieldResult } from "./approval/instructions.js";
 export { dueTimes } from "./approval/schedule.js";

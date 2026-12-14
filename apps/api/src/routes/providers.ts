@@ -13,7 +13,9 @@ import {
   TtsRequestSchema,
   TtsResponseSchema,
   bundledRedFlagPack,
+  checkLiveChatOutput,
   createUuidV4,
+  outputGuardSafeReply,
   isLanguageReviewed,
   resolvePhraseLanguage,
   type ApiRoute,
@@ -46,6 +48,12 @@ import {
   iterateAsrStream,
   transcriptionFromFinals,
 } from "../providers/asr-stream.js";
+import {
+  ProviderIdempotencyCache,
+  fingerprintProviderBody,
+  isValidProviderIdempotencyKey,
+  providerIdempotencyScope,
+} from "../providers/idempotency.js";
 import { PROVIDER_TIMEOUT_MS, mapProviderError, withTimeout } from "../providers/timeout.js";
 import type { AsrStreamEvent, ChatProvider, ProviderCall, ProviderSetOptions } from "../providers/types.js";
 import type { CaseStore } from "../store/case-store.js";
@@ -137,6 +145,7 @@ function decodeBase64(text: string): Uint8Array {
 async function runProviderRoute<Body extends ProviderRequestBody, Result>(
   c: Context,
   deps: ProviderRouteDeps,
+  idempotency: ProviderIdempotencyCache,
   spec: RouteSpec<Body, Result>,
 ): Promise<Response> {
   const started = Date.now();
@@ -157,6 +166,12 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
     const body = parsed.data;
+
+    // X11: a malformed Idempotency-Key is refused before any provider call.
+    const idempotencyKey = c.req.header("Idempotency-Key");
+    if (idempotencyKey !== undefined && !isValidProviderIdempotencyKey(idempotencyKey)) {
+      throw new ApiError("invalid_request", ["Idempotency-Key"]);
+    }
 
     if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
       throw new ApiError("rate_limited");
@@ -217,6 +232,31 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       throw new ApiError("provider_unconfigured");
     }
 
+    // X11: replay of a completed provider write under the same key returns
+    // the stored response with no second provider call, provenance row or
+    // audit emission. Consent/tenant checks above still run first, and the
+    // same key under a different body is refused.
+    const idempotencyScope =
+      idempotencyKey === undefined
+        ? undefined
+        : providerIdempotencyScope(spec.template, context.organizationId, context.subjectId, idempotencyKey);
+    const bodyFingerprint = idempotencyScope === undefined ? "" : fingerprintProviderBody(raw);
+    if (idempotencyScope !== undefined) {
+      const cached = idempotency.lookup<{ provenance?: { provider?: string; model?: string } }>(
+        idempotencyScope,
+        bodyFingerprint,
+      );
+      if (cached.kind === "conflict") {
+        throw new ApiError("invalid_request", ["Idempotency-Key"]);
+      }
+      if (cached.kind === "hit") {
+        detail.provider = cached.data.provenance?.provider;
+        detail.model = cached.data.provenance?.model;
+        status = 200;
+        return c.json(cached.data, 200);
+      }
+    }
+
     const output = await withTimeout((signal) =>
       spec.run(providers, { languageTag: language.bcp47, consentId: body.consentId, signal }, body, language),
     );
@@ -252,6 +292,10 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
     const response = spec.response.safeParse({ result: output.result, provenance });
     if (!response.success) {
       throw new ApiError("provider_error");
+    }
+
+    if (idempotencyScope !== undefined) {
+      idempotency.store(idempotencyScope, bodyFingerprint, response.data);
     }
 
     status = 200;
@@ -472,8 +516,11 @@ export async function executeChatWithDemoRecovery<T>(args: {
  * Registers the six provider routes. Each one answers from the provider set, which is fixtures in demo mode.
  */
 export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void {
+  // X11: one bounded replay cache shared by the batch provider routes and
+  // /v1/chat for the lifetime of this app instance.
+  const providerIdempotencyCache = new ProviderIdempotencyCache();
   app.post("/v1/asr", (c) =>
-    runProviderRoute(c, deps, {
+    runProviderRoute(c, deps, providerIdempotencyCache, {
       template: "/v1/asr",
       route: "asr",
       limit: LIMITS.audioBytes,
@@ -714,7 +761,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   });
 
   app.post("/v1/lid", (c) =>
-    runProviderRoute(c, deps, {
+    runProviderRoute(c, deps, providerIdempotencyCache, {
       template: "/v1/lid",
       route: "lid",
       limit: LIMITS.audioBytes,
@@ -734,7 +781,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   );
 
   app.post("/v1/translate", (c) =>
-    runProviderRoute(c, deps, {
+    runProviderRoute(c, deps, providerIdempotencyCache, {
       template: "/v1/translate",
       route: "translate",
       limit: LIMITS.jsonBytes,
@@ -755,7 +802,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   );
 
   app.post("/v1/tts", (c) =>
-    runProviderRoute(c, deps, {
+    runProviderRoute(c, deps, providerIdempotencyCache, {
       template: "/v1/tts",
       route: "tts",
       limit: LIMITS.jsonBytes,
@@ -776,7 +823,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   );
 
   app.post("/v1/ocr", (c) =>
-    runProviderRoute(c, deps, {
+    runProviderRoute(c, deps, providerIdempotencyCache, {
       template: "/v1/ocr",
       route: "ocr",
       limit: LIMITS.imageBytes,
@@ -796,7 +843,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
   );
 
   app.post("/v1/extract", (c) =>
-    runProviderRoute(c, deps, {
+    runProviderRoute(c, deps, providerIdempotencyCache, {
       template: "/v1/extract",
       route: "extract",
       limit: LIMITS.jsonBytes,
@@ -846,6 +893,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       consentFlags?: Record<string, boolean>;
       fallbackDemo?: boolean;
       chatRetry?: number;
+      outputGuardrail?: boolean;
     } = {};
     const auditDeps: CatalogueAuditDeps = deps;
     let auditContext: TenantContext | undefined;
@@ -860,6 +908,12 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
       }
       const body = parsed.data;
+
+      // X11: a malformed Idempotency-Key is refused before any provider call.
+      const idempotencyKey = c.req.header("Idempotency-Key");
+      if (idempotencyKey !== undefined && !isValidProviderIdempotencyKey(idempotencyKey)) {
+        throw new ApiError("invalid_request", ["Idempotency-Key"]);
+      }
 
       if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
         throw new ApiError("rate_limited");
@@ -931,6 +985,10 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
       let provider = liveChat ?? createDemoChatProvider();
       let guardDecision: GuardResult | undefined;
       let usedLiveChat = false;
+      // X11: only a reply from a configured live provider is screened by the
+      // output guard and cached under an Idempotency-Key; scripted demo
+      // replies (degraded or fixture) are exempt from both.
+      let chatProviderIsLive = liveChat !== undefined;
       if (guardApplies) {
         const decided = decideChatGuard(
           buildChatGuardInput({
@@ -969,8 +1027,32 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         }
         if (decided.outcome === "degrade_scripted") {
           provider = createDemoChatProvider();
+          chatProviderIsLive = false;
         } else {
           usedLiveChat = liveChat !== undefined;
+        }
+      }
+      // X11: replay under the same Idempotency-Key returns the stored live
+      // reply with no second provider call or provenance row; the same key
+      // under a different body is refused. Guard/consent checks above run first.
+      const idempotencyScope =
+        idempotencyKey === undefined || !chatProviderIsLive
+          ? undefined
+          : providerIdempotencyScope("/v1/chat", context.organizationId, context.subjectId, idempotencyKey);
+      const bodyFingerprint = idempotencyScope === undefined ? "" : fingerprintProviderBody(raw);
+      if (idempotencyScope !== undefined) {
+        const cached = providerIdempotencyCache.lookup<{ provenance?: { provider?: string; model?: string } }>(
+          idempotencyScope,
+          bodyFingerprint,
+        );
+        if (cached.kind === "conflict") {
+          throw new ApiError("invalid_request", ["Idempotency-Key"]);
+        }
+        if (cached.kind === "hit") {
+          detail.provider = cached.data.provenance?.provider;
+          detail.model = cached.data.provenance?.model;
+          status = 200;
+          return c.json(cached.data, 200);
         }
       }
       // Demo-mode recovery (see executeChatWithDemoRecovery): one same-provider
@@ -1016,7 +1098,24 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
           await emitFirstChatFailure(error);
         },
       });
-      const output = recovered.output;
+      let output = recovered.output;
+      // X11 output guard: a live provider reply carrying a diagnosis claim,
+      // a dosing/prescribing directive or leaked internal material is
+      // replaced by the safe clinician-review reply before provenance,
+      // audit or the client ever see it. Demo fixture and deterministic
+      // safety replies are exempt (they are scripted, never model output).
+      const outputGuard =
+        output.provider === "demo-fixture" || output.provider === "deterministic-safety"
+          ? { blocked: false, categories: [] as readonly string[] }
+          : checkLiveChatOutput(output.text);
+      if (outputGuard.blocked) {
+        detail.outputGuardrail = true;
+        output = {
+          provider: "output-guardrail",
+          model: "output-guard-v1",
+          text: outputGuardSafeReply(language.bcp47),
+        };
+      }
       detail.provider = output.provider;
       detail.model = output.model;
       const provenance: ProvenanceRecord = {
@@ -1043,17 +1142,39 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         organizationId: context.organizationId,
         ...(auditCaseId === undefined ? {} : { caseId: auditCaseId }),
         route: sanitizeRoute(c.req.method, c.req.path),
-        metadata: providerInvokedMetadata(usedLiveChat),
+        metadata: outputGuard.blocked
+          ? {
+              ...providerInvokedMetadata(usedLiveChat),
+              output_guardrail_blocked: true,
+              ...(outputGuard.categories.includes("diagnosis") ? { output_guard_diagnosis: true } : {}),
+              ...(outputGuard.categories.includes("dosing") ? { output_guard_dosing: true } : {}),
+              ...(outputGuard.categories.includes("leakage") ? { output_guard_leakage: true } : {}),
+            }
+          : providerInvokedMetadata(usedLiveChat),
         posture: "fail_closed",
       });
 
-      const result =
-        guardDecision === undefined
+      const result = outputGuard.blocked
+        ? {
+            text: output.text,
+            guard: {
+              decision: "clinician_review" as const,
+              reasons: [
+                ...(guardDecision === undefined ? [] : [...guardDecision.reasons]),
+                "output_guardrail_blocked",
+              ],
+            },
+          }
+        : guardDecision === undefined
           ? { text: output.text }
           : {
               text: output.text,
               guard: { decision: guardDecision.decision, reasons: [...guardDecision.reasons] },
             };
+
+      if (idempotencyScope !== undefined && output.provider !== "demo-fixture") {
+        providerIdempotencyCache.store(idempotencyScope, bodyFingerprint, { result, provenance });
+      }
 
       status = 200;
       return c.json({ result, provenance }, 200);
