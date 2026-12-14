@@ -58,6 +58,13 @@ jobs:
       - name: ASR eval (fixture mode)
         run: npm run eval-asr
 
+      # Docs lint: every markdown link in README/docs/CONTRIBUTING/SECURITY
+      # resolves (file + heading anchor), no stale v0.x release tag, i18n
+      # key parity across catalogs, and docs/i18n-coverage.md is fresh
+      # (scripts/check-docs.mjs; offline, reads this tree only).
+      - name: Docs + i18n coverage check
+        run: npm run check-docs
+
       - name: Size
         run: npm run size
 

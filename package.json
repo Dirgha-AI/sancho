@@ -26,6 +26,7 @@
         "security-audit": "node scripts/security-audit.mjs",
     "check-providers": "node scripts/check-providers.mjs",
     "check-fhir": "node scripts/check-fhir.mjs",
+    "check-docs": "node scripts/check-docs.mjs",
     "eval-asr": "node scripts/eval-asr.mjs",
     "load-baseline": "node scripts/load-baseline.mjs",
         "notices": "node scripts/notices.mjs",

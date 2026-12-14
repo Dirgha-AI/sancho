@@ -43,7 +43,7 @@ e2e-mode build with `VITE_DEMO_MODE=true` and `VITE_DESIGN_GALLERY=true`).
 Vitest: **2,195 passing** across the workspaces plus the root tests/scripts
 config (5 live-PostgreSQL tests skipped). Playwright e2e: **59/59 passing**
 in 9 spec files. How these were measured is in
-[Measured results](#measured-results) below — counts are evidence about
+Measured results below — counts are evidence about
 the code, not proof of clinical safety. Run `npm run gates` on the tree
 you have to reproduce them.
 
@@ -64,8 +64,6 @@ interface — the endpoints (web addresses) the app calls.
 - [Architecture](#architecture)
 - [Quickstart](#quickstart)
 - [Languages](#languages)
-- [Safety, privacy and trust](#safety-privacy-and-trust)
-- [Measured results](#measured-results)
 - [Honest scope: what is not claimed](#honest-scope-what-is-not-claimed)
 - [Contributing, security and licence](#contributing-security-and-licence)
 
