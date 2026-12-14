@@ -24,7 +24,8 @@ export type BootRefusalReason =
   | "clinician_trusted_keys_invalid"
   | "store_unavailable"
   | "postgres_store_unavailable"
-  | "cmek_provider_missing";
+  | "cmek_provider_missing"
+  | "cmek_provider_invalid";
 
 export function bootRefusedLogLine(
   reason: BootRefusalReason,

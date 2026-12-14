@@ -67,6 +67,7 @@ import {
 import { loadPinnedBundleKey, type GuardrailDecisionTable } from "./regulator/bundle.js";
 import {
   CmekManager,
+  type CmekAadOptions,
   type CmekEnvelope,
   type KmsKeyProvider,
   type KmsRefusalSink,
@@ -267,9 +268,9 @@ const DEFAULT_WEB_ORIGIN = "http://127.0.0.1:5173";
 /** Envelope helper bound to one CMEK key. Every operation fails closed when the key is inactive. */
 export interface CmekEnvelopeHelper {
   readonly keyId: string;
-  encrypt(plaintext: Buffer | string): Promise<CmekEnvelope>;
-  decrypt(envelope: CmekEnvelope): Promise<Buffer>;
-  rotate(envelope: CmekEnvelope, newKeyId: string): Promise<CmekEnvelope>;
+  encrypt(plaintext: Buffer | string, options?: CmekAadOptions): Promise<CmekEnvelope>;
+  decrypt(envelope: CmekEnvelope, options?: CmekAadOptions): Promise<Buffer>;
+  rotate(envelope: CmekEnvelope, newKeyId: string, options?: CmekAadOptions): Promise<CmekEnvelope>;
 }
 
 const cmekHelpers = new WeakMap<object, CmekEnvelopeHelper>();
@@ -392,9 +393,9 @@ export function resolveCmekHelper(
   if (manager === undefined) return undefined;
   return {
     keyId,
-    encrypt: (plaintext) => manager.encrypt(keyId, plaintext),
-    decrypt: (envelope) => manager.decrypt(envelope),
-    rotate: (envelope, newKeyId) => manager.rotate(envelope, newKeyId),
+    encrypt: (plaintext, options) => manager.encrypt(keyId, plaintext, options),
+    decrypt: (envelope, options) => manager.decrypt(envelope, options),
+    rotate: (envelope, newKeyId, options) => manager.rotate(envelope, newKeyId, options),
   };
 }
 

@@ -10,6 +10,11 @@ import { bootRefusedLogLine, emitConfigApplied } from "./audit/startup-audit.js"
 import { auditLedgerFor, createApp, type AppDeps } from "./app.js";
 import { resolveTrustedClinicianKeys } from "./clinician-trusted-keys.js";
 import { loadConfig, loadDotEnv, ConfigError, DELETION_PG_CONNECTION_STRING_ENV } from "./config.js";
+import {
+  LocalKmsKeyProvider,
+  LocalKmsProviderError,
+  resolveLocalKmsProvider,
+} from "./crypto/local-kms-provider.js";
 import { seedDemoCasesForConfig } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
 import { registerWebShell } from "./web-shell.js";
@@ -204,13 +209,32 @@ try {
 
 // CMEK claims envelope protection, so enabling it without a KMS provider refuses
 // to start instead of silently storing payloads unencrypted. Embedders wire a
-// KMS provider or CmekManager through AppDeps (see createApp).
+// KMS provider or CmekManager through AppDeps (see createApp). The standalone
+// server resolves the local key-file provider (X16): SANCHO_CMEK_ENABLED=true
+// with SANCHO_KMS_KEY_FILE (0600, exactly 32 bytes) boots sovereign, with
+// managed-cloud providers remaining embedder seams. Resolution lives in
+// crypto/local-kms-provider.ts so it is testable; errors name env vars only.
+const cmekDeps: { kms?: LocalKmsKeyProvider; cmekKeyId?: string } = {};
 if (config.cmekEnabled) {
-  console.error(bootRefusedLogLine("cmek_provider_missing", { cmek_enabled: true, kms_unavailable: true }));
-  console.error(
-    "SANCHO_CMEK_ENABLED requires a KMS provider; none is configured in this server build",
-  );
-  process.exit(1);
+  try {
+    const resolved = resolveLocalKmsProvider(process.env, process.env.CMEK_KEY_ID);
+    cmekDeps.kms = resolved.provider;
+    cmekDeps.cmekKeyId = resolved.keyId;
+    // The fingerprint is a public SHA-256 prefix of the key, never key material.
+    console.log(`CMEK local KMS enabled (key fingerprint ${resolved.provider.keyId})`);
+  } catch (error) {
+    if (error instanceof LocalKmsProviderError && error.posture === "missing") {
+      console.error(bootRefusedLogLine("cmek_provider_missing", { cmek_enabled: true, kms_unavailable: true }));
+    } else {
+      console.error(bootRefusedLogLine("cmek_provider_invalid", { cmek_enabled: true, kms_unavailable: true }));
+    }
+    console.error(
+      error instanceof Error
+        ? error.message
+        : "SANCHO_CMEK_ENABLED requires a valid local KMS key file",
+    );
+    process.exit(1);
+  }
 }
 
 // R1: the synthetic demo fixture is seeded only into the ephemeral memory
@@ -280,6 +304,7 @@ const app = createApp(
     store,
     auditLedger,
     ...deletionRegisterDeps,
+    ...cmekDeps,
     logSink: (line) => console.log(line),
   },
 );

@@ -638,10 +638,13 @@ e2e in `tests/e2e/demo-flow.spec.ts` ([X7]).
 
 ## 8. Enterprise boundaries — present versus embedder prerequisites
 
-Tenant authentication is present in the standalone server. SCIM, Postgres,
-and customer-managed encryption keys are present as embedder-facing
-libraries and helpers; supplying the backing service is a deployment
-prerequisite.
+Tenant authentication is present in the standalone server. SCIM and
+Postgres are present as embedder-facing libraries and helpers; supplying
+the backing service is a deployment prerequisite. Customer-managed
+encryption keys are likewise helper-facing, but the standalone server
+also carries a local key-file KMS provider (X16) so
+`SANCHO_CMEK_ENABLED=true` boots sovereign deployments with no external
+key service.
 
 ```mermaid
 flowchart TD
@@ -677,7 +680,8 @@ returns provider-not-configured until an embedder supplies a directory
 listener. The Postgres store runs its queries in a tenant-scoped
 transaction with row-level security enabled, and the encryption helper
 performs envelope encryption with key-service-wrapped data keys, refusing
-inactive keys.
+inactive keys for new wraps while retired keys remain decrypt-only during
+rotation (see the CMEK subsection below).
 
 **Fail-closed points.**
 
@@ -686,15 +690,20 @@ inactive keys.
 - SCIM provisioning was removed: the former SCIM routes now return 404
   `not_found` in all modes (the clinic IdP owns user lifecycle).
 - The standalone server exits at startup when `CASE_STORE=postgres` is
-  selected without a valid `DATABASE_URL`, or for managed encryption without
-  the embedder-supplied key service.
+  selected without a valid `DATABASE_URL`, or when `SANCHO_CMEK_ENABLED=true`
+  without a usable local KMS key file (`cmek_provider_missing` /
+  `cmek_provider_invalid` boot-refusal lines; embedders may instead supply
+  their own provider through `AppDeps`).
 - Trusted clinician keys and receipt-signing keys are deployment
   configuration: pin them in production (see Flow 3 and Flow 6).
 
 **Current limits.** Row-level-security *policies* are embedder-provided (this
 base enables none), as are subject-isolation hardening and store-level
-encryption wiring for the standalone stores; the encryption helper is
-available to embedders today. Postgres list pagination through the API is a
+encryption wiring for the standalone stores; the encryption
+helper and the AAD-bound `PhiCodec` are available to embedders today, but
+the built-in case stores do not yet route their stored records through the
+codec — enabling CMEK at boot wires the helper, it does not by itself
+encrypt stored case records. Postgres list pagination through the API is a
 known limitation planned for alignment with the other stores.
 
 ### Clinician identity — OIDC/JWKS bearer tokens (X5)
@@ -757,6 +766,52 @@ clinician page's role prop or the demo tenant as identity assurance.
 - `apps/api/src/middleware/auth.ts`, `apps/api/src/middleware/tenant.ts`
 - `apps/api/src/store/postgres-rls-store.ts`, `apps/api/src/crypto/cmek-manager.ts`
 - [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md)
+
+### CMEK — local key-file KMS provider (X16)
+
+`apps/api/src/crypto/local-kms-provider.ts` implements one local KMS
+provider behind the existing `KmsKeyProvider` interface, so the
+standalone sovereign server boots with `SANCHO_CMEK_ENABLED=true` and no
+external service. Managed-cloud providers remain documented embedder
+seams: implement `KmsKeyProvider` (plus optional `canDecryptDataKey`
+for rotation) and pass it via `AppDeps.kms` / `AppDeps.cmek`.
+
+- **Key file.** Exactly 32 raw bytes at mode `0600`
+  (`openssl rand 32 > kms.key && chmod 600 kms.key`), named by
+  `SANCHO_KMS_KEY_FILE` (the legacy `SANCHO_DEV_KMS_KEY_FILE` spelling is
+  accepted for the ops drills). A missing, wrong-size, or wider-than-0600
+  file refuses startup closed and errors name only the env var, byte
+  count, and mode — never key bytes or paths. In the sovereign compose
+  file the file is bind-mounted read-only by the operator; no key bytes
+  pass through env.
+- **Envelope.** `CmekManager` generates a random AES-256 data key per
+  payload and the provider wraps it with AES-256-GCM under the master
+  key, with the key fingerprint as wrap AAD. Key ids are public
+  fingerprints (truncated SHA-256 of the key bytes): blank `CMEK_KEY_ID`
+  defaults to the primary fingerprint the server logs at boot, and a set
+  value must match it.
+- **Rotation.** `SANCHO_KMS_RETIRED_KEY_FILES` (`:`-separated) lists
+  decrypt-only keys: envelopes under a retired key still unwrap, new
+  wraps under it are refused. Removing a retired file makes its
+  envelopes unreadable (fail closed, never a plaintext fallback). The
+  live drill is `scripts/ops/kms-rotation-drill.mjs --live` (see
+  `docs/ops/backup.md`).
+- **AAD binding.** `CmekManager` accepts optional additional
+  authenticated data per encrypt/decrypt/rotate, and
+  `apps/api/src/crypto/phi-codec.ts` derives it from tenant + case:
+  decrypting under another organisation or case — or with the stored
+  identifiers edited to match — fails the GCM tag and is refused. The
+  codec is not yet wired into the built-in case stores (see Current
+  limits above), so CMEK at boot wires the helper without claiming
+  stored records are encrypted.
+
+**Key files.**
+
+- `apps/api/src/crypto/local-kms-provider.ts` (provider + boot resolution),
+  `apps/api/src/crypto/dev-kms-provider.ts` (ops-drill compatibility alias),
+  `apps/api/src/crypto/cmek-manager.ts`, `apps/api/src/crypto/phi-codec.ts`
+- `apps/api/src/server.ts` (boot wiring), `docker-compose.sovereign.yml`
+  (read-only bind-mount contract)
 
 ### Observability — liveness, readiness, metrics, request ids (X3)
 

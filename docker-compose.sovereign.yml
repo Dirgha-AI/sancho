@@ -16,10 +16,11 @@
 # base is a key file / managed provider concern, not a service to fake.
 # Env names are limited to the subset actually read by the public API
 # config/server on this base (`scripts/check-config-env.mjs` enforces
-# it): the OIDC/JWKS block, dev-KMS key-file vars, and the
-# lokahi/meter/swarm/twin-gate feature vars have no landed parser on this
-# base and are deliberately absent — they land with their owning epics,
-# not as dead names here. `PROVIDER_MODE` landed with the mock seam
+# it): the lokahi/meter/swarm/twin-gate feature vars have no landed
+# parser on this base and are deliberately absent — they land with their
+# owning epics, not as dead names here. (The OIDC/JWKS block joined at
+# X5; the local-KMS SANCHO_KMS_* / CMEK_KEY_ID block at X16.)
+# `PROVIDER_MODE` landed with the mock seam
 # (config.ts reads it; blank in the operator env falls back to `sarvam`
 # via `:-`, never to the mock). The crew-service URL seam is kept out of
 # this subset.
@@ -119,6 +120,16 @@ services:
       OIDC_ROLES_CLAIM: "${OIDC_ROLES_CLAIM:-roles}"
       OIDC_ORG_CLAIM: "${OIDC_ORG_CLAIM:-organizationId}"
       SANCHO_CMEK_ENABLED: "${SANCHO_CMEK_ENABLED:-}"
+      # X16 local KMS: blank file path = CMEK refused at boot when enabled.
+      # To enable, generate a 0600 32-byte key file on the host and add a
+      # read-only bind mount of that single file to this service (e.g.
+      # `- /path/to/kms.key:/run/secrets/sancho-kms.key:ro`), then set
+      # SANCHO_KMS_KEY_FILE=/run/secrets/sancho-kms.key. Retired rotation
+      # keys are `:`-separated paths mounted the same way. No key bytes
+      # ever pass through env or compose interpolation.
+      SANCHO_KMS_KEY_FILE: "${SANCHO_KMS_KEY_FILE:-}"
+      SANCHO_KMS_RETIRED_KEY_FILES: "${SANCHO_KMS_RETIRED_KEY_FILES:-}"
+      CMEK_KEY_ID: "${CMEK_KEY_ID:-}"
       # Public-base names for the clinician-trust and receipt-signing
       # surfaces (the SANCHO_RECEIPT_* / SANCHO_CLINICIAN_* spellings have
       # no reader on this base and are not used here).

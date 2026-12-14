@@ -31,6 +31,7 @@ describe("loadConfig", () => {
       deletionStorePostgresRequested: false,
       deletionPostgresConnectionStringPresent: false,
       cmekEnabled: false,
+      cmekKeyIdPresent: false,
       trustProxy: false,
       metricsEnabled: false,
       receiptPinnedPublicKeyPresent: false,
@@ -199,6 +200,14 @@ describe("loadConfig", () => {
     expect(loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: " TRUE " }).cmekEnabled).toBe(true);
     expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: "yes" })).toThrow(/SANCHO_CMEK_ENABLED/);
     expect(() => loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: "1" })).toThrow(/SANCHO_CMEK_ENABLED/);
+  });
+
+  it("records CMEK_KEY_ID presence only, never its value (X16)", () => {
+    expect(loadConfig({ DEMO_MODE: "true" }).cmekKeyIdPresent).toBe(false);
+    expect(loadConfig({ DEMO_MODE: "true", CMEK_KEY_ID: "  " }).cmekKeyIdPresent).toBe(false);
+    expect(
+      loadConfig({ DEMO_MODE: "true", SANCHO_CMEK_ENABLED: "true", CMEK_KEY_ID: "abc123" }).cmekKeyIdPresent,
+    ).toBe(true);
   });
 
   it("parses TRUST_PROXY strictly, defaulting to false (W6)", () => {

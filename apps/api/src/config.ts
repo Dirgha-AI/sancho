@@ -58,6 +58,13 @@ export interface ApiConfig {
   /** True only when SANCHO_CMEK_ENABLED is exactly "true". A switch, never a secret. */
   readonly cmekEnabled: boolean;
   /**
+   * True when CMEK_KEY_ID is set non-blank (X16). The value itself is read by
+   * server.ts (like OIDC_JWKS_JSON) and never stored here; with the local
+   * key-file provider it must name the primary key fingerprint, and blank
+   * defaults to that fingerprint.
+   */
+  readonly cmekKeyIdPresent: boolean;
+  /**
    * True only when TRUST_PROXY is exactly "true" (W6): the rate limiter then keys by the first
    * `X-Forwarded-For` entry, but only when the socket peer is loopback (the trusted local reverse
    * proxy). Default false: forwarded headers are ignored and the socket peer is the limiter key.
@@ -122,7 +129,8 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * deletion register: unset keeps the case-store-derived memory/JSON register, "postgres" requires a valid
  * SANCHO_DELETION_PG_CONNECTION_STRING (fail closed without one), any other value is rejected. The connection
  * string itself is never stored in the returned config. SANCHO_CMEK_ENABLED must be "true" or "false" when
- * set. TRUST_PROXY must be "true" or "false" when set (default false; see the `trustProxy` field).
+ * set. CMEK_KEY_ID (X16) is presence-only here: server.ts reads the value for the local KMS provider.
+ * TRUST_PROXY must be "true" or "false" when set (default false; see the `trustProxy` field).
  * SANCHO_METRICS_ENABLED must be "true" or "false" when set (default false; see `metricsEnabled`).
  * RECEIPT_PINNED_PUBLIC_KEY_PEM, when non-blank, must be a valid Ed25519 public key (X15; presence only recorded).
  * Live mode requires AUTH_JWT_SECRET or an OIDC configuration (X5: OIDC_ISSUER_URL and/or a valid public
@@ -280,6 +288,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     throw new ConfigError("SANCHO_CMEK_ENABLED must be true or false");
   }
   const cmekEnabled = rawCmekEnabled === "true";
+  const cmekKeyIdPresent = (env.CMEK_KEY_ID ?? "").trim().length > 0;
 
   for (const abdmUrlEnv of ["ABDM_GATEWAY_URL", "ABDM_ABHA_URL", "ABDM_HPR_URL"] as const) {
     const abdmUrl = (env[abdmUrlEnv] ?? "").trim();
@@ -356,6 +365,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     deletionStorePostgresRequested,
     deletionPostgresConnectionStringPresent,
     cmekEnabled,
+    cmekKeyIdPresent,
     trustProxy,
     metricsEnabled,
     receiptPinnedPublicKeyPresent,

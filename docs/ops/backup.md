@@ -433,33 +433,37 @@ SANCHO_KMS_DRILL_ALLOW_LIVE=1 \
 Non-secret config: `SANCHO_KMS_DRILL_ALLOW_LIVE=1` (the live gate),
 `SANCHO_DEV_KMS_KEY_FILE` / `SANCHO_DEV_KMS_RETIRED_KEY_FILES` (path names
 for the boot-probe cases only in this port — the live drill generates its
-own throwaway keys), and `NODE_ENV`. Printed key ids are public
-fingerprints (truncated SHA-256 of the key), never key material; env
-values are never printed beyond the production comparison below.
+own throwaway keys and passes them through the legacy spellings), and
+`NODE_ENV`. Printed key ids are public fingerprints (truncated SHA-256
+of the key), never key material; env values are never printed beyond the
+production comparison below.
 
 Fail-closed behaviour: a live run without `SANCHO_KMS_DRILL_ALLOW_LIVE=1`,
 specifying both `--live` and `--dry-run`, an unknown argument, a missing
 built dist, and any probe FAIL all exit 1. Under `NODE_ENV=production` the
-drill is refused in **both** modes: the file-backed dev provider is
-dev/test-only (production must use a managed KMS), and a drill must not
-bless it — this is the port plan's dev-file production refusal applied to
-the drill itself.
+drill is refused in **both** modes: a drill must not run against a
+production host. That refusal is the drill's own guard, not the
+provider's — since X16 the same local key-file provider
+(`SANCHO_KMS_KEY_FILE`, 0600, exactly 32 bytes) is the production path
+for `SANCHO_CMEK_ENABLED=true` in the sovereign server, while
+managed-cloud providers remain embedder seams.
 
-### Honest limits of this port
+### Honest limits
 
-- This subset was ported and dry-run/refusal-tested only: **no live KMS
-  drill run** has been executed against it. The live path needs the built
-  `dev-kms-provider` + `cmek-manager` dist from the codec/provider port
-  (E2T5 PR1 / E5-T2 interface) and fails closed naming them until they
-  land — on today's public base there is no dev-KMS provider module at all.
-- Scope is narrower than the private donor, deliberately: the donor proved
-  rotation through a SQLite case store (core + store + codec AAD binding);
-  this port proves the provider/manager envelope contract only. Store-level
-  ciphertext binding (tenant/case AAD) and rewrap are not exercised here.
+- The provider landed at X16 (`LocalKmsKeyProvider` in
+  `apps/api/src/crypto/local-kms-provider.ts`, with
+  `DevKmsKeyProvider` kept as the compatibility alias this drill loads),
+  so the live drill now runs against the built dist. AAD-bound
+  tenant+case encryption exists at the manager/codec layer
+  (`CmekManager` AAD options + `PhiCodec`, unit-tested including
+  cross-tenant refusal); this drill still proves only the
+  provider/manager envelope contract, not store-at-rest wiring, because
+  the built-in case stores do not yet route records through the codec.
 - The managed-provider contract (remote KMS, key revocation semantics,
-  region pinning) is the E5-T2 design, not this drill: the probes here use
-  the file-backed provider and `canDecryptDataKey` only when the built
-  provider implements it.
+  region pinning) is not implemented here: embedders implement
+  `KmsKeyProvider` (+ optional `canDecryptDataKey`) and wire it via
+  `AppDeps.kms` / `AppDeps.cmek`. The probes use the file-backed
+  provider.
 
 ## Sovereign rehearsal (skeleton)
 

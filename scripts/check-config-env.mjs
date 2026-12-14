@@ -20,10 +20,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  *   the deletion worker scheduler module joined that list at step 12
  *   (its interval env var is read via an exported constant).
  * - `SOVEREIGN_SUBSET` is the exact env surface the sovereign compose
- *   file may pass. Names without a landed parser on this base (dev-KMS
- *   key-file vars, lokahi/meter/swarm vars, the crew-service seam) are
+ *   file may pass. Names without a landed parser on this base (lokahi/
+ *   meter/swarm vars, the crew-service seam) are
  *   absent by design, not drift — they land with their owning epics and
- *   join the subset in the same PR. (The OIDC/JWKS block joined at X5.)
+ *   join the subset in the same PR. (The OIDC/JWKS block joined at X5;
+ *   the local-KMS block SANCHO_KMS_KEY_FILE / SANCHO_KMS_RETIRED_KEY_FILES
+ *   / CMEK_KEY_ID joined at X16, while the legacy SANCHO_DEV_KMS_*
+ *   spellings stay drill-only fallbacks outside the sovereign surface.)
  *   `PROVIDER_MODE` joined the subset with the T7.7 inference-mock seam
  *   (config.ts reads it): its sovereign default is the live-mode
  *   `sarvam` fallback, and `WHISPER_API_URL` must never default to the
@@ -78,6 +81,12 @@ export const SOVEREIGN_SUBSET = new Set([
   // reads its value): blank = signing-key public half, else live-refused.
   "RECEIPT_PINNED_PUBLIC_KEY_PEM",
   "SANCHO_CMEK_ENABLED",
+  // X16 local key-file KMS (local-kms-provider.ts reads the file vars via
+  // exported constants; server.ts reads CMEK_KEY_ID): blank files = CMEK
+  // refused at boot when enabled, blank CMEK_KEY_ID = primary fingerprint.
+  "SANCHO_KMS_KEY_FILE",
+  "SANCHO_KMS_RETIRED_KEY_FILES",
+  "CMEK_KEY_ID",
   "SANCHO_DATABASE_URL",
   "SARVAM_API_KEY",
   "SMALLEST_API_KEY",
@@ -104,7 +113,6 @@ export const SOVEREIGN_SUBSET = new Set([
  * Allowed in .env.example only; never part of the sovereign subset.
  */
 export const PUBLIC_EXAMPLE_DRIFT = new Set([
-  "CMEK_KEY_ID",
   "SANCHO_AUTH_MODE",
   "SANCHO_DB_NAME",
   "SANCHO_DB_PASSWORD",
@@ -204,7 +212,9 @@ function webEnvKeys(repoRoot) {
  * quoted ABDM_* names count as reads.
  */
 const OPTIONAL_CONSTANT_MODULES = [
-  // Dev-KMS provider key-file env vars (apps/api/src/crypto/).
+  // Local KMS provider key-file env vars (X16, apps/api/src/crypto/);
+  // dev-kms-provider.ts is its compatibility re-export for the ops drills.
+  "apps/api/src/crypto/local-kms-provider.ts",
   "apps/api/src/crypto/dev-kms-provider.ts",
   // Lokahi gate client env vars (route wiring consumes them as helpers).
   "apps/api/src/lokahi/client.ts",
