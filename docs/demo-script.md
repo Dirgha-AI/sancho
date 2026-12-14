@@ -4,6 +4,9 @@ Six-minute stage script for the `https://sancho.dirgha.ai` demo build
 (synthetic data only). Strings below are the exact on-screen strings at
 v0.2.2. Honest labels stay attached: scripted/demo voice where applicable,
 research brief is a labelled replay, no clinical-validation claim.
+Every screen shows the R1 top strip `Demo data — synthetic, not real
+patient data` in this demo build; if it is missing, you are not on
+a demo build.
 
 **Stage rules:** never tap `Call 112`; never reload mid-approval; if a live
 beat fails, narrate the labelled replay instead of debugging on stage.
