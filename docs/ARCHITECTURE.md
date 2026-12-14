@@ -442,7 +442,14 @@ trusted-key receipt over the exact arguments.
 screen, and actions-adjudication through the gateway bridge is limited by
 the fields the bridge forwards; direct sidecar calls with server-configured
 trust anchors are the fuller path. The WASM mirror is exported and tested
-but has no production caller in the apps yet.
+but has no production caller in the apps yet. The crew sidecar's live ADK
+Runner path (X12) is opt-in via its own `DIRGHA_CREW_RUN_MODE=live` env
+(default offline `run_offline`): emergency screening and deterministic
+governed outputs still precede any model call, the effective server guard
+context travels in Runner session state (never from the gateway payload,
+which the sidecar must not trust), model free-text is discarded in favour
+of the deterministic outputs, and gateway provenance names the live model
+only when the sidecar positively reports it in-band.
 
 **Key files.**
 

@@ -41,12 +41,19 @@ import { sanitizeRoute, type PlatformAuditSink } from "../audit/platform-audit.j
  * the route fails closed with `provider_unconfigured` and calls nothing.
  *
  * E4-T1 PR2: on the live path the gateway screens the run with `guardAction`
- * before forwarding (see `buildCrewGuardInput`/`decideCrewGuard` below). The
- * sidecar is unchanged in this PR — its `governance_gate` in
- * `dirgha_crew/agents.py` still applies Rule 14 only, and no guard context is
- * forwarded with the payload (the Python guard twin is E4-T7, future work).
+ * before forwarding (see `buildCrewGuardInput`/`decideCrewGuard` below).
  * Demo mode skips the guard exactly as the consult path does in PR1: stored
  * cloud consent is still required first, then the sidecar is called as today.
+ *
+ * X12: the sidecar now applies its Python guard twin and Rule 14 inside the
+ * run (server-configured guard context, `dirgha_crew/guardrail.py` +
+ * `tools.adjudicate`; payload attestations are never trusted crew-side, so
+ * the gateway deliberately does not forward its guard input as a payload
+ * claim — the two guards compose, neither lowers the other). The sidecar's
+ * ADK Runner path is opt-in via its own `DIRGHA_CREW_RUN_MODE=live` env
+ * (default `offline`, never chosen per-request); the gateway reflects the
+ * actual mode in provenance from the sidecar's additive `live` diagnostics
+ * instead of asserting the offline model name.
  */
 
 const NonEmpty = z.string().refine((value) => value.trim().length > 0, "must not be blank");
@@ -88,6 +95,21 @@ export interface CrewRouteDeps {
 
 const CREW_PROVIDER = "dirgha-crew";
 const CREW_MODEL = "dirgha-crew-offline";
+
+/**
+ * Provenance model for a successful sidecar run (X12): the offline label
+ * unless the sidecar's additive `live` diagnostics positively report a live
+ * Runner invocation with a bounded, whitespace-free model name. Anything
+ * else (absent, malformed, unbounded) keeps the offline label — the gateway
+ * never upgrades a claim the sidecar did not verifiably make in-band.
+ */
+export function crewModelForOutput(output: Record<string, unknown>): string {
+  const live = output.live;
+  if (!isRecord(live) || live.mode !== "live" || live.invoked !== true) return CREW_MODEL;
+  if (typeof live.model !== "string") return CREW_MODEL;
+  const model = live.model.trim();
+  return model.length > 0 && model.length <= 128 && !/\s/.test(model) ? model : CREW_MODEL;
+}
 const RETENTION_LIVE = "Sent to the provider for this call only. The gateway keeps no copy. Provider terms apply.";
 const RETENTION_DEGRADED =
   "Not sent to the crew provider. The guardrail degraded this run for clinician review without calling the sidecar. The gateway keeps no copy.";
@@ -388,12 +410,17 @@ export function registerCrewRoutes(app: Hono, deps: CrewRouteDeps): void {
         }
         return data;
       });
+      // X12: provenance names the model that actually ran — the sidecar's
+      // live diagnostics when it positively reports a live invocation,
+      // otherwise the offline label. The degrade path above keeps the
+      // offline label because nothing was sent.
+      const crewModel = crewModelForOutput(output);
       detail.provider = CREW_PROVIDER;
-      detail.model = CREW_MODEL;
+      detail.model = crewModel;
 
       const provenance: ProvenanceRecord = {
         provider: CREW_PROVIDER,
-        model: CREW_MODEL,
+        model: crewModel,
         language: language.bcp47,
         consentId: body.consentId,
         timestamp: new Date().toISOString(),

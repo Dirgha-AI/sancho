@@ -195,7 +195,8 @@ def test_mcp_main_reads_stdin_lines_and_skips_notifications(monkeypatch) -> None
 # --- HTTP bridge ---------------------------------------------------------------
 
 
-def test_http_health_crew_run_and_tools_call() -> None:
+def test_http_health_crew_run_and_tools_call(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.delenv("DIRGHA_CREW_RUN_MODE", raising=False)
     server = http_server.create_server("127.0.0.1", 0)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -228,6 +229,7 @@ def test_http_health_crew_run_and_tools_call() -> None:
             ],
             "rule14": True,
             "guardrail": "ok",
+            "runMode": "offline",
         }
 
         # POST /v1/crew/run -- emergency chest-pain short-circuit.

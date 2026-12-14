@@ -30,9 +30,9 @@ shared JSON parity corpora. See `docs/decisions/0001-governance-boundary.md`.
 | `dirgha_crew/fhir.py` | FHIR R4 document Bundle builder/validator — Python twin of `packages/core/src/fhir.ts` |
 | `dirgha_crew/tools.py` | Governed tool dispatch; every call goes through the gate |
 | `dirgha_crew/agents.py` | The four ADK agents, the `governance_gate` callback, and the `SequentialAgent` root |
-| `dirgha_crew/runner.py` | Offline runner: screen first, emergency short-circuit, same tools, no model, no key, no network |
+| `dirgha_crew/runner.py` | Offline runner (`run_offline`): screen first, emergency short-circuit, same tools, no model, no key, no network. Live runner (`run_live`, X12): identical governed flow, then the ADK chain via `Runner` with the effective guard context in session state; model text discarded, additive `live` diagnostics only |
 | `dirgha_crew/mcp_server.py` | MCP tool server (JSON-RPC 2.0 over stdin/stdout, stdlib only); every `tools/call` routes through `tools.call_tool`, so Rule 14 gating still applies and approval-required actions without a verified clinician approval fail closed |
-| `dirgha_crew/http_server.py` | HTTP bridge (stdlib only): `GET /health`, `POST /v1/crew/run` (offline crew run as JSON), `POST /v1/tools/call` (same Rule 14 gate); approval/trust anchors are server configuration only, never accepted from the payload |
+| `dirgha_crew/http_server.py` | HTTP bridge (stdlib only): `GET /health` (+ `runMode`), `POST /v1/crew/run` (offline by default; live ADK Runner only when `DIRGHA_CREW_RUN_MODE=live`), `POST /v1/tools/call` (same Rule 14 gate); approval/trust anchors and run mode are server configuration only, never accepted from the payload |
 | `Dockerfile` | Sidecar container image (`python:3.12-slim`, unprivileged `dirgha` user, port `8100`, runs `dirgha_crew.http_server`); no credentials baked in — deploy alongside the gateway via Docker/Kubernetes |
 | `tests/` | Parity, tool-boundary, runner, safety, FHIR, and MCP/HTTP server tests |
 
@@ -70,13 +70,63 @@ wires `handle_mcp_message` with verified trust anchors itself.
 `http_server.py` exposes the same governed crew for the Node gateway
 (`python -m dirgha_crew.http_server`, default port `8100` via
 `DIRGHA_CREW_PORT`): `GET /health` (liveness + the four agent names + Rule 14
-on), `POST /v1/crew/run` (`runner.run_offline(...)` as structured JSON), and
-`POST /v1/tools/call` (`tools.call_tool(...)` behind the same gate). Nothing
-bypasses `tools.call_tool`, and trust anchors are server configuration only —
-never accepted from the request payload. The gateway calls this sidecar via
+on + guardrail state + `runMode`), `POST /v1/crew/run` (offline runner by
+default, live Runner when opted in below), and `POST /v1/tools/call`
+(`tools.call_tool(...)` behind the same gate). Nothing bypasses
+`tools.call_tool`, and trust anchors are server configuration only — never
+accepted from the request payload. The gateway calls this sidecar via
 `POST /v1/crew/run` (`apps/api/src/routes/crew.ts`) only when `DIRGHA_CREW_URL`
 is configured, behind rate limiting, tenant auth, and `requireCloudConsent`;
 when unset it fails closed with `provider_unconfigured` and calls nothing.
+
+### Live Runner mode (opt-in, off by default)
+
+`DIRGHA_CREW_RUN_MODE=live` (sidecar environment, resolved once at server
+start; unset/blank/`offline` is the default, any other value refuses startup)
+makes `POST /v1/crew/run` additionally invoke the four-agent ADK
+`SequentialAgent` through an ADK `Runner` (`agents.build_root_agent(model)`,
+model from `GEMINI_TEXT_MODEL`, default `gemini-flash-latest`; credentials
+are read by ADK from its usual environment — the gateway never sends keys).
+
+Guarantees, in order: the deterministic screen runs first (emergency
+short-circuits with **no model call**); the effective guard context is the
+server-configured floor tightened exactly as offline; deterministic outputs
+(redaction, brief, action adjudication) are computed through the gate before
+any model spend, so a guard/table refusal still returns the typed 403 with
+zero model calls; then the chain runs with that context, approval, and
+trusted keys in session state, so every model tool call passes both
+`governance_gate` and the wrapper `call_tool` (double gate). Model free-text
+is discarded — the response is the deterministic `CrewRun` plus additive
+`live` diagnostics (`mode`, `model`, agent names heard, tool-call names,
+event count; no transcript or model text). Any live failure returns
+`502 crew_live_failed` with a fixed message: no silent offline fallback, no
+provider error text. The gateway reflects a positively-reported live model
+in provenance; absent/malformed diagnostics keep the offline label.
+
+Exact operator verification (no key needed to check the wiring; a real
+model key is needed only for step 4's model quality):
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r services/dirgha-crew/requirements.txt
+python -m pytest services/dirgha-crew/tests/test_live_runner.py -q   # fixture-model Runner parity, offline
+DIRGHA_CREW_RUN_MODE=live python -m dirgha_crew.http_server &        # port 8100, or DIRGHA_CREW_PORT
+curl -s localhost:8100/health
+# -> {"status":"ok",...,"guardrail":"ok","runMode":"live"}
+curl -s -X POST localhost:8100/v1/crew/run -H 'content-type: application/json' \
+  -d '{"transcript":"patient 9876543210 reports fever"}'
+# -> 200, redacted "[PHONE]", brief label "AI-drafted",
+#    live: {"mode":"live","invoked":true,"model":"...","agents":[four names],...}
+curl -s -X POST localhost:8100/v1/crew/run -H 'content-type: application/json' \
+  -d '{"transcript":"patient says they are fine","answers":{"q_chest_pain":"yes"}}'
+# -> 200 short_circuited true, live.invoked false (no model call on emergency)
+# Unsetting DIRGHA_CREW_RUN_MODE (or =offline) restores run_offline; /health shows "offline".
+```
+
+Because CI has no model key, the live path is gated by the fixture-model
+tests above (`tests/test_live_runner.py`: offline/live parity on governed
+fields, emergency no-model-call, table-failure fail-fast, typed 502); the
+curl sequence is the exact remaining operator check against a real model.
 
 The `Dockerfile` packages this HTTP sidecar as an unprivileged container on
 port `8100` (build from the repository root:
@@ -106,6 +156,6 @@ TypeScript core. Reviewed packs are supplied explicitly by callers/tests.
 ## Not done yet
 
 - The `adk eval` trajectory suite against a live model (needs a live `GEMINI_API_KEY`; CI runs offline on synthetic fixtures, `synthetic: true`).
-- Live verification of the SequentialAgent chain against a deployed model (the wiring and gate are tested offline; no key in CI).
+- Live verification of the SequentialAgent chain against a deployed model (the wiring, gate, and fixture-model Runner are tested offline — `tests/test_live_runner.py`; a real-model run following the operator sequence above is still outstanding, no key in CI).
 - Clinical validation on real clinic populations and native-speaker review to promote the bundled `machine_draft` packs (including `ta`/`ar` drafts) beyond fail-closed `unclear`.
 - Live voice binding: the voice lane is disabled pending clinical review.

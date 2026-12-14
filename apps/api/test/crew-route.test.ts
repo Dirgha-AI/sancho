@@ -201,6 +201,66 @@ describe("POST /v1/crew/run", () => {
     expect(harness.logs[0]).not.toContain(TRANSCRIPT);
   });
 
+  it("names the live model in provenance only when the sidecar positively reports a live run (X12)", async () => {
+    const liveFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          transcript: TRANSCRIPT,
+          redacted: {},
+          brief: { label: "AI-drafted" },
+          allowed: [],
+          refused: [],
+          screen: { state: "unclear" },
+          routing: { action: "clinician_review_unclear" },
+          short_circuited: false,
+          live: { mode: "live", invoked: true, model: "fixture-live-model", agents: ["frontline_voice"] },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    const harness = await setup({ demoMode: true, dirghaCrewUrl: "http://127.0.0.1:8100", fetch: liveFetch });
+    const res = await postCrew(harness.app, {
+      consentId: harness.consentId,
+      caseId: harness.caseId,
+      languageTag: "en",
+      transcript: TRANSCRIPT,
+    });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { provenance: { provider: string; model: string } };
+    expect(json.provenance.provider).toBe("dirgha-crew");
+    expect(json.provenance.model).toBe("fixture-live-model");
+    const stored = await harness.store.provenanceFor(harness.caseId);
+    expect(stored[0]?.model).toBe("fixture-live-model");
+  });
+
+  it("keeps the offline provenance model when live diagnostics are absent or malformed (X12)", async () => {
+    for (const live of [undefined, { mode: "live", invoked: false, model: "x" }, { mode: "live", invoked: true, model: "has spaces" }, { mode: "live", invoked: true, model: 42 }]) {
+      const mockFetch: typeof fetch = async () =>
+        new Response(
+          JSON.stringify({
+            transcript: TRANSCRIPT,
+            redacted: {},
+            brief: {},
+            allowed: [],
+            refused: [],
+            screen: {},
+            routing: {},
+            short_circuited: false,
+            ...(live === undefined ? {} : { live }),
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      const harness = await setup({ demoMode: true, dirghaCrewUrl: "http://127.0.0.1:8100", fetch: mockFetch });
+      const res = await postCrew(harness.app, {
+        consentId: harness.consentId,
+        languageTag: "en",
+        transcript: TRANSCRIPT,
+      });
+      expect(res.status).toBe(200);
+      const json = (await res.json()) as { provenance: { model: string } };
+      expect(json.provenance.model).toBe("dirgha-crew-offline");
+    }
+  });
+
   it("maps upstream error statuses cleanly without leaking upstream body details", async () => {
     const mockFetch: typeof fetch = async () =>
       new Response("secret upstream internal stack trace", { status: 503 });

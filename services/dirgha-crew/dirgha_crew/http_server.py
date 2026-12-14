@@ -1,10 +1,19 @@
 """HTTP bridge for the Dirgha crew (stdlib only).
 
-Exposes the offline governed crew for the Node gateway / Docker Compose:
+Exposes the governed crew for the Node gateway / Docker Compose:
 
-- ``GET  /health``        liveness + the four agent names + Rule 14 on + guardrail table state
-- ``POST /v1/crew/run``   ``runner.run_offline(...)`` as structured JSON
+- ``GET  /health``        liveness + the four agent names + Rule 14 on + guardrail table state + run mode
+- ``POST /v1/crew/run``   ``runner.run_offline(...)`` by default, or ``runner.run_live(...)``
+  (the ADK Runner path, X12) when the server is created with run mode ``live``
+  (env ``DIRGHA_CREW_RUN_MODE=live``); structured JSON either way
 - ``POST /v1/tools/call`` ``tools.call_tool(...)`` behind the same Rule 14 + guardrail gate
+
+Run mode is server configuration resolved once at `create_server` time
+(`runner.resolve_run_mode`): unset/blank/`offline` keeps the offline runner,
+`live` additionally invokes the ADK chain. It is never chosen per-request by
+a payload field, and a live failure surfaces a typed 502 (`crew_live_failed`,
+fixed message) — never a silent offline fallback and never model/provider
+error text.
 
 Nothing here bypasses :func:`dirgha_crew.tools.call_tool`. Approval state and
 trusted public keys are server configuration only -- they are never accepted
@@ -74,6 +83,7 @@ def _crew_run_to_dict(run: runner.CrewRun) -> dict[str, Any]:
         "screen": dict(run.screen),
         "routing": dict(run.routing),
         "short_circuited": run.short_circuited,
+        "live": dict(getattr(run, "live", {}) or {}),
     }
 
 
@@ -166,8 +176,14 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
             # The sidecar stays up but refuses every tool when the table is bad;
             # that state must be visible here without reading logs.
             table_ok = bool(getattr(self.server, "guardrail_table_ok", False))
+            run_mode = str(getattr(self.server, "run_mode", runner.RUN_MODE_OFFLINE) or runner.RUN_MODE_OFFLINE)
             self._send_json(
-                200, {**HEALTH_PAYLOAD, "guardrail": "ok" if table_ok else "refuse_all"}
+                200,
+                {
+                    **HEALTH_PAYLOAD,
+                    "guardrail": "ok" if table_ok else "refuse_all",
+                    "runMode": run_mode,
+                },
             )
             return
         self._send_json(404, {"error": "not_found", "message": "unknown route"})
@@ -217,19 +233,36 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
                 not isinstance(item, str) for item in languages_spoken
             ):
                 raise ValueError("languagesSpoken must be a list of strings")
-            run = runner.run_offline(
-                transcript,
-                spans=[dict(span) for span in spans],
-                actions=_parse_actions(payload.get("actions")),
-                approval=approval,
-                trusted_public_keys=tuple(trusted_public_keys),
-                language=language,
-                languages_spoken=languages_spoken,
-                answers=dict(answers) if answers is not None else None,
-                pack=dict(pack) if pack is not None else None,
-                screen=dict(screen) if screen is not None else None,
-                guard_context=guard_context,
-            )
+            # Run mode is server configuration (resolved at create_server);
+            # a payload field can never select it. Fake servers in handler
+            # tests that predate the attribute default to offline.
+            run_mode = str(getattr(self.server, "run_mode", runner.RUN_MODE_OFFLINE) or runner.RUN_MODE_OFFLINE)
+            common: dict[str, Any] = {
+                "spans": [dict(span) for span in spans],
+                "actions": _parse_actions(payload.get("actions")),
+                "approval": approval,
+                "trusted_public_keys": tuple(trusted_public_keys),
+                "language": language,
+                "languages_spoken": languages_spoken,
+                "answers": dict(answers) if answers is not None else None,
+                "pack": dict(pack) if pack is not None else None,
+                "screen": dict(screen) if screen is not None else None,
+                "guard_context": guard_context,
+            }
+            if run_mode == runner.RUN_MODE_LIVE:
+                run = runner.run_live(
+                    transcript,
+                    model=getattr(self.server, "live_model", None),
+                    agent=getattr(self.server, "live_agent", None),
+                    **common,
+                )
+            else:
+                run = runner.run_offline(transcript, **common)
+        except runner.LiveRunnerError:
+            # Fixed body only: live/provider error text is never surfaced,
+            # and there is no silent fallback to the offline runner.
+            self._send_json(502, {"error": "crew_live_failed", "message": "live crew run failed"})
+            return
         except tools.ToolRefused as refused:
             # Guard refused the runner's own draft steps (e.g. table missing):
             # fail closed with the typed refusal, never a partial draft.
@@ -298,6 +331,9 @@ def create_server(
     trusted_public_keys: Sequence[str] = (),
     approval: Any = None,
     guard_context: Any = None,
+    run_mode: str | None = None,
+    live_model: Any = None,
+    live_agent: Any = None,
 ) -> ThreadingHTTPServer:
     """Build (but do not start) the HTTP server.
 
@@ -310,7 +346,15 @@ def create_server(
     table is loaded/verified once here and recorded as
     ``server.guardrail_table_ok`` for `/health` (the table still fails closed
     per call if it becomes unavailable).
+
+    ``run_mode`` resolves via `runner.resolve_run_mode` (explicit value, else
+    env ``DIRGHA_CREW_RUN_MODE``, else ``offline``) *before* binding, so an
+    invalid mode fails fast with `ValueError` and no socket is opened. In
+    ``live`` mode `live_model`/`live_agent` are the ADK seams (a model name or
+    BaseLlm, a pre-built root agent); both default to the agents module
+    defaults. Recorded as ``server.run_mode`` for `/health` and dispatch.
     """
+    resolved_mode = runner.resolve_run_mode(run_mode)
     if port is None:
         port = _default_port()
     server = ThreadingHTTPServer((host, port), DirghaCrewHandler)
@@ -318,6 +362,9 @@ def create_server(
     server.approval = approval  # type: ignore[attr-defined]
     server.guard_context = guard_context  # type: ignore[attr-defined]
     server.guardrail_table_ok = _guard_table_ok()  # type: ignore[attr-defined]
+    server.run_mode = resolved_mode  # type: ignore[attr-defined]
+    server.live_model = live_model  # type: ignore[attr-defined]
+    server.live_agent = live_agent  # type: ignore[attr-defined]
     return server
 
 
