@@ -18,6 +18,7 @@ import { describe, expect, it } from "vitest";
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const scriptPath = path.join(repoRoot, "deploy/backup/sancho-backup.sh");
 const ENV_MARKER = "synthetic-env-marker-x17";
+const QUEUE_MARKER = "synthetic-queue-marker-x20";
 const VALID_RECIPIENT = `age1${"q".repeat(58)}`;
 
 function probe(command, args) {
@@ -72,7 +73,11 @@ function makeFixture() {
   writeFileSync(envFile, `SYNTHETIC_MARKER=${ENV_MARKER}\n`);
   writeFileSync(path.join(unitDir, "sancho.service"), "[Unit]\nDescription=synthetic fixture\n");
   writeFileSync(path.join(caddyDir, "Caddyfile"), "synthetic caddy fixture\n");
-  return { root, dataDir, db, envFile, unitDir, caddyDir, backupRoot };
+  const queueFile = path.join(root, "SANCHO-AUTONOMOUS-QUEUE.md");
+  writeFileSync(queueFile, `# synthetic queue\n${QUEUE_MARKER}\n`);
+  const heartbeatLog = path.join(root, "sancho-heartbeat.log");
+  writeFileSync(heartbeatLog, "synthetic heartbeat line\n");
+  return { root, dataDir, db, envFile, unitDir, caddyDir, backupRoot, queueFile, heartbeatLog };
 }
 
 function stampDirs(backupRoot) {
@@ -89,6 +94,8 @@ function runBackup(fixture, extraEnv) {
     SANCHO_ENV_FILE: fixture.envFile,
     SANCHO_UNIT_DIR: fixture.unitDir,
     SANCHO_CADDY_DIR: fixture.caddyDir,
+    SANCHO_QUEUE_FILE: fixture.queueFile,
+    SANCHO_HEARTBEAT_LOG: fixture.heartbeatLog,
     ...extraEnv,
   };
   if (extraEnv?.SANCHO_BACKUP_AGE_RECIPIENT === undefined) {
@@ -133,6 +140,13 @@ describe.skipIf(!hasSqlite3 || !hasTar)("sancho-backup.sh age encryption (X17)",
       expect(existsSync(path.join(dest, "data/sancho.db"))).toBe(true);
       expect(existsSync(path.join(dest, "config/env/sancho.env"))).toBe(true);
       expect(readFileSync(path.join(dest, "BACKUP-META.txt"), "utf8")).toContain("plaintext: true");
+      // X20: automation scope rides along when present on the host.
+      const queueCopy = path.join(dest, "config/automation/SANCHO-AUTONOMOUS-QUEUE.md");
+      expect(existsSync(queueCopy)).toBe(true);
+      expect(readFileSync(queueCopy, "utf8")).toContain(QUEUE_MARKER);
+      expect(existsSync(path.join(dest, "config/automation/sancho-heartbeat.log"))).toBe(true);
+      const meta = readFileSync(path.join(dest, "BACKUP-META.txt"), "utf8");
+      expect(meta).toContain("automation_queue: copied (SANCHO-AUTONOMOUS-QUEUE.md)");
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
     }
@@ -174,6 +188,7 @@ describe.skipIf(!hasSqlite3 || !hasTar)("sancho-backup.sh age encryption (X17)",
       expect(listing.status).toBe(0);
       expect(listing.stdout).toContain("data/sancho.db");
       expect(listing.stdout).toContain("config/env/sancho.env");
+      expect(listing.stdout).toContain("config/automation/SANCHO-AUTONOMOUS-QUEUE.md");
       expect(listing.stdout).toContain("SHA256SUMS");
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
@@ -208,6 +223,24 @@ describe.skipIf(!hasSqlite3 || !hasTar)("sancho-backup.sh age encryption (X17)",
       if (existsSync(fixture.backupRoot)) {
         expect(readdirSync(fixture.backupRoot)).toEqual([]);
       }
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+
+  it("absent queue and heartbeat log are recorded, not fatal (sovereign hosts)", () => {
+    const fixture = makeFixture();
+    try {
+      const run = runBackup(fixture, {
+        SANCHO_QUEUE_FILE: path.join(fixture.root, "no-such-queue.md"),
+        SANCHO_HEARTBEAT_LOG: path.join(fixture.root, "no-such-heartbeat.log"),
+      });
+      expect(run.status, run.stderr).toBe(0);
+      const stamps = stampDirs(fixture.backupRoot);
+      expect(stamps).toHaveLength(1);
+      const meta = readFileSync(path.join(fixture.backupRoot, stamps[0], "BACKUP-META.txt"), "utf8");
+      expect(meta).toContain("automation_queue: absent");
+      expect(existsSync(path.join(fixture.backupRoot, stamps[0], "config/automation"))).toBe(true);
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
     }

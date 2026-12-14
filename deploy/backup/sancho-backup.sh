@@ -10,6 +10,9 @@
 #   config/systemd/*.service  sancho + backup units
 #   config/systemd/*.timer    sancho-backup timer
 #   config/caddy/             Caddyfile + 61-sancho.conf site block
+#   config/automation/        autonomous queue file (with the versioned
+#                             automation-definitions appendix, X20) and the
+#                             heartbeat log, each when present on this host
 #   SHA256SUMS, BACKUP-META.txt (names/sizes only, never file contents)
 #
 # Encrypted layout (SANCHO_BACKUP_AGE_RECIPIENT set): the same tree --
@@ -40,6 +43,11 @@
 #   SANCHO_CADDY_DIR    default /etc/caddy
 #   SANCHO_BACKUP_AGE_RECIPIENT  age X25519 public key (age1..., 62 chars,
 #     public only -- never a private identity) -- unset/blank = plaintext
+#   SANCHO_QUEUE_FILE       default /root/SANCHO-AUTONOMOUS-QUEUE-2026-12-13.md
+#     (host automation queue; copied when present, absent is recorded in
+#     BACKUP-META.txt -- sovereign hosts without the queue still back up)
+#   SANCHO_HEARTBEAT_LOG    default /tmp/opencode/sancho-heartbeat.log
+#     (copied when present)
 set -eu
 umask 077
 
@@ -49,6 +57,8 @@ DB_SRC=${SANCHO_DB:-$DATA_DIR_SRC/sancho.db}
 ENV_SRC=${SANCHO_ENV_FILE:-/etc/sancho/sancho.env}
 UNIT_DIR=${SANCHO_UNIT_DIR:-/etc/systemd/system}
 CADDY_DIR=${SANCHO_CADDY_DIR:-/etc/caddy}
+QUEUE_SRC=${SANCHO_QUEUE_FILE:-/root/SANCHO-AUTONOMOUS-QUEUE-2026-12-13.md}
+HEARTBEAT_LOG_SRC=${SANCHO_HEARTBEAT_LOG:-/tmp/opencode/sancho-heartbeat.log}
 # Trim surrounding whitespace only: a whitespace-only recipient is unset.
 AGE_RECIPIENT=$(printf '%s' "${SANCHO_BACKUP_AGE_RECIPIENT:-}" \
   | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
@@ -59,6 +69,12 @@ case "$BACKUP_ROOT" in
 esac
 case "$DB_SRC" in
   *\'*|*"\\"*) echo "sancho-backup: unsafe database path" >&2; exit 1 ;;
+esac
+case "$QUEUE_SRC" in
+  *\'*|*"\\"*) echo "sancho-backup: unsafe queue file path" >&2; exit 1 ;;
+esac
+case "$HEARTBEAT_LOG_SRC" in
+  *\'*|*"\\"*) echo "sancho-backup: unsafe heartbeat log path" >&2; exit 1 ;;
 esac
 
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
@@ -112,7 +128,8 @@ fi
 mkdir -p -m 0700 "$BACKUP_ROOT"
 chmod 0700 "$BACKUP_ROOT"
 mkdir -p -m 0700 "$TMP_DEST/data" "$TMP_DEST/config/env" \
-  "$TMP_DEST/config/systemd" "$TMP_DEST/config/caddy"
+  "$TMP_DEST/config/systemd" "$TMP_DEST/config/caddy" \
+  "$TMP_DEST/config/automation"
 
 # Consistent online SQLite copy: the .backup command handles WAL and a
 # concurrent writer, unlike a byte copy of the .db/-wal pair. The copied
@@ -156,6 +173,21 @@ for conf in Caddyfile caddy.d/61-sancho.conf; do
   fi
 done
 
+# Automation scope (X20): the host queue file carries the versioned
+# automation definitions appendix, so it rides along under its basename.
+# Absent queue/log (sovereign hosts) is recorded, never fatal.
+automation_copied=""
+automation_queue_note="automation_queue: absent"
+if [ -f "$QUEUE_SRC" ]; then
+  cp -p "$QUEUE_SRC" "$TMP_DEST/config/automation/$(basename "$QUEUE_SRC")"
+  automation_copied="$automation_copied $(basename "$QUEUE_SRC")"
+  automation_queue_note="automation_queue: copied ($(basename "$QUEUE_SRC"))"
+fi
+if [ -f "$HEARTBEAT_LOG_SRC" ]; then
+  cp -p "$HEARTBEAT_LOG_SRC" "$TMP_DEST/config/automation/$(basename "$HEARTBEAT_LOG_SRC")"
+  automation_copied="$automation_copied $(basename "$HEARTBEAT_LOG_SRC")"
+fi
+
 if [ -n "$AGE_RECIPIENT" ]; then
   ENCRYPTION_META="encryption: age (X25519 public recipient configured; private identity never required on this host)"
   PLAINTEXT_META="plaintext: false (age-encrypted archive; plaintext tree removed after encryption)"
@@ -168,7 +200,9 @@ fi
   echo "created_utc: $STAMP"
   echo "database: sancho.db (sqlite3 .backup, integrity_check: $INTEGRITY)"
   echo "json_sidecars_copied:$copied_json"
-  echo "config_copied: env/sancho.env systemd/ caddy/"
+  echo "config_copied: env/sancho.env systemd/ caddy/ automation/"
+  echo "automation_copied:$automation_copied"
+  echo "$automation_queue_note"
   echo "retention_days: $RETENTION_DAYS"
   echo "$ENCRYPTION_META"
   echo "$PLAINTEXT_META"
@@ -208,6 +242,7 @@ if [ -n "$AGE_RECIPIENT" ]; then
     echo "archive: sancho-backup.tar.gz.age (tar.gz of the backup tree, age-encrypted)"
     echo "encryption: age (X25519 public recipient configured; private identity never required on this host)"
     echo "decrypt: off-host only, with the age private identity (docs/ops/backup.md)"
+    echo "$automation_queue_note (config/automation/ inside the encrypted archive)"
     echo "retention_days: $RETENTION_DAYS"
     echo "plaintext: false (inner SHA256SUMS/BACKUP-META.txt ride inside the encrypted archive)"
   } > "$DEST/BACKUP-META.txt"
