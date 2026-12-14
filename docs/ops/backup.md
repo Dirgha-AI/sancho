@@ -8,13 +8,15 @@ dirs only).
 ## Plaintext restriction — read first
 
 These scripts copy database and artifact bytes verbatim. There is no
-backup-encryption wrapper in this subset, so every backup and restore is
+backup-encryption wrapper in this subset, so every backup and restore here is
 **plaintext**. Use only for synthetic/demo data, or with the operator's
-accepted risk recorded, until the encryption wrapper (keyed by the logical,
-non-secret backup key id) lands. Each manifest and restore receipt therefore
+accepted risk recorded. Each manifest and restore receipt therefore
 records `plaintext: true` and `encryption: "none"`. Stop writers (or
 checkpoint the WAL) before backing up a live SQLite database; a `-wal`/`-shm`
-presence warning is printed when those companions are copied.
+presence warning is printed when those companions are copied. The live-host
+shell backup (`deploy/backup/sancho-backup.sh`, next section) is separate:
+since X17 it optionally age-encrypts its archive when
+`SANCHO_BACKUP_AGE_RECIPIENT` is set.
 
 ## Live host backup (systemd timer, R4)
 
@@ -46,8 +48,64 @@ contents 0600) and prunes timestamp directories older than 30 days:
 
 The directory is built hidden and renamed into place only after every
 check passes; a failed run exits non-zero and leaves no partial backup.
-Backups are **plaintext** and include the live env file: keep them on
-this host under `/root/backups/sancho/`, never commit or share them.
+
+### Encrypted backups with age (X17)
+
+When `SANCHO_BACKUP_AGE_RECIPIENT` is set on the backup service to an age
+X25519 **public** key (`age1...`, 62 chars), the same tree — including its
+inner `SHA256SUMS` and `BACKUP-META.txt` — is tarred, gzipped, and
+encrypted with `age -r <recipient>`. The published timestamp directory
+then holds only:
+
+- `sancho-backup.tar.gz.age` — the encrypted archive;
+- `SHA256SUMS` — the digest of the `.age` file only (verify before decrypting);
+- `BACKUP-META.txt` — format/recipient-configured note only, never contents or keys.
+
+The plaintext tree and the intermediate tar are removed before anything is
+published. Encrypted mode fails closed: a set recipient with no `age`
+binary on `PATH`, a malformed public key, or a failed `age` run exits
+non-zero and publishes nothing (no plaintext fallback, no partial backup).
+
+When the recipient is unset or blank, the backup stays **plaintext** (the
+layout above) and every run prints a loud
+`WARNING: SANCHO_BACKUP_AGE_RECIPIENT unset - backup is PLAINTEXT ...`
+line to the service log. Plaintext backups include the live env file:
+keep them on this host under `/root/backups/sancho/`, never commit or
+share them.
+
+Generating the keypair and setting the recipient (operator step):
+
+```sh
+# OFF this host (operator workstation / password manager): the private
+# identity is never needed -- and must never be placed -- on the backup
+# host; only the public key goes into the service environment.
+age-keygen -o <identity-file-off-host>
+grep "public key:" <identity-file-off-host>   # the age1... recipient
+
+# On this host: install age (apt-get install age, or equivalent), then a
+# systemd drop-in for the backup service only, e.g.
+#   /etc/systemd/system/sancho-backup.service.d/age-recipient.conf
+#     [Service]
+#     Environment=SANCHO_BACKUP_AGE_RECIPIENT=age1...
+systemctl daemon-reload
+systemctl start sancho-backup.service   # journal must show "encrypted: age"
+```
+
+Decrypting for a restore (on a trusted machine holding the identity —
+never required on the backup host):
+
+```sh
+cd <encrypted-backup-dir>
+sha256sum -c SHA256SUMS        # outer digest of the .age file
+mkdir -p restore-tree
+age -d -i <identity-file-off-host> sancho-backup.tar.gz.age \
+  | tar -xzf - -C restore-tree
+(cd restore-tree && sha256sum -c SHA256SUMS)   # inner digests, plaintext tree
+```
+
+Below, `<backup>` means the plaintext tree: for an encrypted backup it is
+the decrypted `restore-tree`; for a plaintext backup it is the timestamp
+directory itself.
 
 Restore drill (also the real restore path):
 
