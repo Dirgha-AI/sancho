@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   createAuditId,
@@ -8,7 +9,14 @@ import {
   type Prescription,
 } from "@sancho/core";
 import { generateSigningKeyPair } from "@sancho/governance";
-import { PostgresRlsCaseStore, type PostgresClient, type PostgresPool, type PostgresQueryResult } from "../src/store/postgres-rls-store.js";
+import {
+  POSTGRES_RLS_SCHEMA,
+  PostgresRlsCaseStore,
+  applyPostgresRlsSchema,
+  type PostgresClient,
+  type PostgresPool,
+  type PostgresQueryResult,
+} from "../src/store/postgres-rls-store.js";
 import { ApiError } from "../src/errors.js";
 import { issueApprovalReceipt } from "../src/governance/receipt-issuance.js";
 
@@ -72,22 +80,24 @@ function makeAudit(caseId: string): AuditEvent {
 
 class MockPostgresPool implements PostgresPool {
   private currentTenant: string = "";
-  readonly cases = new Map<string, { record_json: string; organization_id: string; clinician_status: string; created_at: string }>();
+  readonly queries: string[] = [];
+  readonly cases = new Map<string, { record_json: string; organization_id: string; clinician_status: string; created_at: string; subject_id: string | null }>();
   readonly prescriptions = new Map<string, { case_id: string; id: string; record_json: string }>();
   readonly auditEvents = new Map<string, { case_id: string; id: string; record_json: string }>();
   readonly provenance = new Map<number, { case_id: string; record_json: string }>();
   readonly consents = new Map<string, { case_id: string; id: string; kind: string; granted: boolean; record_json: string }>();
   readonly receipts = new Map<string, { case_id: string; record_json: string }>();
-  readonly tombstones = new Map<string, { case_id: string; organization_id: string | null; stub_json: string }>();
+  readonly tombstones = new Map<string, { case_id: string; organization_id: string | null; stub_json: string; deleted_at: string | null }>();
 
   async connect(): Promise<PostgresClient> {
     return {
       query: async <R = Record<string, unknown>>(sql: string, params: readonly unknown[] = []): Promise<PostgresQueryResult<R>> => {
         const trimmed = sql.trim();
+        this.queries.push(trimmed);
         if (trimmed === "BEGIN" || trimmed === "COMMIT" || trimmed === "ROLLBACK") {
           return { rows: [], rowCount: 0 };
         }
-        if (trimmed.startsWith("SET LOCAL app.current_tenant_id")) {
+        if (trimmed.startsWith("SELECT set_config('app.tenant_id'")) {
           this.currentTenant = (params[0] as string) || "";
           return { rows: [], rowCount: 0 };
         }
@@ -103,11 +113,32 @@ class MockPostgresPool implements PostgresPool {
           return { rows: [found as unknown as R], rowCount: 1 };
         }
 
-        // Cases SELECT by organization_id
-        if (trimmed.startsWith("SELECT organization_id FROM cases WHERE id = $1")) {
+        // Tenant-discovery lookups (X14 SECURITY DEFINER functions; tenant-agnostic like the real ones)
+        if (trimmed.startsWith("SELECT sancho_case_organization($1)")) {
           const id = params[0] as string;
-          const found = this.cases.get(id);
-          return found ? { rows: [{ organization_id: found.organization_id } as unknown as R], rowCount: 1 } : { rows: [], rowCount: 0 };
+          const org = this.cases.get(id)?.organization_id ?? this.tombstones.get(id)?.organization_id ?? null;
+          return { rows: [{ organization_id: org } as unknown as R], rowCount: 1 };
+        }
+        if (trimmed.startsWith("SELECT sancho_case_subject($1)")) {
+          const id = params[0] as string;
+          const subject = this.cases.get(id)?.subject_id ?? null;
+          return { rows: [{ subject_id: subject } as unknown as R], rowCount: 1 };
+        }
+        if (trimmed.startsWith("SELECT sancho_case_organizations()")) {
+          const organizations = new Set<string>();
+          for (const found of this.cases.values()) organizations.add(found.organization_id);
+          for (const found of this.tombstones.values()) {
+            if (found.organization_id !== null) organizations.add(found.organization_id);
+          }
+          return {
+            rows: [...organizations].map((organization_id) => ({ organization_id }) as unknown as R),
+            rowCount: organizations.size,
+          };
+        }
+        if (trimmed.startsWith("SELECT case_id, organization_id, stub_json, deleted_at FROM sancho_case_tombstone($1)")) {
+          const id = params[0] as string;
+          const found = this.tombstones.get(id);
+          return found ? { rows: [found as unknown as R], rowCount: 1 } : { rows: [], rowCount: 0 };
         }
 
         // Cases SELECT for UPDATE
@@ -123,8 +154,8 @@ class MockPostgresPool implements PostgresPool {
 
         // Cases INSERT
         if (trimmed.startsWith("INSERT INTO cases")) {
-          const [id, org, json, created, status] = params as [string, string, string, string, string];
-          this.cases.set(id, { organization_id: org, record_json: json, created_at: created, clinician_status: status });
+          const [id, org, json, created, status, subjectId] = params as [string, string, string, string, string, string?];
+          this.cases.set(id, { organization_id: org, record_json: json, created_at: created, clinician_status: status, subject_id: subjectId ?? null });
           return { rows: [], rowCount: 1 };
         }
 
@@ -181,32 +212,16 @@ class MockPostgresPool implements PostgresPool {
           return { rows: [{ "?column?": 1 } as unknown as R], rowCount: 1 };
         }
 
-        // Tombstones (X13)
-        if (trimmed.startsWith("SELECT case_id, organization_id, stub_json FROM case_tombstones WHERE case_id = $1")) {
-          const id = params[0] as string;
-          const found = this.tombstones.get(id);
-          return found ? { rows: [found as unknown as R], rowCount: 1 } : { rows: [], rowCount: 0 };
-        }
+        // Tombstones (X13; reads go through sancho_case_tombstone above)
         if (trimmed.startsWith("INSERT INTO case_tombstones")) {
-          const [caseId, org, stub] = params as [string, string | null, string];
-          this.tombstones.set(caseId, { case_id: caseId, organization_id: org, stub_json: stub });
+          const [caseId, org, stub, deletedAt] = params as [string, string | null, string, string?];
+          this.tombstones.set(caseId, { case_id: caseId, organization_id: org, stub_json: stub, deleted_at: deletedAt ?? null });
           return { rows: [], rowCount: 1 };
         }
         if (trimmed.startsWith("DELETE FROM case_tombstones WHERE case_id = $1")) {
           const id = params[0] as string;
           const existed = this.tombstones.delete(id);
           return { rows: existed ? [{ case_id: id } as unknown as R] : [], rowCount: existed ? 1 : 0 };
-        }
-        if (trimmed.startsWith("SELECT organization_id FROM cases WHERE organization_id IS NOT NULL")) {
-          const organizations = new Set<string>();
-          for (const found of this.cases.values()) organizations.add(found.organization_id);
-          for (const found of this.tombstones.values()) {
-            if (found.organization_id !== null) organizations.add(found.organization_id);
-          }
-          return {
-            rows: [...organizations].map((organization_id) => ({ organization_id }) as unknown as R),
-            rowCount: organizations.size,
-          };
         }
         if (trimmed.startsWith("SELECT COUNT(*)::int AS count FROM provenance WHERE case_id = $1")) {
           const caseId = params[0] as string;
@@ -407,5 +422,88 @@ describe("PostgresRlsCaseStore", () => {
     await expect(
       store.tombstoneCase?.(createCaseId(), { deletedAtISO }),
     ).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("asserts the unified app.tenant_id GUC on every tenant transaction (X14)", async () => {
+    const syntheticCase = makeCase();
+    const pool = new MockPostgresPool();
+    const store = new PostgresRlsCaseStore(pool);
+    await store.upsert(syntheticCase, "org-alpha");
+    await store.get(syntheticCase.id, "org-alpha");
+    await expect(store.probeWritable()).resolves.toBe(true);
+
+    expect(pool.queries.some((q) => q.startsWith("SELECT set_config('app.tenant_id'"))).toBe(true);
+    expect(pool.queries.join("\n")).not.toContain("app.current_tenant_id");
+    expect(pool.queries.join("\n")).not.toContain("SET LOCAL app.");
+  });
+
+  it("resolves the owning tenant for unscoped get/subject discovery (X14)", async () => {
+    const syntheticCase = makeCase();
+    const pool = new MockPostgresPool();
+    const store = new PostgresRlsCaseStore(pool);
+    await store.upsert(syntheticCase, "org-alpha", "synthetic-subject");
+
+    // Unscoped get resolves via organizationFor, then reads tenant-scoped.
+    expect((await store.get(syntheticCase.id))?.id).toBe(syntheticCase.id);
+    expect(await store.organizationFor(syntheticCase.id)).toBe("org-alpha");
+    expect(await store.subjectFor(syntheticCase.id)).toBe("synthetic-subject");
+    expect(await store.organizationIds?.()).toEqual(["org-alpha"]);
+    expect(await store.organizationFor(createCaseId())).toBeUndefined();
+    expect(await store.get(createCaseId())).toBeUndefined();
+  });
+});
+
+describe("Postgres case schema (X14)", () => {
+  const file = readFileSync(new URL("../src/store/postgres-schema.sql", import.meta.url), "utf8");
+  const ddl = file.slice(file.indexOf("CREATE TABLE IF NOT EXISTS cases")).trim();
+  const TABLES = ["cases", "prescriptions", "audit_events", "provenance", "consents", "receipts", "case_tombstones"] as const;
+
+  it("keeps postgres-schema.sql and POSTGRES_RLS_SCHEMA identical (parity)", () => {
+    expect(POSTGRES_RLS_SCHEMA).toBe(ddl);
+  });
+
+  it("ships ENABLE + FORCE RLS with a tenant-isolation policy per table, keyed on app.tenant_id only", () => {
+    for (const table of TABLES) {
+      expect(ddl).toContain(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY;`);
+      expect(ddl).toContain(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY;`);
+      expect(ddl).toContain(`DROP POLICY IF EXISTS ${table}_tenant_isolation ON ${table};`);
+      expect(ddl).toContain(`CREATE POLICY ${table}_tenant_isolation ON ${table}`);
+    }
+    // USING + WITH CHECK per policy, all on the unified GUC; the old name is gone from the DDL.
+    expect(ddl.match(/current_setting\('app\.tenant_id', true\)/g)).toHaveLength(TABLES.length * 2);
+    expect(ddl).not.toContain("app.current_tenant_id");
+    // Child tables (no organization_id column) join through cases.
+    for (const table of ["prescriptions", "audit_events", "provenance", "consents", "receipts"] as const) {
+      expect(ddl).toContain(
+        `EXISTS (SELECT 1 FROM cases c WHERE c.id = ${table}.case_id AND c.organization_id = current_setting('app.tenant_id', true))`,
+      );
+    }
+  });
+
+  it("ships the SECURITY DEFINER tenant-discovery functions with PUBLIC revoked", () => {
+    for (const fn of ["sancho_case_organization", "sancho_case_subject", "sancho_case_tombstone", "sancho_case_organizations"] as const) {
+      expect(ddl).toContain(`CREATE OR REPLACE FUNCTION ${fn}(`);
+      expect(ddl).toContain("SECURITY DEFINER");
+      expect(ddl).toContain(`REVOKE EXECUTE ON FUNCTION ${fn}(`);
+    }
+    expect(ddl).toContain("GRANT EXECUTE ON FUNCTION sancho_case_organization(uuid) TO sancho_app;");
+    // Discovery never returns case payloads: the lookup-function section has no record_json.
+    const lookups = ddl.slice(ddl.indexOf("CREATE OR REPLACE FUNCTION sancho_case_organization"));
+    expect(lookups).not.toContain("record_json");
+  });
+
+  it("applyPostgresRlsSchema sends the embedded DDL through pool.query once", async () => {
+    const seen: string[] = [];
+    const pool: PostgresPool = {
+      connect: async () => {
+        throw new Error("unused");
+      },
+      query: async (sql: string) => {
+        seen.push(sql);
+        return { rows: [], rowCount: 0 };
+      },
+    };
+    await applyPostgresRlsSchema(pool);
+    expect(seen).toEqual([POSTGRES_RLS_SCHEMA]);
   });
 });

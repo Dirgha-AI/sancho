@@ -10,11 +10,14 @@
 -- so the API can never run DDL or escalate its own privileges: the role gets
 -- DML on all tables (no DDL — the schema is applied by the owner at init, or
 -- later by the operator migration tooling as the owner) and USAGE/SELECT on
--- sequences. This base's schema enables no RLS policies (see
--- apps/api/src/store/postgres-schema.sql header); tenant isolation is
--- enforced by the store's organization-scoped queries. There are no
--- SECURITY DEFINER helper functions on this base, so no EXECUTE grants
--- are issued.
+-- sequences. Tenant isolation is database-enforced (X14): the schema ships
+-- FORCE ROW LEVEL SECURITY policies keyed on the app.tenant_id GUC for the
+-- case tables (and the deletion register has its own), so this role only
+-- ever sees the asserted tenant's rows. The one exception is tenant
+-- discovery before any GUC is asserted, which runs through the schema's
+-- sancho_case_* SECURITY DEFINER lookup functions (metadata only, never
+-- case payloads); EXECUTE on those is granted below and revoked from
+-- PUBLIC by the schema.
 --
 -- Requires psql: \getenv below is a psql meta-command, not SQL.
 --
@@ -45,3 +48,8 @@ CREATE ROLE sancho_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'pg_app_password'
 GRANT USAGE ON SCHEMA public TO sancho_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO sancho_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO sancho_app;
+-- Tenant-discovery lookups (X14; created by 01-schema.sql as the owner).
+GRANT EXECUTE ON FUNCTION sancho_case_organization(uuid) TO sancho_app;
+GRANT EXECUTE ON FUNCTION sancho_case_subject(uuid) TO sancho_app;
+GRANT EXECUTE ON FUNCTION sancho_case_tombstone(uuid) TO sancho_app;
+GRANT EXECUTE ON FUNCTION sancho_case_organizations() TO sancho_app;

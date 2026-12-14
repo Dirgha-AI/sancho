@@ -183,7 +183,7 @@ docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 \
   -c "GRANT USAGE ON SCHEMA public TO $APP_ROLE" \
   -c "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO $APP_ROLE" \
   -c "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO $APP_ROLE" \
-  -c "DO \$\$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'sancho_case_organization' AND pronargs = 1) THEN GRANT EXECUTE ON FUNCTION sancho_case_organization(uuid) TO $APP_ROLE; END IF; END \$\$;" >/dev/null
+  -c "DO \$\$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'sancho_case_organization' AND pronargs = 1) THEN GRANT EXECUTE ON FUNCTION sancho_case_organization(uuid) TO $APP_ROLE; END IF; IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'sancho_case_subject' AND pronargs = 1) THEN GRANT EXECUTE ON FUNCTION sancho_case_subject(uuid) TO $APP_ROLE; END IF; IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'sancho_case_tombstone' AND pronargs = 1) THEN GRANT EXECUTE ON FUNCTION sancho_case_tombstone(uuid) TO $APP_ROLE; END IF; IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'sancho_case_organizations' AND pronargs = 0) THEN GRANT EXECUTE ON FUNCTION sancho_case_organizations() TO $APP_ROLE; END IF; END \$\$;" >/dev/null
 echo "== restricted role ready (grants are part of the backup)"
 
 echo "== seeding synthetic cases + consents"

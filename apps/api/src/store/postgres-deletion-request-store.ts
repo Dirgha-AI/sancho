@@ -39,9 +39,10 @@ import {
  * transaction-local `app.tenant_id` GUC (`SELECT set_config('app.tenant_id',
  * $1, true)` inside `BEGIN … COMMIT`), single-statement CAS `UPDATE … WHERE
  * state = ANY($n::text[])` guards, and a `FOR UPDATE SKIP LOCKED` per-tenant
- * claim. This deliberately does NOT reuse the case store's older
- * `app.current_tenant_id` / policy-less regime — per the E2-T5 plan §2.2 the
- * GUC rename, FORCE and policies must deploy atomically with this code, and
+ * claim. The case store now shares this exact GUC regime (X14: unified from
+ * its older `app.current_tenant_id` / policy-less regime, with FORCE RLS
+ * policies shipped in `postgres-schema.sql`) — per the E2-T5 plan §2.2 the
+ * GUC rename, FORCE and policies deploy atomically with this code, and
  * the operator applies `deploy/db/deletion-requests.sql` (mirrored verbatim
  * in `DELETION_REQUESTS_POSTGRES_SCHEMA` below) as one unit.
  *

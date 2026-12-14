@@ -257,6 +257,17 @@ stack. The drill proves, on a throwaway loopback Postgres:
    verification: cases decrypt under their own tenant only, the raw column
    carries no synthetic marker, and the probes below pass.
 
+The case schema ships FORCE ROW LEVEL SECURITY tenant-isolation policies
+keyed on the unified `app.tenant_id` GUC (the same GUC the deletion
+register and the probes below use; X14) on every case table, with child
+tables joined through `cases`. Tenant discovery before a GUC is asserted
+runs through the schema's `sancho_case_*` SECURITY DEFINER lookup
+functions (metadata only — organisation, subject binding, tombstone stub,
+organisation list — never case payloads), EXECUTE-granted only to the
+restricted app role. Apply the schema as the owner (superuser/BYPASSRLS,
+like the sovereign init scripts) atomically with the matching code; an
+existing volume needs the re-apply (idempotent) plus those EXECUTE grants.
+
 ### Probes (read-only, PASS/FAIL lines, exit 1 on any failure)
 
 - **RLS isolation probe** — as the restricted role with the *other* tenant

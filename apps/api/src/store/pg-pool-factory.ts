@@ -92,7 +92,13 @@ export interface PgPoolHandle extends DeletionPostgresPool {
 }
 
 function adaptResult<R>(result: PgQueryLikeResult): DeletionPostgresQueryResult<R> {
-  return { rows: result.rows as readonly R[], rowCount: result.rowCount ?? result.rows.length };
+  // node-postgres returns an ARRAY of results for a multi-statement simple
+  // query (the schema-apply path sends a whole DDL file as one string); the
+  // adapted seam is single-result, so take the last statement's result.
+  const raw: unknown = result;
+  const single = (Array.isArray(raw) ? raw[raw.length - 1] : raw) as PgQueryLikeResult | undefined;
+  const rows = (single?.rows ?? []) as readonly R[];
+  return { rows, rowCount: single?.rowCount ?? rows.length };
 }
 
 /**

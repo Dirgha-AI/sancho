@@ -66,22 +66,41 @@ export interface ApplyTombstonesOnRestoreOptions {
 
 const LIVE_PAGE_LIMIT = 100;
 
-/** Every live case in the store, page by page. Tombstones are excluded by the store itself. */
+/**
+ * Every live case in the store, page by page. Tombstones are excluded by the
+ * store itself. Enumeration is tenant-first when the store can list its
+ * organisations (per-tenant pages, de-duplicated by case id), then unscoped:
+ * under the Postgres store's FORCE RLS (X14) an unscoped list asserts no
+ * tenant and returns nothing, while per-tenant lists see every owned case;
+ * stores without RLS return the same union from the unscoped pass (legacy
+ * unowned cases included). Order only affects which duplicate-id candidate
+ * is considered first — digest + organisation matching decides the outcome.
+ */
 async function liveCases(store: CaseStore): Promise<readonly CaseRecord[]> {
-  const cases: CaseRecord[] = [];
-  let cursor: string | undefined;
-  for (;;) {
-    const page = await store.list({
-      limit: LIVE_PAGE_LIMIT,
-      includeUnowned: true,
-      ...(cursor === undefined ? {} : { cursor }),
-    });
-    cases.push(...page.items);
-    if (page.nextCursor === undefined) {
-      return cases;
+  const byId = new Map<string, CaseRecord>();
+  const collect = async (organizationId: string | undefined): Promise<void> => {
+    let cursor: string | undefined;
+    for (;;) {
+      const page = await store.list({
+        limit: LIVE_PAGE_LIMIT,
+        includeUnowned: true,
+        ...(organizationId === undefined ? {} : { organizationId }),
+        ...(cursor === undefined ? {} : { cursor }),
+      });
+      for (const item of page.items) {
+        if (!byId.has(item.id)) byId.set(item.id, item);
+      }
+      if (page.nextCursor === undefined) return;
+      cursor = page.nextCursor;
     }
-    cursor = page.nextCursor;
+  };
+  if (store.organizationIds !== undefined) {
+    for (const organizationId of await store.organizationIds()) {
+      await collect(organizationId);
+    }
   }
+  await collect(undefined);
+  return [...byId.values()];
 }
 
 /**

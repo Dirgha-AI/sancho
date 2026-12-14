@@ -121,4 +121,35 @@ describe("createPgPool", () => {
     expect(seen.ended).toBe(true);
     expect(seen.queries).toEqual(["SELECT $1 AS n", "SELECT 1"]);
   });
+
+  it("adapts multi-statement array results (schema-apply path) to the last result", async () => {
+    // node-postgres returns an array of per-statement results for a
+    // multi-statement simple query; the seam must surface the last one.
+    const multi = [
+      { rows: [{ n: 1 }], rowCount: 1 },
+      { rows: [], rowCount: null },
+    ];
+    class FakeClient {
+      async query() {
+        return multi as unknown as { rows: readonly unknown[]; rowCount: number };
+      }
+      release(): void {}
+    }
+    class FakePool {
+      constructor(_config: { readonly connectionString: string }) {}
+      async connect() {
+        return new FakeClient();
+      }
+      async query() {
+        return multi as unknown as { rows: readonly unknown[]; rowCount: number };
+      }
+      async end() {}
+    }
+    const pool = await createPgPool(VALID_URL, { Pool: FakePool as unknown as PgModuleShape["Pool"] });
+    expect(await pool.query("DDL; DDL;")).toEqual({ rows: [], rowCount: 0 });
+    const client = await pool.connect();
+    expect(await client.query("DDL; DDL;")).toEqual({ rows: [], rowCount: 0 });
+    client.release();
+    await pool.end();
+  });
 });
