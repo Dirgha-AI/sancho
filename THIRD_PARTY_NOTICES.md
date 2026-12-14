@@ -6,10 +6,10 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 |---|---|---|---|
 | @axe-core/playwright | 4.14.0 | MPL-2.0 | Accessibility checks inside Playwright tests (dev only, not shipped; MPL-2.0 is on the allowlist) |
 | @base-ui/react | 1.9.0 | MIT | Unstyled accessible primitives under the shadcn/ui components in apps/web |
-| @capacitor/android | 8.6.2 | MIT | Android runtime integration for the Sancho Capacitor app |
-| @capacitor/cli | 8.6.2 | MIT | Android project synchronization and build tooling (dev only) |
-| @capacitor/core | 8.6.2 | MIT | Typed native bridge and guarded Capacitor runtime for apps/web |
-| @hono/node-server | 2.1.9 | MIT | Node.js adapter that serves the Hono app on loopback |
+| @capacitor/android | 9.2.0 | MIT | Android runtime integration for the Sancho Capacitor app |
+| @capacitor/cli | 9.2.0 | MIT | Android project synchronization and build tooling (dev only) |
+| @capacitor/core | 9.2.0 | MIT | Typed native bridge and guarded Capacitor runtime for apps/web |
+| @hono/node-server | 2.1.11 | MIT | Node.js adapter that serves the Hono app on loopback |
 | @met4citizen/headaudio | 1.1.0 | MIT | Audio-driven viseme mouth shapes for the Tier 0 mascot |
 | @noble/hashes | 2.4.0 | MIT | BLAKE3 canonical hashing for governance receipts in packages/governance (server-side; small enough to also run in the browser) |
 | @phosphor-icons/react | 2.1.10 | MIT | The only icon library for apps/web, imported per icon |
@@ -24,7 +24,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | dexie | 4.4.7 | Apache-2.0 | Encrypted IndexedDB persistence for the offline shell |
 | expo-thinking-orbs (VoiceOrb state pattern adapted, not a dependency) | adapted | MIT | State semantics for apps/web/src/voice/VoiceOrb.tsx (level drives listening/speaking only; error frozen). React Native/Skia code not copied |
 | fast-check | 4.10.2 | MIT | Property-based tests |
-| hono | 4.13.19 | MIT | HTTP gateway framework for apps/api |
+| hono | 5.0.2 | MIT | HTTP gateway framework for apps/api |
 | livekit-client | 2.26.0 | Apache-2.0 | WebRTC room client used by the (disabled) voice intake page in apps/web |
 | livekit-server-sdk | 2.20.1 | Apache-2.0 | Issues LiveKit room tokens from apps/api for the (disabled) voice route |
 | Noto Sans Arabic (arabic subset, weights 400 and 600, woff2) | 5.3.0 | OFL-1.1 | Arabic script font, lazy-loaded from apps/web/src/i18n/fonts. Vendored from @fontsource/noto-sans-arabic 5.3.0 (not a dependency). Licence text in apps/web/src/i18n/fonts/OFL-1.1.txt |
@@ -35,7 +35,7 @@ Generated from [`docs/licences.md`](docs/licences.md). This file is deterministi
 | pipecat-voice-ui-kit (VoiceVisualizer smoothing pattern adapted, not a dependency) | adapted | BSD-2-Clause | One-pole exponential level smoothing pattern for apps/web/src/voice/VoiceOrb.tsx. Pipecat client code not copied |
 | react | 19.3.1 | MIT | UI library for apps/web |
 | react-dom | 19.3.1 | MIT | DOM renderer for apps/web |
-| shadcn | 4.23.0 | MIT | CLI that generates the shadcn/ui component files in apps/web/src/ui (dev only) |
+| shadcn | 4.24.1 | MIT | CLI that generates the shadcn/ui component files in apps/web/src/ui (dev only) |
 | tailwind-merge | 3.7.0 | MIT | Resolves conflicting Tailwind classes in apps/web/src/ui/utils.ts |
 | tailwindcss | 4.3.5 | MIT | CSS utilities and `@theme` design tokens for apps/web |
 | typescript | 7.0.2 | Apache-2.0 | Type checking for all workspaces |

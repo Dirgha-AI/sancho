@@ -78,3 +78,17 @@ jobs:
 
       - name: Guardrail explorer + decision table
         run: npm run guardrail:explorer
+
+      # CycloneDX SBOM of the locked dependency tree, kept as a build
+      # artifact for supply-chain review (queue item X8). Signing of
+      # release artifacts is documented in docs/ops/release-signing.md;
+      # nothing is signed here (no key/identity is configured).
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format=cyclonedx > sbom.cyclonedx.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cyclonedx.json
+          if-no-files-found: error

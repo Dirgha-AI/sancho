@@ -206,7 +206,7 @@ brief → approval → receipt + FHIR + reminder.
 
 | Path | What lives there |
 | :--- | :--- |
-| `apps/web/` | Patient and clinician web app (React PWA, offline-first) plus the Capacitor 8.6.2 Android shell (`org.dirgha.sancho`; native plugins `SanchoAlarms`, `SanchoAudio`, `SanchoVault` in Kotlin), with a service-worker precache for the offline app shell; no APK is published with this release. |
+| `apps/web/` | Patient and clinician web app (React PWA, offline-first) plus the Capacitor 9.2.0 Android shell (`org.dirgha.sancho`; native plugins `SanchoAlarms`, `SanchoAudio`, `SanchoVault` in Kotlin), with a service-worker precache for the offline app shell; no APK is published with this release. |
 | `apps/api/` | API gateway (Hono): cases, approvals, receipts, FHIR export, tenant auth, provider routes, crew bridge. Stores: memory, JSON file, SQLite; PostgreSQL with row-level security (RLS, `PostgresRlsCaseStore`) when an embedder supplies a database pool. |
 | `packages/core/` | Shared deterministic logic: red-flag screen, brief compiler, FHIR R4 builder, language registry, privacy helpers. |
 | `packages/governance/` | Rule 14 policy gate, guardrail (`guardAction`/`tighten`), DPDP redaction, Ed25519 receipts. Receipts are signed with Ed25519 (a signature scheme) over BLAKE3 hashes (a fast hash function), so anyone can verify them offline. |
@@ -309,7 +309,7 @@ you quote a number): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ### Option D — Android app (source only; no APK published)
 
-No APK is published with this release. The Capacitor 8.6.2 Android shell
+No APK is published with this release. The Capacitor 9.2.0 Android shell
 (`apps/web/android`, package `org.dirgha.sancho`, targetSdk 36) is in this
 repo: `npm run android:build -w apps/web` builds a debug APK locally. The
 web demo above runs the same screens, with native alarms, recording and an

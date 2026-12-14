@@ -10,9 +10,9 @@
         "build:watch": "tsc -b tsconfig.build.json --watch"
     },
     "dependencies": {
-        "@hono/node-server": "2.1.9",
+        "@hono/node-server": "2.1.11",
         "@sancho/governance": "0.0.0",
-        "hono": "4.13.19",
+        "hono": "5.0.2",
         "livekit-server-sdk": "2.20.1",
         "pg": "8.23.1",
         "zod": "4.6.7"
