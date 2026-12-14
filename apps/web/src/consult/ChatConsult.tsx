@@ -37,19 +37,19 @@ import { playChime } from "@/ui/sound";
 import { cn } from "@/ui/utils";
 import {
   chatMessageIdempotencyKey,
-  clearPendingChatSend,
   consultationIdempotencyKey,
   deriveThreadTitle,
   loadPendingChatSend,
-  loadThreads,
   pendingResendConversation,
-  savePendingChatSend,
-  saveThreads,
+  readLegacyChatThreads,
+  readLegacySeedLanguage,
+  reconcileChatThreads,
   welcomeMessage,
   type ChatThread,
   type ChatThreadMessage,
   type PendingChatSend,
 } from "./threads";
+import type { ChatThreadVault, StoredChatData } from "./thread-store";
 
 const AppointmentCalendar = lazy(() =>
   import("@/appointments/AppointmentCalendar").then((m) => ({ default: m.AppointmentCalendar })),
@@ -88,9 +88,20 @@ export function ChatConsult({
   const synthLang = isHindi ? "hi-IN" : languageTag === "ta" ? "ta-IN" : "en-IN";
   const [caseId] = useState(() => createCaseId());
 
-  const [threads, setThreads] = useState<readonly ChatThread[]>(() => loadThreads(storage, isHindi));
+  // X21: first paint shows the legacy plaintext threads read-only (or the
+  // demo seeds); the sealed Dexie vault hydrates asynchronously below and
+  // migrates+scrubs the legacy keys. Nothing writes localStorage anymore.
+  const seedLanguage: "en" | "hi" = isHindi ? "hi" : "en";
+  const [threads, setThreads] = useState<readonly ChatThread[]>(
+    () => reconcileChatThreads(readLegacyChatThreads(storage), readLegacySeedLanguage(storage), isHindi).threads,
+  );
   const [activeId, setActiveId] = useState<string>(() => threads[0]?.id ?? "thread-new");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const threadsRef = useRef(threads);
+  const chatVaultRef = useRef<ChatThreadVault | null>(null);
+  const chatVaultReadyRef = useRef(false);
+  const chatSaveChainRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingTouchedRef = useRef(false);
 
   const demoMode = import.meta.env.VITE_DEMO_MODE !== "false";
 
@@ -186,20 +197,39 @@ export function ChatConsult({
   // A user bubble whose delivery failed (offline send, or a provider error).
   // The bubble stays in the thread; this marker lets the Retry button and the
   // browser `online` event resend it exactly once — no duplicate bubble. The
-  // marker is also persisted beside the threads (X7) so a reload while the
-  // bubble is still unanswered resurrects Retry instead of stranding it.
+  // marker is also persisted inside the sealed chat payload (X7 marker,
+  // X21 storage) so a reload while the bubble is still unanswered resurrects
+  // Retry instead of stranding it. The initializer below reads only the
+  // legacy plaintext marker as a pre-hydration preview (loadPendingChatSend);
+  // hydration replaces it with the sealed value.
   const [initialPendingSend] = useState<PendingChatSend | null>(() => loadPendingChatSend(storage));
   const pendingSendRef = useRef<PendingChatSend | null>(initialPendingSend);
   const [hasPendingSend, setHasPendingSend] = useState(initialPendingSend !== null);
+  // Serialized sealed saves: never before hydration (that would clobber the
+  // vault with the preview), never out of order.
+  const persistChatData = (threadsOverride?: readonly ChatThread[]) => {
+    const vault = chatVaultRef.current;
+    if (!vault || !chatVaultReadyRef.current) return;
+    const data: StoredChatData = {
+      threads: threadsOverride ?? threadsRef.current,
+      pending: pendingSendRef.current,
+      seedLanguage,
+    };
+    chatSaveChainRef.current = chatSaveChainRef.current
+      .then(() => vault.saveAll(data))
+      .catch(() => undefined);
+  };
   const markPendingSend = (threadId: string, text: string, idempotencyKey: string) => {
+    pendingTouchedRef.current = true;
     const pending: PendingChatSend = { threadId, text, idempotencyKey };
     pendingSendRef.current = pending;
-    savePendingChatSend(storage, pending);
+    persistChatData();
     setHasPendingSend(true);
   };
   const clearPendingSend = () => {
+    pendingTouchedRef.current = true;
     pendingSendRef.current = null;
-    clearPendingChatSend(storage);
+    persistChatData();
     setHasPendingSend(false);
   };
 
@@ -235,8 +265,10 @@ export function ChatConsult({
   const messages = activeThread.messages;
 
   useEffect(() => {
-    saveThreads(storage, threads);
-  }, [threads, storage]);
+    threadsRef.current = threads;
+    persistChatData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threads]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -351,17 +383,61 @@ export function ChatConsult({
   // the only shape retried — an unanswered bubble belongs to the pending-send
   // path below, and an already-saved thread is never re-posted.
   const consultationRetryRef = useRef(false);
-  useEffect(() => {
+  const retryUnsavedConsultation = (candidates: readonly ChatThread[]) => {
     if (consultationRetryRef.current || chatNotConfigured) return;
-    consultationRetryRef.current = true;
-    const thread = threads.find(
+    const thread = candidates.find(
       (t) =>
         !t.savedForClinician &&
         t.messages.length > 1 &&
         t.messages[t.messages.length - 1]?.role === "assistant",
     );
-    if (thread) void persistConsultation(thread.messages, thread.id);
+    if (!thread) return;
+    consultationRetryRef.current = true;
+    void persistConsultation(thread.messages, thread.id);
+  };
+  useEffect(() => {
+    // Mount recovery against the legacy/seeds preview; the vault-hydrated
+    // retry below covers threads that only exist in the sealed store.
+    retryUnsavedConsultation(threadsRef.current);
     // Mount-only recovery; later saves flow through sendMessage/resendPending.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // X21: open the sealed chat vault once, migrate any legacy plaintext
+  // threads/pending marker into it (scrubbing localStorage only after the
+  // sealed save succeeds), then merge: per-thread the longer version wins
+  // (a bubble sent before hydration is never clobbered), and a pending
+  // marker the user has not touched yet is adopted from the vault.
+  useEffect(() => {
+    let alive = true;
+    void import("./thread-store")
+      .then(async ({ mergeChatThreadsOnHydration, migrateLegacyChatData, openChatThreadVault }) => {
+        const vault = await openChatThreadVault();
+        if (!alive) {
+          vault.close();
+          return;
+        }
+        chatVaultRef.current = vault;
+        const data = await migrateLegacyChatData(storage ?? null, vault, isHindi);
+        if (!alive) return;
+        const merged = mergeChatThreadsOnHydration(data.threads, threadsRef.current);
+        threadsRef.current = merged;
+        if (!pendingTouchedRef.current) {
+          pendingSendRef.current = data.pending;
+          setHasPendingSend(data.pending !== null);
+        }
+        chatVaultReadyRef.current = true;
+        setThreads(merged);
+        retryUnsavedConsultation(merged);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      chatVaultRef.current?.close();
+      chatVaultRef.current = null;
+      chatVaultReadyRef.current = false;
+    };
+    // Mount-only hydration; later saves flow through persistChatData.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
