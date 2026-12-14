@@ -7,10 +7,9 @@
  * tenant reader, then `requireTenantAction` with `case_read`/`case_write` (appointments have
  * no tenant actions of their own), then the subject binding below.
  *
- * Auth adaptation, documented: this tree's tenant reader is the synchronous HS256 one
- * (`readTenantContext`) — there is no async OIDC reader and no demo-clinician context here.
- * Demo mode and verified-JWT callers work unchanged; restoring an async OIDC path is a
- * separate identity-port decision and must not be assumed by clients of these routes.
+ * Auth: this tree's tenant reader is the async verified-JWT one (`readTenantContext`, X5) —
+ * shared-secret HS256 for tests/dev, or OIDC RS256/ES256 against a JWKS when configured.
+ * Demo mode and verified-JWT callers work unchanged; there is no demo-clinician context here.
  *
  * Access rule (documented, fail-closed):
  * 1. Tenant outer boundary: the record's `tenantId` must equal the caller's organization.
@@ -216,7 +215,7 @@ export function registerAppointmentRoutes(
     action: "case_read" | "case_write",
     access: "read" | "write",
   ): Promise<{ readonly context: TenantContextType; readonly record: AppointmentRecordV1Document }> {
-    const context = readTenantContext(c, demoMode, auth);
+    const context = await readTenantContext(c, demoMode, auth);
     const tenantId = await store.tenantFor(id);
     if (tenantId === undefined) throw new ApiError("not_found");
     await requireTenantOrRefused(c, context, action, tenantId);
@@ -235,7 +234,7 @@ export function registerAppointmentRoutes(
     if (!parsed.success) {
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
-    const context = readTenantContext(c, demoMode, auth);
+    const context = await readTenantContext(c, demoMode, auth);
     await requireTenantOrRefused(c, context, "case_write", context.organizationId);
     if (!canBookFor(context, parsed.data.patientSubjectId)) {
       await emitAppointment(c, context, "appointment_refused", { refused: true }, "fail_open");
@@ -305,7 +304,7 @@ export function registerAppointmentRoutes(
       if (limit > MAX_LIST_LIMIT) throw new ApiError("invalid_request", ["limit"]);
     }
 
-    const context = readTenantContext(c, demoMode, auth);
+    const context = await readTenantContext(c, demoMode, auth);
     await requireTenantOrRefused(c, context, "case_read", context.organizationId);
     const rows = await store.list({
       tenantId: context.organizationId,

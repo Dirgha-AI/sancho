@@ -64,8 +64,8 @@ export function registerVoiceRoutes(
   const requireCloud = requireCloudConsent(store);
   const auditDeps: CatalogueAuditDeps = { platformAudit, auditLedger, now };
 
-  app.get("/v1/voice/status", (c) => {
-    readTenantContext(c, demoMode, auth);
+  app.get("/v1/voice/status", async (c) => {
+    await readTenantContext(c, demoMode, auth);
     return c.json(
       VoiceStatusResponseSchema.parse({
         available: livekit !== null,
@@ -81,7 +81,7 @@ export function registerVoiceRoutes(
     if (!parsed.success) {
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
-    const context = readTenantContext(c, demoMode, auth);
+    const context = await readTenantContext(c, demoMode, auth);
     if (livekit === null) {
       // Voice provider failure (E5 PR3): fail-open rejection row; no token,
       // no room, and no provider call exists to spy on.

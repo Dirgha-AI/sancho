@@ -20,8 +20,8 @@ Scope honesty, up front:
   the clinician inbox from the gateway case store
   (`GET /v1/cases?status=needs_review`) instead of the static demo
   cases, and live approvals refuse unsigned submissions server-side
-  (R3). There is no OIDC identity provider wired yet — see the OIDC
-  integration point in §8.
+  (R3). OIDC bearer tokens verify against a JWKS when configured (X5) —
+  see §8.
 - The research-plan screen is a labelled replay of a synthetic example,
   not a live literature run.
 - The bundled red-flag pack is machine-drafted, so phrase-based emergency
@@ -321,8 +321,8 @@ prescription backed by a matching clinician approval audit entry.
 reconstructed after a reload; durable on-device reminder persistence is
 planned. The gateway case source now feeds the shipped clinician inbox
 in live builds (R3); the individual case workspace page still opens the
-labelled demo case, and clinician identity still comes from the tenant
-JWT claims (no OIDC provider yet — §8).
+labelled demo case, and clinician identity comes from the verified tenant
+JWT claims — shared-secret HS256 (tests/dev) or OIDC/JWKS (§8).
 
 **Key files.**
 
@@ -627,41 +627,59 @@ encryption wiring for the standalone stores; the encryption helper is
 available to embedders today. Postgres list pagination through the API is a
 known limitation planned for alignment with the other stores.
 
-### Clinician identity — OIDC integration point (not yet wired)
+### Clinician identity — OIDC/JWKS bearer tokens (X5)
 
-There is **no OIDC provider in this tree today** — no Keycloak/Auth0
-client, no discovery or JWKS fetch, and no HPR (Healthcare Professionals
-Registry) lookup. This section names the exact seam where one plugs in,
-so a later integration does not redesign the auth boundary:
+Live bearer authentication routes by the token `alg` header in
+`apps/api/src/middleware/auth.ts` (`verifyBearerToken`), and the tenant
+context is built from verified claims only in
+`apps/api/src/middleware/tenant.ts` — never from client headers:
 
-- **What exists.** In live mode the gateway verifies a bearer JWT in
-  `apps/api/src/middleware/auth.ts` (signature, algorithm, expiry,
-  issuer, not-before, against the configured `AUTH_JWT_SECRET` /
-  `AUTH_JWT_ISSUER`) and builds the tenant context from verified claims
-  only in `apps/api/src/middleware/tenant.ts` — subject, organization,
-  and roles (including `clinician`) — never from client headers. The
-  approve route then requires the `clinician_approval` action for that
-  organization and, per R3, a signature verifiable against
-  `CLINICIAN_TRUSTED_KEYS` (operator-pinned PEM public keys). Demo mode
-  short-circuits all of this to one synthetic tenant/subject; that is a
-  demo harness, never an identity.
-- **Integration point.** An external identity provider — Keycloak or
-  Auth0 for a hospital deployment, or an ABDM/HPR-backed issuer later —
-  would issue OIDC access/ID tokens whose verified claims map onto the
-  same tenant-context fields (`sub` → subject, organization claim →
-  organization, roles claim → roles) in `tenant.ts`. Token validation
-  would move from the shared-secret check to the IdP's published keys
-  (discovery/JWKS) at that same middleware boundary; routes, the case
-  store, and the approval signature check would not change shape.
-  Clinician **approval-signing** keys are a separate concern from login
-  tokens: today they are pinned PEMs; a future step is to publish/rotate
-  them from the IdP or HPR professional credential instead of editing
-  server env.
-- **Fail-closed until then.** Without a wired IdP, live mode still
-  requires a correctly signed app-issued JWT (`AUTH_JWT_SECRET`), and
-  live approvals without a verifiable clinician signature are refused
-  (Flow 3). Do not present the clinician page's role prop or the demo
-  tenant as identity assurance.
+- **Shared-secret path (tests/dev).** `HS256` verifies against
+  `AUTH_JWT_SECRET` / `AUTH_JWT_ISSUER` exactly as before.
+- **OIDC path.** `RS256`/`ES256` verify against JWKS public keys
+  (`OidcVerifier`): an inline `OIDC_JWKS_JSON` (parsed eagerly at
+  startup — a malformed, empty, or private-key-bearing JWKS refuses boot)
+  takes precedence; otherwise `OIDC_ISSUER_URL` discovery
+  (`/.well-known/openid-configuration` -> `jwks_uri`) is fetched lazily,
+  cached 5 minutes and refreshed once on an unknown `kid` (key rotation).
+  Expiry, not-before, exact issuer, and — when `OIDC_AUDIENCE` is set —
+  audience are enforced. There is no fallback from a failed asymmetric
+  verification to the shared secret, and no HMAC verification against a
+  public key (no alg confusion). Every failure is the one generic 401.
+- **Claim mapping.** `sub` -> subject. Organization and roles come from
+  configurable dotted claim paths: `OIDC_ORG_CLAIM` (default
+  `organizationId`) and `OIDC_ROLES_CLAIM` (default `roles`, e.g.
+  Keycloak's `realm_access.roles`). Unknown IdP roles are dropped (never
+  widened); a token with no known tenant role, or no organization claim,
+  is refused (403 `tenant_context_required`). Live mode may boot with
+  OIDC alone (no `AUTH_JWT_SECRET`) or with both; demo mode still
+  short-circuits to the synthetic tenant (a demo harness, never an
+  identity). The approve route still requires the `clinician_approval`
+  action and, per R3, a signature verifiable against
+  `CLINICIAN_TRUSTED_KEYS` — login tokens and approval-signing keys
+  remain separate concerns, and there is still no HPR lookup.
+
+**Operator setup (Keycloak realm).** Create a realm (e.g. `clinic`),
+a confidential client for the hospital deployment, and realm roles named
+after Sancho tenant roles (`patient`, `clinician`, `org_admin`, …).
+Add protocol mappers on the client: a hardcoded/soft claim
+`organizationId` carrying the tenant's Sancho organization id, and the
+built-in `realm_access.roles` (or a custom claim named by
+`OIDC_ROLES_CLAIM`). Then configure the API:
+
+```ini
+OIDC_ISSUER_URL=https://idp.example.test/realms/clinic
+OIDC_AUDIENCE=sancho-api            # your client id / API audience
+OIDC_ROLES_CLAIM=realm_access.roles
+OIDC_ORG_CLAIM=organizationId
+# OIDC_JWKS_JSON=…                  # optional inline pin instead of discovery
+```
+
+Tokens are the IdP's access tokens (`Authorization: Bearer …`); Zitadel
+and Auth0 follow the same shape (issuer + JWKS + a roles claim). Pinning
+`OIDC_JWKS_JSON` avoids boot-time discovery but needs manual rotation on
+key change; discovery is the default recommendation. Do not present the
+clinician page's role prop or the demo tenant as identity assurance.
 
 **Key files.**
 

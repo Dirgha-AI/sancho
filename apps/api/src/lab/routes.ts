@@ -368,7 +368,7 @@ export function registerLabRoutes(app: Hono, deps: LabRouteDeps): void {
   const auditDeps: CatalogueAuditDeps = deps;
 
   // P0-1 subject scoping, mirroring cases.ts: live mode only, clinician/org_admin exempt.
-  const isSubjectScoped = (context: ReturnType<typeof readTenantContext>): boolean =>
+  const isSubjectScoped = (context: Awaited<ReturnType<typeof readTenantContext>>): boolean =>
     !deps.tenantDemoMode && !context.roles.includes("clinician") && !context.roles.includes("org_admin");
 
   app.post("/v1/lab/brief", async (c) => {
@@ -383,7 +383,7 @@ export function registerLabRoutes(app: Hono, deps: LabRouteDeps): void {
       throw new ApiError("rate_limited");
     }
 
-    const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
+    const context = await readTenantContext(c, deps.tenantDemoMode, deps.auth);
 
     if (!deps.configured) {
       throw new ApiError("provider_unconfigured");
@@ -638,7 +638,7 @@ export function registerLabRoutes(app: Hono, deps: LabRouteDeps): void {
     if (!deps.rateLimit(clientAddress(c, deps.trustProxy))) {
       throw new ApiError("rate_limited");
     }
-    const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
+    const context = await readTenantContext(c, deps.tenantDemoMode, deps.auth);
     if (!deps.configured) {
       throw new ApiError("provider_unconfigured");
     }

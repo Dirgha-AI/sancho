@@ -32,7 +32,7 @@ export function registerSharedRoutes(
   }
 
   app.get("/v1/shared/summary-for/:granteeId", async (c) => {
-    const context = readTenantContext(c, demoMode, auth);
+    const context = await readTenantContext(c, demoMode, auth);
     const granteeId = c.req.param("granteeId");
     const grantId = c.req.query("grantId");
     if (!grantId) throw new ApiError("invalid_request", ["grantId"]);

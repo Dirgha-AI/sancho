@@ -21,6 +21,7 @@ import {
   type PlatformAuditSink,
 } from "./audit/platform-audit.js";
 import { emitCatalogueEvent } from "./audit/catalogue-audit.js";
+import { OidcConfigError, OidcVerifier } from "./middleware/auth.js";
 import { requireTenantContext } from "./middleware/tenant.js";
 import { createOriginGuard } from "./middleware/origin-guard.js";
 import {
@@ -105,6 +106,19 @@ export interface AppOptions {
   readonly metricsEnabled?: boolean;
   readonly jwtSecret?: string;
   readonly jwtIssuer?: string;
+  /**
+   * X5 OIDC: issuer base URL. When set it is the expected `iss` for asymmetric
+   * tokens and (without `oidcJwksJson`) the discovery base for the JWKS.
+   */
+  readonly oidcIssuerUrl?: string;
+  /** X5 OIDC: inline JWKS JSON (public keys only), parsed eagerly — a bad JWKS throws ConfigError here. */
+  readonly oidcJwksJson?: string;
+  /** X5 OIDC: required `aud` for asymmetric tokens when set. */
+  readonly oidcAudience?: string;
+  /** X5 OIDC: dotted claim path carrying roles (default `roles`, e.g. `realm_access.roles`). */
+  readonly oidcRolesClaim?: string;
+  /** X5 OIDC: dotted claim path carrying the organization id (default `organizationId`). */
+  readonly oidcOrgClaim?: string;
   readonly providerMode?: ProviderMode;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
@@ -388,12 +402,40 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   const app = new Hono();
   const webOrigin = options.webOrigin ?? DEFAULT_WEB_ORIGIN;
   const jwtSecret = options.jwtSecret ?? "";
-  if (!options.demoMode && jwtSecret.trim().length === 0) {
-    throw new ConfigError("AUTH_JWT_SECRET is required when DEMO_MODE=false");
+  const oidcIssuerUrl = (options.oidcIssuerUrl ?? "").trim();
+  const oidcJwksJson = options.oidcJwksJson ?? "";
+  const oidcConfigured = oidcIssuerUrl.length > 0 || oidcJwksJson.trim().length > 0;
+  if (!options.demoMode && jwtSecret.trim().length === 0 && !oidcConfigured) {
+    throw new ConfigError(
+      "AUTH_JWT_SECRET is required when DEMO_MODE=false (or configure OIDC_ISSUER_URL / OIDC_JWKS_JSON)",
+    );
+  }
+  // X5: build the JWKS verifier eagerly so a bad inline JWKS refuses startup
+  // (fail closed) rather than failing the first request. Remote discovery is
+  // lazy (deps.fetch is reused) and fails closed per-request. The expected
+  // issuer is the OIDC issuer URL when set, else the shared-secret issuer.
+  let oidcVerifier: OidcVerifier | undefined;
+  if (oidcConfigured) {
+    try {
+      oidcVerifier = new OidcVerifier({
+        issuer: oidcIssuerUrl.length > 0 ? oidcIssuerUrl : (options.jwtIssuer ?? "sancho"),
+        audience: options.oidcAudience,
+        jwksJson: oidcJwksJson.trim().length > 0 ? oidcJwksJson : undefined,
+        issuerUrl: oidcIssuerUrl.length > 0 ? oidcIssuerUrl : undefined,
+        fetch: deps.fetch,
+        now: deps.now,
+      });
+    } catch (error) {
+      if (error instanceof OidcConfigError) throw new ConfigError(error.message);
+      throw error;
+    }
   }
   const auth = {
     jwtSecret,
     jwtIssuer: options.jwtIssuer ?? "sancho",
+    oidcVerifier,
+    oidcOrgClaim: options.oidcOrgClaim,
+    oidcRolesClaim: options.oidcRolesClaim,
     now: deps.now,
   };
   const store = resolveCaseStore(deps);

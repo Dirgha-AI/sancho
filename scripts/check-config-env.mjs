@@ -20,10 +20,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  *   the deletion worker scheduler module joined that list at step 12
  *   (its interval env var is read via an exported constant).
  * - `SOVEREIGN_SUBSET` is the exact env surface the sovereign compose
- *   file may pass. Names without a landed parser on this base (OIDC /
- *   JWKS block, dev-KMS key-file vars, lokahi/meter/swarm vars, the
- *   crew-service seam) are absent by design, not drift — they land
- *   with their owning epics and join the subset in the same PR.
+ *   file may pass. Names without a landed parser on this base (dev-KMS
+ *   key-file vars, lokahi/meter/swarm vars, the crew-service seam) are
+ *   absent by design, not drift — they land with their owning epics and
+ *   join the subset in the same PR. (The OIDC/JWKS block joined at X5.)
  *   `PROVIDER_MODE` joined the subset with the T7.7 inference-mock seam
  *   (config.ts reads it): its sovereign default is the live-mode
  *   `sarvam` fallback, and `WHISPER_API_URL` must never default to the
@@ -64,6 +64,13 @@ export const SOVEREIGN_SUBSET = new Set([
   "NODE_ENV",
   "OPENROUTER_API_KEY",
   "NEBIUS_API_TOKEN",
+  // X5 OIDC/JWKS block (config.ts validates it; server.ts reads the JWKS):
+  // blank = shared-secret HS256 auth only.
+  "OIDC_AUDIENCE",
+  "OIDC_ISSUER_URL",
+  "OIDC_JWKS_JSON",
+  "OIDC_ORG_CLAIM",
+  "OIDC_ROLES_CLAIM",
   "SANCHO_NEBIUS_MODEL",
   "PROVIDER_MODE",
   "RECEIPT_SIGNING_PRIVATE_KEY_PEM",

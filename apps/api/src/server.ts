@@ -204,6 +204,13 @@ const app = createApp(
     metricsEnabled: config.metricsEnabled,
     jwtSecret: process.env.AUTH_JWT_SECRET,
     jwtIssuer: config.authJwtIssuer,
+    // X5 OIDC (all optional; blank keeps the shared-secret HS256 path only).
+    // OIDC_JWKS_JSON is read here like AUTH_JWT_SECRET and never stored/logged.
+    oidcIssuerUrl: config.oidcIssuerUrl,
+    oidcJwksJson: process.env.OIDC_JWKS_JSON,
+    oidcAudience: config.oidcAudience,
+    oidcRolesClaim: config.oidcRolesClaim,
+    oidcOrgClaim: config.oidcOrgClaim,
     providerMode: config.providerMode,
     openrouterKey: process.env.OPENROUTER_API_KEY,
     nebiusKey: process.env.NEBIUS_API_TOKEN,

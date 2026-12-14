@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { CspMode } from "./middleware/security-headers.js";
+import { OidcConfigError, parseJwks } from "./middleware/auth.js";
 
 export type CaseStoreKind = "json" | "file" | "memory" | "sqlite" | "postgres";
 export type ProviderMode = "demo" | "gemini" | "sarvam" | "whisper" | "wisprflow";
@@ -31,6 +32,22 @@ export interface ApiConfig {
   readonly nebiusModel: string;
   readonly authJwtSecretPresent: boolean;
   readonly authJwtIssuer: string;
+  /**
+   * X5 OIDC: true when OIDC_ISSUER_URL or OIDC_JWKS_JSON is set — live mode may
+   * then boot without AUTH_JWT_SECRET (asymmetric tokens verify via the JWKS;
+   * the shared-secret path stays for tests/dev when a secret is also set).
+   */
+  readonly oidcEnabled: boolean;
+  /** OIDC issuer base URL (expected `iss`, discovery base). Undefined when unset. Carries no credential. */
+  readonly oidcIssuerUrl?: string;
+  /** Required OIDC audience when set. Undefined when unset (then `aud` is not enforced). */
+  readonly oidcAudience?: string;
+  /** Dotted claim path for roles in OIDC tokens. Defaults to "roles". */
+  readonly oidcRolesClaim: string;
+  /** Dotted claim path for the organization id in OIDC tokens. Defaults to "organizationId". */
+  readonly oidcOrgClaim: string;
+  /** True when OIDC_JWKS_JSON is set (validated here, never stored — public keys only). */
+  readonly oidcJwksPresent: boolean;
   /** True when DATABASE_URL (or SANCHO_DATABASE_URL) is set to a non-blank value. The URL itself is never stored. */
   readonly databaseUrlPresent: boolean;
   /** True only when SANCHO_DELETION_STORE is exactly "postgres": the deletion register must use Postgres. */
@@ -97,7 +114,9 @@ const DEFAULT_JWT_ISSUER = "sancho";
  * string itself is never stored in the returned config. SANCHO_CMEK_ENABLED must be "true" or "false" when
  * set. TRUST_PROXY must be "true" or "false" when set (default false; see the `trustProxy` field).
  * SANCHO_METRICS_ENABLED must be "true" or "false" when set (default false; see `metricsEnabled`).
- * Live mode requires AUTH_JWT_SECRET. DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
+ * Live mode requires AUTH_JWT_SECRET or an OIDC configuration (X5: OIDC_ISSUER_URL and/or a valid public
+ * OIDC_JWKS_JSON, optional OIDC_AUDIENCE, OIDC_ROLES_CLAIM/OIDC_ORG_CLAIM dotted claim paths).
+ * DIRGHA_CREW_URL is optional; when set it must be an absolute HTTP(S)
  * endpoint without credentials, query or fragment. SANCHO_CSP_MODE must be enforce or report-only when set
  * (default: report-only in demo, enforce in live). SANCHO_CSP_IDP_ORIGIN, when set, must be a bare https
  * origin (http only on loopback) and is used only as the app-shell CSP connect-src placeholder.
@@ -206,11 +225,39 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
 
   const authJwtSecret = env.AUTH_JWT_SECRET ?? "";
   const authJwtSecretPresent = authJwtSecret.trim().length > 0;
-  if (!demoMode && !authJwtSecretPresent) {
-    throw new ConfigError("AUTH_JWT_SECRET is required when DEMO_MODE=false");
-  }
   const authJwtIssuer = env.AUTH_JWT_ISSUER ?? DEFAULT_JWT_ISSUER;
   if (authJwtIssuer.trim().length === 0) throw new ConfigError("AUTH_JWT_ISSUER must not be blank");
+
+  // X5 OIDC: issuer-url discovery and/or an inline public JWKS. A non-blank
+  // OIDC_JWKS_JSON must parse as a valid public-key JWKS here (fail closed at
+  // startup); its value is never stored in the returned config.
+  const oidcIssuerUrlRaw = (env.OIDC_ISSUER_URL ?? "").trim();
+  if (oidcIssuerUrlRaw.length > 0 && !isSecureEndpoint(oidcIssuerUrlRaw)) {
+    throw new ConfigError(
+      "OIDC_ISSUER_URL must be an absolute https endpoint without credentials, query or fragment (loopback http allowed)",
+    );
+  }
+  const oidcJwksJson = env.OIDC_JWKS_JSON ?? "";
+  const oidcJwksPresent = oidcJwksJson.trim().length > 0;
+  if (oidcJwksPresent) {
+    try {
+      parseJwks(oidcJwksJson);
+    } catch (error) {
+      if (error instanceof OidcConfigError) throw new ConfigError(error.message);
+      throw new ConfigError("OIDC_JWKS_JSON must be a valid JWKS document with public keys");
+    }
+  }
+  const oidcEnabled = oidcIssuerUrlRaw.length > 0 || oidcJwksPresent;
+  if (!demoMode && !authJwtSecretPresent && !oidcEnabled) {
+    throw new ConfigError(
+      "AUTH_JWT_SECRET is required when DEMO_MODE=false (or configure OIDC_ISSUER_URL / OIDC_JWKS_JSON)",
+    );
+  }
+  const oidcAudienceRaw = (env.OIDC_AUDIENCE ?? "").trim();
+  const oidcRolesClaim = (env.OIDC_ROLES_CLAIM ?? "").trim() || "roles";
+  if (!isClaimPath(oidcRolesClaim)) throw new ConfigError("OIDC_ROLES_CLAIM must be a dotted claim path");
+  const oidcOrgClaim = (env.OIDC_ORG_CLAIM ?? "").trim() || "organizationId";
+  if (!isClaimPath(oidcOrgClaim)) throw new ConfigError("OIDC_ORG_CLAIM must be a dotted claim path");
 
   const dirghaCrewUrl = (env.DIRGHA_CREW_URL ?? "").trim();
   if (dirghaCrewUrl.length > 0 && !isHttpEndpoint(dirghaCrewUrl)) {
@@ -276,6 +323,12 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     nebiusModel,
     authJwtSecretPresent,
     authJwtIssuer,
+    oidcEnabled,
+    oidcIssuerUrl: oidcIssuerUrlRaw.length > 0 ? oidcIssuerUrlRaw.replace(/\/+$/, "") : undefined,
+    oidcAudience: oidcAudienceRaw.length > 0 ? oidcAudienceRaw : undefined,
+    oidcRolesClaim,
+    oidcOrgClaim,
+    oidcJwksPresent,
     databaseUrlPresent,
     deletionStorePostgresRequested,
     deletionPostgresConnectionStringPresent,
@@ -289,6 +342,10 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     cspMode,
     cspIdpOrigin,
   };
+}
+
+function isClaimPath(value: string): boolean {
+  return /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/.test(value);
 }
 
 function isSecureBareOrigin(value: string): boolean {

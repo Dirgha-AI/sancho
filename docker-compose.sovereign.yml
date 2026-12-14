@@ -106,6 +106,14 @@ services:
       SANCHO_AUDIT_LEDGER_PATH: "${SANCHO_AUDIT_LEDGER_PATH:-/app/data/audit-ledger.json}"
       AUTH_JWT_ISSUER: "${AUTH_JWT_ISSUER:-sancho}"
       AUTH_JWT_SECRET: "${AUTH_JWT_SECRET:?AUTH_JWT_SECRET must be set}"
+      # X5 OIDC: blank = shared-secret HS256 only. Set OIDC_ISSUER_URL or
+      # OIDC_JWKS_JSON (public keys only) plus OIDC_AUDIENCE to accept
+      # RS256/ES256 IdP tokens (docs/ARCHITECTURE.md §8).
+      OIDC_ISSUER_URL: "${OIDC_ISSUER_URL:-}"
+      OIDC_JWKS_JSON: "${OIDC_JWKS_JSON:-}"
+      OIDC_AUDIENCE: "${OIDC_AUDIENCE:-}"
+      OIDC_ROLES_CLAIM: "${OIDC_ROLES_CLAIM:-roles}"
+      OIDC_ORG_CLAIM: "${OIDC_ORG_CLAIM:-organizationId}"
       SANCHO_CMEK_ENABLED: "${SANCHO_CMEK_ENABLED:-}"
       # Public-base names for the clinician-trust and receipt-signing
       # surfaces (the SANCHO_RECEIPT_* / SANCHO_CLINICIAN_* spellings have

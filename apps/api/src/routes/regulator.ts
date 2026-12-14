@@ -312,7 +312,7 @@ export function registerRegulatorRoutes(app: Hono, deps: RegulatorRouteDeps): vo
     if (!parsed.success) {
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
-    const context = readTenantContext(c, deps.demoMode, deps.auth);
+    const context = await readTenantContext(c, deps.demoMode, deps.auth);
     if (parsed.data.type === "trace_shown") {
       // PR5b single-emission: the GET endpoint is the only trace_shown emitter.
       return c.json(
@@ -347,7 +347,7 @@ export function registerRegulatorRoutes(app: Hono, deps: RegulatorRouteDeps): vo
     context.roles.includes("regulator") ? "regulator" : "developer";
 
   app.get("/v1/regulator/trace", async (c: Context) => {
-    const context = readTenantContext(c, deps.demoMode, deps.auth);
+    const context = await readTenantContext(c, deps.demoMode, deps.auth);
     requireTraceRole(context);
     const caseRefHash = c.req.query("caseRefHash");
     if (caseRefHash === undefined || !CASE_REF_HASH_SAFE.test(caseRefHash)) {
@@ -381,7 +381,7 @@ export function registerRegulatorRoutes(app: Hono, deps: RegulatorRouteDeps): vo
     if (!parsed.success) {
       throw new ApiError("invalid_request", issuePaths(parsed.error.issues));
     }
-    const context = readTenantContext(c, deps.demoMode, deps.auth);
+    const context = await readTenantContext(c, deps.demoMode, deps.auth);
     requireTraceRole(context);
     let signing: { readonly keys: SigningKeyPair; readonly label: string };
     try {

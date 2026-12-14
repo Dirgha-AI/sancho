@@ -218,7 +218,7 @@ export function registerCaseRoutes(
   /** W6 proxy trust for the limiter key; omitted falls back to `TRUST_PROXY` env in `clientAddress`. */
   trustProxy?: boolean,
 ): void {
-  function contextFor(c: Context) {
+  async function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
   }
 
@@ -290,7 +290,7 @@ export function registerCaseRoutes(
    * Subject scoping applies in live mode to every role except clinician/org_admin, who keep tenant-wide queue
    * access. Demo mode is never scoped: its synthetic context already spans every demo role.
    */
-  function isSubjectScoped(context: ReturnType<typeof contextFor>): boolean {
+  function isSubjectScoped(context: Awaited<ReturnType<typeof contextFor>>): boolean {
     return (
       !demoMode &&
       !context.roles.includes("clinician") &&
@@ -299,7 +299,7 @@ export function registerCaseRoutes(
   }
 
   /** Fails closed with the same 404 as a nonexistent case when the stored subject binding is not the caller's. */
-  async function requireSubjectAccess(context: ReturnType<typeof contextFor>, id: string): Promise<void> {
+  async function requireSubjectAccess(context: Awaited<ReturnType<typeof contextFor>>, id: string): Promise<void> {
     if (!isSubjectScoped(context)) return;
     if ((await store.subjectFor(id)) !== context.subjectId) {
       throw new ApiError("not_found");
@@ -311,7 +311,7 @@ export function registerCaseRoutes(
     id: string,
     action: "case_read" | "case_write" | "clinician_approval" | "delete" | "export",
   ) {
-    const context = contextFor(c);
+    const context = await contextFor(c);
     const organizationId = await store.organizationFor(id);
     if (organizationId === undefined) {
       if (!demoMode || (await store.get(id)) === undefined) throw new ApiError("not_found");
@@ -330,8 +330,8 @@ export function registerCaseRoutes(
   async function authorizeCaseWrite(
     c: Context,
     id: string,
-  ): Promise<{ readonly context: ReturnType<typeof contextFor>; readonly existing: CaseRecord | undefined }> {
-    const context = contextFor(c);
+  ): Promise<{ readonly context: Awaited<ReturnType<typeof contextFor>>; readonly existing: CaseRecord | undefined }> {
+    const context = await contextFor(c);
     requireTenantAction(context, "case_write", context.organizationId);
     const owner = await store.organizationFor(id);
     const existing = await store.get(id);
@@ -547,7 +547,7 @@ export function registerCaseRoutes(
 
     const rawCursor = cursorValues[0];
     const cursor = rawCursor === undefined ? undefined : requireUuid(rawCursor, "cursor");
-    const context = contextFor(c);
+    const context = await contextFor(c);
     requireTenantAction(context, "case_read", context.organizationId);
     const page = await store.list({
       status,

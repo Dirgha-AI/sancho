@@ -74,7 +74,7 @@ export function registerResearchRoutes(app: Hono, deps: ResearchRouteDeps): void
     }
     const body = parsed.data;
 
-    const context = readTenantContext(c, deps.demoMode, deps.auth);
+    const context = await readTenantContext(c, deps.demoMode, deps.auth);
     const organizationId = await deps.store.organizationFor(body.caseId);
     if (organizationId === undefined) {
       if (!deps.demoMode || (await deps.store.get(body.caseId)) === undefined) {

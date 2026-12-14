@@ -156,7 +156,7 @@ async function runProviderRoute<Body extends ProviderRequestBody, Result>(
       throw new ApiError("rate_limited");
     }
 
-    const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
+    const context = await readTenantContext(c, deps.tenantDemoMode, deps.auth);
     auditContext = context;
 
     // A named case is resolved before the consent check (as in the crew route): a missing or cross-tenant case
@@ -584,7 +584,7 @@ export function registerProviderRoutes(app: Hono, deps: ProviderRouteDeps): void
         throw new ApiError("rate_limited");
       }
 
-      const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
+      const context = await readTenantContext(c, deps.tenantDemoMode, deps.auth);
       auditContext = context;
 
       // Same order as the provider routes above: a named case is resolved (404/403) before the consent check.

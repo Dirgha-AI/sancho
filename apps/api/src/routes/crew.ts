@@ -228,7 +228,7 @@ export function registerCrewRoutes(app: Hono, deps: CrewRouteDeps): void {
         throw new ApiError("rate_limited");
       }
 
-      const context = readTenantContext(c, deps.tenantDemoMode, deps.auth);
+      const context = await readTenantContext(c, deps.tenantDemoMode, deps.auth);
       auditContext = context;
 
       // Tenant authorisation first: a cross-tenant caller learns nothing

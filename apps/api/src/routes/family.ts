@@ -59,8 +59,8 @@ export function registerFamilyRoutes(
   const emit = deps.auditEmit ?? noopFamilyAuditEmit;
   const signing = deps.optInSigning;
 
-  function scopeFor(c: Context): FamilyScope & { readonly context: TenantContext } {
-    const context = readTenantContext(c, demoMode, auth);
+  async function scopeFor(c: Context): Promise<FamilyScope & { readonly context: TenantContext }> {
+    const context = await readTenantContext(c, demoMode, auth);
     return { organizationId: context.organizationId, subjectId: context.subjectId, context };
   }
 
@@ -92,7 +92,7 @@ export function registerFamilyRoutes(
   }
 
   app.post("/v1/family/members", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     if (!isRecord(body)) throw new ApiError("invalid_request", ["body"]);
     // The server owns the id and the subject binding: members are added as
@@ -119,7 +119,7 @@ export function registerFamilyRoutes(
   });
 
   app.get("/v1/family", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     const vault = await store.getVault(scope);
     // No vault yet is the normal first-visit state for the caller's OWN
     // scope (like getOptIns/listGrants returning empty defaults), so it is
@@ -132,12 +132,12 @@ export function registerFamilyRoutes(
   });
 
   app.get("/v1/family/grants", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     return c.json({ grants: await store.listGrants(scope) });
   });
 
   app.post("/v1/family/grants", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     if (!isRecord(body)) throw new ApiError("invalid_request", ["body"]);
     const createdAtISO = nowISO();
@@ -168,7 +168,7 @@ export function registerFamilyRoutes(
   });
 
   app.post("/v1/family/grants/revoke-all", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     const atISO = nowISO();
     const { revokedIds, failedIds } = await store.revokeAllGrants(scope, atISO);
     await emitOr500(auditFor(scope, "grant_revoke_all", { outcome: failedIds.length === 0 }));
@@ -176,7 +176,7 @@ export function registerFamilyRoutes(
   });
 
   app.post("/v1/family/grants/:id/revoke", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     const grant = await store.revokeGrant(scope, c.req.param("id"), nowISO());
     if (grant === undefined) throw new ApiError("not_found"); // includes other subjects' grants
     await emitOr500(auditFor(scope, "grant_revoked", { scope: grant.scope }));
@@ -184,17 +184,17 @@ export function registerFamilyRoutes(
   });
 
   app.get("/v1/family/who-viewed", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     return c.json({ entries: await store.listWhoViewed(scope) });
   });
 
   app.get("/v1/me/contribute-optins", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     return c.json({ optIns: await store.getOptIns(scope) });
   });
 
   app.put("/v1/me/contribute-optins", async (c) => {
-    const scope = scopeFor(c);
+    const scope = await scopeFor(c);
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     if (!isRecord(body)) throw new ApiError("invalid_request", ["body"]);
     const toggle = body["toggle"];

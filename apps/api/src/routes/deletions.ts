@@ -116,7 +116,7 @@ export function registerDeletionRoutes(
   rateLimitOptions?: { readonly rateLimit?: RateLimiter; readonly trustProxy?: boolean },
 ): void {
   const audit: CatalogueAuditDeps = auditDeps ?? {};
-  function contextFor(c: Context) {
+  async function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
   }
 
@@ -171,7 +171,7 @@ export function registerDeletionRoutes(
   }
 
   async function requireCaseForDeletion(c: Context, caseId: string) {
-    const context = contextFor(c);
+    const context = await contextFor(c);
     const organizationId = await caseStore.organizationFor(caseId);
     if (organizationId === undefined) {
       if (!demoMode || (await caseStore.get(caseId)) === undefined) throw new ApiError("not_found");
@@ -184,7 +184,7 @@ export function registerDeletionRoutes(
   }
 
   async function requireTenantForDeletion(c: Context) {
-    const context = contextFor(c);
+    const context = await contextFor(c);
     await requireDeleteAction(c, context, context.organizationId);
     return context;
   }
