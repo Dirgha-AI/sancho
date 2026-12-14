@@ -2,7 +2,7 @@ import { useState } from "react";
 import { bundledRegistry, lookupLanguage } from "@sancho/core";
 import { CONSENT_KINDS, makeConsent, mintedCloudProvider, type ConsentKind } from "./consent";
 import { CATALOGS } from "../i18n/catalogs";
-import { resolveString } from "../i18n/resolve";
+import { englishDraftText, resolveString } from "../i18n/resolve";
 import { BigChoice } from "../ui/BigChoice";
 import { Button } from "../ui/button";
 import type { LocalStore } from "../store/local";
@@ -27,7 +27,16 @@ export function ConsentScreen({
   const [answers, setAnswers] = useState<boolean[]>([]);
   const entry = lookupLanguage(bundledRegistry, language);
   const isHindi = entry.bcp47 === "hi" || entry.bcp47.startsWith("hi-");
-  const text = resolveString("consent.intro", entry, bundledRegistry, CATALOGS, () => undefined);
+  const resolvedIntro = resolveString("consent.intro", entry, bundledRegistry, CATALOGS, () => undefined);
+  // Nothing is reviewed yet, so resolution returns no text: show the English
+  // draft instead (the still-being-checked notice below labels it), never
+  // an empty paragraph in front of a consent choice.
+  const englishIntro = resolvedIntro.text === "" ? englishDraftText("consent.intro", CATALOGS) : undefined;
+  const text = {
+    ...resolvedIntro,
+    text: resolvedIntro.text !== "" ? resolvedIntro.text : (englishIntro?.text ?? ""),
+    draft: resolvedIntro.draft || englishIntro !== undefined,
+  };
   const label = (key: string, fallback: string): string => {
     const resolved = resolveString(key, entry, bundledRegistry, CATALOGS, () => undefined);
     return resolved.text !== "" ? resolved.text : fallback;
@@ -48,7 +57,7 @@ export function ConsentScreen({
     <main lang={entry.bcp47} dir={entry.dir} className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 p-6">
       <h1 className="text-3xl font-semibold">Sancho</h1>
       <h2 className="text-2xl">{isHindi ? "शुरू करने से पहले" : "Before we begin"}</h2>
-      <p>{text.text}</p>
+      {text.text !== "" ? <p>{text.text}</p> : null}
       {text.draft || text.notReviewed ? (
         <p className="text-sm">{isHindi ? "यह पाठ अभी जाँचा जा रहा है।" : "This text is still being checked."}</p>
       ) : null}

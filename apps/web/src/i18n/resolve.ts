@@ -110,3 +110,156 @@ export function applyDocumentLanguage(root: Pick<HTMLElement, "setAttribute">, e
   root.setAttribute("lang", lang);
   root.setAttribute("dir", dir);
 }
+
+/** Values for `formatMessage`: numbers are locale-formatted, strings inserted as-is. */
+export type MessageValues = Readonly<Record<string, string | number>>;
+
+function formatNumber(value: number, locale: string): string {
+  try {
+    return new Intl.NumberFormat(locale).format(value);
+  } catch {
+    return new Intl.NumberFormat("en").format(value);
+  }
+}
+
+function pluralCategory(value: number, locale: string): string {
+  try {
+    return new Intl.PluralRules(locale).select(value);
+  } catch {
+    return new Intl.PluralRules("en").select(value);
+  }
+}
+
+/** Index of the `}` matching the `{` at `open`, or -1 when the template is unbalanced. */
+function matchingBrace(template: string, open: number): number {
+  let depth = 0;
+  for (let index = open; index < template.length; index += 1) {
+    const char = template[index];
+    if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Minimal ICU MessageFormat subset, so catalog copy never needs manual
+ * `.replace("{days}", ...)` calls at the render site:
+ * - `{name}` — a string value, or a number formatted for `locale`;
+ * - `{name, plural, one {...} other {...}}` — the arm for the locale's
+ *   plural category of the numeric value (`other` required, `zero`/`two`/
+ *   `few`/`many` arms honoured when present), with `#` replaced by the
+ *   locale-formatted number. Arms may themselves contain simple `{name}`
+ *   placeholders.
+ * Anything unrecognised (unknown name, non-numeric plural value, plural
+ * without an `other` arm, unbalanced braces) is left untouched as written.
+ */
+export function formatMessage(template: string, values: MessageValues = {}, locale = "en"): string {
+  let out = "";
+  let index = 0;
+  while (index < template.length) {
+    const open = template.indexOf("{", index);
+    if (open === -1) {
+      out += template.slice(index);
+      break;
+    }
+    out += template.slice(index, open);
+    const close = matchingBrace(template, open);
+    if (close === -1) {
+      out += template.slice(open);
+      break;
+    }
+    const token = template.slice(open, close + 1);
+    out += formatPlaceholder(template.slice(open + 1, close), token, values, locale);
+    index = close + 1;
+  }
+  return out;
+}
+
+function formatPlaceholder(inner: string, token: string, values: MessageValues, locale: string): string {
+  const body = inner.trim();
+  if (/^[A-Za-z][A-Za-z0-9_]*$/.test(body)) {
+    const value = values[body];
+    if (value === undefined) return token;
+    return typeof value === "number" ? formatNumber(value, locale) : value;
+  }
+  const plural = body.match(/^([A-Za-z][A-Za-z0-9_]*)\s*,\s*plural\s*,\s*([\s\S]*)$/);
+  if (plural === null) return token;
+  const name = plural[1];
+  const armsSource = plural[2];
+  if (name === undefined || armsSource === undefined) return token;
+  const value = values[name];
+  if (typeof value !== "number" || !Number.isFinite(value)) return token;
+  const arms = new Map<string, string>();
+  let at = 0;
+  while (at < armsSource.length) {
+    while (at < armsSource.length && /[\s,]/.test(armsSource[at] ?? "")) at += 1;
+    if (at >= armsSource.length) break;
+    const category = armsSource.slice(at).match(/^[A-Za-z]+/)?.[0];
+    if (category === undefined) return token;
+    at += category.length;
+    while (at < armsSource.length && /\s/.test(armsSource[at] ?? "")) at += 1;
+    if (armsSource[at] !== "{") return token;
+    const armClose = matchingBrace(armsSource, at);
+    if (armClose === -1) return token;
+    arms.set(category, armsSource.slice(at + 1, armClose));
+    at = armClose + 1;
+  }
+  const arm = arms.get(pluralCategory(value, locale)) ?? arms.get("other");
+  if (arm === undefined) return token;
+  const substituted = arm.replaceAll("#", formatNumber(value, locale));
+  return formatMessage(substituted, values, locale);
+}
+
+export interface EnglishDraftText {
+  readonly text: string;
+  readonly clinical: ClinicalKind | null;
+}
+
+/**
+ * The English catalog text for `key`, for screens that must show something
+ * (labelled as a draft, never as reviewed) when `resolveString` returns no
+ * text — e.g. a clinical key whose English registry flag is still
+ * `machine_draft`. Returns undefined when English has no usable text either.
+ */
+export function englishDraftText(
+  key: string,
+  catalogs: ReadonlyMap<string, Catalog>,
+): EnglishDraftText | undefined {
+  const entry = catalogs.get("en")?.[key];
+  if (entry === undefined || entry.text === "") return undefined;
+  return { text: entry.text, clinical: entry.clinical };
+}
+
+/** Chat key prefixes of the main patient catalog. Keep in sync with `CHAT_KEY_PREFIXES` in scripts/check-docs.mjs. */
+export const CHAT_KEY_PREFIXES = ["intake.", "choice.", "tier.", "voice."] as const;
+
+/**
+ * True when `tag` (or its base-language catalog) carries real copy for
+ * every chat key: non-empty and not byte-identical to English (`en` itself
+ * is the reference, so its own non-empty text counts). Mirrors
+ * `chatListedTags` in scripts/check-docs.mjs — keep both in sync.
+ */
+export function chatCopyComplete(tag: string, catalogs: ReadonlyMap<string, Catalog>): boolean {
+  const english = catalogs.get("en");
+  if (english === undefined) return false;
+  const catalog = catalogs.get(tag) ?? catalogs.get(tag.split("-")[0] ?? "");
+  if (catalog === undefined) return false;
+  return Object.entries(english)
+    .filter(([key]) => CHAT_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)))
+    .every(([key, englishEntry]) => {
+      const entry = catalog[key];
+      if (entry === undefined || entry.text === "") return false;
+      return tag === "en" ? true : entry.text !== englishEntry.text;
+    });
+}
+
+/** Registry entries Settings may offer for chat: only locales with complete real chat copy. */
+export function chatListedLanguages(
+  registry: readonly LanguageEntry[],
+  catalogs: ReadonlyMap<string, Catalog>,
+): LanguageEntry[] {
+  return registry.filter((entry) => chatCopyComplete(entry.bcp47, catalogs));
+}

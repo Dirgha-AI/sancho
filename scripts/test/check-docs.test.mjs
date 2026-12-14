@@ -4,6 +4,7 @@ import {
   analyzeCatalogSurfaces,
   analyzeDocs,
   buildCoverageReport,
+  chatListedTags,
   extractMarkdownLinks,
   findStaleVersionTokens,
   headingAnchors,
@@ -103,6 +104,47 @@ describe("analyzeCatalogSurfaces", () => {
     expect(problems.map((p) => p.message)).toEqual([
       "hi is missing 1 key(s) vs en: choice.yes",
       "ta has 1 extra key(s) vs en: bogus.extra",
+      "ta has 2 entries marked reviewed but identical to en (choice.yes, intake.speak); " +
+        "identical-to-en copy cannot be reviewed — mark machine_draft until localized text exists",
+    ]);
+  });
+
+  it("flags reviewed clinical packs in non-English locales until sign-off is recorded", () => {
+    const { problems } = analyzeCatalogSurfaces([
+      {
+        surface: "apps/web/src/i18n/strings",
+        locales: {
+          en: {
+            "consent.intro": { text: "Consent", review: "machine_draft", clinical: "consent" },
+            "choice.yes": entry("Yes"),
+          },
+          hi: {
+            "consent.intro": { text: "Consent", review: "reviewed", clinical: "consent" },
+            "choice.yes": entry("हाँ", "machine_draft"),
+          },
+          ta: {
+            "consent.intro": { text: "ஒப்புதல்", review: "reviewed", clinical: "consent" },
+            "choice.yes": entry("ஆம்", "machine_draft"),
+          },
+        },
+      },
+    ]);
+    expect(problems.map((p) => [p.kind, p.message])).toEqual([
+      [
+        "i18n-reviewed-identical",
+        "hi has 1 entry marked reviewed but identical to en (consent.intro); " +
+          "identical-to-en copy cannot be reviewed — mark machine_draft until localized text exists",
+      ],
+      [
+        "i18n-clinical-reviewed",
+        "hi has 1 clinical entry marked reviewed (consent.intro); " +
+          "clinical packs stay machine_draft until native-reviewer sign-off is recorded",
+      ],
+      [
+        "i18n-clinical-reviewed",
+        "ta has 1 clinical entry marked reviewed (consent.intro); " +
+          "clinical packs stay machine_draft until native-reviewer sign-off is recorded",
+      ],
     ]);
   });
 
@@ -114,6 +156,7 @@ describe("analyzeCatalogSurfaces", () => {
         locale: "ta",
         reviewed: 2,
         identicalToEn: 2,
+        reviewedIdenticalToEn: 2,
         realCopy: 0,
       }),
     );
@@ -152,7 +195,12 @@ describe("buildCoverageReport", () => {
     expect(first).toContain("| fr | text_only | no |");
     expect(first).not.toContain("ஆம்");
     // Chat rows count only intake./choice./tier./voice. keys: ta has 1 real copy there.
-    expect(first).toContain("| apps/web/src/i18n/strings | ta | 2 | 1 | 1 | 0 | 1 | 1 |");
+    expect(first).toContain("| apps/web/src/i18n/strings | ta | 2 | 1 | 1 | 0 | 1 | 1 | 1 |");
+    // Chat listing: en has complete chat copy, fr has no catalog at all.
+    expect(first).toContain("## Languages listed for chat (Settings)");
+    expect(first).toContain("| en | 2 | 2 | yes |");
+    expect(first).toContain("| fr | 0 | 2 | no |");
+    expect(chatListedTags(surfaces, registry)).toEqual(["en"]);
   });
 });
 
