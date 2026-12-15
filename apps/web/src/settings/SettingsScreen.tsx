@@ -195,7 +195,7 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
         />
       </div>
 
-      <section aria-labelledby="preferences-heading" className="grid gap-5 rounded-2xl border border-border bg-card p-5 shadow-soft">
+      <section aria-labelledby="preferences-heading" className="grid grid-cols-1 gap-5 rounded-2xl border border-border bg-card p-5 shadow-soft">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Globe size={20} weight="duotone" className="text-primary" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
           </select>
         </label>
 
-        <Button variant="outline" onClick={toggle} className="justify-start gap-2">
+        <Button variant="outline" onClick={toggle} className="w-full max-w-full shrink justify-start gap-2">
           <TextAa size={18} weight="duotone" aria-hidden="true" />
           <span>
             {large

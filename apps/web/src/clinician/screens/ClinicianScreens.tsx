@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { useStrings } from "@/i18n/useStrings";
 import "../strings";
 import { applyFactDecision, chipFor, factBrief, linkedEvidenceView, sourceSpanFor, transcriptSegments } from "../model/facts";
+import { redFlagStateLabel } from "../model/clinicianBrief";
 import { factPlaybackWindow, reachedEnd } from "../model/playback";
 import { approvalErrorMessage, approveCase } from "../model/approval";
 import { DEMO_CLINICIAN } from "../model/routes";
@@ -77,7 +78,7 @@ function CaseHeader({ record }: { readonly record: CaseRecord }) {
         </div>
         <div className="rounded-2xl border border-border/15 bg-surface px-3.5 py-2.5">
           <dt className="text-xs text-ink-muted">{text("clinicianCase.redFlagState")}</dt>
-          <dd className="mt-0.5 font-semibold text-ink">{record.redFlagState}</dd>
+          <dd className="mt-0.5 font-semibold text-ink">{redFlagStateLabel(record.redFlagState)}</dd>
         </div>
         <div className="rounded-2xl border border-border/15 bg-surface px-3.5 py-2.5">
           <dt className="text-xs text-ink-muted">{text("clinicianCase.age")}</dt>
@@ -256,7 +257,7 @@ export function BriefPanel({ record }: { readonly record: CaseRecord }) {
           )}
         </section>
         <p className="text-sm">
-          {text("clinicianCase.redFlagStateLine")} <strong>{brief.redFlags.state}</strong>
+          {text("clinicianCase.redFlagStateLine")} <strong>{redFlagStateLabel(brief.redFlags.state)}</strong>
         </p>
         <OcrCandidates record={record} />
       </CardContent>

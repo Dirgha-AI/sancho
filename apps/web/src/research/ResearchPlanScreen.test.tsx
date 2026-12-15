@@ -43,8 +43,9 @@ describe("ResearchPlanScreen (consent off by default)", () => {
   );
 
   it("shows the guard refusal and blocks the brief", () => {
-    expect(markup).toContain("research_consent_missing_or_declined");
-    expect(markup).toContain("create_research_brief");
+    // Wave 0: raw guard codes stay out of patient-facing markup.
+    expect(markup).not.toContain("research_consent_missing_or_declined");
+    expect(markup).not.toContain("create_research_brief");
     expect(markup).toContain('data-testid="research-guard-decision"');
     expect(markup).toContain(">refuse<");
     // The brief body must not render while blocked.

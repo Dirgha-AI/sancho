@@ -44,6 +44,19 @@ const RED_FLAG_SENTENCES: Readonly<Record<string, string>> = {
   not_screened: "Warning signs not asked.",
 };
 
+const RED_FLAG_LABELS: Readonly<Record<string, string>> = {
+  triggered: "Emergency signs",
+  unclear: "Needs doctor review",
+  negative_by_explicit_answer: "No emergency signs",
+  not_screened: "Not screened yet",
+};
+
+/** Short plain label for a stored red-flag state, safe for queue chips. */
+export function redFlagStateLabel(state: string | undefined): string {
+  if (state === undefined || state === "") return RED_FLAG_LABELS.not_screened!;
+  return RED_FLAG_LABELS[state] ?? state.replaceAll("_", " ");
+}
+
 function verbatimJoin(items: readonly string[] | undefined): string | null {
   if (items === undefined) return null;
   const kept = items.filter(
