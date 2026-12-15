@@ -1,33 +1,34 @@
 <div align="center">
 
-# Sancho × Dirgha
+# Sancho — the enterprise clinical platform
 
-**Voice-first healthcare intake, in the patient's own language.**<br/>
-A patient speaks or taps short answers. Fixed safety rules check them first.<br/>
-A clinician checks the patient's exact words. Only the clinician's approval
-can create a reminder or a prescription. The computer never diagnoses.
+**One patient's question, their records, and the whole literature — held in
+view at once, and checked before anyone decides.**<br/>
+Intake (voice, tap, chat, or documents) → one whole-corpus evidence read →
+agent audit → clinician decision → signed artifacts. The clinician keeps
+the pen. The computer never diagnoses.
 
 </div>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/unit_tests-2553_passing-lightgrey.svg" alt="2,553 Vitest tests passing, measured 2026-12-14 (9 live-PostgreSQL tests skipped); run npm run gates on your tree">
-  <img src="https://img.shields.io/badge/e2e_tests-60_of_60-lightgrey.svg" alt="60 end-to-end tests passing in 9 files, measured 2026-12-14">
-  <img src="https://img.shields.io/badge/initial_route-193.51_KiB-lightgrey.svg" alt="Initial route 193.51 KiB, plain build, measured 2026-12-14">
-</p>
 
 <p align="center">
   <a href="https://sancho.dirgha.ai"><strong>Live demo: sancho.dirgha.ai</strong></a> — synthetic demo data, served from this host by the `sancho` systemd unit (SQLite case store) on port 4000 behind Caddy; a public demo, not a production service.
 </p>
 
-> **The whole product in three steps**
+> **The whole product in seven steps**
 >
-> 1. **Speak or tap** — answer short questions in your language, by voice or
->    by big buttons, even offline (no network needed).
-> 2. **A clinician checks your exact words** — nothing is diagnosed by the
->    computer. Unclear answers are flagged for a clinician, not smoothed away.
-> 3. **Only their approval creates a reminder or prescription** — no clinician
->    approval, no instruction.
+> 1. **Intake** — voice, tap, chat, or documents, in the patient's language,
+>    offline-first; exact words preserved. Voice is one front door, not the product.
+> 2. **Corpus** — the patient's documents plus the open-access literature,
+>    fetched with provenance and licence filtering.
+> 3. **One whole-corpus read** — a single long-context request (SubQ Savant)
+>    sees everything at once and returns a cited evidence map. No chunking, no RAG.
+> 4. **Agent audit** — claims checked by tools, conflicts adjudicated, research planned.
+> 5. **Sandbox execution** — experiments run under placement policy, local first.
+> 6. **Clinician review** — a queue a clinician decides; only their approval
+>    creates a reminder or prescription.
+> 7. **Signed artifacts** — receipt, FHIR bundle, and replayable manifest.
+>    Anyone can verify the run offline.
 >
 > **Honest scope, in one line:** Sancho is a prototype that runs on synthetic
 > (invented) data. It is not a medical device. The spoken phrase packs are
@@ -57,8 +58,21 @@ speech recognition, the STT step. PHI is protected health information — health
 data that can identify a person. API means application programming
 interface — the endpoints (web addresses) the app calls.
 
+## The enterprise platform (the full picture)
+
+Sancho is built to hospital procurement reality: bounded intended use,
+role-scoped access, exportable audit, FHIR/ABDM interop roadmap, and a
+pilot-as-sale motion with pre-registered metrics and stop rules. The
+execution and verification substrate is [Dirgha Science](https://github.com/Dirgha-AI/science)
+(sealed evaluators, signed run envelopes) and its Labs layer (sandboxed
+jobs under placement policy, whole-corpus evidence synthesis with
+deterministic citation verification — live-proven at 1.5M tokens in one
+request). No certification is claimed; see "Honest scope" below and
+[Architecture & flows](docs/ARCHITECTURE.md).
+
 ## Contents
 
+- [The enterprise platform](#the-enterprise-platform-the-full-picture)
 - [Who it is for](#who-it-is-for)
 - [The personal research plan](#the-personal-research-plan)
 - [How the orchestration works](#how-the-orchestration-works)
