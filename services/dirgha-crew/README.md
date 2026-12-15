@@ -78,6 +78,11 @@ accepted from the request payload. The gateway calls this sidecar via
 `POST /v1/crew/run` (`apps/api/src/routes/crew.ts`) only when `DIRGHA_CREW_URL`
 is configured, behind rate limiting, tenant auth, and `requireCloudConsent`;
 when unset it fails closed with `provider_unconfigured` and calls nothing.
+Set `DIRGHA_CREW_AUTH_TOKEN` on both processes and the gateway sends
+`Authorization: Bearer <token>` while the sidecar refuses POSTs without it
+with 401 (`GET /health` stays open). Set `DIRGHA_CREW_TLS_CERT_FILE` and
+`DIRGHA_CREW_TLS_KEY_FILE` together to serve TLS; exactly one set refuses
+startup.
 
 ### Live Runner mode (opt-in, off by default)
 

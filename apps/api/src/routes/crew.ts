@@ -78,6 +78,13 @@ export interface CrewRouteDeps {
   readonly crewUrl?: string;
   /** Alias for `crewUrl`, accepted from programmatic callers. */
   readonly dirghaCrewUrl?: string;
+  /**
+   * Shared bearer token for the sidecar (F2). When set, the gateway sends
+   * `Authorization: Bearer <token>` on crew calls and a sidecar configured
+   * with the same token refuses unauthenticated POSTs. Unset keeps the
+   * loopback-only, unauthenticated default.
+   */
+  readonly crewAuthToken?: string;
   readonly registry: readonly LanguageEntry[];
   readonly rateLimit: (clientKey: string) => boolean;
   /** W6: key the limiter by `X-Forwarded-For` only from a loopback peer when true (see `clientAddress`). */
@@ -391,7 +398,10 @@ export function registerCrewRoutes(app: Hono, deps: CrewRouteDeps): void {
       const output = await withTimeout(async (signal) => {
         const response = await fetchFn(url, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            ...(deps.crewAuthToken ? { authorization: `Bearer ${deps.crewAuthToken}` } : {}),
+          },
           body: JSON.stringify(forwarded),
           signal,
         });

@@ -31,8 +31,10 @@ typed 403 body as tools/call instead of a draft.
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
+import ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Mapping, Sequence
 from urllib.parse import urlparse
@@ -188,7 +190,29 @@ class DirghaCrewHandler(BaseHTTPRequestHandler):
             return
         self._send_json(404, {"error": "not_found", "message": "unknown route"})
 
+    def _authorized(self) -> bool:
+        """Bearer check against the server-configured token, when one is set.
+
+        No token configured means the loopback default runs unauthenticated
+        (the historical posture). With a token set, every POST must carry
+        ``Authorization: Bearer <token>``; comparison is constant-time and
+        the 401 body never says which part was wrong.
+        """
+        expected = getattr(self.server, "auth_token", None)
+        if not expected:
+            return True
+        scheme, separator, presented = self.headers.get("Authorization", "").partition(" ")
+        return (
+            bool(separator)
+            and scheme.lower() == "bearer"
+            and bool(presented)
+            and hmac.compare_digest(presented, expected)
+        )
+
     def do_POST(self) -> None:
+        if not self._authorized():
+            self._send_json(401, {"error": "unauthorized", "message": "crew authentication required"})
+            return
         path = urlparse(self.path).path
         if path == "/v1/crew/run":
             self._handle_crew_run()
@@ -324,6 +348,34 @@ def _default_port() -> int:
         return 8100
 
 
+def _resolve_auth_token(explicit: str | None) -> str | None:
+    """Shared bearer token: explicit argument, else DIRGHA_CREW_AUTH_TOKEN.
+
+    Blank/unset on both means no authentication (loopback default). The
+    gateway sends the same value as ``Authorization: Bearer ...``.
+    """
+    raw = explicit if explicit is not None else os.environ.get("DIRGHA_CREW_AUTH_TOKEN", "")
+    token = raw.strip()
+    return token or None
+
+
+def _resolve_tls_context(cert_file: str | None, key_file: str | None) -> ssl.SSLContext | None:
+    """TLS listener context from explicit files or DIRGHA_CREW_TLS_* env.
+
+    Both files or neither: exactly one set refuses startup (ValueError)
+    before any socket binds, instead of serving plaintext by accident.
+    """
+    cert = (cert_file if cert_file is not None else os.environ.get("DIRGHA_CREW_TLS_CERT_FILE", "")).strip()
+    key = (key_file if key_file is not None else os.environ.get("DIRGHA_CREW_TLS_KEY_FILE", "")).strip()
+    if bool(cert) != bool(key):
+        raise ValueError("DIRGHA_CREW_TLS_CERT_FILE and DIRGHA_CREW_TLS_KEY_FILE must be set together")
+    if not cert:
+        return None
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(certfile=cert, keyfile=key)
+    return context
+
+
 def create_server(
     host: str = "127.0.0.1",
     port: int | None = None,
@@ -334,6 +386,9 @@ def create_server(
     run_mode: str | None = None,
     live_model: Any = None,
     live_agent: Any = None,
+    auth_token: str | None = None,
+    tls_cert_file: str | None = None,
+    tls_key_file: str | None = None,
 ) -> ThreadingHTTPServer:
     """Build (but do not start) the HTTP server.
 
@@ -353,8 +408,16 @@ def create_server(
     ``live`` mode `live_model`/`live_agent` are the ADK seams (a model name or
     BaseLlm, a pre-built root agent); both default to the agents module
     defaults. Recorded as ``server.run_mode`` for `/health` and dispatch.
+
+    ``auth_token`` resolves via `_resolve_auth_token` (explicit, else
+    ``DIRGHA_CREW_AUTH_TOKEN``): when set, POST routes require the matching
+    Bearer token (401 otherwise); ``GET /health`` stays open for liveness.
+    ``tls_cert_file``/``tls_key_file`` resolve via `_resolve_tls_context`
+    (both or neither, else startup refuses) and wrap the listening socket.
     """
     resolved_mode = runner.resolve_run_mode(run_mode)
+    resolved_token = _resolve_auth_token(auth_token)
+    tls_context = _resolve_tls_context(tls_cert_file, tls_key_file)
     if port is None:
         port = _default_port()
     server = ThreadingHTTPServer((host, port), DirghaCrewHandler)
@@ -365,6 +428,9 @@ def create_server(
     server.run_mode = resolved_mode  # type: ignore[attr-defined]
     server.live_model = live_model  # type: ignore[attr-defined]
     server.live_agent = live_agent  # type: ignore[attr-defined]
+    server.auth_token = resolved_token  # type: ignore[attr-defined]
+    if tls_context is not None:
+        server.socket = tls_context.wrap_socket(server.socket, server_side=True)
     return server
 
 

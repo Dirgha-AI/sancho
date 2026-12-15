@@ -328,3 +328,58 @@ def test_http_health_crew_run_and_tools_call(monkeypatch) -> None:  # type: igno
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+def test_http_bearer_auth_required_only_when_token_configured(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import pytest
+
+    monkeypatch.delenv("DIRGHA_CREW_RUN_MODE", raising=False)
+    monkeypatch.setenv("DIRGHA_CREW_AUTH_TOKEN", "env-secret")
+    server = http_server.create_server("127.0.0.1", 0)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def post(headers: dict) -> tuple:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        try:
+            conn.request(
+                "POST",
+                "/v1/tools/call",
+                body=json.dumps({"tool": "lokahi_screen", "args": {"text": "routine follow-up"}}),
+                headers={"Content-Type": "application/json", **headers},
+            )
+            response = conn.getresponse()
+            payload = response.read()
+            return response.status, (json.loads(payload) if payload else None)
+        finally:
+            conn.close()
+
+    try:
+        # Liveness stays open; data routes need the configured bearer token.
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        try:
+            conn.request("GET", "/health")
+            assert conn.getresponse().status == 200
+        finally:
+            conn.close()
+        status, body = post({})
+        assert status == 401
+        assert body["error"] == "unauthorized"
+        status, _body = post({"Authorization": "Bearer wrong-secret"})
+        assert status == 401
+        status, _body = post({"Authorization": "Basic env-secret"})
+        assert status == 401
+        status, body = post({"Authorization": "Bearer env-secret"})
+        assert status == 200
+        assert body["screened"] is True
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    # Half-configured TLS refuses startup instead of serving plaintext.
+    with pytest.raises(ValueError):
+        http_server.create_server("127.0.0.1", 0, tls_cert_file="cert.pem")
+    with pytest.raises(ValueError):
+        http_server.create_server("127.0.0.1", 0, tls_key_file="key.pem")

@@ -18,7 +18,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  *   provider, lokahi client/clinician keys, twin gate) are included
  *   only when the file exists on this base (existence-guarded below);
  *   the deletion worker scheduler module joined that list at step 12
- *   (its interval env var is read via an exported constant).
+ *   (its interval env var is read via an exported constant). The Python
+ *   crew sidecar (services/dirgha-crew) also counts: its os.environ reads
+ *   are readers for sidecar-only vars such as the TLS cert/key files.
  * - `SOVEREIGN_SUBSET` is the exact env surface the sovereign compose
  *   file may pass. Names without a landed parser on this base (lokahi/
  *   meter/swarm vars, the crew-service seam) are
@@ -253,6 +255,25 @@ export function collectApiEnv(repoRoot) {
     ...envKeysFrom(serverText, /process\.env\.([A-Z][A-Z0-9_]*)/g),
     ...envKeysFrom(appText, /process\.env\.([A-Z][A-Z0-9_]*)/g),
   ]);
+  // Python sidecar env reads (services/dirgha-crew): the sidecar owns its
+  // DIRGHA_CREW_* surface (auth token also read in server.ts; TLS cert/key
+  // files are sidecar-only), so its os.environ reads count as readers too.
+  const fromCrewPython = new Set();
+  const crewDir = join(repoRoot, "services/dirgha-crew/dirgha_crew");
+  if (existsSync(crewDir)) {
+    const walkPy = (dir) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walkPy(path);
+        else if (entry.name.endsWith(".py")) {
+          const text = readFileSync(path, "utf8");
+          for (const key of envKeysFrom(text, /os\.environ\.get\(\s*"([A-Z][A-Z0-9_]*)"/g)) fromCrewPython.add(key);
+          for (const key of envKeysFrom(text, /os\.environ\[\s*"([A-Z][A-Z0-9_]*)"\s*\]/g)) fromCrewPython.add(key);
+        }
+      }
+    };
+    walkPy(crewDir);
+  }
   const fromOptionalModules = new Set();
   for (const relativePath of OPTIONAL_CONSTANT_MODULES) {
     const path = join(repoRoot, relativePath);
@@ -267,7 +288,8 @@ export function collectApiEnv(repoRoot) {
   return {
     fromConfig,
     fromServer,
-    apiEnv: new Set([...fromConfig, ...fromServer, ...fromOptionalModules]),
+    fromCrewPython,
+    apiEnv: new Set([...fromConfig, ...fromServer, ...fromOptionalModules, ...fromCrewPython]),
   };
 }
 
