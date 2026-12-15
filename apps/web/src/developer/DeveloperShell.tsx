@@ -64,7 +64,7 @@ export type DeveloperCommandIntent =
   | { readonly kind: "refused-push" }
   | { readonly kind: "unknown"; readonly utterance: string };
 
-export const RUN_QUEUED_MESSAGE = "Queued — Turnstile gate arrives in PR3. Nothing was executed.";
+export const RUN_QUEUED_MESSAGE = "Queued. Nothing was executed.";
 export const PUSH_REFUSED_MESSAGE = "Pushing is refused in developer voice mode. Use Dirgha Code itself to ship.";
 export const UNKNOWN_COMMAND_MESSAGE =
   "I did not understand that. Try: show tests, show diff, show lanes, show files, or show trace.";
@@ -174,7 +174,7 @@ export function FilesPanel({
   return panelSection(
     "files",
     focused,
-    "Files — synthetic workspace (read-only)",
+    "Files: synthetic workspace (read-only)",
     <ul className="grid gap-1 font-mono text-xs text-ink">
       {snapshot.files.map((file) => (
         <li key={file.path} className="rounded-lg border border-border/15 bg-surface px-2 py-1">
@@ -195,7 +195,7 @@ export function DiffPanel({
   return panelSection(
     "diff",
     focused,
-    "Diff — agent changes (read-only)",
+    "Diff: agent changes (read-only)",
     <>
       <ul className="grid gap-1 text-sm text-ink">
         {snapshot.diff.files.map((file) => (
@@ -224,7 +224,7 @@ export function TestsPanel({
   return panelSection(
     "tests",
     focused,
-    "Tests — last run (read-only)",
+    "Tests: last run (read-only)",
     <>
       <p className="text-sm text-ink" data-testid="developer-tests-counts">
         {passed} passed · {failed} failed
@@ -279,7 +279,7 @@ function VoiceBar({
         <VoiceOrb state="idle" sizeClass="size-12" />
         <span className="sr-only">Developer voice (placeholder)</span>
         <p className="text-sm text-ink-muted">
-          Voice input is a placeholder in PR2 — type a command below. Spoken summaries appear under the orb.
+          Voice input is not connected yet. Type a command below. Spoken summaries appear under the orb.
         </p>
       </div>
       <form
@@ -397,7 +397,7 @@ export function DeveloperShell({
     <section aria-label="Developer shell" data-testid="developer-shell" className="mx-auto grid max-w-3xl gap-4 px-4 py-6 sm:px-6">
       <header className="grid gap-1 border-b border-border/25 pb-3">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">Developer shell</h1>
-        <p className="text-xs text-ink-muted">Synthetic workspace on this device. Read-only in PR2 — nothing here executes.</p>
+        <p className="text-xs text-ink-muted">Synthetic workspace on this device. Read-only. Nothing here executes.</p>
       </header>
 
       <VoiceBar onCommand={handleCommand} />
