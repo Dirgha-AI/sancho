@@ -6,6 +6,7 @@ import {
   type TriageCaseLike,
   type TriageGroups,
 } from "../model/clinicianTriage";
+import { redFlagStateLabel } from "../model/clinicianBrief";
 
 export interface ClinicianInboxCase extends TriageCaseLike {
   readonly name?: string;
@@ -73,7 +74,7 @@ function CaseCard({
             className="rounded border px-2 py-0.5"
             data-state-chip={caseLike.redFlagState}
           >
-            {caseLike.redFlagState}
+            {redFlagStateLabel(caseLike.redFlagState)}
           </span>
         ) : null}
         {disputeCount !== undefined && disputeCount > 0 ? (

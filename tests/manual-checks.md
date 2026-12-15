@@ -16,7 +16,7 @@
 
 ## Research plan and guardrail checks
 
-- `/research` opens with research consent OFF: the guard line for `create_research_brief` reads `refuse` with reason `research_consent_missing_or_declined`, and the brief panel shows the blocked message instead of any candidate explanations or citations.
+- `/research` opens with research consent OFF: the research brief guard line reads `refuse` with the plain reason "Research consent is OFF, so a research brief is refused." (raw guard codes stay out of patient copy), and the brief panel shows the blocked message instead of any candidate explanations or citations.
 - Step 2 snapshot preview shows the pseudonym-style case reference, the age band or "not recorded", the scrubbed lists and the question in the patient's words, plus the explicit never-leave line (name/phone/email/IDs) with every item marked OFF.
 - Turning research sharing ON changes the guard line to `clinician_review` (model draft held for a clinician) and reveals the brief, labelled `REPLAY - recorded synthetic example`, ending with "Research synthesis - non-diagnostic, requires clinician verification" and the safety literals line (`diagnostic: false · prescription: false · clinicalAuthority: false · synthetic: true`).
 - "Hear the summary" either speaks the plain-language summary on a device with speech voices, or is disabled with that reason shown; the summary text is visible either way.

@@ -169,14 +169,12 @@ export function ResearchPlanScreen({
         </p>
         <div className="rounded-lg border border-border/35 bg-surface px-3 py-2.5 text-sm">
           <p>
-            {text("research.guardLabel")} <code className="font-mono">create_research_brief</code>:{" "}
+            {text("research.guardLabel")}:{" "}
             <strong data-testid="research-guard-decision">{guard.decision}</strong>
           </p>
           <ul className="mt-1 grid list-disc gap-0.5 ps-5 text-muted-foreground">
             {guard.reasons.map((reason) => (
-              <li key={reason}>
-                {humanReason(reason, text)} <code className="font-mono text-xs">({reason})</code>
-              </li>
+              <li key={reason}>{humanReason(reason, text)}</li>
             ))}
           </ul>
         </div>
@@ -228,9 +226,7 @@ export function ResearchPlanScreen({
         {blocked ? (
           <div role="alert" className="grid gap-1.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm">
             <p className="font-semibold">{text("research.blockedTitle")}</p>
-            <p>
-              {text("research.blockedBody")} ({guard.reasons.join(", ")})
-            </p>
+            <p>{text("research.blockedBody")}</p>
           </div>
         ) : (
           <>

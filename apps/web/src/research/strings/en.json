@@ -80,17 +80,17 @@
     "clinical": null
   },
   "research.guardLabel": {
-    "text": "Guardrail for",
+    "text": "Research brief guard",
     "review": "reviewed",
     "clinical": null
   },
   "research.blockedBody": {
-    "text": "The guard refused create_research_brief. Nothing was created or sent. Turn research sharing ON in Step 1 to preview the labelled replay.",
+    "text": "The guard refused to draft a research brief. Nothing was created or sent. Turn research sharing ON in Step 1 to preview the labelled replay.",
     "review": "reviewed",
     "clinical": null
   },
   "research.reasonConsentMissing": {
-    "text": "Research consent is OFF, so create_research_brief is refused.",
+    "text": "Research consent is OFF, so a research brief is refused.",
     "review": "reviewed",
     "clinical": null
   },

@@ -80,17 +80,17 @@
     "clinical": null
   },
   "research.guardLabel": {
-    "text": "गार्डरेल",
+    "text": "शोध ब्रीफ़ गार्ड",
     "review": "machine_draft",
     "clinical": null
   },
   "research.blockedBody": {
-    "text": "गार्ड ने create_research_brief रोक दिया। कुछ भी बनाया या भेजा नहीं गया। लेबल किया गया replay देखने के लिए चरण 1 में शोध साझेदारी ON करें।",
+    "text": "गार्ड ने शोध ब्रीफ़ बनाने से रोक दिया। कुछ भी बनाया या भेजा नहीं गया। लेबल किया गया replay देखने के लिए चरण 1 में शोध साझेदारी ON करें।",
     "review": "machine_draft",
     "clinical": null
   },
   "research.reasonConsentMissing": {
-    "text": "शोध अनुमति OFF है, इसलिए create_research_brief अस्वीकार है।",
+    "text": "शोध अनुमति OFF है, इसलिए शोध ब्रीफ़ अस्वीकार है।",
     "review": "machine_draft",
     "clinical": null
   },

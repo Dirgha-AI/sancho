@@ -183,6 +183,7 @@ export function ChatConsult({
   const autoSpeak = true; // Replies are always spoken (Interrupt/Listen stop them); no toggle chrome.
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesScrollRef = useRef<HTMLDivElement>(null);
   const transportRef = useRef<VoiceTransport | null>(null);
   const sendingRef = useRef(false);
   // X10: ASR confidence of a voice transcript landed in the composer for review; the next send carries it
@@ -271,7 +272,14 @@ export function ChatConsult({
   }, [threads]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Scroll only the message pane. scrollIntoView also scrolls the page,
+    // which pushed the first bubble under the sticky header on mobile.
+    const pane = messagesScrollRef.current;
+    if (pane !== null) {
+      pane.scrollTo?.({ top: pane.scrollHeight, behavior: "smooth" });
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [messages.length, activeId]);
 
   // Composer auto-grow: the field expands upward with the typed text up to the
@@ -968,7 +976,7 @@ export function ChatConsult({
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-4 py-6">
+        <div ref={messagesScrollRef} className="flex-1 overflow-y-auto px-4 py-6">
           <div className="mx-auto max-w-2xl">
             {messages.map((m, i) => (
               <div

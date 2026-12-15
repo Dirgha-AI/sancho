@@ -2,6 +2,7 @@ import type * as React from "react";
 import type { CaseRecord } from "@sancho/core";
 import { DEMO_CASE_ID, DEMO_CLINICIAN } from "../model/routes";
 import { ageHours, sortQueue, toQueueItems } from "../model/queue";
+import { redFlagStateLabel } from "../model/clinicianBrief";
 import { Link } from "@/ui/router";
 import { routePath } from "@/ui/routes";
 
@@ -96,7 +97,7 @@ export function QueuePage({
               {label}
             </button>
             <p className="px-4 pb-3 text-sm text-muted-foreground">
-              {item.languageTag} · {item.redFlagState} · {Math.floor(ageHours(item.createdAtISO, new Date(now)))} hours old · {item.unknownCount} unknowns
+              {item.languageTag} · {redFlagStateLabel(item.redFlagState)} · {Math.floor(ageHours(item.createdAtISO, new Date(now)))} hours old · {item.unknownCount} unknowns
             </p>
           </article>
         ))}
