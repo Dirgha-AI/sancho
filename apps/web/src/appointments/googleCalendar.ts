@@ -114,16 +114,24 @@ export function parseGrantedScopes(scope: string | undefined): readonly string[]
 }
 
 /**
- * Granted-scope validation (design §3.3.3): when Google returns a `scope`
- * string it must include the `calendar.events` scope we asked for. An
- * absent scope passes (Google omits it on some refresh responses); a
- * present-but-wrong scope is a hard rejection (`scope_mismatch`).
+ * Granted-scope validation (design §3.3.3, least-privilege tightening):
+ * when Google returns a `scope` string, every granted scope must be one
+ * Sancho requested (by default exactly `calendar.events`). A superset is
+ * refused (`scope_mismatch`), never silently retained, so a broader prior
+ * grant cannot widen this token. An absent scope passes (Google omits it
+ * on some refresh responses); a present-but-wrong or empty scope is a hard
+ * rejection.
  */
-export function validateGrantedScopes(scope: string | undefined): void {
+export function validateGrantedScopes(
+  scope: string | undefined,
+  requestedScopes: readonly string[] = [GOOGLE_CALENDAR_EVENTS_SCOPE],
+): void {
   if (scope === undefined) return;
-  if (!parseGrantedScopes(scope).includes(GOOGLE_CALENDAR_EVENTS_SCOPE)) {
+  const granted = parseGrantedScopes(scope);
+  const requested = new Set(requestedScopes);
+  if (granted.length === 0 || granted.some((entry) => !requested.has(entry))) {
     throw new GoogleCalendarError(
-      "Google granted a different scope than calendar.events; refusing the token",
+      "Google granted a scope Sancho did not request; refusing the token",
       400,
       "scope_mismatch",
     );
@@ -290,7 +298,8 @@ function parseGoogleTokens(body: unknown, status: number, now: () => number, fal
     throw new GoogleCalendarError("Google token response had an unexpected shape", status, "invalid_response");
   }
   // Design §3.3.3: only Bearer tokens are accepted, and a returned scope
-  // must include calendar.events (absent scope passes; see validateGrantedScopes).
+  // must not exceed what Sancho requested (absent scope passes; see
+  // validateGrantedScopes).
   if (typeof body.token_type === "string" && body.token_type.toLowerCase() !== "bearer") {
     throw new GoogleCalendarError("Google returned a non-Bearer token type; refusing the token", status, "invalid_token_type");
   }
