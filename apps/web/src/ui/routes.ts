@@ -31,6 +31,7 @@ const PAGES = [
   { name: "emergency", page: "emergency", label: "Emergency help", detail: "What to do right now." },
   { name: "regulator", page: "regulator", label: "Regulator trace", detail: "Read-only trace viewer (role-gated)." },
   { name: "developer", page: "developer", label: "Developer shell", detail: "Read-only developer shell (role-gated)." },
+  { name: "showcase", page: "showcase", label: "Platform showcase", detail: "Open developer showcase - no login, synthetic data." },
   { name: "family", page: "family", label: "Family", detail: "Your family members and their own records." },
   { name: "share", page: "share", label: "Sharing", detail: "Who can see parts of your information." },
   { name: "contribute", page: "contribute", label: "Contribute", detail: "Your three separate choices." },
