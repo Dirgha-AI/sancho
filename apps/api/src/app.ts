@@ -129,6 +129,8 @@ export interface AppOptions {
   readonly geminiModel?: string;
   /** Base URL of the optional dirgha-crew sidecar. Without it `POST /v1/crew/run` reports `provider_unconfigured`. */
   readonly dirghaCrewUrl?: string;
+  /** Shared bearer token forwarded to the dirgha-crew sidecar when it requires one (F2). */
+  readonly crewAuthToken?: string;
   /** LiveKit credentials. Without them the voice route reports `unconfigured` and the app runs in tap mode. */
   readonly livekit?: LiveKitOptions | null;
   /**
@@ -198,6 +200,8 @@ export interface AppDeps {
   readonly geminiModel?: string;
   /** Base URL of the optional dirgha-crew sidecar used by `POST /v1/crew/run`. */
   readonly dirghaCrewUrl?: string;
+  /** Shared bearer token forwarded to the dirgha-crew sidecar when it requires one (F2). */
+  readonly crewAuthToken?: string;
   /**
    * Synthetic Lab engine overrides for `POST /v1/lab/brief` (retriever, corpus,
    * twin decider/threshold, snapshot builder). Supplying this (or
@@ -724,6 +728,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     store,
     crewUrl: deps.dirghaCrewUrl ?? options.dirghaCrewUrl,
     dirghaCrewUrl: deps.dirghaCrewUrl ?? options.dirghaCrewUrl,
+    crewAuthToken: deps.crewAuthToken ?? options.crewAuthToken,
     registry: bundledRegistry,
     rateLimit,
     trustProxy,

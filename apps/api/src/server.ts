@@ -301,6 +301,7 @@ const app = createApp(
     geminiKey: process.env.GEMINI_API_KEY,
     geminiModel: config.geminiModel,
     dirghaCrewUrl: config.dirghaCrewUrl,
+    crewAuthToken: process.env.DIRGHA_CREW_AUTH_TOKEN?.trim() || undefined,
     store,
     auditLedger,
     ...deletionRegisterDeps,

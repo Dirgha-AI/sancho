@@ -42,6 +42,7 @@ interface CrewHarness {
 async function setup(options: {
   demoMode?: boolean;
   dirghaCrewUrl?: string;
+  crewAuthToken?: string;
   fetch?: typeof fetch;
   ownerOrg?: string;
 } = {}): Promise<CrewHarness> {
@@ -55,6 +56,7 @@ async function setup(options: {
       demoMode: options.demoMode ?? true,
       jwtSecret: options.demoMode === false ? JWT_SECRET : undefined,
       dirghaCrewUrl: options.dirghaCrewUrl,
+      crewAuthToken: options.crewAuthToken,
     },
     {
       store,
@@ -88,6 +90,53 @@ describe("POST /v1/crew/run", () => {
       expect(await res.json()).toMatchObject({ error: { code: "provider_unconfigured" } });
     }
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("forwards the configured crew bearer token and omits it by default (F2)", async () => {
+    const seenAuthorizations: Array<string | undefined> = [];
+    const mockFetch: typeof fetch = async (_url, init) => {
+      seenAuthorizations.push((init?.headers as Record<string, string> | undefined)?.authorization);
+      return new Response(
+        JSON.stringify({
+          transcript: TRANSCRIPT,
+          redacted: { redactionCount: 0 },
+          brief: { entries: [] },
+          allowed: [],
+          refused: [],
+          screen: { route: "standard", shortCircuited: false },
+          routing: { route: "standard" },
+          short_circuited: false,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+
+    const withToken = await setup({
+      demoMode: true,
+      dirghaCrewUrl: "http://127.0.0.1:8100",
+      crewAuthToken: "test-crew-secret",
+      fetch: mockFetch,
+    });
+    const resWithToken = await postCrew(withToken.app, {
+      consentId: withToken.consentId,
+      languageTag: "hi-Latn",
+      transcript: TRANSCRIPT,
+    });
+    expect(resWithToken.status).toBe(200);
+    expect(seenAuthorizations).toEqual(["Bearer test-crew-secret"]);
+
+    const withoutToken = await setup({
+      demoMode: true,
+      dirghaCrewUrl: "http://127.0.0.1:8100",
+      fetch: mockFetch,
+    });
+    const resWithoutToken = await postCrew(withoutToken.app, {
+      consentId: withoutToken.consentId,
+      languageTag: "hi-Latn",
+      transcript: TRANSCRIPT,
+    });
+    expect(resWithoutToken.status).toBe(200);
+    expect(seenAuthorizations).toEqual(["Bearer test-crew-secret", undefined]);
   });
 
   it("refuses requests without stored cloud_processing consent before calling the sidecar", async () => {
