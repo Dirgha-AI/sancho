@@ -8,7 +8,8 @@ test("[research] consent off by default: guard refuses the brief and shows the s
   const toggle = page.getByRole("checkbox");
   await expect(toggle).not.toBeChecked();
   await expect(page.getByTestId("research-guard-decision")).toHaveText("refuse");
-  await expect(page.getByText(/research_consent_missing_or_declined/).first()).toBeVisible();
+  await expect(page.getByText(/Research consent is OFF, so a research brief is refused/).first()).toBeVisible();
+  await expect(page.getByText(/research_consent_missing_or_declined/)).toHaveCount(0);
   await expect(page.getByText("Research brief blocked by the guard")).toBeVisible();
   await expect(page.getByText("synthetic-t2d-001")).toHaveCount(0);
   // Step 2: snapshot preview with the explicit never-leave list.
