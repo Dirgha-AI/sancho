@@ -118,7 +118,7 @@ describe("developerCommandMessage / spoken summaries (counts only)", () => {
 
   it("labels run as queued-not-executed, push as refused, and unknown plainly", () => {
     expect(developerCommandMessage({ kind: "run-checks" }, SNAPSHOT, "tests", 2)).toBe(RUN_QUEUED_MESSAGE);
-    expect(RUN_QUEUED_MESSAGE).toContain("Turnstile gate arrives in PR3");
+    expect(RUN_QUEUED_MESSAGE).toContain("Queued");
     expect(RUN_QUEUED_MESSAGE).toContain("Nothing was executed");
     expect(developerCommandMessage({ kind: "refused-push" }, SNAPSHOT, "tests", 2)).toBe(PUSH_REFUSED_MESSAGE);
     expect(developerCommandMessage({ kind: "unknown", utterance: "xyz" }, SNAPSHOT, "tests", 2)).toBe(
