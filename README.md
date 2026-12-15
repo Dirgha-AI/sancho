@@ -94,7 +94,7 @@ Live literature research behind consent · clinician login in the app (API-side 
 
 Providers (speech, translation, chat) are opt-in and fail closed when unconfigured: [Providers](docs/PROVIDERS.md).
 
-Platform foundations on `main` today: capability ports (identity, FHIR, policy, notify, billing, store, voice) with mock and fail-closed adapters, an append-only case ledger, retention and deletion controls, a crew eval harness with a red-team catalogue, and the full API surface in [docs/api/OPENAPI.md](docs/api/OPENAPI.md). The research layer (sealed evaluators, sandbox execution, evidence verification) lives in **[Dirgha Science](https://github.com/Dirgha-AI/science)**.
+Platform foundations and the research layer (sealed evaluators, sandbox execution, evidence verification) are documented in [docs/api/OPENAPI.md](docs/api/OPENAPI.md) and **[Dirgha Science](https://github.com/Dirgha-AI/science)**.
 
 ## Documentation
 
