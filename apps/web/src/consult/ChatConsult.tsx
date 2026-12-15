@@ -1017,7 +1017,7 @@ export function ChatConsult({
                           });
                         }}
                         aria-label={speakingIdx === i ? (isHindi ? "बोलना बंद करें" : "Stop message") : isHindi ? "संदेश सुनें" : "Listen to message"}
-                        className="inline-flex min-h-14 min-w-14 items-center justify-center rounded-full border border-primary/25 bg-canvas px-0 py-2 text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-[57px] min-w-[57px] items-center justify-center rounded-full border border-primary/25 bg-canvas px-0 py-2 text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
                       </button>
