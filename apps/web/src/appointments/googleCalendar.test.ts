@@ -264,10 +264,18 @@ describe("google oauth + pkce", () => {
     );
     expect(typeError).toMatchObject({ code: "invalid_token_type" });
 
-    // Absent scope passes; present scope must include the requested one.
+    // Absent scope passes; a granted superset is refused, never retained.
+    // Only scopes Sancho requested pass, judged against the requested set.
     expect(() => validateGrantedScopes(undefined)).not.toThrow();
-    expect(() => validateGrantedScopes(`openid ${GOOGLE_CALENDAR_EVENTS_SCOPE}`)).not.toThrow();
+    expect(() => validateGrantedScopes(GOOGLE_CALENDAR_EVENTS_SCOPE)).not.toThrow();
+    expect(() => validateGrantedScopes(`openid ${GOOGLE_CALENDAR_EVENTS_SCOPE}`)).toThrow(
+      expect.objectContaining({ code: "scope_mismatch" }),
+    );
+    expect(() =>
+      validateGrantedScopes(`openid ${GOOGLE_CALENDAR_EVENTS_SCOPE}`, ["openid", GOOGLE_CALENDAR_EVENTS_SCOPE]),
+    ).not.toThrow();
     expect(() => validateGrantedScopes("openid")).toThrow(expect.objectContaining({ code: "scope_mismatch" }));
+    expect(() => validateGrantedScopes("")).toThrow(expect.objectContaining({ code: "scope_mismatch" }));
   });
 
   it("refresh keeps the prior refresh token when Google omits a new one; errors are typed", async () => {
