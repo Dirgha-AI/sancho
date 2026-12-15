@@ -22,6 +22,7 @@ import {
   resolveApprovalReceiptTrust,
   signingKeyPairFromPrivateKeyPem,
 } from "./governance/receipt-issuance.js";
+import { resolveOptInReceiptSigning } from "./family/receipts.js";
 import { JsonFileCaseStore, MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import {
   JsonFileDeletionRequestStore,
@@ -93,6 +94,26 @@ function receiptSigningKeyPair(): SigningKeyPair | undefined {
 const receiptSigningKeys = receiptSigningKeyPair();
 
 /**
+ * Reads the dedicated opt-in receipt signing key (F3), same fail-closed
+ * posture as the receipt key: unset means fall back to the receipt key
+ * when pinned (see resolveOptInReceiptSigning), invalid refuses startup.
+ */
+function optInSigningKeyPair(): SigningKeyPair | undefined {
+  const raw = process.env.SANCHO_OPTIN_SIGNING_PRIVATE_KEY_PEM;
+  if (raw === undefined || raw.trim() === "") return undefined;
+  try {
+    return signingKeyPairFromPrivateKeyPem(raw);
+  } catch {
+    console.error(bootRefusedLogLine("receipt_key_invalid", { receipt_key_invalid: true }));
+    console.error("SANCHO_OPTIN_SIGNING_PRIVATE_KEY_PEM must be a valid Ed25519 private key");
+    process.exit(1);
+  }
+}
+
+const optInSigningKeys = optInSigningKeyPair();
+const optInReceiptSigning = resolveOptInReceiptSigning(optInSigningKeys, receiptSigningKeys);
+
+/**
  * X15 receipt trust pinning: the expected Ed25519 public key approval
  * receipts must verify under. An explicit RECEIPT_PINNED_PUBLIC_KEY_PEM pin
  * wins (canonicalised here; malformed refuses startup like the signing key);
@@ -128,6 +149,11 @@ const clinicianTrustedKeys = trustedClinicianKeys();
 if (receiptSigningKeys === undefined) {
   console.log(
     "Receipt signing uses an ephemeral key for this process; set RECEIPT_SIGNING_PRIVATE_KEY_PEM to pin it.",
+  );
+}
+if (!config.demoMode && optInReceiptSigning === undefined) {
+  console.warn(
+    "WARNING: opt-in receipts use an ephemeral key for this process (set SANCHO_OPTIN_SIGNING_PRIVATE_KEY_PEM, or pin RECEIPT_SIGNING_PRIVATE_KEY_PEM to reuse it); prior opt-in receipts will not verify after a restart.",
   );
 }
 
@@ -302,6 +328,7 @@ const app = createApp(
     geminiModel: config.geminiModel,
     dirghaCrewUrl: config.dirghaCrewUrl,
     crewAuthToken: process.env.DIRGHA_CREW_AUTH_TOKEN?.trim() || undefined,
+    ...(optInReceiptSigning === undefined ? {} : { optInReceiptSigning }),
     store,
     auditLedger,
     ...deletionRegisterDeps,

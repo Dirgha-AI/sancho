@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { buildFamilyAuditEvent, type FamilyAuditEvent } from "../src/family/audit.js";
 import { MemoryProjectionSource } from "../src/family/projections.js";
-import { verifyOptInReceipt, type SignedOptInReceipt } from "../src/family/receipts.js";
+import { resolveOptInReceiptSigning, verifyOptInReceipt, type SignedOptInReceipt } from "../src/family/receipts.js";
 import { MemoryFamilyStore, assertShareAccess } from "../src/family/store.js";
 import { signJwtForTests } from "../src/middleware/auth.js";
 
@@ -201,5 +201,18 @@ describe("revoke-all emergency action (PR-5)", () => {
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ revokedCount: 0, failedIds: [] });
+  });
+});
+
+describe("persistent opt-in signing resolution (F3)", () => {
+  it("prefers the dedicated opt-in key, falls back to the receipt key, else stays ephemeral", () => {
+    const optInKeys = generateSigningKeyPair();
+    const receiptKeys = generateSigningKeyPair();
+    expect(resolveOptInReceiptSigning(optInKeys, receiptKeys)).toEqual({ keys: optInKeys, label: "pinned" });
+    expect(resolveOptInReceiptSigning(undefined, receiptKeys)).toEqual({
+      keys: receiptKeys,
+      label: "receipt-signing-key",
+    });
+    expect(resolveOptInReceiptSigning(undefined, undefined)).toBeUndefined();
   });
 });
