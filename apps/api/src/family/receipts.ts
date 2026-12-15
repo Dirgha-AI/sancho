@@ -34,6 +34,22 @@ export interface OptInReceiptSigning {
   readonly label: string;
 }
 
+/**
+ * Persistent opt-in signing resolution (F3): a dedicated opt-in key when
+ * the deployer pinned one, else the receipt signing key when pinned (the
+ * same reuse the deletion-certificate signer already makes), else
+ * undefined so the app keeps its labelled ephemeral-dev default. Labels
+ * stay honest: only a dedicated pin reads `pinned`.
+ */
+export function resolveOptInReceiptSigning(
+  optInKeys: SigningKeyPair | undefined,
+  receiptKeys: SigningKeyPair | undefined,
+): OptInReceiptSigning | undefined {
+  if (optInKeys !== undefined) return { keys: optInKeys, label: "pinned" };
+  if (receiptKeys !== undefined) return { keys: receiptKeys, label: "receipt-signing-key" };
+  return undefined;
+}
+
 function signatureMessage(payload: OptInReceiptPayload): Buffer {
   return Buffer.from(canonicalise({
     subjectRefHash: payload.subjectRefHash,
