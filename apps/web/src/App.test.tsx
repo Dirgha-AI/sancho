@@ -81,6 +81,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   // covered directly by surfaces.test.tsx via the page components).
   "/regulator": /Loading regulator/,
   "/developer": /Loading developer/,
+  "/showcase": /Loading showcase/,
   "/family": /Loading family/,
   "/share": /Loading share/,
   "/contribute": /Loading contribute/,

@@ -1,0 +1,128 @@
+{
+  "conflicts_pruned": 20,
+  "corrected": 2,
+  "dropped": 1,
+  "evidence_items_in": 13,
+  "kept": 10,
+  "passed": true,
+  "unresolved_after": 0,
+  "verdicts": [
+    {
+      "action": "kept",
+      "evidence_id": "EV-01",
+      "final_chars": 120,
+      "original_chars": 120,
+      "paper_id": "PMC13711723",
+      "reason": "quote is verbatim",
+      "record_id": "rec-000438"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-02",
+      "final_chars": 202,
+      "original_chars": 202,
+      "paper_id": "PMC13243291",
+      "reason": "quote is verbatim",
+      "record_id": "rec-000600"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-03",
+      "final_chars": 153,
+      "original_chars": 153,
+      "paper_id": "PMC13572115",
+      "reason": "quote is verbatim",
+      "record_id": "rec-000534"
+    },
+    {
+      "action": "dropped",
+      "evidence_id": "EV-04",
+      "final_chars": 0,
+      "original_chars": 252,
+      "paper_id": "PMC13627167",
+      "reason": "paper_id/record_id does not resolve",
+      "record_id": "rec-001998"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-05",
+      "final_chars": 227,
+      "original_chars": 227,
+      "paper_id": "PMC12913134",
+      "reason": "quote is verbatim",
+      "record_id": "rec-001996"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-06",
+      "final_chars": 178,
+      "original_chars": 178,
+      "paper_id": "PMC12383864",
+      "reason": "quote is verbatim",
+      "record_id": "rec-004594"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-07",
+      "final_chars": 169,
+      "original_chars": 169,
+      "paper_id": "PMC12917320",
+      "reason": "quote is verbatim",
+      "record_id": "rec-001782"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-08",
+      "final_chars": 144,
+      "original_chars": 144,
+      "paper_id": "PMC12484343",
+      "reason": "quote is verbatim",
+      "record_id": "rec-001914"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-09",
+      "final_chars": 159,
+      "original_chars": 159,
+      "paper_id": "PMC13835934",
+      "reason": "quote is verbatim",
+      "record_id": "rec-000312"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-10",
+      "final_chars": 176,
+      "original_chars": 176,
+      "paper_id": "PMC13634180",
+      "reason": "quote is verbatim",
+      "record_id": "rec-001092"
+    },
+    {
+      "action": "kept",
+      "evidence_id": "EV-11",
+      "final_chars": 106,
+      "original_chars": 106,
+      "paper_id": "PMC13799554",
+      "reason": "quote is verbatim",
+      "record_id": "rec-000056"
+    },
+    {
+      "action": "corrected",
+      "evidence_id": "EV-12",
+      "final_chars": 297,
+      "original_chars": 302,
+      "paper_id": "PMC12705455",
+      "reason": "quote 302 -> 297 chars (longest verbatim span)",
+      "record_id": "rec-003442"
+    },
+    {
+      "action": "corrected",
+      "evidence_id": "EV-13",
+      "final_chars": 300,
+      "original_chars": 319,
+      "paper_id": "PMC12920190",
+      "reason": "quote 319 -> 300 chars (longest verbatim span)",
+      "record_id": "rec-001602"
+    }
+  ]
+}

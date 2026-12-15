@@ -31,6 +31,7 @@ const VoiceNotesPage = lazy(() => import("../pages/voice-notes").then((page) => 
 // stay out of the initial bundle, matching every other non-home route.
 const RegulatorPage = lazy(() => import("../pages/regulator").then((page) => ({ default: page.RegulatorPage })));
 const DeveloperPage = lazy(() => import("../pages/developer").then((page) => ({ default: page.DeveloperPage })));
+const ShowcasePage = lazy(() => import("../pages/showcase").then((page) => ({ default: page.ShowcasePage })));
 // Family pages lazy for the same reason (step-12 size gate): screens + client
 // stay out of the initial bundle until their route renders.
 const FamilyPage = lazy(() => import("../pages/family").then((page) => ({ default: page.FamilyPage })));
@@ -82,6 +83,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   emergency: ({ navigate }) => <EmergencyPage onBack={() => navigate(routePath("chat"))} />,
   regulator: () => <Suspense fallback={<Loading label="regulator" />}><RegulatorPage /></Suspense>,
   developer: () => <Suspense fallback={<Loading label="developer" />}><DeveloperPage /></Suspense>,
+  showcase: () => <Suspense fallback={<Loading label="showcase" />}><ShowcasePage /></Suspense>,
   family: () => <Suspense fallback={<Loading label="family" />}><FamilyPage /></Suspense>,
   share: () => <Suspense fallback={<Loading label="share" />}><SharePage /></Suspense>,
   contribute: () => <Suspense fallback={<Loading label="contribute" />}><ContributePage /></Suspense>,
