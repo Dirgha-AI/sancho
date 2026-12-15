@@ -48,6 +48,8 @@ Open **http://localhost:4000**. Sample data only, no keys needed — restarting 
 
 No Docker? `npm ci && npm run demo:offline` runs the full flow with zero network calls.
 
+Developers: the running app also serves **`/showcase`** — the open developer surface (no login, synthetic data) with the recorded verifier panel and plan tiers.
+
 ## How it works
 
 Four stages prepare the brief; the fifth is a human.
@@ -78,7 +80,7 @@ Every spoken pack is a machine draft, not yet native-speaker reviewed — so spo
 
 ## Roadmap
 
-Live literature research behind consent · secure clinician accounts · hospital system connections · native-reviewed phrase packs · first clinic pilot with pre-agreed measures.
+Live literature research behind consent · clinician login in the app (API-side token verification exists; browser session next) · hospital system connections · native-reviewed phrase packs · first clinic pilot with pre-agreed measures.
 
 ## For builders
 
@@ -90,7 +92,9 @@ Live literature research behind consent · secure clinician accounts · hospital
 | `packages/governance/` | Policy gate, guardrail, redaction, signed receipts |
 | `services/dirgha-crew/` | Four-agent clinical crew (Python sidecar, port 8100) |
 
-Providers (speech, translation, chat) are opt-in and fail closed when unconfigured: [Providers](docs/PROVIDERS.md). The research substrate — sealed evaluators, sandbox execution, evidence verification — lives in **[Dirgha Science](https://github.com/Dirgha-AI/science)**.
+Providers (speech, translation, chat) are opt-in and fail closed when unconfigured: [Providers](docs/PROVIDERS.md).
+
+Platform foundations on `main` today: capability ports (identity, FHIR, policy, notify, billing, store, voice) with mock and fail-closed adapters, an append-only case ledger, retention and deletion controls, a crew eval harness with a red-team catalogue, and the full API surface in [docs/api/OPENAPI.md](docs/api/OPENAPI.md). The research substrate — sealed evaluators, sandbox execution, evidence verification — lives in **[Dirgha Science](https://github.com/Dirgha-AI/science)**.
 
 ## Documentation
 
