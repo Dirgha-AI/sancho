@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **CDS Hooks, explainable rules and audit interoperability (SA11):** authenticated CDS Hooks discovery (`GET /v1/cds-services`) and `patient-view` / `order-select` card endpoints over the deterministic red-flag screen and medication-order guardrails; a validated `sancho.rules/v1` JSON rule schema with derivation graphs, citation refs and canonical SHA-256 rule/trace fingerprints (golden traces pinned); clinician override log (`POST|GET /v1/cds/overrides`) with closed reason codes, hashed free-text notes, durable JSON option and `cds_override_recorded` ledger rows; FHIR R4 `AuditEvent` + `Provenance` export at `GET /v1/audit/export` with broken-chain refusal; and a Postgres `audit_ledger_events` backend/table (append-only trigger + FORCE RLS) alongside the durable JSON file ledger. Cards, traces, overrides and audit rows are structural/PHI-free by construction. Docs: `docs/CDS-HOOKS.md`.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

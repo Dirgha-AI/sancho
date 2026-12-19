@@ -1,0 +1,345 @@
+{
+  "schemaVersion": "sancho.rules/v1",
+  "rules": [
+    {
+      "id": "rf.explicit_yes.emergency",
+      "version": "1.0.0",
+      "hook": "patient-view",
+      "title": "Emergency red flag reported",
+      "description": "An explicit yes answer to a red-flag question routes to emergency care: call 112 or go to the nearest hospital now. A clinician confirms the route.",
+      "severity": "critical",
+      "review": "machine_draft",
+      "emitCard": true,
+      "citations": [
+        {
+          "ref": "urn:sancho:redflags:explicit-answer:v1",
+          "kind": "source",
+          "label": "Bundled red-flag screen: explicit answer precedence"
+        },
+        {
+          "ref": "urn:sancho:guideline:danger-signs-routing:v1",
+          "kind": "guideline",
+          "label": "Emergency danger-sign routing reference (machine draft; clinician review required)"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "answers",
+            "kind": "input",
+            "label": "Explicit red-flag answers",
+            "dependsOn": [],
+            "signal": "explicitYesCount"
+          },
+          {
+            "id": "yes",
+            "kind": "predicate",
+            "label": "At least one explicit yes",
+            "dependsOn": ["answers"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "Route to emergency",
+            "dependsOn": ["yes"]
+          }
+        ]
+      },
+      "predicate": { "kind": "explicit_yes" }
+    },
+    {
+      "id": "rf.unclear.review",
+      "version": "1.0.0",
+      "hook": "patient-view",
+      "title": "Red-flag screen needs clinician review",
+      "description": "The red-flag screen is unclear or not screened. A clinician reviews the case before any non-emergency action; the screen never clears itself.",
+      "severity": "warning",
+      "review": "machine_draft",
+      "emitCard": true,
+      "citations": [
+        {
+          "ref": "urn:sancho:redflags:unclear-review:v1",
+          "kind": "source",
+          "label": "Bundled red-flag screen: fail-closed unclear state"
+        },
+        {
+          "ref": "urn:sancho:guideline:clinician-review-gate:v1",
+          "kind": "guideline",
+          "label": "Clinician review gate for unclear screening (machine draft)"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "state",
+            "kind": "input",
+            "label": "Red-flag screen state",
+            "dependsOn": [],
+            "signal": "redFlagState"
+          },
+          {
+            "id": "unclear",
+            "kind": "predicate",
+            "label": "State is unclear or not_screened",
+            "dependsOn": ["state"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "Route to clinician review",
+            "dependsOn": ["unclear"]
+          }
+        ]
+      },
+      "predicate": { "kind": "state_in", "states": ["unclear", "not_screened"] }
+    },
+    {
+      "id": "rf.negative.cleared",
+      "version": "1.0.0",
+      "hook": "patient-view",
+      "title": "Red-flag screen negative by explicit answer",
+      "description": "Every red-flag question was answered no on a reviewed language pack. No emergency card is emitted.",
+      "severity": "info",
+      "review": "machine_draft",
+      "emitCard": false,
+      "citations": [
+        {
+          "ref": "urn:sancho:redflags:negative-explicit:v1",
+          "kind": "source",
+          "label": "Bundled red-flag screen: explicit negative on a reviewed pack"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "state",
+            "kind": "input",
+            "label": "Red-flag screen state",
+            "dependsOn": [],
+            "signal": "redFlagState"
+          },
+          {
+            "id": "language",
+            "kind": "input",
+            "label": "Language pack reviewed",
+            "dependsOn": [],
+            "signal": "languageReviewed"
+          },
+          {
+            "id": "negative",
+            "kind": "predicate",
+            "label": "State is negative_by_explicit_answer",
+            "dependsOn": ["state", "language"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "No emergency card",
+            "dependsOn": ["negative"]
+          }
+        ]
+      },
+      "predicate": { "kind": "state_in", "states": ["negative_by_explicit_answer"] }
+    },
+    {
+      "id": "med.order.unapproved",
+      "version": "1.0.0",
+      "hook": "order-select",
+      "title": "Medication order has no clinician approval",
+      "description": "A draft medication order without a matching clinician-approved prescription requires clinician approval before it becomes an active order.",
+      "severity": "warning",
+      "review": "machine_draft",
+      "emitCard": true,
+      "citations": [
+        {
+          "ref": "urn:sancho:policy:rule14-approval:v1",
+          "kind": "source",
+          "label": "Rule 14 clinician signature gate for medication actions"
+        },
+        {
+          "ref": "urn:sancho:guideline:medication-order-review:v1",
+          "kind": "guideline",
+          "label": "Medication order review reference (machine draft)"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "approval",
+            "kind": "input",
+            "label": "Matching clinician approval present",
+            "dependsOn": [],
+            "signal": "approvedByClinician"
+          },
+          {
+            "id": "unapproved",
+            "kind": "predicate",
+            "label": "No matching clinician approval",
+            "dependsOn": ["approval"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "Require clinician approval",
+            "dependsOn": ["unapproved"]
+          }
+        ]
+      },
+      "predicate": { "kind": "signal_false", "signal": "approvedByClinician" }
+    },
+    {
+      "id": "med.order.incomplete",
+      "version": "1.0.0",
+      "hook": "order-select",
+      "title": "Medication order is incomplete",
+      "description": "A medication order must carry a medication, a dose instruction, a schedule or timing, and a duration before approval.",
+      "severity": "warning",
+      "review": "machine_draft",
+      "emitCard": true,
+      "citations": [
+        {
+          "ref": "urn:sancho:guideline:medication-order-completeness:v1",
+          "kind": "guideline",
+          "label": "Medication order completeness reference (machine draft)"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "medication",
+            "kind": "input",
+            "label": "Medication present",
+            "dependsOn": [],
+            "signal": "hasMedication"
+          },
+          {
+            "id": "dose",
+            "kind": "input",
+            "label": "Dose instruction present",
+            "dependsOn": [],
+            "signal": "hasDoseInstruction"
+          },
+          {
+            "id": "schedule",
+            "kind": "input",
+            "label": "Schedule or timing present",
+            "dependsOn": [],
+            "signal": "hasSchedule"
+          },
+          {
+            "id": "duration",
+            "kind": "input",
+            "label": "Duration present",
+            "dependsOn": [],
+            "signal": "hasDuration"
+          },
+          {
+            "id": "incomplete",
+            "kind": "predicate",
+            "label": "At least one required field is missing",
+            "dependsOn": ["medication", "dose", "schedule", "duration"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "Require complete order",
+            "dependsOn": ["incomplete"]
+          }
+        ]
+      },
+      "predicate": {
+        "kind": "any_false",
+        "signals": ["hasMedication", "hasDoseInstruction", "hasSchedule", "hasDuration"]
+      }
+    },
+    {
+      "id": "med.order.unreviewed_instruction",
+      "version": "1.0.0",
+      "hook": "order-select",
+      "title": "Medication instruction not reviewed",
+      "description": "The patient instruction has not passed clinician review. Treat it as a draft until a clinician reviews it.",
+      "severity": "warning",
+      "review": "machine_draft",
+      "emitCard": true,
+      "citations": [
+        {
+          "ref": "urn:sancho:guideline:patient-instruction-review:v1",
+          "kind": "guideline",
+          "label": "Patient instruction review reference (machine draft)"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "review",
+            "kind": "input",
+            "label": "Instruction reviewed by a clinician",
+            "dependsOn": [],
+            "signal": "instructionReviewed"
+          },
+          {
+            "id": "unreviewed",
+            "kind": "predicate",
+            "label": "Instruction not reviewed",
+            "dependsOn": ["review"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "Hold instruction as draft",
+            "dependsOn": ["unreviewed"]
+          }
+        ]
+      },
+      "predicate": { "kind": "signal_false", "signal": "instructionReviewed" }
+    },
+    {
+      "id": "med.order.unconfirmed_ocr_candidate",
+      "version": "1.0.0",
+      "hook": "order-select",
+      "title": "Order matches an unconfirmed photo candidate",
+      "description": "A medicine-strip photo candidate is unconfirmed. It must not become a medication order until a clinician confirms it.",
+      "severity": "critical",
+      "review": "machine_draft",
+      "emitCard": true,
+      "citations": [
+        {
+          "ref": "urn:sancho:guideline:photo-candidate-confirmation:v1",
+          "kind": "guideline",
+          "label": "Photo candidate confirmation reference (machine draft)"
+        }
+      ],
+      "derivation": {
+        "entry": "outcome",
+        "nodes": [
+          {
+            "id": "ocr",
+            "kind": "input",
+            "label": "Order matches an unconfirmed photo candidate",
+            "dependsOn": [],
+            "signal": "unconfirmedOcrMatch"
+          },
+          {
+            "id": "candidate",
+            "kind": "predicate",
+            "label": "Unconfirmed candidate match present",
+            "dependsOn": ["ocr"]
+          },
+          {
+            "id": "outcome",
+            "kind": "outcome",
+            "label": "Block order until confirmed",
+            "dependsOn": ["candidate"]
+          }
+        ]
+      },
+      "predicate": { "kind": "signal_true", "signal": "unconfirmedOcrMatch" }
+    }
+  ]
+}

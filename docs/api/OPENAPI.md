@@ -5,10 +5,10 @@ Compact OpenAPI-3.1-style description of the HTTP API actually registered by
 generated machine-readable OpenAPI document.
 
 - **Source of truth:** `apps/api/src/app.ts` plus the route modules it registers.
-- **Last derived from source:** 2026-12-15.
+- **Last derived from source:** 2026-12-19.
 - **Base URL:** `{BASE_URL}` (for example `https://sancho.example`; locally
   `http://localhost:4000`).
-- **Endpoint count:** **54 real**, **0 PLANNED**. Every path below exists in
+- **Endpoint count:** **60 real**, **0 PLANNED**. Every path below exists in
   `apps/api/src`; no planned endpoint is documented as existing.
 - **Aliases:** `/v1/deletion-requests` and `/v1/deletions` are the same register
   under two names (one loop registers both in `routes/deletions.ts`).
@@ -359,13 +359,36 @@ curl -s "$BASE_URL/v1/regulator/trace?caseRefHash=sha256:fixture-case-001" \
   -H "Authorization: Bearer <redacted-placeholder>"
 ```
 
+### CDS Hooks, overrides and audit export (6)
+
+See [`docs/CDS-HOOKS.md`](../CDS-HOOKS.md) for the rule schema, card/override
+contract and FHIR AuditEvent/Provenance mapping.
+
+| Method | Path | Auth | Request | Response | Errors |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/v1/cds-services` | A | — | 200 `{services:[{id:"patient-view", hook, title, description}, {id:"order-select", hook, title, description}]}` | `unauthenticated`, `tenant_context_required` |
+| POST | `/v1/cds-services/patient-view` | A+case | CDS Hooks v2 request: `{hook:"patient-view", hookInstance, context:{patientId:UUIDv4, userId?, encounterId?}, ...}`; `case_read` + subject binding. | 200 `{cards:[{uuid, summary, detail, indicator, source:{label:"Sancho"}}]}` (structural/PHI-free cards) | `invalid_request`, `not_found`, `tenant_access_denied`, `unauthenticated`, `internal_error` |
+| POST | `/v1/cds-services/order-select` | A+case | CDS Hooks v2 request with `context.draftOrders` Bundle containing ≥1 `MedicationRequest` and optional `selections`; `case_read` + subject binding. | 200 `{cards:[...]}` | `invalid_request`, `not_found`, `tenant_access_denied`, `unauthenticated`, `internal_error` |
+| POST | `/v1/cds/overrides` | A+clinician | `{caseId, hook, ruleId, ruleVersion, ruleFingerprint, traceFingerprint, reasonCode, reasonNote?}`; requires `clinician_approval`. | 201 `{override}` (reason code stored; note stored only as digest) | `invalid_request`, `not_found`, `tenant_access_denied`, `unauthenticated`, `internal_error` |
+| GET | `/v1/cds/overrides` | A+audit | Optional query `caseId=UUIDv4`; requires `audit_access`. | 200 `{overrides:[...]}` | `invalid_request`, `tenant_access_denied`, `unauthenticated` |
+| GET | `/v1/audit/export` | A+audit | Optional query `caseId=UUIDv4`; requires `audit_access`. | 200 `application/fhir+json` FHIR R4 collection Bundle of `AuditEvent` + `Provenance` | `invalid_request`, `conflict` (409 broken ledger), `tenant_access_denied`, `unauthenticated`, `internal_error` |
+
+```bash
+curl -s "$BASE_URL/v1/cds-services" \
+  -H "Authorization: Bearer <redacted-placeholder>"
+
+curl -s "$BASE_URL/v1/audit/export" \
+  -H "Authorization: Bearer <redacted-placeholder>"
+```
+
 ## Coverage and mapping notes
 
 - Every documented path was found in `apps/api/src` route registrations:
   `app.ts` (4), `routes/cases.ts` (8), `routes/deletions.ts` (10, two aliases),
   `appointments/routes.ts` (5), `routes/voice.ts` (2), `routes/providers.ts` (8),
   `routes/crew.ts` (1), `routes/research.ts` (1), `lab/routes.ts` (2),
-  `routes/family.ts` (9), `routes/shared.ts` (1), `routes/regulator.ts` (3).
+  `routes/family.ts` (9), `routes/shared.ts` (1), `routes/regulator.ts` (3),
+  `routes/cds.ts` (5), `routes/audit.ts` (1).
 - **Unmapped routes:** none. There are no routes registered in `apps/api/src`
   that are missing from this document.
 - **PLANNED endpoints:** none are asserted in the route tree. The planned
