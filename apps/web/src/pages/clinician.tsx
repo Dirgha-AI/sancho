@@ -1,7 +1,17 @@
 import { Suspense, lazy } from "react";
 import { ClinicianLayout, DEMO_CASE } from "../clinician/screens/ClinicianQueue";
+import { RoleInboxPanel } from "../clinician/screens/ClinicianWorkflow";
 import { matchClinicianRoute } from "../clinician/model/routes";
+import type { SnapshotStorage } from "../clinician/model/workflow";
 import { routePath } from "../ui/routes";
+
+function browserOfflineStorage(): SnapshotStorage | undefined {
+  try {
+    return typeof window === "undefined" ? undefined : window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
 
 const LazyCasePage = lazy(() => import("../clinician/screens/ClinicianScreens").then((m) => ({ default: m.CasePage })));
 // Lazy home surface (Q94 size fix): inbox/mirror/reask stay out of the
@@ -14,11 +24,13 @@ const LazyClinicianHome = lazy(() =>
 
 export function ClinicianQueuePage({ navigate }: { readonly navigate: (path: string) => void }): React.JSX.Element {
   void navigate;
+  const offlineStorage = browserOfflineStorage();
   return (
     <ClinicianLayout>
       <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading clinician inbox…</p>}>
-        <LazyClinicianHome role="clinician" />
+        <LazyClinicianHome role="clinician" {...(offlineStorage === undefined ? {} : { offlineStorage })} />
       </Suspense>
+      <RoleInboxPanel />
     </ClinicianLayout>
   );
 }
