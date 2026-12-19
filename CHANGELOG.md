@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Consent and privacy compliance pack (SA6):** standalone offline DPDP notice at `/privacy` with itemised data/purposes, rights, one-tap withdrawal, DPO/grievance contact (owner-set placeholder), all 22 Eighth Schedule language options with honest English-draft fallback, versioned notice snapshots with BLAKE3 digest verification, consent history/export with PHI-stripping allowlist, fail-closed decline/withdraw/expiry matrix, retention policy surface, privacy-safe consent audit lines, HIPAA safeguard mapping doc, breach runbook stub and owner legal-review checklist. No certification claims; legal review remains an owner item.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

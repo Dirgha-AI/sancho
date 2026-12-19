@@ -19,6 +19,7 @@ import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalenda
 const CasesPage = lazy(() => import("../pages/cases").then((page) => ({ default: page.CasesPage })));
 const ChatPage = lazy(() => import("../pages/chat").then((page) => ({ default: page.ChatPage })));
 const ConsentPage = lazy(() => import("../pages/consent").then((page) => ({ default: page.ConsentPage })));
+const PrivacyPage = lazy(() => import("../pages/privacy").then((page) => ({ default: page.PrivacyPage })));
 const ConsultPage = lazy(() => import("../pages/consult").then((page) => ({ default: page.ConsultPage })));
 {/* Intake/Voice standalone pages retired from navigation 2026-12-13 (owner: brutal focus — live chat is the front door). Routes alias to ChatPage below; components remain in pages/ for settings deep-links. */}
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
@@ -75,6 +76,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   voiceNotes: ({ navigate }) => <Suspense fallback={<Loading label="voice notes" />}><VoiceNotesPage onNavigate={navigate} /></Suspense>,
   settings: () => <Suspense fallback={<Loading label="settings" />}><SettingsPage /></Suspense>,
   consent: ({ navigate }) => <Suspense fallback={<Loading label="permissions" />}><ConsentPage navigate={navigate} /></Suspense>,
+  privacy: () => <Suspense fallback={<Loading label="privacy notice" />}><PrivacyPage /></Suspense>,
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   demoV5: () => <Suspense fallback={<Loading label="demo walkthrough" />}><DemoV5Page /></Suspense>,
