@@ -73,7 +73,16 @@ export type PlatformAuditAction =
   | "family_grant_revoked"
   | "family_grant_revoke_all"
   | "family_optin_changed"
-  | "family_projection_shown";
+  | "family_projection_shown"
+  // Shared-device / handover slice (SA5): handover, lock, subject-scoped
+  // access/export/wipe, denied cross-subject access, caregiver/minor consent.
+  | "device_handover"
+  | "device_lock"
+  | "subject_access"
+  | "subject_access_denied"
+  | "subject_wipe"
+  | "caregiver_proxy_consent"
+  | "minor_guardian_consent";
 
 export interface PlatformAuditEvent {
   /** Server-minted event id (`createAuditId`), never client-supplied. */

@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Shared-device & patient handover (SA5):** device profiles and session lock with a lock/handover screen; per-subject local storage partitions (hashed subject references, separate encrypted Dexie database per subject) so handover A → lock → B shows no previous-subject cases, uploads or chat; subject-scoped export and delete-all; offline capture/queue isolation across handover; explicit caregiver-proxy and minor-guardian consent flags with an 18th-birthday boundary; local hash-chained device audit entries for lock, handover, access, wipe and consent.
+- **API shared-device endpoints and audit:** `GET /v1/me/export`, `DELETE /v1/me/data`, `POST /v1/device/lock`, `POST /v1/device/handover`, and `GET|POST /v1/me/proxy-consent` with live-mode subject binding, per-subject purge through the deletion register, and PHI-free `device_lock`, `device_handover`, `subject_access`, `subject_access_denied`, `subject_wipe`, `caregiver_proxy_consent` and `minor_guardian_consent` ledger entries. Docs in `docs/SHARED-DEVICES.md`.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

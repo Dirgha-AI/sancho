@@ -76,6 +76,7 @@ import { MemoryAppointmentStore, type AppointmentStore } from "./appointments/st
 import { registerAppointmentRoutes } from "./appointments/routes.js";
 import { registerFamilyRoutes } from "./routes/family.js";
 import { registerSharedRoutes } from "./routes/shared.js";
+import { registerSharedDeviceRoutes } from "./routes/shared-device.js";
 import type { FamilyAuditEmit } from "./family/audit.js";
 import type { OptInReceiptSigning } from "./family/receipts.js";
 import { MemoryProjectionSource, type SharedProjectionSource } from "./family/projections.js";
@@ -598,6 +599,11 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/family/*",
     "/v1/shared/summary-for/*",
     "/v1/me/contribute-optins",
+    "/v1/me/export",
+    "/v1/me/data",
+    "/v1/me/proxy-consent",
+    "/v1/device/lock",
+    "/v1/device/handover",
   ]) {
     app.use(path, requireTenant);
   }
@@ -706,6 +712,15 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   });
   registerSharedRoutes(app, familyStore, deps.sharedProjectionSource ?? new MemoryProjectionSource(), options.demoMode, auth, {
     auditEmit: deps.familyAuditEmit ?? createFamilyAuditAdapter(platformAudit, serverNow),
+  });
+  registerSharedDeviceRoutes(app, {
+    store,
+    deletionStore,
+    demoMode: options.demoMode,
+    auth,
+    platformAudit,
+    auditLedger,
+    now: serverNow,
   });
   const logger = createLogger(deps.logSink ?? (() => undefined));
   registerProviderRoutes(app, {
