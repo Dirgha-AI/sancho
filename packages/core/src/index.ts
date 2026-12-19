@@ -73,6 +73,29 @@ export { createApprovedInstruction, buildReminder, type ApprovedResult, type Mis
 export { dueTimes } from "./approval/schedule.js";
 export { toFhirR4Bundle, validateFhirR4Bundle, type FhirBundleEntry, type FhirProblem, type FhirR4Bundle, type FhirResource } from "./fhir.js";
 export {
+  CachedSubsetEntry,
+  RegistrationStatus,
+  TERMINOLOGY_SUBSET_FORMAT,
+  TerminologyCodeSystem,
+  attributionFor,
+  buildCodeableConcept,
+  buildCoding,
+  bundledLocalSubset,
+  bundledTerminologyRegister,
+  codeSystemBySystem,
+  codeableConceptForEntry,
+  findCodeSystem,
+  loadCachedSubset,
+  loadTerminologyRegister,
+  mapFactKeyToCode,
+  searchCachedSubset,
+  type CachedSubset,
+  type CodeableConceptInput,
+  type CodingInput,
+  type FhirCodeableConcept,
+  type FhirCoding,
+} from "./terminology/index.js";
+export {
   APPOINTMENT_ACTIVE_STATUSES,
   AppointmentRecordV1,
   AppointmentReminderChannel,
