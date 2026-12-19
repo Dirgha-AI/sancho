@@ -32,10 +32,10 @@ This table reports catalog state only; it does not rerun that resolution.
 | apps/web/src/checkin/strings | ar | 45 | 0 | 0 | 45 | 0 | 0 | 0 |
 | apps/web/src/checkin/strings | hi | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
 | apps/web/src/checkin/strings | ta | 45 | 0 | 0 | 45 | 0 | 0 | 0 |
-| apps/web/src/clinician/strings | en | 112 | 112 | 0 | 0 | — | — | 112 |
-| apps/web/src/clinician/strings | ar | 112 | 0 | 0 | 112 | 0 | 0 | 0 |
-| apps/web/src/clinician/strings | hi | 112 | 0 | 112 | 0 | 0 | 0 | 112 |
-| apps/web/src/clinician/strings | ta | 112 | 0 | 0 | 112 | 0 | 0 | 0 |
+| apps/web/src/clinician/strings | en | 120 | 120 | 0 | 0 | — | — | 120 |
+| apps/web/src/clinician/strings | ar | 120 | 0 | 8 | 112 | 0 | 0 | 8 |
+| apps/web/src/clinician/strings | hi | 120 | 0 | 120 | 0 | 0 | 0 | 120 |
+| apps/web/src/clinician/strings | ta | 120 | 0 | 8 | 112 | 0 | 0 | 8 |
 | apps/web/src/explainer/strings | en | 18 | 18 | 0 | 0 | — | — | 18 |
 | apps/web/src/explainer/strings | ar | 18 | 0 | 0 | 18 | 0 | 0 | 0 |
 | apps/web/src/explainer/strings | hi | 18 | 0 | 18 | 0 | 0 | 0 | 18 |
@@ -44,10 +44,10 @@ This table reports catalog state only; it does not rerun that resolution.
 | apps/web/src/family/strings | ar | 74 | 0 | 0 | 74 | 0 | 0 | 0 |
 | apps/web/src/family/strings | hi | 74 | 0 | 74 | 0 | 0 | 0 | 74 |
 | apps/web/src/family/strings | ta | 74 | 0 | 0 | 74 | 0 | 0 | 0 |
-| apps/web/src/i18n/strings | en | 204 | 134 | 70 | 0 | — | — | 204 |
-| apps/web/src/i18n/strings | ar | 204 | 1 | 176 | 27 | 146 | 0 | 31 |
-| apps/web/src/i18n/strings | hi | 204 | 38 | 165 | 1 | 21 | 0 | 182 |
-| apps/web/src/i18n/strings | ta | 204 | 1 | 176 | 27 | 146 | 0 | 31 |
+| apps/web/src/i18n/strings | en | 216 | 134 | 82 | 0 | — | — | 216 |
+| apps/web/src/i18n/strings | ar | 216 | 1 | 188 | 27 | 146 | 0 | 43 |
+| apps/web/src/i18n/strings | hi | 216 | 38 | 177 | 1 | 21 | 0 | 194 |
+| apps/web/src/i18n/strings | ta | 216 | 1 | 188 | 27 | 146 | 0 | 43 |
 | apps/web/src/research/strings | en | 94 | 94 | 0 | 0 | — | — | 94 |
 | apps/web/src/research/strings | ar | 94 | 0 | 1 | 93 | 0 | 0 | 1 |
 | apps/web/src/research/strings | hi | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
@@ -62,10 +62,10 @@ these catalogs today, so it has no keys in this table.
 
 | Surface | Locale | Keys | Reviewed | Machine draft | Missing/empty | Identical to en | Reviewed identical to en | Real copy |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| apps/web/src/i18n/strings | en | 65 | 43 | 22 | 0 | — | — | 65 |
-| apps/web/src/i18n/strings | ar | 65 | 0 | 64 | 1 | 53 | 0 | 11 |
-| apps/web/src/i18n/strings | hi | 65 | 0 | 65 | 0 | 0 | 0 | 65 |
-| apps/web/src/i18n/strings | ta | 65 | 0 | 64 | 1 | 53 | 0 | 11 |
+| apps/web/src/i18n/strings | en | 77 | 43 | 34 | 0 | — | — | 77 |
+| apps/web/src/i18n/strings | ar | 77 | 0 | 76 | 1 | 53 | 0 | 23 |
+| apps/web/src/i18n/strings | hi | 77 | 0 | 77 | 0 | 0 | 0 | 77 |
+| apps/web/src/i18n/strings | ta | 77 | 0 | 76 | 1 | 53 | 0 | 23 |
 
 Reading the chat rows: a locale with real copy in a review state shown above
 has its own text for those keys; a locale whose real-copy count is 0 there has
@@ -84,13 +84,13 @@ Settings uses at runtime.
 
 | BCP47 | Chat keys with real copy | Chat keys | Listed for chat in Settings |
 | :--- | ---: | ---: | :--- |
-| en | 65 | 65 | yes |
-| hi | 65 | 65 | yes |
-| hi-Latn | 65 | 65 | yes |
-| ta | 11 | 65 | no |
-| ar | 11 | 65 | no |
-| fr | 0 | 65 | no |
-| es | 0 | 65 | no |
+| en | 77 | 77 | yes |
+| hi | 77 | 77 | yes |
+| hi-Latn | 77 | 77 | yes |
+| ta | 23 | 77 | no |
+| ar | 23 | 77 | no |
+| fr | 0 | 77 | no |
+| es | 0 | 77 | no |
 
 ## Language registry locales
 

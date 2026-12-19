@@ -8,6 +8,8 @@ import {
   type ReadBackChoice,
   type ReadBackReason,
 } from "@/intake/readback";
+import type { TtsAdapter } from "./ttsAdapter";
+import { ReadBackSpeech, TeachBackPrompt, type ReadBackSpeechLabels } from "./ReadBackSpeech";
 
 export { MAX_READBACK_RETRIES, decideReadBack, shouldShowReadBackMirror, needsReadBackClinicianReview } from "@/intake/readback";
 export type { EntitySpan, ReadBackChoice, ReadBackReason } from "@/intake/readback";
@@ -28,6 +30,21 @@ export interface ReadBackMirrorProps {
   readonly entitySpans?: readonly EntitySpan[];
   readonly labels: ReadBackMirrorLabels;
   readonly onChoice: (choice: ReadBackChoice) => void;
+  /** Active language for the speech/teach-back sections (sets lang/dir, incl. RTL). */
+  readonly languageTag?: string;
+  /** Spoken read-back through a pluggable TTS adapter (honest unavailable when no TTS). */
+  readonly speech?: {
+    readonly adapter: TtsAdapter;
+    readonly languageTag: string;
+    readonly labels: ReadBackSpeechLabels;
+    readonly reducedMotion?: boolean;
+  };
+  /** Teach-back prompt shown after the read-back choices. */
+  readonly teachBack?: {
+    readonly prompt: string;
+    readonly hint?: string;
+  };
+  readonly reducedMotion?: boolean;
 }
 
 const CHOICE_LABEL_KEY: Readonly<Record<ReadBackChoice, "confirm" | "retry" | "unsure">> = {
@@ -42,9 +59,19 @@ const CHOICE_LABEL_KEY: Readonly<Record<ReadBackChoice, "confirm" | "retry" | "u
  * (medicine names, doses, numbers) are marked so they can be checked; the panel
  * never shows a score and never implies the rest is guaranteed correct.
  */
-export function ReadBackMirror({ transcript, entitySpans = [], labels, onChoice }: ReadBackMirrorProps): React.JSX.Element {
+export function ReadBackMirror({
+  transcript,
+  entitySpans = [],
+  labels,
+  onChoice,
+  languageTag,
+  speech,
+  teachBack,
+  reducedMotion = false,
+}: ReadBackMirrorProps): React.JSX.Element {
   const segments = splitHighRiskTranscript(transcript, entitySpans);
   const tokens = highRiskTokens(segments);
+  const locale = languageTag ?? speech?.languageTag ?? "en";
   return (
     <section data-readback-mirror aria-live="polite" className="mt-4 rounded-xl border border-warning/50 bg-warning/10 p-4">
       <h2 className="text-lg font-semibold">{labels.title}</h2>
@@ -65,6 +92,15 @@ export function ReadBackMirror({ transcript, entitySpans = [], labels, onChoice 
         </p>
       ) : null}
       <p className="mt-1 text-base leading-relaxed text-muted-foreground">{labels.mayStillMishear}</p>
+      {speech !== undefined ? (
+        <ReadBackSpeech
+          text={transcript}
+          languageTag={speech.languageTag}
+          labels={speech.labels}
+          adapter={speech.adapter}
+          reducedMotion={speech.reducedMotion ?? reducedMotion}
+        />
+      ) : null}
       <div role="group" aria-label={labels.title} className="mt-3 grid gap-2">
         {READBACK_CHOICES.map((choice) => (
           <Button
@@ -79,6 +115,14 @@ export function ReadBackMirror({ transcript, entitySpans = [], labels, onChoice 
           </Button>
         ))}
       </div>
+      {teachBack !== undefined ? (
+        <TeachBackPrompt
+          prompt={teachBack.prompt}
+          {...(teachBack.hint === undefined ? {} : { hint: teachBack.hint })}
+          languageTag={locale}
+          reducedMotion={reducedMotion}
+        />
+      ) : null}
     </section>
   );
 }

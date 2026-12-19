@@ -558,5 +558,45 @@
     "text": "",
     "review": "missing",
     "clinical": null
+  },
+  "clinicianCase.dictate": {
+    "text": "பேசி எழுது",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationListening": {
+    "text": "டிக்டேஷன் கேட்கிறது…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationPending": {
+    "text": "பயன்படுத்தும் முன் பேசிய உரையைச் சரிபார்க்கவும்",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationConfirm": {
+    "text": "டிக்டேஷனைப் பயன்படுத்து",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationReject": {
+    "text": "டிக்டேஷனை நீக்கு",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationRepair": {
+    "text": "எனக்குப் புரியவில்லை. தயவுசெய்து மீண்டும் பேசுங்கள்.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationUnavailable": {
+    "text": "இந்தச் சாதனத்தில் டிக்டேஷன் இல்லை.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationApplied": {
+    "text": "டிக்டேஷன் பயன்படுத்தப்பட்டது.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

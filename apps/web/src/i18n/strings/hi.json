@@ -1018,5 +1018,65 @@
     "text": "मिनट बचा",
     "review": "machine_draft",
     "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "बोलने के लिए दबाकर रखें, या शुरू/बंद करने के लिए टैप करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "बोलने के लिए दबाकर रखें। एक छोटा टैप शुरू या बंद करता है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "मेरा जवाब सुनाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "आपका जवाब बज रहा है…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "बोलना बंद करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "इस डिवाइस पर जवाब सुनाने की आवाज़ उपलब्ध नहीं है। आपके शब्द ऊपर दिखाए गए हैं।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "जवाब सुनाना रुक गया।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "अपने शब्दों में, आपने क्या समझा?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "जो आपने सुना वह हमें बताएँ ताकि हम जाँच सकें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "मैं समझ नहीं पाया। कृपया फिर से बोलें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "मैं ठीक से समझ नहीं पाया। कृपया फिर से बोलें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "मुझे कुछ सुनाई नहीं दिया। कृपया फिर से कोशिश करें।",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

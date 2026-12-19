@@ -1018,5 +1018,65 @@
     "text": "minute left",
     "review": "machine_draft",
     "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "Hold to talk, or tap to start and stop",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "Press and hold to talk. A quick tap starts or stops.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "Play my answer back",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "Playing your answer…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "Stop speaking",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "Read-back audio is not available on this device. Your words are shown above.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "Read-back stopped.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "In your own words, what did you understand?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "Tell us back what you heard so we can check it.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "I didn't catch that. Please say it again.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "I didn't catch that clearly. Please say it again.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "I didn't hear anything. Please try again.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }
