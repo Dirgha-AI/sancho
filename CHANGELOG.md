@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **ABDM M1-M4 adapter + sandbox harness (`apps/api/src/abdm/`):** M2 consent
+  state machine (granted/denied/expired/revoked, fail-closed access with a
+  pinned artifact digest), M3 data transfer (consent-gated health-information
+  request, checksum-verified data push, transaction replay protection, FHIR
+  collection bundle assembly) and M4 HIP/HIU registry callbacks, all behind an
+  injectable transport with modeled `REQUEST-ID`/`TIMESTAMP`/`X-CM-ID`/
+  `X-HIP-ID`/`X-HIU-ID`/`X-SIGNATURE` headers. Inbound envelopes are freshness-
+  checked (5-minute replay window), writes are idempotent per key with conflict
+  on a changed payload, and log events/errors carry only allowlisted tokens
+  (no PII). A fixture-replay sandbox harness (`runAbdmSandboxScenario`) drives
+  M1-M4 end to end offline with a fixed clock, plus synthetic granted/denied/
+  expired/revoked scenarios. Docs: `docs/ABDM-ADAPTER.md` (includes the owner
+  sandbox checklist). No live sandbox calls; no route/UI wiring.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed
