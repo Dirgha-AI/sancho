@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Clinician workflow breadth:** per-fact confirm/edit/reject rows, SOAP note with templates, orders/labs/meds sections with linked evidence quotes/refs, simple slot scheduling with overlap refusal, two-step approval (request + second different clinician sign-off, unsigned/same-signer refusals, cancel path), queue handoff and role inbox, PHI-redacted handoff summaries, and offline queue snapshot read with fallback from the case store. Keyboard-native controls, aria labels/roles, responsive 320px layout, structural audit entries, and a queue fixture performance budget are covered by targeted model/screen tests; see `docs/CLINICIAN-WORKFLOW.md` for scope, verification commands and remaining browser axe/screenshot/e2e runs.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed
