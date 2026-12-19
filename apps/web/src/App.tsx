@@ -10,6 +10,7 @@ import { DYNAMIC_SCREENS, ROUTE_SCREENS } from "./ui/screens";
 import { NavigationContext } from "./ui/router";
 import { ReminderHost } from "./reminders/ReminderHost";
 import { UpdatePrompt } from "./pwa/UpdatePrompt";
+import { SharedDeviceGate } from "./shared-device/SharedDeviceGate";
 
 const GALLERY_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DESIGN_GALLERY === "true";
 const DesignGallery = GALLERY_ENABLED ? lazy(() => import("./routes/design/DesignGallery")) : null;
@@ -48,7 +49,7 @@ export function App() {
       <AppShell pathname={canonicalPath(pathname)} hideNav={route !== null && IMMERSIVE.has(route.name)}>
         {route?.name !== "emergency" ? <ReminderHost /> : null}
         <UpdatePrompt />
-        {content}
+        <SharedDeviceGate>{content}</SharedDeviceGate>
       </AppShell>
     </NavigationContext.Provider>
   );

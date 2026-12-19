@@ -343,10 +343,30 @@ export function registerCaseRoutes(
     );
   }
 
-  /** Fails closed with the same 404 as a nonexistent case when the stored subject binding is not the caller's. */
+  /**
+   * Fails closed with the same 404 as a nonexistent case when the stored subject binding is not the caller's.
+   * Emits a PHI-free `subject_access_denied` platform/ledger row (fail-open: the 404 is the security decision).
+   */
   async function requireSubjectAccess(context: Awaited<ReturnType<typeof contextFor>>, id: string): Promise<void> {
     if (!isSubjectScoped(context)) return;
-    if ((await store.subjectFor(id)) !== context.subjectId) {
+    const storedSubject = await store.subjectFor(id);
+    if (storedSubject !== context.subjectId) {
+      try {
+        const event = createPlatformAuditEvent({
+          now,
+          ...auditActor(context),
+          action: "subject_access_denied",
+          organizationId: context.organizationId,
+          metadata: { subject_bound: storedSubject !== undefined },
+        });
+        if (platformAudit !== undefined) {
+          await platformAudit(event);
+        } else if (auditLedger !== undefined) {
+          await auditLedger.append(platformEventToLedgerDraft(event));
+        }
+      } catch {
+        // Fail open for rejections: the generic not_found response stands.
+      }
       throw new ApiError("not_found");
     }
   }

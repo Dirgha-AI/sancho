@@ -1,7 +1,9 @@
 import { CaseRecordSchema, ConsentRecordSchema, type CaseRecord, type ConsentRecord } from "@sancho/core";
 import Dexie from "dexie";
-import { SanchoDb, type QueueState, type MediaRow, type UploadRow } from "./db";
-import { createDataKey, open, seal } from "./crypto";
+import { SanchoDb, DB_NAME, type QueueState, type MediaRow, type UploadRow } from "./db";
+import { browserStorage } from "../i18n/prefs";
+import { activeLocalDbName } from "../shared-device/session";
+import { StoreError, createDataKey, open, seal } from "./crypto";
 import type { VoiceNote, VoiceNoteAuditEntry } from "../voice-notes/model";
 import type { IntakeState } from "../intake/machine";
 import { deleteRecordingSegmentDatabase } from "../intake/recorder";
@@ -81,4 +83,20 @@ export function createLocalStore(db: SanchoDb, key: CryptoKey): LocalStore {
 }
 export const PENDING_RETRY_MS = 30_000;
 export function createPendingWrites(store: LocalStore, retryMs = PENDING_RETRY_MS) { const pending = new Map<string, { record: CaseRecord; state: QueueState }>(); let timer: ReturnType<typeof setInterval> | undefined; const flush = async () => { let count = 0; for (const [id, item] of pending) { if ((await store.saveCase(item.record, item.state)) === "saved") { pending.delete(id); count++; } } return count; }; const onEvent = () => void flush(); window.addEventListener("visibilitychange", onEvent); window.addEventListener("online", onEvent); timer = setInterval(onEvent, retryMs); return { add(record: CaseRecord, state: QueueState) { pending.set(record.id, { record, state }); void store.saveCase(record, state).then((result) => { if (result === "saved") pending.delete(record.id); }).catch(() => undefined); }, flush, count: () => pending.size, stop() { if (timer) clearInterval(timer); window.removeEventListener("visibilitychange", onEvent); window.removeEventListener("online", onEvent); } }; }
-export async function openLocalStore(db = new SanchoDb()): Promise<LocalStore> { let row = await db.keys.get("dek"); if (!row) { const key = await createDataKey(); await db.keys.put({ id: "dek", key }); row = { id: "dek", key }; } return createLocalStore(db, row.key); }
+export async function openLocalStore(db?: SanchoDb): Promise<LocalStore> {
+  // Shared-device sessions open one encrypted Dexie database per subject; a
+  // locked session fails closed instead of falling back to the legacy store.
+  const effectiveDb = db ?? new SanchoDb(activeLocalDbName(browserStorage()) ?? DB_NAME);
+  let row = await effectiveDb.keys.get("dek");
+  if (!row) {
+    const key = await createDataKey();
+    try {
+      await effectiveDb.keys.add({ id: "dek", key });
+    } catch {
+      // Lost the create race to another opener; the stored key wins.
+    }
+    row = await effectiveDb.keys.get("dek");
+  }
+  if (!row) throw new StoreError("unavailable");
+  return createLocalStore(effectiveDb, row.key);
+}
