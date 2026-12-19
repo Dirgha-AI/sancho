@@ -3,7 +3,7 @@ import type { Hono } from "hono";
 import { ApiError } from "../errors.js";
 import type { SharedProjectionSource } from "../family/projections.js";
 import type { FamilyStore } from "../family/store.js";
-import { readTenantContext, type TenantAuthOptions } from "../middleware/tenant.js";
+import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 import { buildFamilyAuditEvent, noopFamilyAuditEmit, subjectRefHash, type FamilyAuditEmit } from "../family/audit.js";
 
 /**
@@ -33,6 +33,7 @@ export function registerSharedRoutes(
 
   app.get("/v1/shared/summary-for/:granteeId", async (c) => {
     const context = await readTenantContext(c, demoMode, auth);
+    requireTenantAction(context, "case_read", context.organizationId);
     const granteeId = c.req.param("granteeId");
     const grantId = c.req.query("grantId");
     if (!grantId) throw new ApiError("invalid_request", ["grantId"]);
