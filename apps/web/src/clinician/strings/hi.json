@@ -558,5 +558,45 @@
     "text": "“{key}” सुनें ({start}–{stop}से.)",
     "review": "machine_draft",
     "clinical": null
+  },
+  "clinicianCase.dictate": {
+    "text": "बोलकर लिखें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationListening": {
+    "text": "डिक्टेशन सुन रहे हैं…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationPending": {
+    "text": "लागू करने से पहले बोले गए पाठ को जाँचें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationConfirm": {
+    "text": "डिक्टेशन लागू करें",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationReject": {
+    "text": "डिक्टेशन हटाएँ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationRepair": {
+    "text": "मैं समझ नहीं पाया। कृपया फिर से बोलें।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationUnavailable": {
+    "text": "इस डिवाइस पर डिक्टेशन उपलब्ध नहीं है।",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationApplied": {
+    "text": "डिक्टेशन लागू हो गया।",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

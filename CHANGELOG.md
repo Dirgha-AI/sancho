@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Voice UX completion (SA3 slice):** hold-to-talk control with a tap mirror
+  (press-and-hold or quick tap to latch; keyboard and cancel paths), spoken
+  read-back of patient answers through a pluggable TTS adapter with an honest
+  unavailable state and on-device-only offline path, teach-back prompt,
+  barge-in/stop that cancels in-flight TTS and recording, and
+  system-initiated repair for empty/no-speech/low-confidence transcripts.
+  Clinician dictation is wired into prescription fields and fact rows behind
+  explicit confirm/reject before applying (fact edits are audited). Voice
+  telemetry is allowlisted and PHI-free; tests cover en/hi/ta/ar RTL,
+  reduced motion, live regions and fake-clock latency budgets. Docs:
+  `docs/VOICE-UX.md`. Android device smoke remains outstanding.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

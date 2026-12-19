@@ -1018,5 +1018,65 @@
     "text": "",
     "review": "missing",
     "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "اضغط مع الاستمرار للتحدث، أو اضغط للبدء والإيقاف",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "اضغط مع الاستمرار للتحدث. الضغطة السريعة تبدأ أو توقف.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "أعد تشغيل إجابتي",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "يتم تشغيل إجابتك…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "إيقاف التحدث",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "صوت إعادة التشغيل غير متوفر على هذا الجهاز. كلماتك معروضة أعلاه.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "توقفت إعادة التشغيل.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "بكلماتك، ما الذي فهمته؟",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "أخبرنا بما سمعته حتى نتحقق منه.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "لم أفهم ذلك. يرجى قوله مرة أخرى.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "لم أفهم ذلك بوضوح. يرجى قوله مرة أخرى.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "لم أسمع شيئًا. يرجى المحاولة مرة أخرى.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

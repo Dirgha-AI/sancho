@@ -8,7 +8,18 @@ import { playPrompt, stopPrompt } from "@/audio/player";
 import { speakTextBilingual, stopSpeech } from "@/audio/tts";
 import { setRecordingActive } from "@/shell/recording";
 import { VoiceOrb, type VoiceOrbState } from "@/voice/VoiceOrb";
+import { HoldToTalk } from "@/voice/HoldToTalk";
 import { ReadBackClinicianReview, ReadBackMirror } from "@/voice/ReadBackMirror";
+import { VoiceRepairNotice } from "@/voice/ReadBackSpeech";
+import { createWebSpeechTtsAdapter } from "@/voice/ttsAdapter";
+import {
+  IDLE_HOLD_TO_TALK,
+  evaluateTranscriptResult,
+  reduceHoldToTalk,
+  repairPromptKey,
+  type HoldToTalkEvent,
+  type HoldToTalkState,
+} from "@/voice/voiceUx";
 import { needsReadBackClinicianReview, shouldShowReadBackMirror } from "./readback";
 import { SanchoAudio } from "@/native/SanchoAudio";
 import { CATALOGS } from "@/i18n/catalogs";
@@ -39,6 +50,12 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
   const [recording, setRecording] = useState(false);
   const [remaining, setRemaining] = useState(60000);
   const [level, setLevel] = useState(0);
+  const [holdState, setHoldState] = useState<HoldToTalkState>(IDLE_HOLD_TO_TALK);
+  const [speechAdapter] = useState(() => createWebSpeechTtsAdapter());
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
+  useEffect(() => () => speechAdapter.stop(), [speechAdapter]);
 
   const pathwayQuestion = pathway ? findPathwayQuestion(pathway, question.id) : undefined;
   const promptResolved = resolveString(question.promptKey, state.language, bundledRegistry, CATALOGS, () => undefined);
@@ -165,9 +182,25 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
               : "Ready to speak";
   const choose = (value: ChoiceValue) => onEvent({ type: "choice", value });
   const currentAnswer = state.answers.find((a) => a.questionId === question.id);
-  const mirrorPending = phase === "review" && shouldShowReadBackMirror(currentAnswer);
+  const transcriptEvaluation =
+    phase === "review" && currentAnswer?.inputMode === "voice" && currentAnswer.transcriptStatus !== "waiting"
+      ? evaluateTranscriptResult({ text: currentAnswer.transcriptOriginal ?? "", confidence: currentAnswer.asrConfidence ?? null })
+      : null;
+  const repairPending = transcriptEvaluation?.kind === "repair" ? transcriptEvaluation : null;
+  const mirrorPending = phase === "review" && repairPending === null && shouldShowReadBackMirror(currentAnswer);
   const clinicianReviewPending = phase === "review" && needsReadBackClinicianReview(currentAnswer);
   const readBackBlocked = mirrorPending || clinicianReviewPending;
+  const handleHoldEvent = (event: HoldToTalkEvent): void => {
+    if (readBackBlocked) return;
+    const result = reduceHoldToTalk(holdState, event);
+    setHoldState(result.state);
+    if (result.effect === "start") {
+      stopPrompt();
+      onEvent({ type: "speak" });
+    } else if (result.effect === "stop") {
+      if (recording) void finishRecording();
+    }
+  };
   const index = state.step.kind === "question" ? state.step.index : 0;
   const total = state.questions.length;
   const progress = Math.round(((index + 1) / Math.max(total, 1)) * 100);
@@ -233,9 +266,32 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
           stateLabel={orbLabel}
           visibleLabel={orbLabel}
         />
+        <HoldToTalk
+          listening={recording || holdState.phase === "toggled"}
+          phase={holdState.phase}
+          label={labelText("voice.holdToTalk", state.language, "Hold to talk, or tap to start and stop")}
+          hint={labelText("voice.holdHint", state.language, "Press and hold to talk. A quick tap starts or stops.")}
+          disabled={readBackBlocked}
+          reducedMotion={reducedMotion}
+          onPointerDown={() => handleHoldEvent({ type: "pointerDown", atMs: Date.now() })}
+          onPointerUp={() => handleHoldEvent({ type: "pointerUp", atMs: Date.now() })}
+          onPointerCancel={() => handleHoldEvent({ type: "cancel" })}
+          onKeyDown={(key) => handleHoldEvent({ type: "keyDown", atMs: Date.now(), key })}
+          onKeyUp={(key) => handleHoldEvent({ type: "keyUp", atMs: Date.now(), key })}
+        />
+        {repairPending ? (
+          <VoiceRepairNotice
+            reason={repairPending.reason}
+            message={labelText(repairPromptKey(repairPending.reason), state.language, "I didn't catch that. Please say it again.")}
+            languageTag={state.language.bcp47}
+            reducedMotion={reducedMotion}
+          />
+        ) : null}
         {mirrorPending && currentAnswer?.transcriptOriginal ? (
           <ReadBackMirror
             transcript={currentAnswer.transcriptOriginal}
+            languageTag={state.language.bcp47}
+            reducedMotion={reducedMotion}
             labels={{
               title: labelText("readback.title", state.language, "You said:"),
               confirm: labelText("readback.confirm", state.language, "Yes, that's what I said"),
@@ -243,6 +299,22 @@ export function QuestionView({ state, question, pathway, onEvent, onTake }: Ques
               unsure: labelText("choice.unsure", state.language, "Not sure"),
               checkMedicines: labelText("readback.checkMedicines", state.language, "Check medicine names"),
               mayStillMishear: labelText("readback.mayStillMishear", state.language, "I may still have misheard something, so please check carefully."),
+            }}
+            speech={{
+              adapter: speechAdapter,
+              languageTag: state.language.bcp47,
+              reducedMotion,
+              labels: {
+                play: labelText("voice.readBackPlay", state.language, "Play my answer back"),
+                playing: labelText("voice.readBackPlaying", state.language, "Playing your answer…"),
+                stop: labelText("voice.stopSpeaking", state.language, "Stop speaking"),
+                unavailable: labelText("voice.readBackUnavailable", state.language, "Read-back audio is not available on this device. Your words are shown above."),
+                stopped: labelText("voice.readBackStopped", state.language, "Read-back stopped."),
+              },
+            }}
+            teachBack={{
+              prompt: labelText("voice.teachBackPrompt", state.language, "In your own words, what did you understand?"),
+              hint: labelText("voice.teachBackHint", state.language, "Tell us back what you heard so we can check it."),
             }}
             onChoice={(choice) => onEvent({ type: "readBack", questionId: question.id, choice })}
           />
