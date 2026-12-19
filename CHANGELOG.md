@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Terminology and coding (SA10):** terminology licence register and code-system catalog for SNOMED CT (NRCeS/MLDS terms, metadata only), LOINC (attribution, capped), ICD-10/ICD-11 (WHO terms, metadata only), UCUM (licence flagged unverified) and a local clean-room fixture; fail-closed `loadTerminologyRegister`, `loadCachedSubset`, `searchCachedSubset`/`mapFactKeyToCode` mapping helpers, and FHIR R4 `buildCoding`/`buildCodeableConcept` builders; `scripts/terminology-licence-gate.mjs` (`npm run terminology:gate`) rejects unlicensed, mislabelled, over-cap or unattributed bundled terminology content; offline cached clean-room fixture with PHI-free tests; clinician `CodingPicker` combobox with ARIA labels, keyboard navigation and visible attribution; `docs/TERMINOLOGY.md` with licence citations and honest limits.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed
