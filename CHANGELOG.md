@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Android/PWA release and low-end hardening (SA13):** `npm run release:android` rehearses a signed AAB/APK release without the Android toolchain (validates keystore env inputs, the Gradle signing config, version sync and the web build; prints a redacted command plan and never logs a secret); `npm run sbom:mobile` emits a deterministic CycloneDX 1.5 SBOM of the mobile/web artifacts with a 0-copyleft runtime gate and a `--gradle-sbom` merge path for the full Gradle graph; `npm run pwa:release` checks installability, the stamped build version, precache cache-busting, the offline shell and the recording-aware update prompt; a low-end device profile (`data-device-profile`/`data-reduced-motion`) with a startup-budget evaluator; a simulated airplane-mode queue/replay e2e; TalkBack/VoiceOver markup contracts; and `docs/ops/RELEASE-ANDROID.md` with the honest Play checklist.
+
+### Fixed
+
+- Decorative Phosphor icons on the patient dashboard and the page header are `aria-hidden`, so screen readers skip them.
+- The web build stamps `meta[name=build]` (root package version, optional `SANCHO_BUILD_ID`) instead of shipping the `__BUILD_ID__` placeholder, and the diagnostics screen reads that meta.
+- The PWA audit accepts `/app` (the built manifest's home alias) as `start_url`.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

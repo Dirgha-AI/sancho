@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -15,5 +15,11 @@ function fixture() {
 
 describe("PWA installability audit", () => {
   it("accepts the required manifest and service worker", () => expect(auditPwaDist(fixture()).icons).toBe(3));
+  it("accepts the /app home alias the built manifest uses", () => {
+    const root = fixture();
+    const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
+    writeFileSync(join(root, "manifest.webmanifest"), JSON.stringify({ ...manifest, start_url: "/app" }));
+    expect(auditPwaDist(root).icons).toBe(3);
+  });
   it("fails when the service worker is absent", () => { const root = fixture(); rmSync(join(root, "sw.js")); expect(() => auditPwaDist(root)).toThrow(/service-worker/); });
 });
