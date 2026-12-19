@@ -16,6 +16,12 @@ import {
   type AuthFailureReason,
   type OidcVerifier,
 } from "./auth.js";
+import {
+  parseCookieHeader,
+  SESSION_COOKIE_NAME,
+  type AuthSessionStore,
+} from "../auth/oidc-login.js";
+import type { MfaService } from "../auth/mfa.js";
 
 export interface TenantAuthOptions {
   readonly jwtSecret: string;
@@ -29,6 +35,12 @@ export interface TenantAuthOptions {
   readonly oidcOrgClaim?: string;
   /** X5: dotted claim path carrying roles in OIDC tokens (e.g. `roles` or `realm_access.roles`). Defaults to `roles`. */
   readonly oidcRolesClaim?: string;
+  /** Browser OIDC login sessions (opaque HttpOnly cookie). When set, a live request may authenticate with it. */
+  readonly sessions?: AuthSessionStore;
+  /** Built-in TOTP MFA / step-up service (local deployments without IdP MFA). */
+  readonly mfa?: MfaService;
+  /** When true, sensitive actions require an MFA `amr` claim or a live step-up token. */
+  readonly mfaRequired?: boolean;
   readonly now?: () => number;
 }
 
@@ -56,31 +68,85 @@ function oidcTenantRoles(raw: unknown): readonly string[] {
   return values.filter((role) => KNOWN_TENANT_ROLES.has(role));
 }
 
-/** Demo mode uses one synthetic tenant. Live mode accepts only verified JWT claims, never raw tenant headers. */
+/** Maps verified identity claims onto the tenant context; unknown IdP roles are dropped, never widened. */
+export function tenantContextFromClaims(
+  claims: Record<string, unknown>,
+  oidc: boolean,
+  oidcOrgClaim?: string,
+  oidcRolesClaim?: string,
+): TenantContextType {
+  const parsed = TenantContext.safeParse({
+    organizationId: oidc
+      ? claimByPath(claims, (oidcOrgClaim ?? "").trim() || "organizationId")
+      : claims.organizationId,
+    subjectId: claims.sub,
+    roles: oidc
+      ? oidcTenantRoles(claimByPath(claims, (oidcRolesClaim ?? "").trim() || "roles"))
+      : claims.roles,
+    demo: false,
+  });
+  if (!parsed.success) throw new ApiError("tenant_context_required", ["tenant"]);
+  return parsed.data;
+}
+
+function amrFromClaims(claims: Record<string, unknown>): readonly string[] {
+  const raw = claims.amr;
+  if (typeof raw === "string") return [raw];
+  if (Array.isArray(raw)) return raw.filter((value): value is string => typeof value === "string");
+  return [];
+}
+
+const TENANT_CONTEXT_KEY = "sanchoTenantContext";
+const AUTH_CLAIMS_KEY = "sanchoAuthClaims";
+const AUTH_AMR_KEY = "sanchoAuthAmr";
+
+/** Demo mode uses one synthetic tenant. Live mode accepts only verified JWT/session claims, never raw tenant headers. */
 export async function readTenantContext(
   c: Context,
   demoMode: boolean,
   auth: TenantAuthOptions,
 ): Promise<TenantContextType> {
   if (demoMode) return DEMO_TENANT_CONTEXT;
-  const { claims, oidc } = await verifyBearerToken(c, {
-    secret: auth.jwtSecret,
-    issuer: auth.jwtIssuer,
-    oidcVerifier: auth.oidcVerifier ?? null,
-    now: auth.now,
-  });
-  const parsed = TenantContext.safeParse({
-    organizationId: oidc
-      ? claimByPath(claims, (auth.oidcOrgClaim ?? "").trim() || "organizationId")
-      : claims.organizationId,
-    subjectId: claims.sub,
-    roles: oidc
-      ? oidcTenantRoles(claimByPath(claims, (auth.oidcRolesClaim ?? "").trim() || "roles"))
-      : claims.roles,
-    demo: false,
-  });
-  if (!parsed.success) throw new ApiError("tenant_context_required", ["tenant"]);
-  return parsed.data;
+  const cached = c.get(TENANT_CONTEXT_KEY) as TenantContextType | undefined;
+  if (cached !== undefined) return cached;
+  const authorization = c.req.header("Authorization")?.trim() ?? "";
+  let context: TenantContextType;
+  if (authorization.length > 0) {
+    const { claims, oidc } = await verifyBearerToken(c, {
+      secret: auth.jwtSecret,
+      issuer: auth.jwtIssuer,
+      oidcVerifier: auth.oidcVerifier ?? null,
+      now: auth.now,
+    });
+    context = tenantContextFromClaims(claims, oidc, auth.oidcOrgClaim, auth.oidcRolesClaim);
+    c.set(AUTH_CLAIMS_KEY, claims);
+    c.set(AUTH_AMR_KEY, amrFromClaims(claims));
+  } else if (auth.sessions !== undefined) {
+    const cookie = c.req.header("Cookie");
+    const token = parseCookieHeader(cookie, SESSION_COOKIE_NAME);
+    const lookup = token === undefined ? { status: "missing" as const } : auth.sessions.lookup(token);
+    if (lookup.status === "expired") throw new UnauthenticatedError("expired");
+    if (lookup.status !== "active") throw new UnauthenticatedError("malformed");
+    const parsed = TenantContext.safeParse({
+      organizationId: lookup.session.organizationId,
+      subjectId: lookup.session.subjectId,
+      roles: lookup.session.roles,
+      demo: false,
+    });
+    if (!parsed.success) throw new ApiError("tenant_context_required", ["tenant"]);
+    context = parsed.data;
+    c.set(AUTH_CLAIMS_KEY, {
+      sub: lookup.session.subjectId,
+      organizationId: lookup.session.organizationId,
+      roles: lookup.session.roles,
+      amr: lookup.session.amr,
+    });
+    c.set(AUTH_AMR_KEY, lookup.session.amr);
+  } else {
+    throw new UnauthenticatedError("malformed");
+  }
+  c.set(TENANT_CONTEXT_KEY, context);
+  return context;
 }
 
 /**
@@ -128,6 +194,60 @@ export function requireTenantAction(
   if (!organization.success) throw new ApiError("tenant_access_denied", ["tenant"]);
   const decision = authorizeTenantAction(context, action, organization.data);
   if (!decision.allowed) throw new ApiError("tenant_access_denied", ["tenant"]);
+}
+
+const SENSITIVE_REQUEST_PATTERNS: readonly { readonly method: string; readonly path: RegExp }[] = [
+  { method: "POST", path: /^\/v1\/cases\/[^/]+\/approve$/u },
+  { method: "GET", path: /^\/v1\/cases\/[^/]+\/fhir$/u },
+  { method: "DELETE", path: /^\/v1\/cases\/[^/]+$/u },
+  { method: "POST", path: /^\/v1\/cases\/[^/]+\/deletion-requests(?:\/|$)/u },
+  { method: "PUT", path: /^\/v1\/cases\/[^/]+\/deletion-requests(?:\/|$)/u },
+  { method: "PATCH", path: /^\/v1\/cases\/[^/]+\/deletion-requests(?:\/|$)/u },
+  { method: "DELETE", path: /^\/v1\/cases\/[^/]+\/deletion-requests(?:\/|$)/u },
+  { method: "POST", path: /^\/v1\/(?:deletion-requests|deletions)(?:\/|$)/u },
+  { method: "PUT", path: /^\/v1\/(?:deletion-requests|deletions)(?:\/|$)/u },
+  { method: "PATCH", path: /^\/v1\/(?:deletion-requests|deletions)(?:\/|$)/u },
+  { method: "DELETE", path: /^\/v1\/(?:deletion-requests|deletions)(?:\/|$)/u },
+  { method: "POST", path: /^\/v1\/regulator\/bundle$/u },
+  { method: "POST", path: /^\/v1\/family\/grants\/revoke-all$/u },
+  { method: "POST", path: /^\/v1\/family\/grants\/[^/]+\/revoke$/u },
+];
+
+export function isSensitiveRequest(method: string, path: string): boolean {
+  return SENSITIVE_REQUEST_PATTERNS.some((pattern) => pattern.method === method && pattern.path.test(path));
+}
+
+const MFA_AMR_VALUES = new Set(["mfa", "otp", "totp", "hwk", "webauthn", "swk"]);
+
+export function amrSatisfiesMfa(amr: readonly string[] | undefined): boolean {
+  return amr !== undefined && amr.some((value) => MFA_AMR_VALUES.has(value.toLowerCase()));
+}
+
+/**
+ * Step-up middleware: when MFA is required, sensitive actions need either an
+ * identity-provider MFA `amr` claim on the verified token/session or a live
+ * `X-Step-Up-Token` issued by `POST /v1/auth/mfa/step-up` for this exact
+ * subject and organization. Demo mode stays synthetic and is never gated.
+ */
+export function createStepUpGuard(demoMode: boolean, auth: TenantAuthOptions) {
+  return async (c: Context, next: Next): Promise<void> => {
+    if (!auth.mfaRequired || demoMode || !isSensitiveRequest(c.req.method, c.req.path)) {
+      await next();
+      return;
+    }
+    const context = await readTenantContext(c, demoMode, auth);
+    const amr = c.get(AUTH_AMR_KEY) as readonly string[] | undefined;
+    if (amrSatisfiesMfa(amr)) {
+      await next();
+      return;
+    }
+    const stepUpToken = c.req.header("X-Step-Up-Token")?.trim() ?? "";
+    if (auth.mfa !== undefined && auth.mfa.verifyStepUp(stepUpToken, context.organizationId, context.subjectId)) {
+      await next();
+      return;
+    }
+    throw new ApiError("step_up_required");
+  };
 }
 
 export function tenantCaseKey(organizationId: string, caseId: string): string {

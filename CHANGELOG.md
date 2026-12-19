@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Identity, RBAC, MFA + SMART on FHIR launch (SA7):**
+  - Live browser OIDC login (`/v1/auth/config|login|callback|session|logout`) with Authorization Code + PKCE, discovery, state/nonce/id_token validation, server-side sessions in an `HttpOnly; SameSite=Lax` cookie (no tokens in response bodies or browser storage) and configurable session TTL/expiry (`session_expired`).
+  - Built-in RFC 6238 TOTP enrollment/verify/step-up (`/v1/auth/mfa/*`) with replay prevention, failed-attempt throttling, subject/org-bound short-lived step-up tokens, and `SANCHO_MFA_REQUIRED` gating on sensitive actions (IdP `amr` claims also accepted). WebAuthn/passkeys are delegated to the IdP (`amr`) and documented honestly.
+  - Documented API RBAC route/action matrix (`apps/api/src/middleware/role-matrix.ts`); family and shared-summary routes now enforce `case_write`/`case_read`, and `support_readonly` keeps tenant-wide case read without write.
+  - Config-gated SMART on FHIR App Launch 2.x (`/.well-known/smart-configuration`, JWKS, `/v1/smart/authorize|token|context`, synthetic granular-scope `/v1/smart/fhir/Patient*`): EHR + standalone launch contexts, granular `patient/*.rs` scopes, `fhirUser`, PKCE, refresh rotation with narrowing-only scope, client registration/launch-context config validation, and token/scope/tenant negative tests. In-memory state and ephemeral signing key are documented limits; SMART tokens never authenticate tenant routes.
+  - Web live-session banner with online/offline/expired states (assertive alert, 56px sign-in target, saved-work wording, English/Hindi, no local data clearing).
+  - Tests: mock-IdP OIDC e2e, TOTP/step-up, RBAC matrix, SMART conformance + negative cases, CSRF/Origin/CORS, web session/expiry UX and no-storage source check; docs in `docs/IDENTITY.md`, `docs/ARCHITECTURE.md`, `docs/api/OPENAPI.md`.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

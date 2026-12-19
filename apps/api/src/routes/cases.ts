@@ -332,14 +332,16 @@ export function registerCaseRoutes(
   }
 
   /**
-   * Subject scoping applies in live mode to every role except clinician/org_admin, who keep tenant-wide queue
-   * access. Demo mode is never scoped: its synthetic context already spans every demo role.
+   * Subject scoping applies in live mode to every role except clinician/org_admin/support_readonly, who keep
+   * tenant-wide read access per the role matrix (support_readonly remains read-only at the action layer).
+   * Demo mode is never scoped: its synthetic context already spans every demo role.
    */
   function isSubjectScoped(context: Awaited<ReturnType<typeof contextFor>>): boolean {
     return (
       !demoMode &&
       !context.roles.includes("clinician") &&
-      !context.roles.includes("org_admin")
+      !context.roles.includes("org_admin") &&
+      !context.roles.includes("support_readonly")
     );
   }
 

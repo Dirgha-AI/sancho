@@ -15,6 +15,7 @@ import {
 import { browserStorage } from "@/i18n/prefs";
 import { LANGUAGE_CHANGE_EVENT, useStrings } from "@/i18n/useStrings";
 import { DemoDataBadge } from "./DemoDataBadge";
+import { AuthSessionBanner } from "../auth/SessionBanner";
 import { InfoTip } from "./InfoTip";
 import { isNavActive, MobileNav } from "./MobileNav";
 import { Link } from "./router";
@@ -111,6 +112,7 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
   return (
     <div className={hideNav ? "min-h-[100dvh] bg-canvas" : "flex h-[100dvh] flex-col bg-canvas md:h-auto md:min-h-[100dvh]"}>
       <DemoDataBadge isHindi={isHindi} />
+      <AuthSessionBanner />
       {!hideNav ? (
         <header className="sticky top-0 z-50 shrink-0 border-b border-hairline bg-canvas/90 backdrop-blur-md">
           <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-3 py-1 sm:px-6">

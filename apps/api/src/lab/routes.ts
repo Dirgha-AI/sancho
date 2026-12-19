@@ -369,7 +369,10 @@ export function registerLabRoutes(app: Hono, deps: LabRouteDeps): void {
 
   // P0-1 subject scoping, mirroring cases.ts: live mode only, clinician/org_admin exempt.
   const isSubjectScoped = (context: Awaited<ReturnType<typeof readTenantContext>>): boolean =>
-    !deps.tenantDemoMode && !context.roles.includes("clinician") && !context.roles.includes("org_admin");
+    !deps.tenantDemoMode &&
+    !context.roles.includes("clinician") &&
+    !context.roles.includes("org_admin") &&
+    !context.roles.includes("support_readonly");
 
   app.post("/v1/lab/brief", async (c) => {
     const raw = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);

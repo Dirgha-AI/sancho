@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { canonicalPublicKeyPem } from "@sancho/governance";
 import type { CspMode } from "./middleware/security-headers.js";
 import { OidcConfigError, parseJwks } from "./middleware/auth.js";
+import { parseSmartClientsJson, parseSmartLaunchContextsJson } from "./smart/config.js";
 
 export type CaseStoreKind = "json" | "file" | "memory" | "sqlite" | "postgres";
 export type ProviderMode = "demo" | "gemini" | "sarvam" | "whisper" | "wisprflow";
@@ -49,6 +50,28 @@ export interface ApiConfig {
   readonly oidcOrgClaim: string;
   /** True when OIDC_JWKS_JSON is set (validated here, never stored — public keys only). */
   readonly oidcJwksPresent: boolean;
+  /** Browser login client id (public value). Undefined unless OIDC_CLIENT_ID is set. */
+  readonly oidcClientId?: string;
+  /** True when OIDC_CLIENT_SECRET is set. The secret itself is never stored. */
+  readonly oidcClientSecretPresent: boolean;
+  /** Effective OIDC callback URL (OIDC_REDIRECT_URI or webOrigin + /v1/auth/callback). */
+  readonly oidcRedirectUri?: string;
+  /** OIDC login scopes (default "openid profile email"). */
+  readonly oidcScopes: string;
+  /** Server-side browser session lifetime in seconds (SANCHO_SESSION_TTL_SECONDS, default 3600). */
+  readonly sessionTtlSeconds: number;
+  /** True only when SANCHO_MFA_REQUIRED is exactly "true". */
+  readonly mfaRequired: boolean;
+  /** True when SMART_CLIENTS_JSON is set (validated here, secrets never stored). */
+  readonly smartClientsJsonPresent: boolean;
+  /** True when SMART_LAUNCH_CONTEXT_JSON is set (validated here, never stored). */
+  readonly smartLaunchContextsJsonPresent: boolean;
+  /** Synthetic/default patient id used for standalone SMART launches. */
+  readonly smartStandalonePatientId?: string;
+  /** Public SMART issuer base URL when configured (SMART_ISSUER_URL). */
+  readonly smartIssuerUrl?: string;
+  /** FHIR base URL used as SMART `aud` when configured (SMART_FHIR_BASE_URL). */
+  readonly smartFhirBaseUrl?: string;
   /** True when DATABASE_URL (or SANCHO_DATABASE_URL) is set to a non-blank value. The URL itself is never stored. */
   readonly databaseUrlPresent: boolean;
   /** True only when SANCHO_DELETION_STORE is exactly "postgres": the deletion register must use Postgres. */
@@ -278,6 +301,85 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
   const oidcOrgClaim = (env.OIDC_ORG_CLAIM ?? "").trim() || "organizationId";
   if (!isClaimPath(oidcOrgClaim)) throw new ConfigError("OIDC_ORG_CLAIM must be a dotted claim path");
 
+  // Browser OIDC login (Authorization Code + PKCE). Partial login config fails
+  // closed at startup; the client secret is never stored in the returned config.
+  const oidcClientIdRaw = (env.OIDC_CLIENT_ID ?? "").trim();
+  const oidcClientSecretPresent = (env.OIDC_CLIENT_SECRET ?? "").trim().length > 0;
+  const oidcRedirectRaw = (env.OIDC_REDIRECT_URI ?? "").trim();
+  if (
+    oidcClientIdRaw.length > 0 ||
+    oidcClientSecretPresent ||
+    oidcRedirectRaw.length > 0
+  ) {
+    if (oidcClientIdRaw.length === 0) throw new ConfigError("OIDC_CLIENT_ID is required when OIDC login is configured");
+    if (oidcIssuerUrlRaw.length === 0) {
+      throw new ConfigError("OIDC_ISSUER_URL is required when OIDC_CLIENT_ID is set");
+    }
+  }
+  const oidcRedirectUri =
+    oidcClientIdRaw.length > 0
+      ? oidcRedirectRaw.length > 0
+        ? oidcRedirectRaw
+        : `${webOrigin}/v1/auth/callback`
+      : undefined;
+  if (oidcRedirectUri !== undefined && !isSecureEndpoint(oidcRedirectUri)) {
+    throw new ConfigError(
+      "OIDC_REDIRECT_URI must be an absolute https endpoint without credentials, query or fragment (loopback http allowed)",
+    );
+  }
+  const oidcScopes = (env.OIDC_SCOPES ?? "").trim() || "openid profile email";
+
+  const rawSessionTtl = (env.SANCHO_SESSION_TTL_SECONDS ?? "").trim();
+  let sessionTtlSeconds = 3600;
+  if (rawSessionTtl.length > 0) {
+    if (!/^[1-9][0-9]*$/u.test(rawSessionTtl)) {
+      throw new ConfigError("SANCHO_SESSION_TTL_SECONDS must be an integer from 60 to 604800");
+    }
+    const value = Number(rawSessionTtl);
+    if (!Number.isInteger(value) || value < 60 || value > 604800) {
+      throw new ConfigError("SANCHO_SESSION_TTL_SECONDS must be an integer from 60 to 604800");
+    }
+    sessionTtlSeconds = value;
+  }
+
+  const rawMfaRequired = (env.SANCHO_MFA_REQUIRED ?? "").trim().toLowerCase();
+  if (rawMfaRequired !== "" && rawMfaRequired !== "true" && rawMfaRequired !== "false") {
+    throw new ConfigError("SANCHO_MFA_REQUIRED must be true or false");
+  }
+  const mfaRequired = rawMfaRequired === "true";
+
+  const smartClientsRaw = env.SMART_CLIENTS_JSON ?? "";
+  const smartClientsJsonPresent = smartClientsRaw.trim().length > 0;
+  if (smartClientsJsonPresent) {
+    try {
+      parseSmartClientsJson(smartClientsRaw);
+    } catch (error) {
+      throw new ConfigError(error instanceof Error ? error.message : "SMART_CLIENTS_JSON is invalid");
+    }
+  }
+  const smartLaunchRaw = env.SMART_LAUNCH_CONTEXT_JSON ?? "";
+  const smartLaunchContextsJsonPresent = smartLaunchRaw.trim().length > 0;
+  if (smartLaunchContextsJsonPresent) {
+    try {
+      parseSmartLaunchContextsJson(smartLaunchRaw);
+    } catch (error) {
+      throw new ConfigError(error instanceof Error ? error.message : "SMART_LAUNCH_CONTEXT_JSON is invalid");
+    }
+  }
+  const smartStandalonePatientId = (env.SMART_STANDALONE_PATIENT_ID ?? "").trim() || undefined;
+  const smartIssuerRaw = (env.SMART_ISSUER_URL ?? "").trim();
+  if (smartIssuerRaw.length > 0 && !isSecureEndpoint(smartIssuerRaw)) {
+    throw new ConfigError(
+      "SMART_ISSUER_URL must be an absolute https endpoint without credentials, query or fragment (loopback http allowed)",
+    );
+  }
+  const smartFhirRaw = (env.SMART_FHIR_BASE_URL ?? "").trim();
+  if (smartFhirRaw.length > 0 && !isSecureEndpoint(smartFhirRaw)) {
+    throw new ConfigError(
+      "SMART_FHIR_BASE_URL must be an absolute https endpoint without credentials, query or fragment (loopback http allowed)",
+    );
+  }
+
   const dirghaCrewUrl = (env.DIRGHA_CREW_URL ?? "").trim();
   if (dirghaCrewUrl.length > 0 && !isHttpEndpoint(dirghaCrewUrl)) {
     throw new ConfigError("DIRGHA_CREW_URL must be an absolute HTTP(S) endpoint without credentials, query or fragment");
@@ -361,6 +463,17 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     oidcRolesClaim,
     oidcOrgClaim,
     oidcJwksPresent,
+    oidcClientId: oidcClientIdRaw.length > 0 ? oidcClientIdRaw : undefined,
+    oidcClientSecretPresent,
+    oidcRedirectUri,
+    oidcScopes,
+    sessionTtlSeconds,
+    mfaRequired,
+    smartClientsJsonPresent,
+    smartLaunchContextsJsonPresent,
+    smartStandalonePatientId,
+    smartIssuerUrl: smartIssuerRaw.length > 0 ? smartIssuerRaw.replace(/\/+$/u, "") : undefined,
+    smartFhirBaseUrl: smartFhirRaw.length > 0 ? smartFhirRaw.replace(/\/+$/u, "") : undefined,
     databaseUrlPresent,
     deletionStorePostgresRequested,
     deletionPostgresConnectionStringPresent,
