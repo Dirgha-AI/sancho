@@ -1,4 +1,4 @@
-import { createUuidV4, type CaseRecord, type FhirR4Bundle, type TenantRole } from "@sancho/core";
+import { createUuidV4, validateFhirR4Bundle, type CaseRecord, type FhirR4Bundle, type TenantRole } from "@sancho/core";
 import { createReceipt, generateSigningKeyPair } from "@sancho/governance";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
@@ -58,6 +58,100 @@ describe("GET /v1/cases/:id/fhir", () => {
       headers: { authorization: authorization(["clinician"]) },
     });
     expect(resources((await unapproved.json()) as FhirR4Bundle, "MedicationRequest")).toEqual([]);
+  });
+
+  it("rejects a missing token and a cross-tenant caller", async () => {
+    const store = new MemoryCaseStore();
+    const record = makeSyntheticCase();
+    await store.upsert(record, "org-a");
+    const app = createApp({ demoMode: false, jwtSecret: SECRET }, { store });
+
+    const anonymous = await app.request(`/v1/cases/${record.id}/fhir`);
+    expect(anonymous.status).toBe(401);
+    expect(await anonymous.json()).toMatchObject({ error: { code: "unauthenticated" } });
+
+    const crossTenant = await app.request(`/v1/cases/${record.id}/fhir`, {
+      headers: {
+        authorization: `Bearer ${signJwtForTests({ secret: SECRET, organizationId: "org-b", roles: ["clinician"] })}`,
+      },
+    });
+    expect(crossTenant.status).toBe(403);
+    expect(await crossTenant.json()).toMatchObject({ error: { code: "tenant_access_denied" } });
+  });
+
+  it("fails closed with consent_required for declined, withdrawn or expired cloud consent", async () => {
+    for (const consents of [
+      [{ id: createUuidV4(), kind: "cloud_processing" as const, granted: false, recordedAtISO: "2026-11-18T10:00:00.000Z", language: "en" }],
+      [
+        { id: createUuidV4(), kind: "cloud_processing" as const, granted: true, recordedAtISO: "2026-11-18T10:00:00.000Z", language: "en" },
+        { id: createUuidV4(), kind: "cloud_processing" as const, granted: false, recordedAtISO: "2026-11-18T10:05:00.000Z", language: "en" },
+      ],
+      [
+        {
+          id: createUuidV4(),
+          kind: "cloud_processing" as const,
+          granted: true,
+          recordedAtISO: "2026-11-18T10:00:00.000Z",
+          language: "en",
+          withdrawnAtISO: "2026-11-18T10:05:00.000Z",
+        },
+      ],
+      [
+        {
+          id: createUuidV4(),
+          kind: "cloud_processing" as const,
+          granted: true,
+          recordedAtISO: "2026-11-18T10:00:00.000Z",
+          language: "en",
+          expiresAtISO: "2026-11-19T10:00:00.000Z",
+        },
+      ],
+    ]) {
+      const store = new MemoryCaseStore();
+      const record = { ...makeSyntheticCase(), consents };
+      await store.upsert(record, "org-a");
+      const app = createApp({ demoMode: false, jwtSecret: SECRET }, { store });
+      const response = await app.request(`/v1/cases/${record.id}/fhir`, {
+        headers: { authorization: authorization(["clinician"]) },
+      });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ error: { code: "consent_required" } });
+      expect((await store.get(record.id))?.auditEvents).toEqual([]);
+    }
+  });
+
+  it("serves IPS and NRCeS profile-shaped bundles behind the same export gate", async () => {
+    const store = new MemoryCaseStore();
+    const record = makeSyntheticCase();
+    await store.upsert(record, "org-a");
+    const app = createApp({ demoMode: false, jwtSecret: SECRET }, { store });
+
+    const ips = await app.request(`/v1/cases/${record.id}/fhir?profile=ips`, {
+      headers: { authorization: authorization(["clinician"]) },
+    });
+    expect(ips.status).toBe(200);
+    expect(ips.headers.get("content-type")).toContain("application/fhir+json");
+    const ipsBundle = (await ips.json()) as FhirR4Bundle;
+    expect(ipsBundle.meta?.profile).toContain("http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips");
+    expect(validateFhirR4Bundle(ipsBundle)).toEqual([]);
+
+    const profile = await app.request(`/v1/cases/${record.id}/fhir?profile=opconsult`, {
+      headers: { authorization: authorization(["clinician"]) },
+    });
+    expect(profile.status).toBe(200);
+    const profileBundle = (await profile.json()) as FhirR4Bundle;
+    expect(profileBundle.meta?.profile).toContain(
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle",
+    );
+    expect(validateFhirR4Bundle(profileBundle)).toEqual([]);
+
+    for (const query of ["?profile=bogus", "?profile=ips&profile=opconsult", "?unknown=1"]) {
+      const bad = await app.request(`/v1/cases/${record.id}/fhir${query}`, {
+        headers: { authorization: authorization(["clinician"]) },
+      });
+      expect(bad.status, query).toBe(400);
+      expect(await bad.json()).toMatchObject({ error: { code: "invalid_request" } });
+    }
   });
 
   it("adds medication only after the clinician approval endpoint records a matching audit event", async () => {
