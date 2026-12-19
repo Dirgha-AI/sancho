@@ -1,372 +1,372 @@
 {
   "family.title": {
-    "text": "",
-    "review": "missing",
+    "text": "العائلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.explainer": {
-    "text": "",
-    "review": "missing",
+    "text": "كل شخص لديه سجل خاص به. إن إضافة شخص ما هنا لا يؤدي إلى مشاركة سجلاتك معه.",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.empty": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد أفراد الأسرة حتى الآن. أضف شخصًا أدناه.",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.add_title": {
-    "text": "",
-    "review": "missing",
+    "text": "أضف أحد أفراد العائلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.name_label": {
-    "text": "",
-    "review": "missing",
+    "text": "الاسم",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_label": {
-    "text": "",
-    "review": "missing",
+    "text": "العلاقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_spouse": {
-    "text": "",
-    "review": "missing",
+    "text": "الزوج",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_parent": {
-    "text": "",
-    "review": "missing",
+    "text": "الوالد",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_child": {
-    "text": "",
-    "review": "missing",
+    "text": "طفل",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_sibling": {
-    "text": "",
-    "review": "missing",
+    "text": "أخ أو أخت",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_friend_as_family": {
-    "text": "",
-    "review": "missing",
+    "text": "صديق مثل العائلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_other": {
-    "text": "",
-    "review": "missing",
+    "text": "شخص آخر",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.add_button": {
-    "text": "",
-    "review": "missing",
+    "text": "إضافة شخص",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.voice_summary_pending": {
-    "text": "",
-    "review": "missing",
+    "text": "سيظهر ملخص صوتي قصير هنا قريبًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.loading": {
-    "text": "",
-    "review": "missing",
+    "text": "جارٍ فتح قائمة عائلتك...",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.load_error": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يمكن فتح قائمة عائلتك. لم يتغير شيء.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.title": {
-    "text": "",
-    "review": "missing",
+    "text": "المشاركة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "اختر من يمكنه رؤية أجزاء من معلوماتك الصحية، وإلى متى. يمكنك التوقف عن المشاركة في أي وقت.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_caregiver_title": {
-    "text": "",
-    "review": "missing",
+    "text": "مقدم رعاية الأسرة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_caregiver_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "يمكن رؤية الملخصات والتذكيرات الخاصة بك. لا يمكن الموافقة على أي شيء أو تغييره.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_friend_title": {
-    "text": "",
-    "review": "missing",
+    "text": "صديق",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_friend_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "يمكن رؤية التقرير التوضيحي الذي اخترت إصداره. لا شيء آخر.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_consultant_title": {
-    "text": "",
-    "review": "missing",
+    "text": "طبيب خارجي",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_consultant_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "يمكن رؤية الأدلة لقضيتك، للقراءة فقط. تنتهي المشاركة بعد 7 أيام.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.who_label": {
-    "text": "",
-    "review": "missing",
+    "text": "لمن هذا؟ (الاسم أو الهاتف)",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.create_button": {
-    "text": "",
-    "review": "missing",
+    "text": "ابدأ المشاركة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.active_title": {
-    "text": "",
-    "review": "missing",
+    "text": "الأشخاص الذين تشارك معهم",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.active_none": {
-    "text": "",
-    "review": "missing",
+    "text": "أنت لا تشارك مع أي شخص الآن.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.stop_button": {
-    "text": "",
-    "review": "missing",
+    "text": "توقف عن المشاركة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_confirm_title": {
-    "text": "",
-    "review": "missing",
+    "text": "هل تريد إيقاف المشاركة مع هذا الشخص؟",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_confirm_body": {
-    "text": "",
-    "review": "missing",
+    "text": "ربما يكونون قد رأوا بالفعل ما كان على شاشتهم. لن يتم تحميل أي شيء جديد بعد التأكيد.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.keep_button": {
-    "text": "",
-    "review": "missing",
+    "text": "استمر في المشاركة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.status_active": {
-    "text": "",
-    "review": "missing",
+    "text": "المشاركة الآن",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.status_revoked": {
-    "text": "",
-    "review": "missing",
+    "text": "توقف",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.status_expired": {
-    "text": "",
-    "review": "missing",
+    "text": "انتهى الوقت",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.who_viewed_title": {
-    "text": "",
-    "review": "missing",
+    "text": "من رأى تقريري",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.who_viewed_empty": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يشاهد أحد تقريرك من خلال المشاركة حتى الآن.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.loading": {
-    "text": "",
-    "review": "missing",
+    "text": "جارٍ فتح المشاركة…",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.load_error": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يمكن فتح المشاركة. لم يتغير شيء.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.title": {
-    "text": "",
-    "review": "missing",
+    "text": "يساهم",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "ثلاثة اختيارات منفصلة. كل واحد هو نعم أو لا الخاص بك، ويمكن تغيير كل منها من تلقاء نفسها.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.care_research_title": {
-    "text": "",
-    "review": "missing",
+    "text": "أبحاث الرعاية",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.care_research_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "شارك إجاباتك بدون اسمك أو هاتفك أو صوتك حتى تتحسن الرعاية.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.screening_title": {
-    "text": "",
-    "review": "missing",
+    "text": "اختبار صحي مجاني",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.screening_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "احجز اختبارًا صحيًا أساسيًا مجانيًا من خلال أحد المختبرات الشريكة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.cascade_title": {
-    "text": "",
-    "review": "missing",
+    "text": "دعوة عائلية",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.cascade_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "قم بدعوة أحد أقاربك لحجز اختبار مجاني خاص بهم. لن يتم إرسال النتيجة إليهم أبدًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.turned_off": {
-    "text": "",
-    "review": "missing",
+    "text": "تم الإيقاف. لن يتم مشاركة أي جديد لهذا الاختيار.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.turned_on": {
-    "text": "",
-    "review": "missing",
+    "text": "تم تشغيله.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_do_title": {
-    "text": "",
-    "review": "missing",
+    "text": "ما لا نفعله أبدا",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_do_marker": {
-    "text": "",
-    "review": "missing",
+    "text": "نسخة التصميم — انتظار موافقة المالك قبل أن يكون هذا وعدًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_sell": {
-    "text": "",
-    "review": "missing",
+    "text": "نحن لا نبيع أبدًا بيانات يمكن تحديدها لأي شخص وبأي ثمن.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_insurer": {
-    "text": "",
-    "review": "missing",
+    "text": "نحن لا نشارك بياناتك أبدًا مع شركة التأمين أو صاحب العمل.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_send": {
-    "text": "",
-    "review": "missing",
+    "text": "نحن لا نرسل نتيجتك أبدًا إلى قريب أو مختبر أو كفيل أو باحث بما يتجاوز الحد الأدنى من أسماء الاختيارات.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_bundle": {
-    "text": "",
-    "review": "missing",
+    "text": "نحن لا نجمع هذه الاختيارات أبدًا: كل خيار له نعم أو لا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_ads": {
-    "text": "",
-    "review": "missing",
+    "text": "نحن لا نستخدم أبدًا البيانات المتبرع بها للإعلان لك، ولا نعيد الاتصال بك مطلقًا للتسويق.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_voice": {
-    "text": "",
-    "review": "missing",
+    "text": "نحن لا نشارك تسجيلاتك الصوتية أبدًا مع المختبرات أو الباحثين. أبدًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.loading": {
-    "text": "",
-    "review": "missing",
+    "text": "جارٍ فتح اختياراتك...",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.back_to_settings": {
-    "text": "",
-    "review": "missing",
+    "text": "العودة إلى الإعدادات",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.back_to_settings": {
-    "text": "",
-    "review": "missing",
+    "text": "العودة إلى الإعدادات",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.back_to_settings": {
-    "text": "",
-    "review": "missing",
+    "text": "العودة إلى الإعدادات",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.shared_summary_title": {
-    "text": "",
-    "review": "missing",
+    "text": "تمت مشاركة الملخص معك",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.timeline_title": {
-    "text": "",
-    "review": "missing",
+    "text": "الجدول الزمني",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.watch_title": {
-    "text": "",
-    "review": "missing",
+    "text": "انتبه ل",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.questions_title": {
-    "text": "",
-    "review": "missing",
+    "text": "أسئلة للطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.evidence_title": {
-    "text": "",
-    "review": "missing",
+    "text": "الأدلة لقضيتك",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.grade_label": {
-    "text": "",
-    "review": "missing",
+    "text": "القوة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.ends_in_days": {
-    "text": "",
-    "review": "missing",
+    "text": "تنتهي المشاركة خلال {days, plural, zero {# يوم} one {# يوم} two {# يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.ended": {
-    "text": "",
-    "review": "missing",
+    "text": "انتهت هذه المشاركة",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.shared_loading": {
-    "text": "",
-    "review": "missing",
+    "text": "جارٍ فتح المعلومات المشتركة…",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.shared_error": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يمكن فتح هذه المشاركة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_all_button": {
-    "text": "",
-    "review": "missing",
+    "text": "توقف عن المشاركة مع الجميع",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_all_confirm_title": {
-    "text": "",
-    "review": "missing",
+    "text": "هل تريد إيقاف المشاركة مع الجميع؟",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_all_done": {
-    "text": "",
-    "review": "missing",
+    "text": "توقفت المشاركة عند الجميع.",
+    "review": "machine_draft",
     "clinical": null
   }
 }

@@ -1,0 +1,227 @@
+{
+  "checkin.start": {
+    "text": "shuru karo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.opening.ask": {
+    "text": "aap abhi kaisa mahsoos kar rahe han?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.voiceSimulated": {
+    "text": "aawaj-simulated",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.question": {
+    "text": "kya aaj ki dawa chhoot gayi?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.taken": {
+    "text": "liya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.willTake": {
+    "text": "main ise abhi le lunga",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.notTaken": {
+    "text": "nahin liya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.calm": {
+    "text": "pahle dhimi saans len. hum shanti se ek-ek karke sab kuch dekhenge.'",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.next": {
+    "text": "agla",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.doctorPrompt": {
+    "text": "kya hum is baare mein doctor se baat karen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.confirm": {
+    "text": "pushti karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.skip": {
+    "text": "abhi nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.booked": {
+    "text": "demo booking - clinic aapko call karega",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.mirrorPrefix": {
+    "text": "booking:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.openPayment": {
+    "text": "bhugtan screen kholen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.demoNote": {
+    "text": "demo - koi vastavik bhugtan nahin liya jaega",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.payDemo": {
+    "text": "bhugtan demo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancel": {
+    "text": "radd karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.placed": {
+    "text": "order diya gaya (demo)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancelled": {
+    "text": "order radd kar diya gaya hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.research": {
+    "text": "niji vivaran ke bina, chikitsa anusandhan ke liye meri report sajha karen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.secondOpinion": {
+    "text": "kisi anya doctor ki salah (bahari paramarsh) ke liye meri report sajha karen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.family": {
+    "text": "mera saransh parivar ke kisi sadasya ke saath sajha karen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.saved": {
+    "text": "aapki pasand sahej lee gai hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.well.close": {
+    "text": "bahut acha! apna khyal rakhna. agar tumhe kisi cheez ki zaroorat ho to yahan wapas aa jao.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.continue": {
+    "text": "jari rakhen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.question": {
+    "text": "kitne din ki dawa bachi hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip1": {
+    "text": "1 din",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip2": {
+    "text": "2 din",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip3": {
+    "text": "3 din",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chipWeek": {
+    "text": "1 saptah",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chipMonth": {
+    "text": "1 mahina",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.amountDemo": {
+    "text": "demo rashi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.refused": {
+    "text": "yah dawa abhi uplabdh nahin hai. order nahin diya gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionNotAvailable": {
+    "text": "abhi uplabdh nahin hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionInstead": {
+    "text": "iske bajay, yah kaam karega:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionAccept": {
+    "text": "ye wala kaam karega",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionRemove": {
+    "text": "is dawa ko hata den",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.payee": {
+    "text": "aadaata",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.openUpiApp": {
+    "text": "bhugtan app kholen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.iPaidCheck": {
+    "text": "maine bhugtan kar diya hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentPending": {
+    "text": "bhugtan ki abhi pushti nahin hui hai. kripya thodi der mein dobara janchen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentFailed": {
+    "text": "bhugtan ki pushti nahin hui (demo)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cod": {
+    "text": "delevari par nakd",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.codConfirmed": {
+    "text": "cash on delivery ki pushti (demo)",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

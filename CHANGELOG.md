@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Multilingual catalog completeness and review gates (SA4):** added complete `ta`, `ar`, `fr`, `es` and `hi-Latn` catalogs across the patient, check-in, clinician, explainer, family and research surfaces, with `hi` gaps filled. All non-English copy is marked `machine_draft` honestly; no native review is claimed. Added an explicit `signoff: {reviewer, date}` record required before any non-English clinical entry may be marked `reviewed`.
+- **Stricter i18n gate:** `scripts/check-docs.mjs` now fails on missing/empty entries, reviewed-identical-to-English placeholders, reviewed clinical copy without native sign-off, and clinical-kind mismatches; generated `docs/i18n-coverage.md` reflects the new locale coverage and sign-off rule.
+- **Chat language honesty:** Settings lists a language for chat only when the free-text chat screen is wired for it and the locale has complete real chat copy; translated catalog chat keys for other locales do not silently surface English chat.
+- **ICU plurals and fallback labelling:** localized plural message for sharing expiry (with Arabic plural arms), and an English fallback in a non-English locale is now marked both `draft` and `notReviewed` rather than silently showing English.
+- **i18n tests:** added catalog completeness/review gate tests, pseudo-locale expansion/placeholder checks, and updated resolver/property/check-docs tests for all seven registry locales.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

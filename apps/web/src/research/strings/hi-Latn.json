@@ -1,0 +1,472 @@
+{
+  "research.title": {
+    "text": "vyaktigat anusandhan yojna",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.intro": {
+    "text": "apne swayam ke mamle ko ek prashn mein badalen jise ek chikitsak janch sakta hai. jab tak aap neeche alag se shodh sajha karne ki anumati nahin dete tab tak is device se kuch bhi nahin chhootta.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentLabel": {
+    "text": "mere mamle ki ek saaf prati sajha karen taki mere chikitsak ke liye ek shodh sankshipt vivaran taiyar kiya ja sake. mera nam, phon, email aur id is device ko kabhi nahin chhodte.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOn": {
+    "text": "is snapshot ke liye anusandhan sajhakaran chalu hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOff": {
+    "text": "anusandhan sajhakaran band hai. guard anusandhan sankshipt ko rokta hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotTitle": {
+    "text": "is device ko kya chhodega",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveTitle": {
+    "text": "yah upkaran kabhi nahin chhootta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveLine": {
+    "text": "nam, phon, email aur id is device ko kabhi nahin chhodte.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.briefTitle": {
+    "text": "shodh sankshipt",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedTitle": {
+    "text": "anusandhan sankshipt ko guard dwara avruddh kar diya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.playGuidedDemo": {
+    "text": "nirdeshit demo khelen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearSummary": {
+    "text": "saransh sunen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearUnavailable": {
+    "text": "saransh sunen is upkaran par uplabdh nahin hai (koi bhashan awaz nahin). iske bajay saransh path padhen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step1Title": {
+    "text": "charan 1 - alag anusandhan sahmati",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step2Prefix": {
+    "text": "charan 2 -",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step3Prefix": {
+    "text": "charan 3 -",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.guardLabel": {
+    "text": "anusandhan sankshipt gard",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedBody": {
+    "text": "gard ne ek shodh sankshipt masauda taiyar karne se inkar kar diya. kuch bhi banaya ya bheja nahin gaya. label kiye gaye replay ka purvavlokan karne ke liye charan 1 mein anusandhan sajhakaran chalu karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonConsentMissing": {
+    "text": "shodh sahmati band hai, isliye shodh sankshipt ko aswikar kar diya gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftClamped": {
+    "text": "ek model draft lagaya gaya hai: yah chikitsak ko suchit kar sakta hai, kabhi bhi akele aage nahin badh sakta.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftReview": {
+    "text": "parinami model draft ke liye kuch bhi hone se pehle ek chikitsak ki aavashyakta hoti hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonRedFlagUnclear": {
+    "text": "is snapshot mein lal jhande aspasht han, isliye ek chikitsak ko samiksha karni chahiye.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonLowAsr": {
+    "text": "sunne ka aatmavishwas kam tha, isliye guard chikitsak ke paas jaane se bachta hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechPlaying": {
+    "text": "saransh chalaya ja raha hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFinished": {
+    "text": "saransh bajana samapt hua.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFailed": {
+    "text": "saransh nahin chalaya ja saka. iske bajay path padhen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotCaseReference": {
+    "text": "kes sandarbh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotAgeBand": {
+    "text": "aayu band",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotSymptoms": {
+    "text": "lakshan (saf kiya hua)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotDuration": {
+    "text": "avdhi, rogi ke shabdon men",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotMedicines": {
+    "text": "aushdhiyan (saf ki hui)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotQuestion": {
+    "text": "prashn, rogi ke shabdon men",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.notRecorded": {
+    "text": "rikard nahin kiya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.off": {
+    "text": "band",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.evidenceGrade": {
+    "text": "sakshya gred",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.supports": {
+    "text": "samarthan karta hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.contradicts": {
+    "text": "virodhabhas",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.gaps": {
+    "text": "antral",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.clinicianQuestions": {
+    "text": "chikitsak ke liye prashn",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.inventedPapers": {
+    "text": "is replay mein aavishkrit kaagjaat (kritrim, vastavik sahitya nahin)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.footerNote": {
+    "text": "anusandhan sanshleshan - gair-naidanik, chikitsak satyapan ki aavashyakta hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.englishReplayNote": {
+    "text": "angreji mein karyasheel punravritti: neeche diye gaye sankshipt udaharan ka abhi tak anuvaad nahin kiya gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.step4Title": {
+    "text": "charan 4 - sakshya bord",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.title": {
+    "text": "sakshya bord",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.disclaimer": {
+    "text": "anusandhan sanshleshan - gair-naidanik, chikitsak satyapan ki aavashyakta hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.pendingClinician": {
+    "text": "lambit chikitsak samiksha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.approved": {
+    "text": "swikrit",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.anchored": {
+    "text": "langar dala",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.witnessUnavailable": {
+    "text": "gavah anupalabdh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sourceSynthetic": {
+    "text": "synthetic corps",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sourceLive": {
+    "text": "live punarprapti",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.grade": {
+    "text": "gred",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.gradeU": {
+    "text": "gred dene mein asamarth",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.notGraded": {
+    "text": "vargikrit nahin - is daave ke liye koi grade darj nahin kiya gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.gradeReasonNotRecorded": {
+    "text": "is daave ke liye grade karan darj nahin kiye gaye han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.quality": {
+    "text": "gunvata",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.certainty": {
+    "text": "nishchitta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.relevance": {
+    "text": "prasangikta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.adjustments": {
+    "text": "samayojan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.of": {
+    "text": "ka",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.claimsWord": {
+    "text": "dawa",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noSupporting": {
+    "text": "shamil set mein koi sahayak kagaz nahin hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noContradicting": {
+    "text": "sammilit set mein koi virodhabhasi paper nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.mentions": {
+    "text": "ullekh/vargikrit nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.notReported": {
+    "text": "report nahin ki gai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sampleSize": {
+    "text": "namuna aakar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.whyMayDiffer": {
+    "text": "ve bhinn kyon ho sakte han",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noDifferenceRecorded": {
+    "text": "koi vyakhyatmak antar darj nahin kiya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noSpanLine": {
+    "text": "koi srot marg nahin - model sanshleshan. ek chikitsak ko is daave ki janch karni chahiye.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.showSourcePassage": {
+    "text": "srot marg dikhaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelFullText": {
+    "text": "purn path",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelAbstract": {
+    "text": "sar snipet",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelTitleOnly": {
+    "text": "keval shirshak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelSynthetic": {
+    "text": "synthetic corpus pravishti",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.counterexamples": {
+    "text": "pratiudaharan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noGapsRecorded": {
+    "text": "is board ke liye koi antral darj nahin kiya gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.whatWouldChangeGrade": {
+    "text": "gred mein kya badlav aaega",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.voteCountCaption": {
+    "text": "voton ki ginti sabooton ka mahatva nahin hai. panktiyon ko adhyayan design ke anusar krambaddh kiya gaya hai; kagjaton ki ginti sahi hone ki sambhavna nahin hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.modelSynthesis": {
+    "text": "model sanshleshan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.needsClinician": {
+    "text": "chikitsak ki aavashyakta hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.clinicianGradesNote": {
+    "text": "grade chikitsak board par darshaye gaye han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.withheldTitle": {
+    "text": "twin gate dwara shodh sankshipt jankari rok di gai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.withheldBody": {
+    "text": "is snapshot ke pratitithyatmak variant ne parinaam badal diya, isliye koi dawa jaari nahin kiya gaya. is board ki kisi bhi baat ko manjuri nahin di ja sakti.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.deniedTitle": {
+    "text": "anusandhan sajhakaran band tha ya aswikar kar diya gaya tha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.deniedBody": {
+    "text": "anusandhan sajhakaran band tha ya aswikar kar diya gaya tha; koi snapshot nahin banaya gaya aur dikhane ke liye kuch bhi nahin hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableReplayTitle": {
+    "text": "is replay fixture ke liye board uplabdh nahin hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableReplayBody": {
+    "text": "is record kiye gaye synthetic udaharan ka koi sakshya board nahin hai. replay fixture ke liye koi board data nahin dikhaya gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableBoardBody": {
+    "text": "yah sankshipt vivaran bina sakshya board ke jaari kiya gaya tha, isliye yahan koi board nahin dikhaya gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.receiptVerified": {
+    "text": "satyapit board rasid",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.receiptLegacy": {
+    "text": "aprapt virasat bord",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpsPatientTitle": {
+    "text": "prashn jo aapka doctor aapse puchna chahta hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpsClinicianTitle": {
+    "text": "anuvarti prashn",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpDraft": {
+    "text": "draft",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpConfirmed": {
+    "text": "pushti ki gai",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

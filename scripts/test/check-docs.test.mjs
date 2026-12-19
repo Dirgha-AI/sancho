@@ -137,15 +137,78 @@ describe("analyzeCatalogSurfaces", () => {
       ],
       [
         "i18n-clinical-reviewed",
-        "hi has 1 clinical entry marked reviewed (consent.intro); " +
+        "hi has 1 clinical entry marked reviewed without native-reviewer sign-off (consent.intro); " +
           "clinical packs stay machine_draft until native-reviewer sign-off is recorded",
       ],
       [
         "i18n-clinical-reviewed",
-        "ta has 1 clinical entry marked reviewed (consent.intro); " +
+        "ta has 1 clinical entry marked reviewed without native-reviewer sign-off (consent.intro); " +
           "clinical packs stay machine_draft until native-reviewer sign-off is recorded",
       ],
     ]);
+  });
+
+  it("fails on missing or empty entries, even when the key exists", () => {
+    const { problems } = analyzeCatalogSurfaces([
+      {
+        surface: "apps/web/src/i18n/strings",
+        locales: {
+          en: { "choice.yes": entry("Yes") },
+          hi: { "choice.yes": { text: "", review: "missing", clinical: null } },
+        },
+      },
+    ]);
+    expect(problems.map((p) => p.kind)).toEqual(["i18n-missing"]);
+  });
+
+  it("accepts a reviewed non-English clinical entry only with a recorded native sign-off", () => {
+    const signed = analyzeCatalogSurfaces([
+      {
+        surface: "apps/web/src/i18n/strings",
+        locales: {
+          en: { "consent.intro": { text: "Consent", review: "reviewed", clinical: "consent" } },
+          ta: {
+            "consent.intro": {
+              text: "ஒப்புதல்",
+              review: "reviewed",
+              clinical: "consent",
+              signoff: { reviewer: "Native reviewer", date: "2026-12-19" },
+            },
+          },
+        },
+      },
+    ]);
+    expect(signed.problems).toEqual([]);
+    const malformed = analyzeCatalogSurfaces([
+      {
+        surface: "apps/web/src/i18n/strings",
+        locales: {
+          en: { "consent.intro": { text: "Consent", review: "reviewed", clinical: "consent" } },
+          ta: {
+            "consent.intro": {
+              text: "ஒப்புதல்",
+              review: "reviewed",
+              clinical: "consent",
+              signoff: { reviewer: "", date: "19-12-2026" },
+            },
+          },
+        },
+      },
+    ]);
+    expect(malformed.problems.map((p) => p.kind)).toEqual(["i18n-shape", "i18n-clinical-reviewed"]);
+  });
+
+  it("flags a non-English entry whose clinical kind differs from English", () => {
+    const { problems } = analyzeCatalogSurfaces([
+      {
+        surface: "apps/web/src/i18n/strings",
+        locales: {
+          en: { "consent.intro": { text: "Consent", review: "machine_draft", clinical: "consent" } },
+          hi: { "consent.intro": { text: "सहमति", review: "machine_draft", clinical: null } },
+        },
+      },
+    ]);
+    expect(problems.map((p) => p.kind)).toEqual(["i18n-clinical-kind"]);
   });
 
   it("counts identical-to-en separately from real localized copy", () => {
