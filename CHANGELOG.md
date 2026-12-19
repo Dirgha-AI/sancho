@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Offline speech packs and guarded local STT boundary:** added a speech-pack manifest with model id, languages, size, registered SHA-256 checksum and licence/provenance fields, plus a fail-closed download/verify/remove manager with an injectable fetcher (offline fixture tests). Added a guarded on-device STT provider with an injectable adapter that returns text, confidence and language, fails closed on low-confidence/empty/unsupported/aborted inputs, reports honest `model_unavailable`/`runtime_unavailable` states and exposes installed-only language coverage. Settings now downloads/verifies/removes real packs instead of toggling a local flag; see [`docs/OFFLINE-STT.md`](docs/OFFLINE-STT.md). Device smoke and an on-device runtime adapter remain open.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed

@@ -40,3 +40,15 @@ export async function createGuardedLocalProvider(pack: ModelPack, storage?: Pick
 
 function unavailableProvider(reason: LocalProviderFailure): LocalTranscriptionProvider { return { id: "guarded-unavailable", async transcribe() { return { ok: false, reason }; } }; }
 export function providerForLanguage(languageTag: string): ModelPack | undefined { const base = languageTag.split("-")[0] ?? languageTag; return MODEL_PACKS.find((pack) => pack.languages.includes(languageTag) || pack.languages.includes(base)); }
+
+export {
+  createGuardedOfflineSttProvider,
+  offlineSttLanguageCoverage,
+  type CreateOfflineSttProviderOptions,
+  type OfflineSttAdapter,
+  type OfflineSttFailure,
+  type OfflineSttInput,
+  type OfflineSttProvider,
+  type OfflineSttResult,
+  type OfflineSttValue,
+} from "./offline-stt";
