@@ -20,11 +20,15 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { toFhirR4Bundle, validateFhirR4Bundle } from "../packages/core/dist/index.js";
+import {
+  adaptR5BundleToR4,
+  toFhirR4Bundle,
+  validateFhirR4Bundle,
+} from "../packages/core/dist/index.js";
 
 const NOW = "2026-12-02T10:00:00.000Z";
 const TRANSCRIPT = "सीने में दर्द";
@@ -155,6 +159,26 @@ function main() {
       failed = true;
       console.error(`${name}: structural ${problems.length} problem(s)`);
       for (const problem of problems) console.error(`  ${problem.path}: ${problem.message}`);
+    }
+  }
+
+  // Committed synthetic PHI-free fixtures: 8 NRCeS profile-shaped bundles, an IPS
+  // summary and an R5-shaped input (adapted to R4 before checking). These are
+  // structural checks only; the HL7 jar pass below stays limited to the base
+  // synthetic case bundles because profile-shaped output is not claimed conformant.
+  const fixtureDir = "fixtures/fhir";
+  if (existsSync(fixtureDir)) {
+    for (const name of readdirSync(fixtureDir).filter((file) => file.endsWith(".json")).sort()) {
+      const raw = JSON.parse(readFileSync(join(fixtureDir, name), "utf8"));
+      const bundle = name === "r5-input.json" ? adaptR5BundleToR4(raw) : raw;
+      const problems = validateFhirR4Bundle(bundle);
+      if (problems.length === 0) {
+        console.log(`fixture ${name}: structural ok`);
+      } else {
+        failed = true;
+        console.error(`fixture ${name}: structural ${problems.length} problem(s)`);
+        for (const problem of problems) console.error(`  ${problem.path}: ${problem.message}`);
+      }
     }
   }
 

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **FHIR R4/R5 + profile-shaped bundles + IPS (SA8 slice):** resource builders and reverse mappers for Encounter, Condition, AllergyIntolerance, Immunization and DiagnosticReport; profile-shaped document bundles carrying NRCeS IG 6.5.0 `meta.profile` URLs for OPConsult/Prescription/Wellness/HealthDocument/DiagnosticReport/Discharge/Immunization/Invoice plus synthetic PHI-free fixtures; IPS R4 patient summary Composition with the required Problem List, Allergies and Intolerances, Medication Summary and Immunizations sections (minimal LOINC code set with attribution); R5 read/adapt path for mechanical R5 resource differences; offline structural validator extended with reference integrity, profile URL registry checks, required fields and a code-system licence register (SNOMED CT/ICD not bundled); `GET /v1/cases/:id/fhir?profile=ips|<ndhm profile>` with fail-closed consent gating; offline web export for IPS/profile bundles. External HL7 validator was not run for these bundles and no NRCeS/IPS conformance is claimed; see `docs/FHIR.md`.
+
 ## [0.2.2] - 2026-12-13
 
 ### Changed
