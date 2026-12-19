@@ -36,9 +36,14 @@ import {
   type DeletionWorkerHandle,
 } from "./store/deletion-worker-scheduler.js";
 import { createPgPool, type PgPoolHandle } from "./store/pg-pool-factory.js";
+import { PostgresAuditLedgerStore } from "./store/postgres-audit-ledger-store.js";
 import { PostgresDeletionRequestStore } from "./store/postgres-deletion-request-store.js";
 import { PostgresRlsCaseStore } from "./store/postgres-rls-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
+import {
+  JsonFileRuleOverrideLogStore,
+  type RuleOverrideLogStore,
+} from "./cds/override-log.js";
 
 // apps/api/src and apps/api/dist are both three levels below the repository root.
 loadDotEnv(new URL("../../../.env", import.meta.url));
@@ -159,8 +164,10 @@ if (!config.demoMode && optInReceiptSigning === undefined) {
 
 let store: CaseStore;
 let auditLedger: AuditLedgerStore | undefined;
+let overrideLogStore: RuleOverrideLogStore | undefined;
 let deletionStore: DeletionRequestStore | undefined;
 let deletionPgPool: PgPoolHandle | undefined;
+let sharedPgPool: PgPoolHandle | undefined;
 try {
   // DATABASE_URL was already validated in loadConfig (presence + shape, never stored).
   // Postgres case store: build the pool via the dynamic pg loader (same factory as the
@@ -175,7 +182,9 @@ try {
     if (connectionString.trim() === "") {
       throw new Error("DATABASE_URL is required when CASE_STORE=postgres");
     }
-    store = new PostgresRlsCaseStore(await createPgPool(connectionString.trim()), { receiptTrust });
+    const pool = await createPgPool(connectionString.trim());
+    sharedPgPool = pool;
+    store = new PostgresRlsCaseStore(pool, { receiptTrust });
   } else {
     store =
       config.caseStore === "sqlite"
@@ -190,14 +199,39 @@ try {
   // behaviour (json/file sibling ledger, otherwise in-memory) plus one loud
   // warning line for sqlite/postgres. Resolution lives in
   // audit/audit-ledger-resolution.ts so it is testable.
-  auditLedger = resolveAuditLedger(
-    {
-      caseStore: config.caseStore,
-      auditLedgerPath: process.env.SANCHO_AUDIT_LEDGER_PATH,
-      dataDir: config.dataDir,
-    },
-    { warn: (line) => console.warn(line) },
-  );
+  const auditLedgerStore = (process.env.SANCHO_AUDIT_LEDGER_STORE ?? "").trim().toLowerCase();
+  if (auditLedgerStore === "postgres") {
+    const connectionString =
+      [process.env.DATABASE_URL ?? "", process.env.SANCHO_DATABASE_URL ?? ""].find((v) => v.trim().length > 0) ?? "";
+    if (connectionString.trim() === "") {
+      throw new Error("DATABASE_URL is required when SANCHO_AUDIT_LEDGER_STORE=postgres");
+    }
+    const pool = sharedPgPool ?? (await createPgPool(connectionString.trim()));
+    sharedPgPool = sharedPgPool ?? pool;
+    auditLedger = new PostgresAuditLedgerStore(pool);
+  } else if (auditLedgerStore !== "") {
+    throw new Error("SANCHO_AUDIT_LEDGER_STORE must be postgres when set");
+  } else {
+    auditLedger = resolveAuditLedger(
+      {
+        caseStore: config.caseStore,
+        auditLedgerPath: process.env.SANCHO_AUDIT_LEDGER_PATH,
+        dataDir: config.dataDir,
+      },
+      { warn: (line) => console.warn(line) },
+    );
+  }
+  // SA11 override log durability: an explicit SANCHO_CDS_OVERRIDE_LOG_PATH
+  // selects a JSON file for any store kind; otherwise durable case stores get
+  // a sibling file in DATA_DIR and the ephemeral memory store stays in-memory.
+  const overrideLogPath = (process.env.SANCHO_CDS_OVERRIDE_LOG_PATH ?? "").trim();
+  if (overrideLogPath !== "") {
+    overrideLogStore = new JsonFileRuleOverrideLogStore(pathToFileURL(resolve(overrideLogPath)));
+  } else if (config.caseStore !== "memory") {
+    overrideLogStore = new JsonFileRuleOverrideLogStore(
+      pathToFileURL(join(config.dataDir, "cds-overrides.json")),
+    );
+  }
   if (config.deletionStorePostgresRequested) {
     // SANCHO_DELETION_STORE=postgres (validated in loadConfig): build the register's pool via the dynamic
     // pg loader and hand it to createApp as AppDeps.deletionPostgresPool. The operator must have applied
@@ -331,6 +365,7 @@ const app = createApp(
     ...(optInReceiptSigning === undefined ? {} : { optInReceiptSigning }),
     store,
     auditLedger,
+    ...(overrideLogStore === undefined ? {} : { overrideLogStore }),
     ...deletionRegisterDeps,
     ...cmekDeps,
     logSink: (line) => console.log(line),
