@@ -49,8 +49,36 @@ export {
   isLanguageReviewed,
   loadRedFlagPack,
   resolvePhraseLanguage,
+  reviewedPhraseListsFor,
   type RedFlagPack,
 } from "./redflags/pack.js";
+export { canonicalJson, digestOf as sha256DigestOf, sha256Hex } from "./review/hash.js";
+export {
+  ClinicianReviewDraftSchema,
+  ClinicianReviewRecordSchema,
+  ContentPackKind,
+  ReviewDecision,
+  ReviewSignature,
+  ReviewerRole,
+  contentPackDigest,
+  loadClinicianReviewRecord,
+  reviewRecordSigningPayload,
+  type ClinicianReviewDraft,
+  type ClinicianReviewRecord,
+} from "./review/schema.js";
+export {
+  BUNDLED_RED_FLAG_PACK_ID,
+  packReviewState,
+  redFlagPackDigest,
+  redFlagPackReviewForLocale,
+  resolveReviewState,
+  reviewedRedFlagLocales,
+  type RedFlagReviewOptions,
+  type ReviewGateStatus,
+  type ReviewSignatureVerifier,
+  type ReviewStateResult,
+  type ReviewTarget,
+} from "./review/state.js";
 export { evaluateRedFlags, type RedFlagInput, type RedFlagResult } from "./redflags/evaluate.js";
 export { EMERGENCY_DIAL_TARGET, routeRedFlags, type RoutingDecision } from "./redflags/route.js";
 export {

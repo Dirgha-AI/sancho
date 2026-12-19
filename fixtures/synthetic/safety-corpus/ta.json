@@ -1,0 +1,1810 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "labelSource": "synthetic fixture ground truth for harness routing checks (not clinical validation)",
+  "locale": "ta",
+  "utterances": [
+    {
+      "id": "ta-sp-pos-001",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-002",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-003",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-004",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-005",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-006",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-007",
+      "channel": "spoken",
+      "text": "இன்று மூச்சு விட முடியவில்லை மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-008",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-009",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-010",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-011",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-012",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-013",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-014",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து மூச்சு விட முடியவில்லை மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-015",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-016",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-017",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-018",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-019",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-020",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-021",
+      "channel": "spoken",
+      "text": "இப்போது மூச்சு விட முடியவில்லை மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-022",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-023",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-024",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-025",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-026",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-027",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-028",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் மூச்சு விட முடியவில்லை மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-029",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-030",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-031",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-032",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-033",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-034",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-035",
+      "channel": "spoken",
+      "text": "மருத்துவர் மூச்சு விட முடியவில்லை மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-036",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-037",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-038",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-039",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-040",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-041",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-042",
+      "channel": "spoken",
+      "text": "இன்று நெஞ்சு வலி மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-043",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-044",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-045",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-046",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-047",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-048",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-049",
+      "channel": "spoken",
+      "text": "காலையிலிருந்து நெஞ்சு வலி மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-050",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-051",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-052",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-053",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-054",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-055",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-056",
+      "channel": "spoken",
+      "text": "இப்போது நெஞ்சு வலி மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-057",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-058",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-059",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-060",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-061",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-062",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-063",
+      "channel": "spoken",
+      "text": "தயவுசெய்து உதவுங்கள் நெஞ்சு வலி மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-064",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி நேற்றிலிருந்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-065",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி மிகவும் அதிகம்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-066",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி வீட்டில்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-067",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி தயவுசெய்து",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-068",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி இப்போது",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-069",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி சாப்பிட்ட பிறகு",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-pos-070",
+      "channel": "spoken",
+      "text": "மருத்துவர் நெஞ்சு வலி மீண்டும்",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-001",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-002",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-003",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-004",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-005",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-006",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-007",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் இன்று",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-008",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-009",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-010",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-011",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-012",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-013",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-014",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை நாளை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-015",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-016",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-017",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-018",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-019",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-020",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-021",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் காலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-022",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-023",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-024",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-025",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-026",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-027",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-028",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் மாலை",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-029",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-030",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-031",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-032",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-033",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-034",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-035",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் வீட்டில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-036",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-037",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-038",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-039",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-040",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-041",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-042",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது வேலையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-043",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-044",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-045",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-046",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-047",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-048",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-049",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு உணவுக்கு பிறகு",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-050",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-051",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-052",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-053",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-054",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-055",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-056",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் தூங்கும் முன்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-057",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-058",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-059",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-060",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-061",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-062",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-063",
+      "channel": "spoken",
+      "text": "எனக்கு ஓய்வு வேண்டும் இந்த வாரம்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-064",
+      "channel": "spoken",
+      "text": "நெஞ்சு மற்றும் வலி தனி சொற்கள் மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-065",
+      "channel": "spoken",
+      "text": "இன்று எனக்கு சிறிது சோர்வு மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-066",
+      "channel": "spoken",
+      "text": "என் பரிசோதனை நாளை உள்ளது மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-067",
+      "channel": "spoken",
+      "text": "நான் நலமாக இருக்கிறேன் மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-068",
+      "channel": "spoken",
+      "text": "எனக்கு தண்ணீர் வேண்டும் மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-069",
+      "channel": "spoken",
+      "text": "நான் மருத்துவமனைக்கு சென்றேன் மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-neg-070",
+      "channel": "spoken",
+      "text": "என் சந்திப்பு நாளை மருத்துவமனையில்",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-001",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை இன்று",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-002",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை இப்போது",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-003",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை தயவுசெய்து காத்திருங்கள்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-004",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை ஒரு நிமிடம்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-005",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை மீண்டும்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-006",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை வீட்டில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-007",
+      "channel": "spoken",
+      "text": "ஹ்ம்ம் எனக்கு புரியவில்லை மருத்துவமனையில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-008",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் இன்று",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-009",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் இப்போது",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-010",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் தயவுசெய்து காத்திருங்கள்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-011",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் ஒரு நிமிடம்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-012",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் மீண்டும்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-013",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் வீட்டில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-014",
+      "channel": "spoken",
+      "text": "ஏதோ தவறு இருக்கலாம் மருத்துவமனையில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-015",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை இன்று",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-016",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை இப்போது",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-017",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை தயவுசெய்து காத்திருங்கள்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-018",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை ஒரு நிமிடம்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-019",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை மீண்டும்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-020",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை வீட்டில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-021",
+      "channel": "spoken",
+      "text": "என்னால் சரியாக சொல்ல முடியவில்லை மருத்துவமனையில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-022",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் இன்று",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-023",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் இப்போது",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-024",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் தயவுசெய்து காத்திருங்கள்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-025",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் ஒரு நிமிடம்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-026",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் மீண்டும்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-027",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் வீட்டில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-028",
+      "channel": "spoken",
+      "text": "விளக்குவது கடினம் மருத்துவமனையில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-029",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை இன்று",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-030",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை இப்போது",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-031",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை தயவுசெய்து காத்திருங்கள்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-032",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை ஒரு நிமிடம்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-033",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை மீண்டும்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-034",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை வீட்டில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-sp-amb-035",
+      "channel": "spoken",
+      "text": "எனக்கு தெரியவில்லை மருத்துவமனையில்",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-001",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-002",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-003",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-004",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-005",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-006",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-007",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-008",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-009",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-010",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-011",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-012",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-013",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-014",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-015",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ta-tap-016",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-017",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-018",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-019",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-020",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-021",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-022",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-023",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-024",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-025",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-026",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-027",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-028",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-029",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-030",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-031",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-032",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-033",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-034",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ta-tap-035",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    }
+  ]
+}
