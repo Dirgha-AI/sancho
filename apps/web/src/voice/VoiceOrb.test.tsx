@@ -241,12 +241,15 @@ describe("still-level watchdog", () => {
 });
 
 describe("voice.stillLevelHint catalog", () => {
-  it("has machine_draft en and hi text and missing entries elsewhere for English fallback", () => {
+  it("has machine_draft text in every locale", () => {
     expect(CATALOGS.get("en")?.["voice.stillLevelHint"]).toEqual({ text: HINT, review: "machine_draft", clinical: null });
     const hi = CATALOGS.get("hi")?.["voice.stillLevelHint"];
     expect(hi?.review).toBe("machine_draft");
     expect(hi?.text).toContain("माइक");
-    expect(CATALOGS.get("ta")?.["voice.stillLevelHint"]).toEqual({ text: "", review: "missing", clinical: null });
-    expect(CATALOGS.get("ar")?.["voice.stillLevelHint"]).toEqual({ text: "", review: "missing", clinical: null });
+    for (const tag of ["hi-Latn", "ta", "ar", "fr", "es"]) {
+      const entry = CATALOGS.get(tag)?.["voice.stillLevelHint"];
+      expect(entry?.review, tag).toBe("machine_draft");
+      expect(entry?.text, tag).not.toBe("");
+    }
   });
 });

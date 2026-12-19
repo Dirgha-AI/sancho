@@ -1,52 +1,52 @@
 {
   "research.title": {
-    "text": "",
-    "review": "missing",
+    "text": "தனிப்பட்ட ஆராய்ச்சி திட்டம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் சொந்த வழக்கை ஒரு மருத்துவர் சரிபார்க்கக்கூடிய கேள்வியாக மாற்றவும். கீழே உள்ள தனி ஆராய்ச்சிப் பகிர்வை நீங்கள் அனுமதிக்கும் வரை, இந்தச் சாதனத்திலிருந்து எதுவும் வெளியேறாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.consentLabel": {
-    "text": "",
-    "review": "missing",
+    "text": "எனது வழக்கின் ஸ்க்ரப் செய்யப்பட்ட நகலைப் பகிரவும், இதன் மூலம் எனது மருத்துவருக்காக ஒரு ஆய்வுச் சுருக்கத்தை உருவாக்க முடியும். எனது பெயர், தொலைபேசி, மின்னஞ்சல் மற்றும் ஐடிகள் இந்தச் சாதனத்தை விட்டு வெளியேறாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.consentStateOn": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த ஸ்னாப்ஷாட்டுக்கான ஆராய்ச்சிப் பகிர்வு இயக்கத்தில் உள்ளது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.consentStateOff": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி பகிர்வு முடக்கப்பட்டுள்ளது. காவலர் ஆராய்ச்சி சுருக்கத்தைத் தடுக்கிறார்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த சாதனத்தை விட்டு வெளியேறுவது என்ன",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.neverLeaveTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த சாதனத்தை ஒருபோதும் விட்டுவிடாதீர்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.neverLeaveLine": {
-    "text": "",
-    "review": "missing",
+    "text": "பெயர், தொலைபேசி, மின்னஞ்சல் மற்றும் ஐடிகள் இந்தச் சாதனத்தை விட்டு வெளியேறாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.briefTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி சுருக்கம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.blockedTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "காவலரால் தடுக்கப்பட்ட ஆராய்ச்சி சுருக்கம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.playGuidedDemo": {
@@ -55,418 +55,418 @@
     "clinical": null
   },
   "research.hearSummary": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கத்தைக் கேளுங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.hearUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்தச் சாதனத்தில் சுருக்கம் இல்லை (பேச்சுக் குரல்கள் இல்லை) அதற்கு பதிலாக சுருக்க உரையைப் படியுங்கள்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.step1Title": {
-    "text": "",
-    "review": "missing",
+    "text": "படி 1 - தனி ஆராய்ச்சி ஒப்புதல்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.step2Prefix": {
-    "text": "",
-    "review": "missing",
+    "text": "படி 2 -",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.step3Prefix": {
-    "text": "",
-    "review": "missing",
+    "text": "படி 3 -",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.guardLabel": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி சுருக்கமான காவலர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.blockedBody": {
-    "text": "",
-    "review": "missing",
+    "text": "காவலர் ஒரு ஆய்வுச் சுருக்கத்தை உருவாக்க மறுத்துவிட்டார். எதுவும் உருவாக்கப்படவில்லை அல்லது அனுப்பப்படவில்லை. லேபிளிடப்பட்ட ரீப்ளேவை முன்னோட்டமிட, படி 1 இல் ஆராய்ச்சிப் பகிர்வை இயக்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonConsentMissing": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி ஒப்புதல் முடக்கப்பட்டுள்ளது, எனவே ஒரு ஆய்வு சுருக்கம் மறுக்கப்பட்டது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonModelDraftClamped": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒரு மாதிரி வரைவு இறுக்கப்பட்டுள்ளது: இது ஒரு மருத்துவரிடம் தெரிவிக்கலாம், தனியாக தொடர வேண்டாம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonModelDraftReview": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒரு விளைவான மாதிரி வரைவுக்கு ஏதாவது நடக்கும் முன் ஒரு மருத்துவர் தேவை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonRedFlagUnclear": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த ஸ்னாப்ஷாட்டில் சிவப்புக் கொடிகள் தெளிவாக இல்லை, எனவே ஒரு மருத்துவர் மதிப்பாய்வு செய்ய வேண்டும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonLowAsr": {
-    "text": "",
-    "review": "missing",
+    "text": "காது கேளாத நம்பிக்கை குறைவாக இருந்தது, எனவே காவலர் மருத்துவரிடம் செல்லவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.speechPlaying": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கத்தை இயக்குகிறது…",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.speechFinished": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கத்தை வாசித்து முடித்தார்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.speechFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கத்தை இயக்க முடியவில்லை. அதற்கு பதிலாக உரையைப் படியுங்கள்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotCaseReference": {
-    "text": "",
-    "review": "missing",
+    "text": "வழக்கு குறிப்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotAgeBand": {
-    "text": "",
-    "review": "missing",
+    "text": "வயது வரம்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotSymptoms": {
-    "text": "",
-    "review": "missing",
+    "text": "அறிகுறிகள் (ஸ்க்ரப் செய்யப்பட்ட)",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotDuration": {
-    "text": "",
-    "review": "missing",
+    "text": "கால அளவு, நோயாளியின் வார்த்தைகளில்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotMedicines": {
-    "text": "",
-    "review": "missing",
+    "text": "மருந்துகள் (ஸ்க்ரப் செய்யப்பட்ட)",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotQuestion": {
-    "text": "",
-    "review": "missing",
+    "text": "கேள்வி, நோயாளியின் வார்த்தைகளில்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.notRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "பதிவு செய்யப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.off": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆஃப்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.evidenceGrade": {
-    "text": "",
-    "review": "missing",
+    "text": "சான்று தரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.supports": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆதரிக்கிறது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.contradicts": {
-    "text": "",
-    "review": "missing",
+    "text": "முரண்படுகிறது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.gaps": {
-    "text": "",
-    "review": "missing",
+    "text": "இடைவெளிகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.clinicianQuestions": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவருக்கான கேள்விகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.inventedPapers": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த ரீப்ளேயில் கண்டுபிடிக்கப்பட்ட காகிதங்கள் (செயற்கை, உண்மையான இலக்கியம் அல்ல)",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.footerNote": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி தொகுப்பு - நோயறிதல் அல்ல, மருத்துவ சரிபார்ப்பு தேவை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.englishReplayNote": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆங்கிலத்தில் மீண்டும் இயக்குதல்: கீழே உள்ள சுருக்கமான எடுத்துக்காட்டு இன்னும் மொழிபெயர்க்கப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.step4Title": {
-    "text": "",
-    "review": "missing",
+    "text": "படி 4 - சான்று பலகை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.title": {
-    "text": "",
-    "review": "missing",
+    "text": "சான்று பலகை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.disclaimer": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி தொகுப்பு - நோயறிதல் அல்ல, மருத்துவ சரிபார்ப்பு தேவைப்படுகிறது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.pendingClinician": {
-    "text": "",
-    "review": "missing",
+    "text": "நிலுவையில் உள்ள மருத்துவரின் ஆய்வு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.approved": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.anchored": {
-    "text": "",
-    "review": "missing",
+    "text": "நங்கூரமிட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.witnessUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "சாட்சி கிடைக்கவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.sourceSynthetic": {
-    "text": "",
-    "review": "missing",
+    "text": "செயற்கை கார்பஸ்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.sourceLive": {
-    "text": "",
-    "review": "missing",
+    "text": "நேரடி மீட்டெடுப்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.grade": {
-    "text": "",
-    "review": "missing",
+    "text": "தரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.gradeU": {
-    "text": "",
-    "review": "missing",
+    "text": "தர முடியவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.notGraded": {
-    "text": "",
-    "review": "missing",
+    "text": "தரப்படுத்தப்படவில்லை - இந்தக் கோரிக்கைக்கு எந்த தரமும் பதிவு செய்யப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.gradeReasonNotRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்தக் கோரிக்கைக்கான தரக் காரணங்கள் பதிவு செய்யப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.quality": {
-    "text": "",
-    "review": "missing",
+    "text": "தரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.certainty": {
-    "text": "",
-    "review": "missing",
+    "text": "உறுதி",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.relevance": {
-    "text": "",
-    "review": "missing",
+    "text": "சம்பந்தம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.adjustments": {
-    "text": "",
-    "review": "missing",
+    "text": "சரிசெய்தல்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.of": {
-    "text": "",
-    "review": "missing",
+    "text": "இன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.claimsWord": {
-    "text": "",
-    "review": "missing",
+    "text": "கூற்றுக்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noSupporting": {
-    "text": "",
-    "review": "missing",
+    "text": "சேர்க்கப்பட்ட தொகுப்பில் துணை காகிதம் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noContradicting": {
-    "text": "",
-    "review": "missing",
+    "text": "சேர்க்கப்பட்ட தொகுப்பில் முரண்பாடான காகிதம் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.mentions": {
-    "text": "",
-    "review": "missing",
+    "text": "குறிப்பிடப்பட்டுள்ளது / வகைப்படுத்தப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.notReported": {
-    "text": "",
-    "review": "missing",
+    "text": "தெரிவிக்கப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.sampleSize": {
-    "text": "",
-    "review": "missing",
+    "text": "மாதிரி அளவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.whyMayDiffer": {
-    "text": "",
-    "review": "missing",
+    "text": "அவை ஏன் வேறுபடலாம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noDifferenceRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "விளக்க வேறுபாடு எதுவும் பதிவு செய்யப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noSpanLine": {
-    "text": "",
-    "review": "missing",
+    "text": "மூல பத்தி இல்லை — மாதிரி தொகுப்பு. ஒரு மருத்துவர் இந்த கூற்றை சரிபார்க்க வேண்டும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.showSourcePassage": {
-    "text": "",
-    "review": "missing",
+    "text": "மூல பத்தியைக் காட்டு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelFullText": {
-    "text": "",
-    "review": "missing",
+    "text": "முழு உரை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelAbstract": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்க துணுக்கு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelTitleOnly": {
-    "text": "",
-    "review": "missing",
+    "text": "தலைப்பு மட்டுமே",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelSynthetic": {
-    "text": "",
-    "review": "missing",
+    "text": "செயற்கை கார்பஸ் நுழைவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.counterexamples": {
-    "text": "",
-    "review": "missing",
+    "text": "எதிர் உதாரணங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noGapsRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த பலகைக்கு எந்த இடைவெளியும் பதிவு செய்யப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.whatWouldChangeGrade": {
-    "text": "",
-    "review": "missing",
+    "text": "என்ன தரத்தை மாற்றலாம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.voteCountCaption": {
-    "text": "",
-    "review": "missing",
+    "text": "வாக்கு எண்ணிக்கை என்பது ஆதாரத்தின் எடை அல்ல. வரிசைகள் ஆய்வு வடிவமைப்பு மூலம் வரிசைப்படுத்தப்படுகின்றன; காகிதங்களின் எண்ணிக்கை சரியாக இருப்பதற்கான நிகழ்தகவு அல்ல.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.modelSynthesis": {
-    "text": "",
-    "review": "missing",
+    "text": "மாதிரி தொகுப்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.needsClinician": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவர் தேவை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.clinicianGradesNote": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவ குழுவில் தரங்கள் காட்டப்பட்டுள்ளன.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.withheldTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி சுருக்கம் இரட்டை வாயிலால் நிறுத்தப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.withheldBody": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த ஸ்னாப்ஷாட்டின் எதிர் மாறுபாடுகள் முடிவை மாற்றியதால், எந்த உரிமைகோரல்களும் வெளியிடப்படவில்லை. இந்த குழுவில் உள்ள எதையும் அங்கீகரிக்க முடியாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.deniedTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி பகிர்வு முடக்கப்பட்டது அல்லது நிராகரிக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.deniedBody": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆராய்ச்சி பகிர்வு முடக்கப்பட்டது அல்லது நிராகரிக்கப்பட்டது; ஸ்னாப்ஷாட் எதுவும் உருவாக்கப்படவில்லை மற்றும் காட்ட எதுவும் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.unavailableReplayTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த ரீப்ளே ஃபிக்சருக்கு போர்டு கிடைக்கவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.unavailableReplayBody": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த பதிவு செய்யப்பட்ட செயற்கை உதாரணத்திற்கு ஆதாரம் இல்லை. ரீப்ளே ஃபிக்சருக்கான போர்டு தரவு எதுவும் காட்டப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.unavailableBoardBody": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்தச் சுருக்கம் ஆதாரப் பலகை இல்லாமல் வெளியிடப்பட்டது, எனவே இங்கு எந்தப் பலகையும் காட்டப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.receiptVerified": {
-    "text": "",
-    "review": "missing",
+    "text": "சரிபார்க்கப்பட்ட பலகை ரசீது",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.receiptLegacy": {
-    "text": "",
-    "review": "missing",
+    "text": "பெறப்படாத மரபுப் பலகை",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpsPatientTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் மருத்துவர் உங்களிடம் கேட்க விரும்பும் கேள்விகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpsClinicianTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "பின்தொடர்தல் கேள்விகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpDraft": {
-    "text": "",
-    "review": "missing",
+    "text": "வரைவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpConfirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "உறுதி செய்யப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   }
 }

@@ -1,0 +1,92 @@
+{
+  "explainer.timeline.done": {
+    "text": "Terminé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.timeline.upcoming": {
+    "text": "Pas encore",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.benefit": {
+    "text": "Bonne partie",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.effort": {
+    "text": "Travail quotidien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.watchouts": {
+    "text": "Attention",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.watchFor.title": {
+    "text": "Surveillez-les",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.holding": {
+    "text": "En attente de l'accord du médecin. Cela apparaîtra une fois que votre médecin l’aura approuvé.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.approvedBadge": {
+    "text": "Approuvé par un médecin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.play": {
+    "text": "Jouer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.pause": {
+    "text": "Pause",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.done": {
+    "text": "Terminé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.parts": {
+    "text": "pièces",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.action": {
+    "text": "Raconte-le avec tes mots",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.voiceUnavailable": {
+    "text": "Voix indisponible sur cet appareil : appuyez pour continuer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.waiting": {
+    "text": "Votre médecin n'a pas encore terminé votre rapport",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.demoChip": {
+    "text": "Exemple explicatif - synthétique",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.entry": {
+    "text": "Écoutez votre rapport expliqué",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.prompt": {
+    "text": "Racontez le plan dans vos propres mots",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

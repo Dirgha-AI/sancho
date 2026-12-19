@@ -1,0 +1,92 @@
+{
+  "explainer.timeline.done": {
+    "text": "hecho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.timeline.upcoming": {
+    "text": "todavía no",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.benefit": {
+    "text": "buena parte",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.effort": {
+    "text": "Trabajo diario",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.watchouts": {
+    "text": "cuidado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.watchFor.title": {
+    "text": "Esté atento a estos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.holding": {
+    "text": "Esperando la aprobación del médico. Esto se mostrará después de que su médico lo apruebe.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.approvedBadge": {
+    "text": "Aprobado por el médico",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.play": {
+    "text": "Jugar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.pause": {
+    "text": "Pausa",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.done": {
+    "text": "Terminado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.parts": {
+    "text": "partes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.action": {
+    "text": "Cuéntalo con tus palabras",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.voiceUnavailable": {
+    "text": "La voz no está disponible en este dispositivo: toca para continuar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.waiting": {
+    "text": "Su médico aún no ha terminado su informe.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.demoChip": {
+    "text": "Explicador de ejemplo: sintético",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.entry": {
+    "text": "Escuche su informe explicado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.prompt": {
+    "text": "Cuéntale el plan con tus propias palabras.",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

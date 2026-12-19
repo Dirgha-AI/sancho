@@ -145,292 +145,292 @@
     "clinical": "redFlag"
   },
   "medicine.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "تناول الدواء الخاص بك فقط كما كتبه طبيبك في الوصفة الطبية الخاصة بك.",
+    "review": "machine_draft",
     "clinical": "medicine"
   },
   "brief.title": {
-    "text": "AI-drafted intake brief",
+    "text": "موجز تناول تمت صياغته بواسطة الذكاء الاصطناعي",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.review": {
-    "text": "Clinician review",
+    "text": "مراجعة الطبيب",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.demo": {
-    "text": "Demo clinician",
+    "text": "طبيب تجريبي",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.ocrUnconfirmed": {
-    "text": "Unconfirmed, from photo",
+    "text": "غير مؤكد، من الصورة",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.approveReminder": {
-    "text": "Approve and create reminder",
+    "text": "الموافقة وإنشاء التذكير",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.reminder": {
-    "text": "Reminder",
+    "text": "تذكير",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_breathing": {
-    "text": "Are you having trouble breathing right now?",
+    "text": "هل تعاني من صعوبة في التنفس الآن؟",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "q.q_chest_pain": {
-    "text": "Are you having chest pain right now?",
+    "text": "هل تعاني من ألم في الصدر الآن؟",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "q.q_complaint": {
-    "text": "Tell me what is bothering you most today.",
+    "text": "أخبرني ما الذي يزعجك أكثر اليوم.",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_duration": {
-    "text": "How long has this been happening?",
+    "text": "منذ متى كان هذا يحدث؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_medicines": {
-    "text": "What medicines, vitamins or supplements do you take? If you know, include how much.",
+    "text": "ما هي الأدوية أو الفيتامينات أو المكملات الغذائية التي تتناولها؟ إذا كنت تعرف، قم بتضمين المبلغ.",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_allergies": {
-    "text": "Do you have any allergies, or have you had a reaction to a medicine?",
+    "text": "هل تعاني من أي حساسية، أو كان لديك رد فعل تجاه دواء ما؟",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.speak": {
-    "text": "Speak",
+    "text": "تحدث",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.replay": {
-    "text": "Replay",
+    "text": "إعادة التشغيل",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.waiting": {
-    "text": "Saved. Waiting to be transcribed",
+    "text": "تم الحفظ. في انتظار أن يتم نسخها",
     "review": "machine_draft",
     "clinical": null
   },
   "ocr.unconfirmed": {
-    "text": "Unconfirmed",
+    "text": "غير مؤكد",
     "review": "machine_draft",
     "clinical": "medicine"
   },
   "voiceNotes.title": {
-    "text": "Voice notes",
+    "text": "الملاحظات الصوتية",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.intro": {
-    "text": "Record a private note on this device. The original audio stays linked to its transcript.",
+    "text": "سجل ملاحظة خاصة على هذا الجهاز. يبقى الصوت الأصلي مرتبطًا بنصه.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.new": {
-    "text": "Record a voice note",
+    "text": "سجل ملاحظة صوتية",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.search": {
-    "text": "Search voice notes",
+    "text": "البحث في الملاحظات الصوتية",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.empty": {
-    "text": "No voice notes yet.",
+    "text": "لا توجد ملاحظات صوتية حتى الآن.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.transcript": {
-    "text": "Original-language transcript",
+    "text": "نسخة باللغة الأصلية",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.createBrief": {
-    "text": "Create clinician brief",
+    "text": "إنشاء موجز الطبيب",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.briefExplicit": {
-    "text": "This action is explicit and does not create medical facts automatically.",
+    "text": "هذا الإجراء صريح ولا يخلق حقائق طبية تلقائيًا.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.delete": {
-    "text": "Delete note",
+    "text": "حذف الملاحظة",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.edited": {
-    "text": "Edited transcript",
+    "text": "نسخة معدلة",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.saveEdit": {
-    "text": "Save transcript edit",
+    "text": "حفظ تحرير النص",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.cancelEdit": {
-    "text": "Cancel",
+    "text": "إلغاء",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.edit": {
-    "text": "Edit transcript",
+    "text": "تحرير النص",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.retry": {
-    "text": "Retry transcription",
+    "text": "أعد محاولة النسخ",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.timestamps": {
-    "text": "Timestamped segments",
+    "text": "قطاعات ذات طابع زمني",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.noTimestamps": {
-    "text": "No timestamps are available for this transcript.",
+    "text": "لا توجد طوابع زمنية متاحة لهذا النص.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.history": {
-    "text": "Edit history",
+    "text": "تحرير التاريخ",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportTxt": {
-    "text": "Export TXT",
+    "text": "تصدير TXT",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportJson": {
-    "text": "Export JSON",
+    "text": "تصدير JSON",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.handoffSaved": {
-    "text": "Draft clinician handoff saved on this device.",
+    "text": "تم حفظ مسودة تسليم الطبيب على هذا الجهاز.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.kicker": {
-    "text": "Sancho",
+    "text": "سانشو",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.title": {
-    "text": "Your care, in your words",
+    "text": "رعايتك، في كلماتك",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.intro": {
-    "text": "Start a health intake or save a private voice note. Your original words stay linked to your record.",
+    "text": "ابدأ تناولًا صحيًا أو احفظ ملاحظة صوتية خاصة. تظل كلماتك الأصلية مرتبطة بسجلك.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.language": {
-    "text": "Language",
+    "text": "اللغة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.activeLanguage": {
-    "text": "Active language",
+    "text": "لغة نشطة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.primaryTasks": {
-    "text": "Start here",
+    "text": "ابدأ هنا",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.startIntake": {
-    "text": "Start health intake",
+    "text": "البدء في تناول الصحة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.startIntakeDescription": {
-    "text": "Answer guided questions with your voice or large buttons.",
+    "text": "أجب عن الأسئلة الموجهة بصوتك أو بالأزرار الكبيرة.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.startIntakeAction": {
-    "text": "Consult Sancho",
+    "text": "استشارة سانشو",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voiceNote": {
-    "text": "Record a voice note",
+    "text": "سجل ملاحظة صوتية",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voiceNoteDescription": {
-    "text": "Keep a private note on this device for your own review or a clinician handoff.",
+    "text": "احتفظ بملاحظة خاصة على هذا الجهاز لمراجعتها أو تسليمها للطبيب.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voiceNoteAction": {
-    "text": "Open voice notes",
+    "text": "فتح الملاحظات الصوتية",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.yourCare": {
-    "text": "Your saved care",
+    "text": "رعايتك المحفوظة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.savedCases": {
-    "text": "Saved cases",
+    "text": "الحالات المحفوظة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.savedCasesDescription": {
-    "text": "Your saved intake records are kept on this device.",
+    "text": "يتم الاحتفاظ بسجلات المدخول المحفوظة الخاصة بك على هذا الجهاز.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.viewCases": {
-    "text": "View saved cases",
+    "text": "عرض الحالات المحفوظة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.reminders": {
-    "text": "Medicine reminders",
+    "text": "تذكير الطب",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.remindersDescription": {
-    "text": "Reminders appear only after a clinician approves an instruction.",
+    "text": "تظهر التذكيرات فقط بعد موافقة الطبيب على التعليمات.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.viewReminders": {
-    "text": "View reminders",
+    "text": "عرض التذكيرات",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.privacyTitle": {
-    "text": "Your privacy and choices",
+    "text": "خصوصيتك واختياراتك",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.privacy": {
-    "text": "We ask before using the microphone, camera, or cloud processing. Health information is not placed in links or logs. Check Settings to review consent and device storage.",
+    "text": "نسأل قبل استخدام الميكروفون أو الكاميرا أو المعالجة السحابية. لا يتم وضع المعلومات الصحية في الروابط أو السجلات. تحقق من الإعدادات لمراجعة الموافقة وتخزين الجهاز.",
     "review": "machine_draft",
     "clinical": null
   },
@@ -440,402 +440,402 @@
     "clinical": null
   },
   "dashboard.online": {
-    "text": "You are online. Saved work stays on this device until it is ready to send.",
+    "text": "أنت متصل بالإنترنت. يبقى العمل المحفوظ على هذا الجهاز حتى يصبح جاهزًا للإرسال.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.start": {
-    "text": "Start recording",
+    "text": "ابدأ التسجيل",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.stop": {
-    "text": "Stop recording",
+    "text": "توقف عن التسجيل",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.consent": {
-    "text": "I agree to let Sancho use my microphone for this recording.",
+    "text": "أوافق على السماح لسانشو باستخدام الميكروفون الخاص بي لهذا التسجيل.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.back": {
-    "text": "Back",
+    "text": "العودة",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.loading": {
-    "text": "Loading voice note?",
+    "text": "تحميل الملاحظة الصوتية؟",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.saved": {
-    "text": "Your original audio is saved on this device.",
+    "text": "يتم حفظ الصوت الأصلي الخاص بك على هذا الجهاز.",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_onset": {
-    "text": "When did this first begin?",
+    "text": "متى بدأ هذا لأول مرة؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_pattern": {
-    "text": "Does it stay there, or does it come and go?",
+    "text": "هل يبقى هناك أم يأتي ويذهب؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_frequency": {
-    "text": "How often does it happen?",
+    "text": "كم مرة يحدث ذلك؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_location": {
-    "text": "Where do you feel it?",
+    "text": "أين تشعر به؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_character": {
-    "text": "How would you describe it in your own words?",
+    "text": "كيف تصف ذلك بكلماتك الخاصة؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_severity": {
-    "text": "How strong or difficult is it right now?",
+    "text": "ما مدى قوة أو صعوبة الأمر الآن؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_triggers": {
-    "text": "Have you noticed anything that brings it on or makes it worse?",
+    "text": "هل لاحظت أي شيء يزيد الأمر سوءًا أو يزيده سوءًا؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_relief": {
-    "text": "Is there anything that makes it feel better?",
+    "text": "هل هناك أي شيء يجعله يشعر بالتحسن؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_associated": {
-    "text": "What else have you noticed along with it?",
+    "text": "ماذا لاحظت معه أيضًا؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_changes": {
-    "text": "Has it changed since it began?",
+    "text": "هل تغير منذ أن بدأ؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_impact": {
-    "text": "How is this affecting your sleep or usual activities?",
+    "text": "كيف يؤثر ذلك على نومك أو أنشطتك المعتادة؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_conditions": {
-    "text": "Do you have any ongoing health conditions or past operations?",
+    "text": "هل لديك أي ظروف صحية مستمرة أو عمليات سابقة؟",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_concerns": {
-    "text": "Is there anything else you would like the clinician to know?",
+    "text": "هل هناك أي شيء آخر تود أن يعرفه الطبيب؟",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.chatAction": {
-    "text": "Start symptom conversation",
+    "text": "ابدأ محادثة الأعراض",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voicePromptAction": {
-    "text": "Use spoken prompts",
+    "text": "استخدم المطالبات المنطوقة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.secondary": {
-    "text": "More ways to continue",
+    "text": "المزيد من الطرق للمتابعة",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.disclaimer": {
-    "text": "Sancho records what you tell it for clinician review. It does not diagnose.",
+    "text": "يسجل سانشو ما تقوله ليراجعه الطبيب. لا يتم تشخيصه.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.demoTools": {
-    "text": "Demo tools",
+    "text": "الأدوات التجريبية",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.demoPatient": {
-    "text": "Load a synthetic sample case",
+    "text": "تحميل حالة عينة الاصطناعية",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.openQueue": {
-    "text": "Open clinician queue",
+    "text": "فتح قائمة انتظار الطبيب",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.home": {
-    "text": "Home",
+    "text": "الصفحة الرئيسية",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.intake": {
-    "text": "Intake",
+    "text": "تناول",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.reminders": {
-    "text": "Reminders",
+    "text": "تذكيرات",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.settings": {
-    "text": "Settings",
+    "text": "الإعدادات",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.questionOf": {
-    "text": "Question {current} of {total}",
+    "text": "سؤال {current} من {total}",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.repeat": {
-    "text": "Repeat question",
+    "text": "كرر السؤال",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.back": {
-    "text": "Back",
+    "text": "العودة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.stop": {
-    "text": "Save and finish",
+    "text": "حفظ والانتهاء",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.speakAnswer": {
-    "text": "Speak your answer",
+    "text": "تحدث بإجابتك",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.saveAnswer": {
-    "text": "Save answer",
+    "text": "حفظ الإجابة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.continue": {
-    "text": "Continue",
+    "text": "متابعة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.recording": {
-    "text": "Recording",
+    "text": "التسجيل",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.micUnavailable": {
-    "text": "Microphone is unavailable. You can answer with text or buttons.",
+    "text": "الميكروفون غير متوفر. يمكنك الرد بالنص أو الأزرار.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.startChat": {
-    "text": "Start a guided conversation",
+    "text": "ابدأ محادثة موجهة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.chooseLanguage": {
-    "text": "Choose the language for this conversation",
+    "text": "اختر لغة هذه المحادثة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.chatIntro": {
-    "text": "A few short questions will help capture your concern for clinician review. You can skip any question.",
+    "text": "ستساعدك بعض الأسئلة القصيرة في التعبير عن مخاوفك لمراجعتها من قبل الطبيب. يمكنك تخطي أي سؤال.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.consentIntro": {
-    "text": "Your answers stay in this open demo unless you separately allow cloud sharing. This app does not diagnose.",
+    "text": "تظل إجاباتك في هذا العرض التوضيحي المفتوح ما لم تسمح بالمشاركة السحابية بشكل منفصل. لا يقوم هذا التطبيق بالتشخيص.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.cloudConsent": {
-    "text": "I agree to send these answers to the demo clinician service.",
+    "text": "أوافق على إرسال هذه الإجابات إلى خدمة الطبيب التجريبي.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.yes": {
-    "text": "Yes",
+    "text": "نعم",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.no": {
-    "text": "No",
+    "text": "لا",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.unsure": {
-    "text": "Not sure",
+    "text": "لست متأكدا",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.skip": {
-    "text": "Skip for now",
+    "text": "تخطي الآن",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.typeAnswer": {
-    "text": "Type your answer in your own words…",
+    "text": "اكتب إجابتك بكلماتك الخاصة...",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.send": {
-    "text": "Save answer",
+    "text": "حفظ الإجابة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.savedWords": {
-    "text": "Your words are kept with this question for clinician review.",
+    "text": "يتم الاحتفاظ بكلماتك مع هذا السؤال لمراجعتها من قبل الطبيب.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.emergency": {
-    "text": "This answer may need urgent attention. Please seek emergency help now.",
+    "text": "قد تحتاج هذه الإجابة إلى اهتمام عاجل. يرجى طلب المساعدة الطارئة الآن.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.summary": {
-    "text": "Review your answers",
+    "text": "راجع إجاباتك",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.summaryIntro": {
-    "text": "Your answers are a record of what you shared, not a diagnosis.",
+    "text": "إجاباتك هي سجل لما شاركته، وليس تشخيصًا.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.sendToClinician": {
-    "text": "Send for clinician review",
+    "text": "أرسل لمراجعة الطبيب",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.keepOpen": {
-    "text": "Keep reviewing",
+    "text": "استمر في المراجعة",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.cloudRequired": {
-    "text": "Cloud sharing is off. Nothing was sent. Allow sharing before you send this case.",
+    "text": "المشاركة السحابية معطلة. لم يتم إرسال أي شيء. السماح بالمشاركة قبل إرسال هذه الحالة.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.caseCreated": {
-    "text": "Case sent for clinician review (synthetic demo).",
+    "text": "تم إرسال الحالة لمراجعة الطبيب (عرض توضيحي اصطناعي).",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.home": {
-    "text": "Home",
+    "text": "الصفحة الرئيسية",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.urgent": {
-    "text": "Urgent",
+    "text": "عاجل",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.ready": {
-    "text": "Ready",
+    "text": "جاهز",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.saving": {
-    "text": "Saving",
+    "text": "الادخار",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.title": {
-    "text": "Voice intake is unavailable",
+    "text": "مدخل الصوت غير متوفر",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.subtitle": {
-    "text": "The voice flow is disabled until clinical review is complete. Use tap mode instead.",
+    "text": "يتم تعطيل التدفق الصوتي حتى اكتمال المراجعة السريرية. استخدم وضع النقر بدلاً من ذلك.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.start": {
-    "text": "Start speaking",
+    "text": "ابدأ بالتحدث",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.connecting": {
-    "text": "Connecting…",
+    "text": "جارٍ الاتصال…",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.stop": {
-    "text": "Finish and review",
+    "text": "الانتهاء والمراجعة",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.useTapMode": {
-    "text": "Use tap mode instead",
+    "text": "استخدم وضع النقر بدلاً من ذلك",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.waiting": {
-    "text": "Waiting for the assistant…",
+    "text": "في انتظار المساعد...",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.unavailableTitle": {
-    "text": "Voice is unavailable right now",
+    "text": "الصوت غير متاح الآن",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.unavailableBody": {
-    "text": "Clinical review of the voice intake rules is pending. You can continue by tapping your answers.",
+    "text": "المراجعة السريرية لقواعد تناول الصوت معلقة. يمكنك المتابعة من خلال النقر على إجاباتك.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.laneCloud": {
-    "text": "Cloud voice assistant",
+    "text": "مساعد صوت سحابي",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.laneLocal": {
-    "text": "Local voice assistant",
+    "text": "مساعد صوت محلي",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.consentRequired": {
-    "text": "Allow microphone and cloud processing in Permissions before starting.",
+    "text": "السماح بالمعالجة السحابية والميكروفون في الأذونات قبل البدء.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.refused": {
-    "text": "This device is not allowed to open a voice visit. Please use tap mode.",
+    "text": "غير مسموح لهذا الجهاز بفتح زيارة صوتية. الرجاء استخدام وضع الصنبور.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.stillLevelHint": {
-    "text": "",
-    "review": "missing",
+    "text": "يبدو الميكروفون هادئًا - اضغط على زر الميكروفون أو اقترب",
+    "review": "machine_draft",
     "clinical": null
   },
   "voice.question.q_breathing": {
-    "text": "Are you having trouble breathing right now?",
+    "text": "هل تعاني من صعوبة في التنفس الآن؟",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "voice.question.q_chest_pain": {
-    "text": "Are you having chest pain right now?",
+    "text": "هل تعاني من ألم في الصدر الآن؟",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "receipt.title": {
-    "text": "Verify a signed approval",
+    "text": "التحقق من الموافقة الموقعة",
     "review": "machine_draft",
     "clinical": null
   },
@@ -845,178 +845,178 @@
     "clinical": null
   },
   "receipt.checking": {
-    "text": "Checking…",
+    "text": "جارٍ التحقق…",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.verified": {
-    "text": "Verified",
+    "text": "تم التحقق منه",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.notVerified": {
-    "text": "Not verified",
+    "text": "لم يتم التحقق منها",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.fieldsHeading": {
-    "text": "The seven signed fields",
+    "text": "الحقول السبعة الموقعة",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.tamper": {
-    "text": "Tamper with a field",
+    "text": "العبث بالحقل",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.restore": {
-    "text": "Restore the receipt",
+    "text": "استعادة الإيصال",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.offlineNote": {
-    "text": "This check happens on this device. No network is used.",
+    "text": "يحدث هذا الفحص على هذا الجهاز. لا يتم استخدام أي شبكة.",
     "review": "machine_draft",
     "clinical": null
   },
   "readback.title": {
-    "text": "",
-    "review": "missing",
+    "text": "قلت:",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.confirm": {
-    "text": "",
-    "review": "missing",
+    "text": "نعم، هذا ما قلته",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.retry": {
-    "text": "",
-    "review": "missing",
+    "text": "لم أفهم - قل مرة أخرى",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.checkMedicines": {
-    "text": "",
-    "review": "missing",
+    "text": "التحقق من أسماء الأدوية",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.mayStillMishear": {
-    "text": "",
-    "review": "missing",
+    "text": "ربما لا أزال أخطأت في فهم شيء ما، لذا يرجى التحقق بعناية.",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.clinicianReviewTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "تم الحفظ لفريق الرعاية الخاص بك",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.reasonNotSure": {
-    "text": "",
-    "review": "missing",
+    "text": "لقد قلت أنك لم تكن متأكدًا من هذا الأمر، لذا سيقوم طبيبك بالتحقق من ذلك.",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.reasonDidntCatch": {
-    "text": "",
-    "review": "missing",
+    "text": "لم نتمكن من تأكيد ما قلته بعد المحاولة مرتين، لذلك سيقوم طبيبك بالتحقق منه.",
+    "review": "machine_draft",
     "clinical": null
   },
   "voice.guardBlocked": {
-    "text": "Your spoken answers were not submitted. Nothing was sent. Check your permissions, or answer by tapping instead.",
+    "text": "لم يتم تقديم إجاباتك المنطوقة. لم يتم إرسال أي شيء. تحقق من أذوناتك، أو أجب بالضغط بدلاً من ذلك.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.guardBlockedMic": {
-    "text": "Microphone permission is off, so your spoken answers were not submitted. Allow the microphone in Permissions, or answer by tapping instead.",
+    "text": "تم إيقاف إذن الميكروفون، لذلك لم يتم إرسال إجاباتك المنطوقة. اسمح للميكروفون في \"الأذونات\"، أو قم بالرد بالضغط بدلاً من ذلك.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.guardBlockedCloud": {
-    "text": "Cloud processing permission is off, so your spoken answers were not submitted. Allow cloud processing in Permissions, or answer by tapping instead.",
+    "text": "تم إيقاف إذن المعالجة السحابية، لذلك لم يتم إرسال إجاباتك المنطوقة. اسمح بالمعالجة السحابية في الأذونات، أو قم بالإجابة عن طريق النقر بدلاً من ذلك.",
     "review": "machine_draft",
     "clinical": null
   },
   "regulator.title": {
-    "text": "",
-    "review": "missing",
+    "text": "عارض تتبع المنظم",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.denied": {
-    "text": "",
-    "review": "missing",
+    "text": "تفاصيل التتبع متاحة فقط للجهات التنظيمية والمطورين.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.showTrace": {
-    "text": "",
-    "review": "missing",
+    "text": "إظهار الأثر",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.hideTrace": {
-    "text": "",
-    "review": "missing",
+    "text": "إخفاء الأثر",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.exportBundle": {
-    "text": "",
-    "review": "missing",
+    "text": "حزمة منظم التصدير (سيتم توقيع PR5)",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.rowsHash": {
-    "text": "",
-    "review": "missing",
+    "text": "RowsHash",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.tableVersion": {
-    "text": "",
-    "review": "missing",
+    "text": "نسخة الجدول",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.events": {
-    "text": "",
-    "review": "missing",
+    "text": "الأحداث",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.lanes": {
-    "text": "",
-    "review": "missing",
+    "text": "الممرات",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.gateSummary": {
-    "text": "",
-    "review": "missing",
+    "text": "أحكام البوابة",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.detail": {
-    "text": "",
-    "review": "missing",
+    "text": "التفاصيل",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.empty": {
-    "text": "",
-    "review": "missing",
+    "text": "لا توجد أحداث في هذا التتبع.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.fixtureNote": {
-    "text": "",
-    "review": "missing",
+    "text": "تركيبات اصطناعية – وليست بيانات حية.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.traceError": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يمكن فتح التتبع بشكل آمن. حاول ثانية.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.traceOn": {
-    "text": "",
-    "review": "missing",
+    "text": "تتبع على",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.minutesLeft": {
-    "text": "",
-    "review": "missing",
+    "text": "دقائق متبقية",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.minuteLeft": {
-    "text": "",
-    "review": "missing",
+    "text": "دقيقة متبقية",
+    "review": "machine_draft",
     "clinical": null
   }
 }

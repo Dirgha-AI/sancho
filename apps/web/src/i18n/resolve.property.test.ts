@@ -90,7 +90,8 @@ describe("Property 3: missing keys are reported and fall back to English", () =>
           missing[0]?.[1] === "hi" &&
           result.text === text &&
           result.source === "english" &&
-          result.draft === (englishReview === "machine_draft")
+          result.draft === true &&
+          result.notReviewed === true
         );
       }),
     );

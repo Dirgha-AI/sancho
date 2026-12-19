@@ -1,0 +1,372 @@
+{
+  "family.title": {
+    "text": "parivar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.explainer": {
+    "text": "pratyek vyakti ka apna niji record hota hai. yahan kisi ko jodne se aapke record unke saath sajha nahin hote han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.empty": {
+    "text": "abhi tak parivar ka koi sadasya nahin hai. neeche ek vyakti joden.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.add_title": {
+    "text": "parivar ke kisi sadasya ko joden",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.name_label": {
+    "text": "nam",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_label": {
+    "text": "sambandh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_spouse": {
+    "text": "jivansathi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_parent": {
+    "text": "abhibhavak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_child": {
+    "text": "baccha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_sibling": {
+    "text": "bhai ya bahan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_friend_as_family": {
+    "text": "parivar jaisa dost",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_other": {
+    "text": "koi aur",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.add_button": {
+    "text": "vyakti joden",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.voice_summary_pending": {
+    "text": "ek sankshipt dhwani saransh jald hi yahan dikhai dega.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.loading": {
+    "text": "aapki parivarik suchi kholi ja rahi hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.load_error": {
+    "text": "aapki parivarik suchi nahin kholi ja saki. kuch bhi nahin badla gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.title": {
+    "text": "sajha karna",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.intro": {
+    "text": "chunen ki aapki swasthya jankari ke kuch hisson ko kaun aur kitni der tak dekh sakta hai. aap kisi bhi samay sajha karna band kar sakte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_caregiver_title": {
+    "text": "parivar ki dekhbhal karne wala",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_caregiver_desc": {
+    "text": "aapke saransh aur anusmarak dekh sakte han. kisi bhi cheez ko swikrit ya parivartit nahin kar sakte.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_friend_title": {
+    "text": "mitra",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_friend_desc": {
+    "text": "aap jis vyakhyata report ko jaari karna chahte hain use dekh sakte han. aur kuch nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_consultant_title": {
+    "text": "bahar ka docter",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_consultant_desc": {
+    "text": "aapke mamle ke sakshya, keval-padhne ke liye dekh sakte han. 7 dinon ke baad sharing samapt ho jaati hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.who_label": {
+    "text": "yah kiske liye hai? (nam ya phon)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.create_button": {
+    "text": "sajha karna prarambh karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.active_title": {
+    "text": "jin logon ke saath aap sajha kar rahe han",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.active_none": {
+    "text": "aap abhi kisi ke saath sajha nahin kar rahe han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.stop_button": {
+    "text": "sajha karna band karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_confirm_title": {
+    "text": "is vyakti ke saath sajha karna band karen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_confirm_body": {
+    "text": "ho sakta hai ki unhone pehle hi dekh liya ho ki unki screen par kya tha. aapke pushti karne ke baad kuch bhi naya load nahin hoga.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.keep_button": {
+    "text": "sajha karte rahen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.status_active": {
+    "text": "abhi sajha kar raha hun",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.status_revoked": {
+    "text": "ruk gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.status_expired": {
+    "text": "samay samapt ho gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.who_viewed_title": {
+    "text": "meri report kisne dekhi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.who_viewed_empty": {
+    "text": "abhi tak kisi ne bhi sharing ke madhyam se aapki report nahin dekhi hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.loading": {
+    "text": "sajhakaran prarambh ho raha hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.load_error": {
+    "text": "sajhakaran khola nahin ja saka. kuch bhi nahin badla gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.title": {
+    "text": "yogdan dena",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.intro": {
+    "text": "teen alg-alg vikalp. pratyek ki haan ya na aapki apni hai, aur pratyek ko apne aap badla ja sakta hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.care_research_title": {
+    "text": "dekhbhal anusandhan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.care_research_desc": {
+    "text": "apne uttar apne nam, phone ya awaaz ke bina sajha karen taki dekhbhal mein sudhar ho sake.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.screening_title": {
+    "text": "nihshulk swasthya parikshan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.screening_desc": {
+    "text": "partner lab ke madhyam se nihshulk buniyadi swasthya parikshan book karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.cascade_title": {
+    "text": "parivar ko nimantran",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.cascade_desc": {
+    "text": "kisi rishtedaar ko apna nihshulk parikshan book karne ke liye aamantrit karen. aapka parinaam unhen kabhi nahin bheja jata hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.turned_off": {
+    "text": "kamottejit. is vikalp ke liye kuch bhi naya sajha nahin kiya jaega.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.turned_on": {
+    "text": "kamottejit.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_do_title": {
+    "text": "jo hum kabhi nahin karte",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_do_marker": {
+    "text": "design copy - isse pehle malik ki manjuri ka intjaar karna ek vaada hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_sell": {
+    "text": "ham pehchan yogya data kabhi bhi kisi ko, kisi bhi keemat par nahin bechte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_insurer": {
+    "text": "ham aapka data kabhi bhi kisi bimakarta ya aapke niyokta ke saath sajha nahin karte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_send": {
+    "text": "ham aapka parinaam kabhi bhi pratyek pasand ke nyuntam naam se adhik kisi rishtedar, prayogshala, prayojak ya shodhkarta ko nahin bhejte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_bundle": {
+    "text": "ham in vikalpon ko kabhi bhi bandal nahin karte han: har ek ki apni haan ya na hoti hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_ads": {
+    "text": "ham aapko vigyapan dene ke liye kabhi bhi daan kiye gaye data ka upyog nahin karte han, aur hum marketing ke liye kabhi bhi aapse dobara sampark nahin karte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_voice": {
+    "text": "ham aapki voice recording kabhi bhi prayogshalaon ya shodhkartaon ke saath sajha nahin karte han. kabhi.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.loading": {
+    "text": "aapki pasand khul rahi hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.back_to_settings": {
+    "text": "setings par wapas jaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.back_to_settings": {
+    "text": "setings par wapas jayen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.back_to_settings": {
+    "text": "settings par wapas jaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.shared_summary_title": {
+    "text": "saransh aapke saath sajha kiya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.timeline_title": {
+    "text": "samayrekha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.watch_title": {
+    "text": "ke liye dekho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.questions_title": {
+    "text": "docter ke liye prashn",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.evidence_title": {
+    "text": "aapke mamle ke liye sakshya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.grade_label": {
+    "text": "taakat",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.ends_in_days": {
+    "text": "Sharing {days, plural, one {# din} other {# dinon}} mein khatam hogi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.ended": {
+    "text": "yah sajhakaran samapt ho gaya hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.shared_loading": {
+    "text": "sajha jankari kholi ja rahi hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.shared_error": {
+    "text": "yah sajhakaran khola nahin ja saka.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_all_button": {
+    "text": "har kisi ke saath sajha karna band karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_all_confirm_title": {
+    "text": "har kisi ke saath sajha karna band karen?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_all_done": {
+    "text": "sabke liye sharing band ho gai.",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}
