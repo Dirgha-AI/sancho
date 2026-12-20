@@ -82,7 +82,11 @@ export type PlatformAuditAction =
   | "subject_access_denied"
   | "subject_wipe"
   | "caregiver_proxy_consent"
-  | "minor_guardian_consent";
+  | "minor_guardian_consent"
+  // SA11: CDS Hooks invocations, clinician overrides and FHIR audit export.
+  | "cds_hook_invoked"
+  | "cds_override_recorded"
+  | "audit_exported";
 
 export interface PlatformAuditEvent {
   /** Server-minted event id (`createAuditId`), never client-supplied. */

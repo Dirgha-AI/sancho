@@ -226,6 +226,11 @@ function invalidDraft(): Error {
   return new Error("audit ledger entry is invalid");
 }
 
+/** Exported for alternate backends (e.g. the Postgres store) to share the exact draft grammar. */
+export function validateAuditLedgerDraft(draft: AuditLedgerDraft, organizationId: string): void {
+  validateDraft(draft, organizationId);
+}
+
 function validateDraft(draft: AuditLedgerDraft, organizationId: string): void {
   if (
     typeof draft.eventId !== "string" ||
