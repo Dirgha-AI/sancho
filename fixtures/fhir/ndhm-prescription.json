@@ -1,0 +1,339 @@
+{
+  "resourceType": "Bundle",
+  "id": "bundle-91000000-0000-4000-8000-000000000002",
+  "meta": {
+    "profile": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle"
+    ]
+  },
+  "identifier": {
+    "system": "urn:sancho:ndhm-document",
+    "value": "91000000-0000-4000-8000-000000000002"
+  },
+  "type": "document",
+  "timestamp": "2026-12-02T10:00:00.000Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:80000000-0000-5000-8000-000000000002",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "composition-91000000-0000-4000-8000-000000000002",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "urn:sancho:ndhm-document-type",
+              "code": "prescription",
+              "display": "Prescription record"
+            }
+          ],
+          "text": "Prescription record"
+        },
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "encounter": {
+          "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+        },
+        "date": "2026-12-02T10:00:00.000Z",
+        "author": [
+          {
+            "display": "Synthetic Clinician"
+          }
+        ],
+        "title": "Prescription record",
+        "section": [
+          {
+            "title": "Encounter",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "encounter",
+                  "display": "Encounter"
+                }
+              ],
+              "text": "Encounter"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+              }
+            ]
+          },
+          {
+            "title": "Problems",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "conditions",
+                  "display": "Problems"
+                }
+              ],
+              "text": "Problems"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:e7000000-0000-5000-8000-000000000201"
+              }
+            ]
+          },
+          {
+            "title": "Allergies",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "allergies",
+                  "display": "Allergies"
+                }
+              ],
+              "text": "Allergies"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:18000000-0000-5000-8000-000000000301"
+              }
+            ]
+          },
+          {
+            "title": "Medications",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "medications",
+                  "display": "Medications"
+                }
+              ],
+              "text": "Medications"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:d4000000-0000-5000-8000-000000000701"
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PrescriptionRecord"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:90000000-0000-4000-8000-000000000001",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "90000000-0000-4000-8000-000000000001",
+        "identifier": [
+          {
+            "system": "urn:sancho:pseudonymous-case",
+            "value": "90000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic Patient"
+          }
+        ],
+        "gender": "unknown",
+        "birthDate": "1990-01-01",
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:f6000000-0000-5000-8000-000000000101",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "90000000-0000-4000-8000-000000000101",
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "text": "Synthetic outpatient visit"
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "period": {
+          "start": "2026-12-02T09:30:00.000Z",
+          "end": "2026-12-02T10:00:00.000Z"
+        },
+        "participant": [
+          {
+            "individual": {
+              "display": "Synthetic Clinician"
+            }
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e7000000-0000-5000-8000-000000000201",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "90000000-0000-4000-8000-000000000201",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ],
+          "text": "active"
+        },
+        "verificationStatus": "confirmed",
+        "code": {
+          "coding": [
+            {
+              "system": "urn:sancho:condition-code",
+              "code": "synthetic-condition",
+              "display": "Synthetic condition"
+            }
+          ],
+          "text": "Synthetic condition"
+        },
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "encounter": {
+          "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+        },
+        "onsetDateTime": "2026-11-01",
+        "recordedDate": "2026-11-18",
+        "note": [
+          {
+            "text": "Synthetic clinical note."
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:18000000-0000-5000-8000-000000000301",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "90000000-0000-4000-8000-000000000301",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ],
+          "text": "active"
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ],
+          "text": "confirmed"
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "urn:sancho:allergy-code",
+              "code": "synthetic-allergen",
+              "display": "Synthetic allergen"
+            }
+          ],
+          "text": "Synthetic allergen"
+        },
+        "patient": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "onsetDateTime": "2020-01-01",
+        "recordedDate": "2026-11-18",
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Synthetic mild rash"
+              }
+            ],
+            "severity": "mild"
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:d4000000-0000-5000-8000-000000000701",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "90000000-0000-4000-8000-000000000701",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "text": "Synthetic Medicine 10 mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "encounter": {
+          "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+        },
+        "authoredOn": "2026-12-02T10:00:00.000Z",
+        "requester": {
+          "display": "Synthetic Clinician"
+        },
+        "dosageInstruction": [
+          {
+            "patientInstruction": "Take one tablet each morning.",
+            "timing": {
+              "code": {
+                "text": "08:00"
+              },
+              "repeat": {
+                "boundsDuration": {
+                  "value": 7,
+                  "unit": "d",
+                  "system": "http://unitsofmeasure.org",
+                  "code": "d"
+                }
+              }
+            }
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest"
+          ]
+        }
+      }
+    }
+  ]
+}

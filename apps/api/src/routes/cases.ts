@@ -10,10 +10,13 @@ import {
   createApprovedInstruction,
   createAuditId,
   evaluateRedFlags,
+  isNdhmProfileKey,
   lookupLanguage,
   reviewedRedFlagLocales,
   routeRedFlags,
   toFhirR4Bundle,
+  toIpsR4BundleFromCase,
+  toNdhmProfileBundleFromCase,
   type AuditEvent,
   type ConsentRecord as ConsentRecordType,
   type RedFlagAnswer,
@@ -585,16 +588,50 @@ export function registerCaseRoutes(
 
   app.get("/v1/cases/:id/fhir", async (c) => {
     const id = requireUuid(c.req.param("id"), "id");
+    const queries = c.req.queries();
+    if (Object.keys(queries).some((key) => key !== "profile")) {
+      throw new ApiError("invalid_request", ["query"]);
+    }
+    const profileValues = queries.profile ?? [];
+    if (profileValues.length > 1) throw new ApiError("invalid_request", ["profile"]);
+    const profile = profileValues[0];
+    if (profile !== undefined && profile !== "ips" && !isNdhmProfileKey(profile)) {
+      throw new ApiError("invalid_request", ["profile"]);
+    }
     const context = await requireCase(c, id, "export");
     const record = await store.get(id);
     if (record === undefined) throw new ApiError("not_found");
+    // Latest cloud-processing consent controls disclosure: a declined, withdrawn or
+    // expired consent fails closed with consent_required before the audit append or
+    // bundle build. A case with no cloud-processing record keeps legacy behaviour.
+    const cloudConsents = record.consents.filter((consent) => consent.kind === "cloud_processing");
+    const latestCloud =
+      cloudConsents.length === 0
+        ? undefined
+        : cloudConsents.reduce((latest, current) =>
+            Date.parse(current.recordedAtISO) >= Date.parse(latest.recordedAtISO) ? current : latest,
+          );
+    if (
+      latestCloud !== undefined &&
+      (!latestCloud.granted ||
+        latestCloud.withdrawnAtISO !== undefined ||
+        (latestCloud.expiresAtISO !== undefined && Date.parse(latestCloud.expiresAtISO) <= now()))
+    ) {
+      throw new ApiError("consent_required");
+    }
     // Disclosure audit before the bundle leaves (fail-closed, design §0/§1.2): a failed
     // append returns 500 and no FHIR document. The bundle is built from the pre-append
     // snapshot, so its content is unchanged by the audit write itself.
     const exportEvent = caseAuditEvent(context, id, "export_fhir", { export_fhir: true });
     await store.appendAudit(id, exportEvent);
     await mirrorCaseEvent(context, exportEvent);
-    return c.body(JSON.stringify(toFhirR4Bundle(record)), 200, { "content-type": "application/fhir+json" });
+    const bundle =
+      profile === undefined
+        ? toFhirR4Bundle(record)
+        : profile === "ips"
+          ? toIpsR4BundleFromCase(record)
+          : toNdhmProfileBundleFromCase(record, profile);
+    return c.body(JSON.stringify(bundle), 200, { "content-type": "application/fhir+json" });
   });
 
   app.get("/v1/cases", async (c) => {

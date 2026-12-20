@@ -100,8 +100,8 @@
     {
       "path": "docs/ABDM.md",
       "category": "docs",
-      "bytes": 11076,
-      "sha256": "369a82bce84627fc327a192a6c6e4040a9581df3d0638bd145fe41d43a92a9ec"
+      "bytes": 11387,
+      "sha256": "6d59f7a46fcd54314a5c3f4e131ae29354230c58ba703e1f66409516d019b9c7"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -120,6 +120,12 @@
       "category": "docs",
       "bytes": 10556,
       "sha256": "607cb16ab81da8f5ccf3d7318c1e18e3c9db154abce308e93a84433f9ca32354"
+    },
+    {
+      "path": "docs/FHIR.md",
+      "category": "docs",
+      "bytes": 10036,
+      "sha256": "c48215d1bb143316b733e71c5763226a70f4180aaa8ce7f3a29d3219b8461218"
     },
     {
       "path": "docs/FREEZE.md",
@@ -471,8 +477,8 @@
     }
   ],
   "totals": {
-    "files": 78,
-    "bytes": 602985
+    "files": 79,
+    "bytes": 613332
   },
-  "digest": "a045ce806831ad300349a969797aad43bebdf6329afe5b113ac868199ef26f69"
+  "digest": "16cc18c1b67eb63e9e3f85fbefe7645cc380889fdde52182870db225bd72f241"
 }

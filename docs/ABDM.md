@@ -97,6 +97,11 @@ See the ABDM section in `.env.example`. The live systemd env
 
 ## FHIR validation against NRCeS profiles
 
+See [FHIR.md](FHIR.md) for the R4 resource builders, profile-shaped bundles,
+IPS summary, R5 adapt path, offline validator and code-system licence register.
+The profile-shaped/IPS/R5 bundles added later have **not** been run through the
+external HL7 validator; no NRCeS or IPS conformance is claimed for them.
+
 ### What runs in CI today
 
 - Offline structural check: `validateFhirR4Bundle` in `packages/core`
