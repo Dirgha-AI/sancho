@@ -21,6 +21,13 @@ export interface RedFlagInput {
   /** Explicit answers keyed by question ID. A missing key means the question was not answered. */
   readonly answers: Readonly<Record<string, RedFlagAnswer>>;
   readonly pack: RedFlagPack;
+  /**
+   * Canonical locales whose pack content has a signature-verified clinician sign-off for this exact
+   * pack. When supplied it is authoritative: only these locales may phrase-match or return
+   * `negative_by_explicit_answer`, regardless of the pack's declared `review` flags. Omitted keeps
+   * raw pack-flag behaviour for low-level fixtures; production callers always pass this gate.
+   */
+  readonly reviewedLocales?: readonly string[];
 }
 
 export interface RedFlagResult {
@@ -53,7 +60,7 @@ export function evaluateRedFlags(input: RedFlagInput): RedFlagResult {
 
   if (input.transcript !== undefined) {
     const tags = [language, ...(input.languagesSpoken ?? []), "en"];
-    const phraseMatches = reviewedPhraseListsFor(input.pack, tags).flatMap((list) =>
+    const phraseMatches = reviewedPhraseListsFor(input.pack, tags, input.reviewedLocales).flatMap((list) =>
       findPhraseMatches(input.transcript ?? "", list.phrases, list.wordSegmentation),
     );
     evidence.push(...uniquePhraseEvidence(phraseMatches));
@@ -65,7 +72,10 @@ export function evaluateRedFlags(input: RedFlagInput): RedFlagResult {
 
   const allExplicitNo =
     input.pack.questions.length > 0 && input.pack.questions.every((question) => input.answers[question.id] === "no");
-  if (allExplicitNo && isLanguageReviewed(input.pack, resolvePhraseLanguage(input.pack, language))) {
+  if (
+    allExplicitNo &&
+    isLanguageReviewed(input.pack, resolvePhraseLanguage(input.pack, language), input.reviewedLocales)
+  ) {
     return { state: "negative_by_explicit_answer", evidence: [] };
   }
   return { state: "unclear", evidence: [] };
