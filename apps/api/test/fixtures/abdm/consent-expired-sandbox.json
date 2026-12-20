@@ -1,0 +1,48 @@
+{
+  "name": "consent-expired-stops-access",
+  "now": "2026-12-19T10:00:00.000Z",
+  "exchanges": [
+    {
+      "request": { "method": "POST", "path": "/v3/consent-requests/init" },
+      "response": { "status": 202, "body": { "consentRequestId": "synthetic-consent-request-3" } }
+    }
+  ],
+  "operations": [
+    {
+      "op": "requestConsent",
+      "input": {
+        "patientReference": "synthetic-patient-3",
+        "purpose": "CAREMGT",
+        "hiTypes": ["OPConsultation"],
+        "requester": "Synthetic Clinic",
+        "hiuId": "synthetic-hiu"
+      }
+    },
+    {
+      "op": "receiveConsentStatus",
+      "input": {
+        "consentArtifact": {
+          "consentId": "synthetic-consent-3",
+          "status": "GRANTED",
+          "grantedAt": "2026-12-19T08:00:00.000Z",
+          "expiresAt": "2026-12-19T09:30:00.000Z",
+          "purpose": "CAREMGT",
+          "hiTypes": ["OPConsultation"],
+          "patientReference": "synthetic-patient-3",
+          "requester": "Synthetic Clinic",
+          "hiuId": "synthetic-hiu",
+          "signature": "synthetic-artifact-signature-3"
+        }
+      }
+    },
+    {
+      "op": "authorizeAccess",
+      "input": { "consentId": "synthetic-consent-3", "hiType": "OPConsultation" }
+    },
+    {
+      "op": "requestHealthData",
+      "input": { "consentId": "synthetic-consent-3", "dataPushUrl": "https://hiu.example.test/v3/data-push" }
+    }
+  ],
+  "expect": { "consentState": "expired", "accessDeniedReason": "expired" }
+}

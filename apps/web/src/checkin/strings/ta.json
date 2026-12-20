@@ -1,227 +1,227 @@
 {
   "checkin.start": {
-    "text": "",
-    "review": "missing",
+    "text": "தொடங்கு",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.opening.ask": {
-    "text": "",
-    "review": "missing",
+    "text": "நீங்கள் இப்போது எப்படி உணர்கிறீர்கள்?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.voiceSimulated": {
-    "text": "",
-    "review": "missing",
+    "text": "குரல் உருவகப்படுத்தப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.med.question": {
-    "text": "",
-    "review": "missing",
+    "text": "இன்றைய மருத்துவம் தவறிவிட்டதா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.med.taken": {
-    "text": "",
-    "review": "missing",
+    "text": "எடுக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.med.willTake": {
-    "text": "",
-    "review": "missing",
+    "text": "நான் இப்போது எடுத்துக்கொள்கிறேன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.med.notTaken": {
-    "text": "",
-    "review": "missing",
+    "text": "எடுக்கப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.report.calm": {
-    "text": "",
-    "review": "missing",
+    "text": "முதலில் மெதுவாக மூச்சு விடுங்கள். ஒவ்வொன்றையும் நிதானமாகப் பார்ப்போம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.report.next": {
-    "text": "",
-    "review": "missing",
+    "text": "அடுத்து",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.report.doctorPrompt": {
-    "text": "",
-    "review": "missing",
+    "text": "இதைப் பற்றி மருத்துவரிடம் பேசலாமா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.booking.confirm": {
-    "text": "",
-    "review": "missing",
+    "text": "உறுதிப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.booking.skip": {
-    "text": "",
-    "review": "missing",
+    "text": "இப்போது இல்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.booking.booked": {
-    "text": "",
-    "review": "missing",
+    "text": "டெமோ புக்கிங் - கிளினிக் உங்களை அழைக்கும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.booking.mirrorPrefix": {
-    "text": "",
-    "review": "missing",
+    "text": "முன்பதிவு:",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.openPayment": {
-    "text": "",
-    "review": "missing",
+    "text": "கட்டணத் திரையைத் திறக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.demoNote": {
-    "text": "",
-    "review": "missing",
+    "text": "டெமோ - உண்மையான கட்டணம் எதுவும் எடுக்கப்படாது",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.payDemo": {
-    "text": "",
-    "review": "missing",
+    "text": "டெமோ செலுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.cancel": {
-    "text": "",
-    "review": "missing",
+    "text": "ரத்து செய்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.placed": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆர்டர் செய்யப்பட்டது (டெமோ)",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.cancelled": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆர்டர் ரத்து செய்யப்பட்டுள்ளது",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.consent.research": {
-    "text": "",
-    "review": "missing",
+    "text": "தனிப்பட்ட விவரங்கள் இல்லாமல் மருத்துவ ஆராய்ச்சிக்கான எனது அறிக்கையைப் பகிரவா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.consent.secondOpinion": {
-    "text": "",
-    "review": "missing",
+    "text": "மற்றொரு மருத்துவரின் ஆலோசனைக்கு (வெளிப்புற ஆலோசனை) எனது அறிக்கையைப் பகிரவா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.consent.family": {
-    "text": "",
-    "review": "missing",
+    "text": "எனது சுருக்கத்தை குடும்ப உறுப்பினருடன் பகிரவா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.consent.saved": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் தேர்வு சேமிக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.well.close": {
-    "text": "",
-    "review": "missing",
+    "text": "மிகவும் நல்லது! தயவுசெய்து உங்களை கவனித்துக் கொள்ளுங்கள். உங்களுக்கு ஏதாவது தேவைப்பட்டால் இங்கே திரும்பி வாருங்கள்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.continue": {
-    "text": "",
-    "review": "missing",
+    "text": "தொடரவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.stock.question": {
-    "text": "",
-    "review": "missing",
+    "text": "இன்னும் எத்தனை நாட்கள் மருந்து பாக்கி?",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.stock.chip1": {
-    "text": "",
-    "review": "missing",
+    "text": "1 நாள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.stock.chip2": {
-    "text": "",
-    "review": "missing",
+    "text": "2 நாட்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.stock.chip3": {
-    "text": "",
-    "review": "missing",
+    "text": "3 நாட்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.stock.chipWeek": {
-    "text": "",
-    "review": "missing",
+    "text": "1 வாரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.stock.chipMonth": {
-    "text": "",
-    "review": "missing",
+    "text": "1 மாதம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.amountDemo": {
-    "text": "",
-    "review": "missing",
+    "text": "டெமோ தொகை",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.refused": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த மருந்து தற்போது கிடைக்கவில்லை. உத்தரவு போடப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.substitutionNotAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "இப்போது கிடைக்கவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.substitutionInstead": {
-    "text": "",
-    "review": "missing",
+    "text": "அதற்கு பதிலாக, இது வேலை செய்யும்:",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.substitutionAccept": {
-    "text": "",
-    "review": "missing",
+    "text": "இது வேலை செய்யும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.substitutionRemove": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த மருந்தை அகற்றவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.payee": {
-    "text": "",
-    "review": "missing",
+    "text": "பணம் பெறுபவர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.openUpiApp": {
-    "text": "",
-    "review": "missing",
+    "text": "கட்டண பயன்பாட்டைத் திறக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.iPaidCheck": {
-    "text": "",
-    "review": "missing",
+    "text": "நான் பணம் செலுத்திவிட்டேன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.paymentPending": {
-    "text": "",
-    "review": "missing",
+    "text": "கட்டணம் இன்னும் உறுதி செய்யப்படவில்லை. சிறிது நேரம் கழித்து மீண்டும் சரிபார்க்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.paymentFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "கட்டணம் உறுதி செய்யப்படவில்லை (டெமோ)",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.cod": {
-    "text": "",
-    "review": "missing",
+    "text": "டெலிவரியில் பணம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "checkin.pharmacy.codConfirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "டெலிவரியில் பணம் உறுதி செய்யப்பட்டது (டெமோ)",
+    "review": "machine_draft",
     "clinical": null
   }
 }

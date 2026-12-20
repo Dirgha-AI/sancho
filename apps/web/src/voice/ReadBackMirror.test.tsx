@@ -209,14 +209,18 @@ describe("readback catalog", () => {
     expect(CATALOGS.get("hi")?.["readback.confirm"]?.text).toContain("\u0939\u093e\u0901");
   });
 
-  it("has missing stubs in ta/ar that fall back to English", () => {
+  it("has machine_draft localized text in ta/ar instead of English stubs", () => {
     for (const key of keys) {
-      expect(CATALOGS.get("ta")?.[key]).toEqual({ text: "", review: "missing", clinical: null });
-      expect(CATALOGS.get("ar")?.[key]).toEqual({ text: "", review: "missing", clinical: null });
+      for (const tag of ["ta", "ar"]) {
+        const entry = CATALOGS.get(tag)?.[key];
+        expect(entry?.review, `${tag}:${key}`).toBe("machine_draft");
+        expect(entry?.text, `${tag}:${key}`).not.toBe("");
+      }
     }
     const ta = lookupLanguage(bundledRegistry, "ta");
     const resolved = resolveString("readback.retry", ta, bundledRegistry, CATALOGS, () => undefined);
-    expect(resolved.text).toBe("Didn't catch - say again");
-    expect(resolved.source).toBe("english");
+    expect(resolved.text).not.toBe("Didn't catch - say again");
+    expect(resolved.source).toBe("active");
+    expect(resolved.draft).toBe(true);
   });
 });

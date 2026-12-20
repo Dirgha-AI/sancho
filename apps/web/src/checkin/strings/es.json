@@ -1,0 +1,227 @@
+{
+  "checkin.start": {
+    "text": "comenzar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.opening.ask": {
+    "text": "¿Cómo te sientes ahora?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.voiceSimulated": {
+    "text": "SIMULADO POR VOZ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.question": {
+    "text": "¿Se perdió la medicina de hoy?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.taken": {
+    "text": "tomado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.willTake": {
+    "text": "lo tomaré ahora",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.notTaken": {
+    "text": "No tomado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.calm": {
+    "text": "Primero respire lentamente. Miraremos todo con calma, uno por uno.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.next": {
+    "text": "Siguiente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.doctorPrompt": {
+    "text": "¿Hablamos con el médico sobre esto?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.confirm": {
+    "text": "Confirmar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.skip": {
+    "text": "Ahora no",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.booked": {
+    "text": "Reserva de demostración: la clínica lo llamará",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.mirrorPrefix": {
+    "text": "Reserva:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.openPayment": {
+    "text": "Abrir pantalla de pago",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.demoNote": {
+    "text": "Demostración: no se realizará ningún pago real",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.payDemo": {
+    "text": "Pagar demostración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancel": {
+    "text": "Cancelar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.placed": {
+    "text": "Pedido realizado (demostración)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancelled": {
+    "text": "El pedido ha sido cancelado.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.research": {
+    "text": "¿Compartir mi informe para investigación médica, sin detalles privados?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.secondOpinion": {
+    "text": "¿Compartir mi informe para recibir consejo de otro médico (consulta externa)?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.family": {
+    "text": "¿Compartir mi resumen con un miembro de la familia?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.saved": {
+    "text": "Tu elección ha sido guardada.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.well.close": {
+    "text": "¡Muy bien! Por favor cuídate. Vuelve aquí si necesitas algo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.continue": {
+    "text": "Continuar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.question": {
+    "text": "¿Cuántos días de medicina quedan?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip1": {
+    "text": "1 dia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip2": {
+    "text": "2 dias",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip3": {
+    "text": "3 dias",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chipWeek": {
+    "text": "1 semana",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chipMonth": {
+    "text": "1 mes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.amountDemo": {
+    "text": "Monto de demostración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.refused": {
+    "text": "Este medicamento no está disponible en este momento. El pedido no se realizó.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionNotAvailable": {
+    "text": "no disponible en este momento",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionInstead": {
+    "text": "En cambio, este funcionará:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionAccept": {
+    "text": "Este funcionará",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionRemove": {
+    "text": "Retire este medicamento",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.payee": {
+    "text": "Beneficiario",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.openUpiApp": {
+    "text": "Abrir aplicación de pago",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.iPaidCheck": {
+    "text": "ya hice el pago",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentPending": {
+    "text": "El pago aún no está confirmado. Por favor, vuelve a comprobarlo dentro de un rato.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentFailed": {
+    "text": "El pago no fue confirmado (demostración)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cod": {
+    "text": "Contra reembolso",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.codConfirmed": {
+    "text": "Contra reembolso confirmado (demo)",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

@@ -296,9 +296,14 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
             ))}
           </ul>
         )}
-        <Link href={routePath("consent")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-          {isHindi ? "अनुमतियाँ देखें या बदलें" : "Review permissions"}
-        </Link>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href={routePath("consent")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {isHindi ? "अनुमतियाँ देखें या बदलें" : "Review permissions"}
+          </Link>
+          <Link href={routePath("privacy")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {isHindi ? "गोपनीयता सूचना" : "Privacy notice, rights and DPO"}
+          </Link>
+        </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Link href={routePath("device")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
             {isHindi ? "साझा फ़ोन" : "Shared phone"}

@@ -4,7 +4,6 @@
  */
 import { Suspense, lazy, type ReactNode } from "react";
 import { matchClinicianRoute } from "../clinician/model/routes";
-import { ClinicianCasePage, ClinicianQueuePage } from "../pages/clinician";
 import { EmergencyPage } from "../pages/emergency";
 import { HomePage } from "../pages/home";
 // Reminders/Settings are lazy (size fix): non-home routes stay out of the
@@ -13,6 +12,12 @@ const RemindersPage = lazy(() => import("../pages/reminders").then((page) => ({ 
 const SettingsPage = lazy(() => import("../pages/settings").then((page) => ({ default: page.SettingsPage })));
 const DevicePage = lazy(() => import("../pages/device").then((page) => ({ default: page.DevicePage })));
 
+// Clinician screens are lazy (size fix): the queue and case view are
+// role-gated, so their review/approval model (and the core approval schemas it
+// imports) must not sit in the initial bundle.
+const ClinicianQueuePage = lazy(() => import("../pages/clinician").then((page) => ({ default: page.ClinicianQueuePage })));
+const ClinicianCasePage = lazy(() => import("../pages/clinician").then((page) => ({ default: page.ClinicianCasePage })));
+
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
 import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalendarFlag";
@@ -20,6 +25,7 @@ import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalenda
 const CasesPage = lazy(() => import("../pages/cases").then((page) => ({ default: page.CasesPage })));
 const ChatPage = lazy(() => import("../pages/chat").then((page) => ({ default: page.ChatPage })));
 const ConsentPage = lazy(() => import("../pages/consent").then((page) => ({ default: page.ConsentPage })));
+const PrivacyPage = lazy(() => import("../pages/privacy").then((page) => ({ default: page.PrivacyPage })));
 const ConsultPage = lazy(() => import("../pages/consult").then((page) => ({ default: page.ConsultPage })));
 {/* Intake/Voice standalone pages retired from navigation 2026-12-13 (owner: brutal focus — live chat is the front door). Routes alias to ChatPage below; components remain in pages/ for settings deep-links. */}
 const ReceiptPage = lazy(() => import("../pages/receipt").then((page) => ({ default: page.ReceiptPage })));
@@ -71,12 +77,13 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   chat: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="Sancho Consult" />}><ChatPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   consult: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="consult" />}><ConsultPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   cases: ({ navigate }) => <Suspense fallback={<Loading label="saved cases" />}><CasesPage onBack={() => navigate(routePath("home"))} /></Suspense>,
-  clinician: ({ navigate }) => <ClinicianQueuePage navigate={navigate} />,
+  clinician: ({ navigate }) => <Suspense fallback={<Loading label="clinician inbox" />}><ClinicianQueuePage navigate={navigate} /></Suspense>,
   reminders: () => <Suspense fallback={<Loading label="reminders" />}><RemindersPage /></Suspense>,
   voiceNotes: ({ navigate }) => <Suspense fallback={<Loading label="voice notes" />}><VoiceNotesPage onNavigate={navigate} /></Suspense>,
   settings: () => <Suspense fallback={<Loading label="settings" />}><SettingsPage /></Suspense>,
   device: () => <Suspense fallback={<Loading label="shared phone" />}><DevicePage /></Suspense>,
   consent: ({ navigate }) => <Suspense fallback={<Loading label="permissions" />}><ConsentPage navigate={navigate} /></Suspense>,
+  privacy: () => <Suspense fallback={<Loading label="privacy notice" />}><PrivacyPage /></Suspense>,
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,
   research: () => <Suspense fallback={<Loading label="research plan" />}><ResearchPage /></Suspense>,
   demoV5: () => <Suspense fallback={<Loading label="demo walkthrough" />}><DemoV5Page /></Suspense>,
@@ -116,7 +123,7 @@ export const DYNAMIC_SCREENS: readonly DynamicScreen[] = [
     render: ({ pathname, navigate }) => {
       const id = CLINICIAN_CASE.exec(pathname)?.[1];
       if (id === undefined) return <NotFound pathname={pathname} />;
-      return <ClinicianCasePage id={decodeURIComponent(id)} navigate={navigate} />;
+      return <Suspense fallback={<Loading label="case workspace" />}><ClinicianCasePage id={decodeURIComponent(id)} navigate={navigate} /></Suspense>;
     },
   },
   {

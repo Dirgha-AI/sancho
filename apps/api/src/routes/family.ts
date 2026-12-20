@@ -6,13 +6,14 @@ import {
   createUuidV4,
   parseFamilyVault,
   type ContributeTier,
+  type TenantAction,
   type TenantContext,
 } from "@sancho/core";
 import type { Hono } from "hono";
 import type { Context } from "hono";
 import { ApiError, issuePaths } from "../errors.js";
 import { LIMITS, readBoundedJson } from "../middleware/body-limit.js";
-import { readTenantContext, type TenantAuthOptions } from "../middleware/tenant.js";
+import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
 import type { FamilyScope, FamilyStore } from "../family/store.js";
 import {
   buildFamilyAuditEvent,
@@ -59,8 +60,12 @@ export function registerFamilyRoutes(
   const emit = deps.auditEmit ?? noopFamilyAuditEmit;
   const signing = deps.optInSigning;
 
-  async function scopeFor(c: Context): Promise<FamilyScope & { readonly context: TenantContext }> {
+  async function scopeFor(
+    c: Context,
+    action: TenantAction = "case_read",
+  ): Promise<FamilyScope & { readonly context: TenantContext }> {
     const context = await readTenantContext(c, demoMode, auth);
+    requireTenantAction(context, action, context.organizationId);
     return { organizationId: context.organizationId, subjectId: context.subjectId, context };
   }
 
@@ -92,7 +97,7 @@ export function registerFamilyRoutes(
   }
 
   app.post("/v1/family/members", async (c) => {
-    const scope = await scopeFor(c);
+    const scope = await scopeFor(c, "case_write");
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     if (!isRecord(body)) throw new ApiError("invalid_request", ["body"]);
     // The server owns the id and the subject binding: members are added as
@@ -137,7 +142,7 @@ export function registerFamilyRoutes(
   });
 
   app.post("/v1/family/grants", async (c) => {
-    const scope = await scopeFor(c);
+    const scope = await scopeFor(c, "case_write");
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     if (!isRecord(body)) throw new ApiError("invalid_request", ["body"]);
     const createdAtISO = nowISO();
@@ -168,7 +173,7 @@ export function registerFamilyRoutes(
   });
 
   app.post("/v1/family/grants/revoke-all", async (c) => {
-    const scope = await scopeFor(c);
+    const scope = await scopeFor(c, "case_write");
     const atISO = nowISO();
     const { revokedIds, failedIds } = await store.revokeAllGrants(scope, atISO);
     await emitOr500(auditFor(scope, "grant_revoke_all", { outcome: failedIds.length === 0 }));
@@ -176,7 +181,7 @@ export function registerFamilyRoutes(
   });
 
   app.post("/v1/family/grants/:id/revoke", async (c) => {
-    const scope = await scopeFor(c);
+    const scope = await scopeFor(c, "case_write");
     const grant = await store.revokeGrant(scope, c.req.param("id"), nowISO());
     if (grant === undefined) throw new ApiError("not_found"); // includes other subjects' grants
     await emitOr500(auditFor(scope, "grant_revoked", { scope: grant.scope }));
@@ -194,7 +199,7 @@ export function registerFamilyRoutes(
   });
 
   app.put("/v1/me/contribute-optins", async (c) => {
-    const scope = await scopeFor(c);
+    const scope = await scopeFor(c, "case_write");
     const body = await readBoundedJson(c.req.raw, LIMITS.jsonBytes);
     if (!isRecord(body)) throw new ApiError("invalid_request", ["body"]);
     const toggle = body["toggle"];
