@@ -104,6 +104,18 @@
       "sha256": "70dbac3465dbf25fc1fdb3016057d7c71ce53d063f67a9d521bd1b45c6e87b02"
     },
     {
+      "path": "docs/CLINICAL-REVIEW.md",
+      "category": "docs",
+      "bytes": 7229,
+      "sha256": "dd3e11a0dab4044961b812bae5c92fce9aac5a2efd8fff1cac6cc8b79088d48a"
+    },
+    {
+      "path": "docs/COMPLIANCE.md",
+      "category": "docs",
+      "bytes": 10556,
+      "sha256": "607cb16ab81da8f5ccf3d7318c1e18e3c9db154abce308e93a84433f9ca32354"
+    },
+    {
       "path": "docs/FREEZE.md",
       "category": "docs",
       "bytes": 4076,
@@ -118,8 +130,14 @@
     {
       "path": "docs/GUARDRAILS.md",
       "category": "docs",
-      "bytes": 17259,
-      "sha256": "399ca43669a68682e7800783ceaa9f988609dc9cb773622c39406c74b240200b"
+      "bytes": 17836,
+      "sha256": "c7bda7fe7d9dd55d5291214d12d44bfcb52426cf96706cc6d39b58c36ac7df75"
+    },
+    {
+      "path": "docs/OFFLINE-STT.md",
+      "category": "docs",
+      "bytes": 5018,
+      "sha256": "35dcb5494aed02cbf28d079fa6597511946eee006f1d054cd5308ee50ebac4dd"
     },
     {
       "path": "docs/PROVIDERS.md",
@@ -134,10 +152,16 @@
       "sha256": "7fdf6c69ecf6c12f0aedf9180094d38f1864d00bc52f522113f7966d09e8cde9"
     },
     {
+      "path": "docs/TERMINOLOGY.md",
+      "category": "docs",
+      "bytes": 8055,
+      "sha256": "ea4b4bc06fdd56e74299b32a54cbcd09431adea401625506a3b206c2f5a0d0c8"
+    },
+    {
       "path": "docs/TESTING.md",
       "category": "docs",
-      "bytes": 890,
-      "sha256": "5447177c54fbbd6ba5e719bc506e58b23263a9d28dbd39a95184048cc97b46fa"
+      "bytes": 1242,
+      "sha256": "8e9cfe4428760f5c07ead578a52b427a96a41c9c56ece527e7002d31305892e5"
     },
     {
       "path": "docs/api/OPENAPI.md",
@@ -186,6 +210,12 @@
       "category": "docs",
       "bytes": 33974,
       "sha256": "72a44bfa607103b45dc08a3f6cc9f131c73d1c57ffb74a021202a625e54d206b"
+    },
+    {
+      "path": "docs/ops/breach-runbook.md",
+      "category": "docs",
+      "bytes": 3693,
+      "sha256": "0309802331a7af5392b50de13387dd94b9fc4d11ecaa940353b754a8270f8208"
     },
     {
       "path": "docs/ops/release-signing.md",
@@ -276,6 +306,12 @@
       "category": "tests",
       "bytes": 11531,
       "sha256": "3f87132e959eb41f2611dda28539c326e251c1d2bc4acef24f41421d768a1b72"
+    },
+    {
+      "path": "scripts/test/eval-safety.test.mjs",
+      "category": "tests",
+      "bytes": 4420,
+      "sha256": "3d5b58df9014d437df06420eea1579950e590d1f763ec06faf2fb5ee88f2b517"
     },
     {
       "path": "scripts/test/gates.property.test.mjs",
@@ -374,6 +410,12 @@
       "sha256": "595da04fd1581193fd55d0553381826b37bb911c64acd640503523bde4f9a08e"
     },
     {
+      "path": "scripts/test/terminology-licence-gate.test.mjs",
+      "category": "tests",
+      "bytes": 8411,
+      "sha256": "693d31cf0afeb5fe73ef3b0c60962baab8b36223298c286ed9b90d2504a441d3"
+    },
+    {
       "path": "tests/deploy-config.test.ts",
       "category": "tests",
       "bytes": 2502,
@@ -393,8 +435,8 @@
     }
   ],
   "totals": {
-    "files": 65,
-    "bytes": 488648
+    "files": 72,
+    "bytes": 536959
   },
-  "digest": "a2bc439af56897784e8b14b22830958672ff59477f8d23fe7cba0676bf20c2f0"
+  "digest": "6313f8279b735188e0de2ca1a127dbc575deb91c0970aef723f5418bfd3a5671"
 }
