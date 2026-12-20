@@ -5,6 +5,8 @@ import { CATALOGS } from "../i18n/catalogs";
 import { englishDraftText, resolveString } from "../i18n/resolve";
 import { BigChoice } from "../ui/BigChoice";
 import { Button } from "../ui/button";
+import { Link } from "../ui/router";
+import { routePath } from "../ui/routes";
 import type { LocalStore } from "../store/local";
 
 /** Plain words for each permission kind; internal kind values never reach the patient. */
@@ -79,6 +81,9 @@ export function ConsentScreen({
       <Button variant="outline" onClick={onDone}>
         {isHindi ? "केवल बटन इस्तेमाल करें" : "Use buttons only"}
       </Button>
+      <Link href={routePath("privacy")} className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+        {isHindi ? "गोपनीयता सूचना और आपके अधिकार" : "Privacy notice and your rights"}
+      </Link>
     </main>
   );
 }
