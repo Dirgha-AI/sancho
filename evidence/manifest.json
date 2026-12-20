@@ -1,0 +1,496 @@
+{
+  "schema": "sancho.evidence.manifest.v1",
+  "entries": [
+    {
+      "path": ".env.sovereign.example",
+      "category": "deployment",
+      "bytes": 7517,
+      "sha256": "c483071ce9c72f191e07ae301f90ef877c02e74b91867a43f3cf45acdf9e89ca"
+    },
+    {
+      "path": "Dockerfile",
+      "category": "deployment",
+      "bytes": 5315,
+      "sha256": "2e601ab3a2432827973990800a5136b9231d28b1d95bc1d88fd3e928c1e6ed13"
+    },
+    {
+      "path": "README.md",
+      "category": "docs",
+      "bytes": 5282,
+      "sha256": "f81fca4078d01b2c55224f907e1ed85de1d7531697a6f3c36ff106ab1062e14c"
+    },
+    {
+      "path": "SECURITY.md",
+      "category": "docs",
+      "bytes": 2632,
+      "sha256": "888da0a1db269ba6243a726778de90d96f00e875a2fd9738581aa578dfc679bc"
+    },
+    {
+      "path": "SUPPORT.md",
+      "category": "docs",
+      "bytes": 830,
+      "sha256": "0138929962338c5017169cf2c8603f6fc217a60f975f799e1277bdd49aac2834"
+    },
+    {
+      "path": "deploy/airgap/docker-compose.airgap.yml",
+      "category": "deployment",
+      "bytes": 1064,
+      "sha256": "742d863107d2620232199995f32fe0c0f835705a06b2260aa373672904a6a6a2"
+    },
+    {
+      "path": "deploy/backup/sancho-backup.sh",
+      "category": "deployment",
+      "bytes": 11822,
+      "sha256": "bf2da89ea52579bd9f9e5e3f222503cd6e9a3db4874e4b5d63e1dcb547a5a2d8"
+    },
+    {
+      "path": "deploy/db/audit-ledger.sql",
+      "category": "deployment",
+      "bytes": 2591,
+      "sha256": "acbaf1b9195d9796ff76bfead98a49892e2745b8259770d354e71e39f59f42dc"
+    },
+    {
+      "path": "deploy/db/deletion-requests.sql",
+      "category": "deployment",
+      "bytes": 5239,
+      "sha256": "5946dc08518766ab5bbb6390df125f64a5392539463180bf8376761e0e7c578b"
+    },
+    {
+      "path": "deploy/logrotate/sancho",
+      "category": "deployment",
+      "bytes": 182,
+      "sha256": "cc849ed52ea5ee790d04f38c6a6fdc5331f2d730997dfaedd3ebe6c47bb3626a"
+    },
+    {
+      "path": "deploy/systemd/sancho-backup.service",
+      "category": "deployment",
+      "bytes": 253,
+      "sha256": "32df7280f4b835dfc08484903856ca0c13cee6198caf66db8d0903da34865b84"
+    },
+    {
+      "path": "deploy/systemd/sancho-backup.timer",
+      "category": "deployment",
+      "bytes": 170,
+      "sha256": "8fcc046a04eead454291cb91b01bdf2c5723b64af7e1e0ae60533e907e63eb49"
+    },
+    {
+      "path": "deploy/systemd/sancho.service",
+      "category": "deployment",
+      "bytes": 761,
+      "sha256": "2395621cfb8ac8fe8db6bb3654cc9c25686f0e41a0e1a1b2e57574d7e433e319"
+    },
+    {
+      "path": "docker-compose.sovereign.yml",
+      "category": "deployment",
+      "bytes": 11274,
+      "sha256": "04eb82fdc966dbe579df4caa5e7d567137df01af0738db4f5c8bec9f1f3563f6"
+    },
+    {
+      "path": "docker-compose.yml",
+      "category": "deployment",
+      "bytes": 1672,
+      "sha256": "82961aca0f31080b3a0cf3d4678f585814ac288dc26c06ab10d6a9238ac5f4fb"
+    },
+    {
+      "path": "docker/postgres-init/10-app-role.sql",
+      "category": "deployment",
+      "bytes": 3099,
+      "sha256": "dd07592e133c3429f1f21cd68e4bc6a70dbe134d67bdc119714f1a116a0daa1a"
+    },
+    {
+      "path": "docs/ABDM-ADAPTER.md",
+      "category": "docs",
+      "bytes": 9383,
+      "sha256": "0d245b6e7d57584a9a6e9669354444971799f6d764427f99bb8a2391e67831f6"
+    },
+    {
+      "path": "docs/ABDM.md",
+      "category": "docs",
+      "bytes": 11387,
+      "sha256": "6d59f7a46fcd54314a5c3f4e131ae29354230c58ba703e1f66409516d019b9c7"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "category": "docs",
+      "bytes": 65395,
+      "sha256": "b6e3a46b5cfbb2a35cb844e263968bb5b1b25c60304450c737d1a9abc93258d8"
+    },
+    {
+      "path": "docs/CDS-HOOKS.md",
+      "category": "docs",
+      "bytes": 12196,
+      "sha256": "15c556a587d8d581d994170111f3cbf05bf02f7c9c404f3de3d08fe18393559e"
+    },
+    {
+      "path": "docs/CLINICAL-REVIEW.md",
+      "category": "docs",
+      "bytes": 7229,
+      "sha256": "dd3e11a0dab4044961b812bae5c92fce9aac5a2efd8fff1cac6cc8b79088d48a"
+    },
+    {
+      "path": "docs/COMPLIANCE.md",
+      "category": "docs",
+      "bytes": 10556,
+      "sha256": "607cb16ab81da8f5ccf3d7318c1e18e3c9db154abce308e93a84433f9ca32354"
+    },
+    {
+      "path": "docs/FHIR.md",
+      "category": "docs",
+      "bytes": 10036,
+      "sha256": "c48215d1bb143316b733e71c5763226a70f4180aaa8ce7f3a29d3219b8461218"
+    },
+    {
+      "path": "docs/FREEZE.md",
+      "category": "docs",
+      "bytes": 4076,
+      "sha256": "a1741ea1e2ca414b55858aed3ac1328fcd1dc96db7e4df7de52959fb84ad85b9"
+    },
+    {
+      "path": "docs/GLOSSARY.md",
+      "category": "docs",
+      "bytes": 1203,
+      "sha256": "b440b95f2d02b8b5087e681daa7ab058fa4675fe59767c39916a084e50409ba4"
+    },
+    {
+      "path": "docs/GUARDRAILS.md",
+      "category": "docs",
+      "bytes": 17836,
+      "sha256": "c7bda7fe7d9dd55d5291214d12d44bfcb52426cf96706cc6d39b58c36ac7df75"
+    },
+    {
+      "path": "docs/IDENTITY.md",
+      "category": "docs",
+      "bytes": 12769,
+      "sha256": "6a563cc86d11a9431ddb563aff183f9dd49ea933e20c3b2b2ef883da570ab5f3"
+    },
+    {
+      "path": "docs/OFFLINE-STT.md",
+      "category": "docs",
+      "bytes": 5018,
+      "sha256": "35dcb5494aed02cbf28d079fa6597511946eee006f1d054cd5308ee50ebac4dd"
+    },
+    {
+      "path": "docs/PROVIDERS.md",
+      "category": "docs",
+      "bytes": 16698,
+      "sha256": "2986f2c35ae9e3e177b1aa6b34421336d835ca56772d59d279f665749788137f"
+    },
+    {
+      "path": "docs/SOVEREIGN-DEPLOYMENT.md",
+      "category": "docs",
+      "bytes": 7758,
+      "sha256": "7fdf6c69ecf6c12f0aedf9180094d38f1864d00bc52f522113f7966d09e8cde9"
+    },
+    {
+      "path": "docs/TERMINOLOGY.md",
+      "category": "docs",
+      "bytes": 8055,
+      "sha256": "ea4b4bc06fdd56e74299b32a54cbcd09431adea401625506a3b206c2f5a0d0c8"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "category": "docs",
+      "bytes": 1242,
+      "sha256": "8e9cfe4428760f5c07ead578a52b427a96a41c9c56ece527e7002d31305892e5"
+    },
+    {
+      "path": "docs/api/OPENAPI.md",
+      "category": "docs",
+      "bytes": 38225,
+      "sha256": "4ff1e35e2be3f7387bc8fd9a72cbade0a2a553efc5e6b5cd4d0f61231857bed6"
+    },
+    {
+      "path": "docs/decisions/0001-governance-boundary.md",
+      "category": "docs",
+      "bytes": 2112,
+      "sha256": "97ab36b65ccc02bb6101ac84c905de2556232ab4a02503002e557d96ba190b4a"
+    },
+    {
+      "path": "docs/decisions/TEMPLATE.md",
+      "category": "docs",
+      "bytes": 1598,
+      "sha256": "539231f56e43f98af9d11a4f1994928f1e8593f198529cd62e40c9131d454d7a"
+    },
+    {
+      "path": "docs/demo-script.md",
+      "category": "docs",
+      "bytes": 4906,
+      "sha256": "fcb476eb09051b4dd176f0ab89373f36431621dcb864cafc1a11afb4ec1b64d3"
+    },
+    {
+      "path": "docs/i18n-coverage.md",
+      "category": "docs",
+      "bytes": 7651,
+      "sha256": "ac979528379d809d47659df16ce8418add809c0cbb16878a5b94acf186f71485"
+    },
+    {
+      "path": "docs/licences.md",
+      "category": "docs",
+      "bytes": 5126,
+      "sha256": "f5c215f7ea9b5d988d559dbb2033f251a955889b1b6de7c265e98e650b2964ea"
+    },
+    {
+      "path": "docs/ops/RELEASE-ANDROID.md",
+      "category": "docs",
+      "bytes": 9871,
+      "sha256": "0b77ffed16e16f58f179e0a5a127964b96ee2addc7aa2cb4e581756589be47e6"
+    },
+    {
+      "path": "docs/ops/automation.md",
+      "category": "docs",
+      "bytes": 3514,
+      "sha256": "63152476c31eb391bdc9fc9a1aca083c02c2cc3e347e66a05d7c926cb737a190"
+    },
+    {
+      "path": "docs/ops/backup.md",
+      "category": "docs",
+      "bytes": 33974,
+      "sha256": "72a44bfa607103b45dc08a3f6cc9f131c73d1c57ffb74a021202a625e54d206b"
+    },
+    {
+      "path": "docs/ops/breach-runbook.md",
+      "category": "docs",
+      "bytes": 3693,
+      "sha256": "0309802331a7af5392b50de13387dd94b9fc4d11ecaa940353b754a8270f8208"
+    },
+    {
+      "path": "docs/ops/release-signing.md",
+      "category": "docs",
+      "bytes": 4112,
+      "sha256": "7c70543760fbe402b00b87ca7fb2c59f1a07a40d402ee7ebb61dbf3230762490"
+    },
+    {
+      "path": "scripts/ops/airgap-check.mjs",
+      "category": "claims",
+      "bytes": 20239,
+      "sha256": "0714e32482fc05cae54cfca266dab46ab836ed7165fb345b1232df0803382c5f"
+    },
+    {
+      "path": "scripts/ops/claims-check.mjs",
+      "category": "claims",
+      "bytes": 7821,
+      "sha256": "94a700ed4dd608b17eb18d9917692b82f6138ec87eb0dc55e24a1eeafadcfde1"
+    },
+    {
+      "path": "scripts/ops/evidence-pack.mjs",
+      "category": "claims",
+      "bytes": 8065,
+      "sha256": "a88155f426b97464049da5a9af8fbdce2ea256eea4e8c8d63b1159b8da98aa18"
+    },
+    {
+      "path": "scripts/ops/ops.test.mjs",
+      "category": "tests",
+      "bytes": 46677,
+      "sha256": "6fe577b229e22dff85623570f46d4c6ee211fb1281ff3212ca9bd172183ff178"
+    },
+    {
+      "path": "scripts/ops/sovereign-drill.mjs",
+      "category": "claims",
+      "bytes": 12555,
+      "sha256": "117a1ecf4bbc267a26872c1f3ef9ef0a62633f6cc4486edf5da892aae4d6f403"
+    },
+    {
+      "path": "scripts/test/android-release.test.mjs",
+      "category": "tests",
+      "bytes": 6349,
+      "sha256": "6d90637da4591452cd0393a0167666c5ed6f5253b7b933e061b67baf82542653"
+    },
+    {
+      "path": "scripts/test/backup-script.test.mjs",
+      "category": "tests",
+      "bytes": 11025,
+      "sha256": "c60c3b216f8c7978b7bde46e38f96268f35f453e6df640f92559474c4dacf19a"
+    },
+    {
+      "path": "scripts/test/boundaries.property.test.mjs",
+      "category": "tests",
+      "bytes": 986,
+      "sha256": "39ba1f9ac26299c789ddf27abced6821d0850694b927231c5f5e61eef603e8a4"
+    },
+    {
+      "path": "scripts/test/boundaries.test.mjs",
+      "category": "tests",
+      "bytes": 1941,
+      "sha256": "95d36d076f24766e4b93b9ebef348369ee87e14366b435b27ae8a69776442bef"
+    },
+    {
+      "path": "scripts/test/check-docs.test.mjs",
+      "category": "tests",
+      "bytes": 10793,
+      "sha256": "39b9ae200e2ab37a7793c071d20b0fd767190115dcad8f438ffe53d7fde5e2d2"
+    },
+    {
+      "path": "scripts/test/check-fhir.test.mjs",
+      "category": "tests",
+      "bytes": 3811,
+      "sha256": "2d056efdcd37aa7e2d9a92ff036443e8804431ac2b9c02ab47d471db96ad354f"
+    },
+    {
+      "path": "scripts/test/check-providers.test.mjs",
+      "category": "tests",
+      "bytes": 4118,
+      "sha256": "8e9e983c989edecb97e1c858d7e74ec7e13a559c1df9c731a576b1072bf9a469"
+    },
+    {
+      "path": "scripts/test/config-env.test.mjs",
+      "category": "tests",
+      "bytes": 1134,
+      "sha256": "2f3b43345761029655473cfe7b4ca10abb5f67ed0bff6ff144530965cde09852"
+    },
+    {
+      "path": "scripts/test/dev-proxy.test.mjs",
+      "category": "tests",
+      "bytes": 1180,
+      "sha256": "abdc74f59bf6f99b19c6f7a376ae862572c68792a2d3fe95c878a0bc55f50ffb"
+    },
+    {
+      "path": "scripts/test/eval-asr.test.mjs",
+      "category": "tests",
+      "bytes": 11531,
+      "sha256": "3f87132e959eb41f2611dda28539c326e251c1d2bc4acef24f41421d768a1b72"
+    },
+    {
+      "path": "scripts/test/eval-safety.test.mjs",
+      "category": "tests",
+      "bytes": 4420,
+      "sha256": "3d5b58df9014d437df06420eea1579950e590d1f763ec06faf2fb5ee88f2b517"
+    },
+    {
+      "path": "scripts/test/gates.property.test.mjs",
+      "category": "tests",
+      "bytes": 1292,
+      "sha256": "6c9ece000d6a54357bf414069a1c4d379b79f4460e80666d535d11b223935f91"
+    },
+    {
+      "path": "scripts/test/gates.test.mjs",
+      "category": "tests",
+      "bytes": 2131,
+      "sha256": "6b0de5e582e0a659f86ae0d9b51e40e67d0d3b85ebde0c0c41234d438334533f"
+    },
+    {
+      "path": "scripts/test/gen-receipt-key.test.mjs",
+      "category": "tests",
+      "bytes": 3680,
+      "sha256": "5ac74764c4178821225bfe3ae34e187c49675116fdf17d8922a2314de8d732b4"
+    },
+    {
+      "path": "scripts/test/githooks.test.mjs",
+      "category": "tests",
+      "bytes": 5093,
+      "sha256": "c7caf3d2054c974b3b00e755af970fc473904ff1b6d167256a98e271ab13329a"
+    },
+    {
+      "path": "scripts/test/guardrail-explorer.test.mjs",
+      "category": "tests",
+      "bytes": 22349,
+      "sha256": "5233aa659c6408796396066ad87d1b06db21f50f0814960aa5e8bd43b25ce4e1"
+    },
+    {
+      "path": "scripts/test/licences.property.test.mjs",
+      "category": "tests",
+      "bytes": 1311,
+      "sha256": "278b317ce077a6cb8e38039e2fd6a01413ab9da79f4e6027604ceef59dcdb1be"
+    },
+    {
+      "path": "scripts/test/licences.test.mjs",
+      "category": "tests",
+      "bytes": 2837,
+      "sha256": "03a1e63cd8e03179ff446123bf18d414743318cc60cffd18c914b797d87a232b"
+    },
+    {
+      "path": "scripts/test/load-baseline.test.mjs",
+      "category": "tests",
+      "bytes": 6565,
+      "sha256": "2aaf93461ac293fac1f783568080b4340bd72c096f2d8584e142d451d0f152d0"
+    },
+    {
+      "path": "scripts/test/mobile-sbom.test.mjs",
+      "category": "tests",
+      "bytes": 7840,
+      "sha256": "a5692ab21a61a59dad57fc9daa25fc280b8c2e64de1d32286189adf2106f74db"
+    },
+    {
+      "path": "scripts/test/notices.test.mjs",
+      "category": "tests",
+      "bytes": 730,
+      "sha256": "eb42ef39cf7d69df6be495114c3bffb50b9a5f51a54a800ef03b68285f747577"
+    },
+    {
+      "path": "scripts/test/pwa-audit.test.mjs",
+      "category": "tests",
+      "bytes": 1698,
+      "sha256": "b0948bce4f3d79c769532f7de7c1e5994b7947c3ffcbd7669a06965814efa893"
+    },
+    {
+      "path": "scripts/test/pwa-release.test.mjs",
+      "category": "tests",
+      "bytes": 7872,
+      "sha256": "e629237df3cdbb9def76bc947b45e2354b55912368dd1ad01c9f511fce0e6095"
+    },
+    {
+      "path": "scripts/test/queue-lock.test.mjs",
+      "category": "tests",
+      "bytes": 4563,
+      "sha256": "0ee48807b9e40bfcfe9e0015095dc3aee9238ff068a75c5b0323f2ec5ea35231"
+    },
+    {
+      "path": "scripts/test/report.test.mjs",
+      "category": "tests",
+      "bytes": 1245,
+      "sha256": "8ad629135d4fd7d5c69b8d7e22e77a03220a3612f73a0b039c0c534f14b4caeb"
+    },
+    {
+      "path": "scripts/test/security.test.mjs",
+      "category": "tests",
+      "bytes": 2767,
+      "sha256": "998b0638871015c515be594d70358fdf0a47c6dacaf3c91ec0cd76747cb72a77"
+    },
+    {
+      "path": "scripts/test/size.property.test.mjs",
+      "category": "tests",
+      "bytes": 1238,
+      "sha256": "4cb62678a4cb67009b4760259a031336b84a43858721ff2e0d06126cdb5c7049"
+    },
+    {
+      "path": "scripts/test/size.test.mjs",
+      "category": "tests",
+      "bytes": 2374,
+      "sha256": "9c2c37389e4b54d4f45a3f620202a39abca0eabf9d5982190fcd898f8a860b27"
+    },
+    {
+      "path": "scripts/test/sovereign-freeze.test.mjs",
+      "category": "tests",
+      "bytes": 10430,
+      "sha256": "595da04fd1581193fd55d0553381826b37bb911c64acd640503523bde4f9a08e"
+    },
+    {
+      "path": "scripts/test/terminology-licence-gate.test.mjs",
+      "category": "tests",
+      "bytes": 8411,
+      "sha256": "693d31cf0afeb5fe73ef3b0c60962baab8b36223298c286ed9b90d2504a441d3"
+    },
+    {
+      "path": "tests/deploy-config.test.ts",
+      "category": "tests",
+      "bytes": 2502,
+      "sha256": "fbe61e0383aa4b90e60c1fc7f3a18923592892a3527fae6a97f03fef1a87e8d4"
+    },
+    {
+      "path": "tests/lib/quality.property.test.ts",
+      "category": "tests",
+      "bytes": 2375,
+      "sha256": "52e82732a54f893a81d0487cd58d318acd7dd2b4498770809c80a25fba88e178"
+    },
+    {
+      "path": "tests/research-brief.test.ts",
+      "category": "tests",
+      "bytes": 3104,
+      "sha256": "f835766eea783cae9777f1abeb08d7c19d3a85d8bc0d6a4b6617fc30bc4de07a"
+    }
+  ],
+  "totals": {
+    "files": 81,
+    "bytes": 630374
+  },
+  "digest": "116f3f27a6323a84c15c379e3574d928f5b7156433a214b2483b198a94efac33"
+}

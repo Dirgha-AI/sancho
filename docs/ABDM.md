@@ -1,5 +1,9 @@
 # ABDM M1 adapter skeleton + NRCeS FHIR validation (R5)
 
+> The M2-M4 adapter, consent gate, idempotency/replay layer and sandbox harness
+> are documented in [ABDM-ADAPTER.md](ABDM-ADAPTER.md). This page covers the M1
+> identity/registry transport and FHIR validation.
+
 Status: **skeleton only, config-gated, not wired into any route or UI, no live
 sandbox calls made by tests or CI.** This page records what exists, what the
 owner must supply, what is deliberately not implemented, and the exact FHIR
@@ -92,6 +96,11 @@ See the ABDM section in `.env.example`. The live systemd env
    numbers beyond returning them to the (future) caller.
 
 ## FHIR validation against NRCeS profiles
+
+See [FHIR.md](FHIR.md) for the R4 resource builders, profile-shaped bundles,
+IPS summary, R5 adapt path, offline validator and code-system licence register.
+The profile-shaped/IPS/R5 bundles added later have **not** been run through the
+external HL7 validator; no NRCeS or IPS conformance is claimed for them.
 
 ### What runs in CI today
 

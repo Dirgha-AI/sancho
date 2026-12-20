@@ -145,37 +145,37 @@
     "clinical": "redFlag"
   },
   "medicine.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "अपनी दवा केवल वही लें जो आपके चिकित्सक ने आपके नुस्खे पर लिखी हो।",
+    "review": "machine_draft",
     "clinical": "medicine"
   },
   "brief.title": {
-    "text": "AI-drafted intake brief",
+    "text": "एआई-मसौदा सेवन संक्षिप्त",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.review": {
-    "text": "Clinician review",
+    "text": "चिकित्सक समीक्षा",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.demo": {
-    "text": "Demo clinician",
+    "text": "डेमो चिकित्सक",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.ocrUnconfirmed": {
-    "text": "Unconfirmed, from photo",
+    "text": "अपुष्ट, फोटो से",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.approveReminder": {
-    "text": "Approve and create reminder",
+    "text": "स्वीकृत करें और अनुस्मारक बनाएं",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.reminder": {
-    "text": "Reminder",
+    "text": "अनुस्मारक",
     "review": "machine_draft",
     "clinical": null
   },
@@ -275,57 +275,57 @@
     "clinical": null
   },
   "voiceNotes.edited": {
-    "text": "Edited transcript",
+    "text": "संपादित प्रतिलेख",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.saveEdit": {
-    "text": "Save transcript edit",
+    "text": "प्रतिलेख संपादन सहेजें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.cancelEdit": {
-    "text": "Cancel",
+    "text": "रद्द करें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.edit": {
-    "text": "Edit transcript",
+    "text": "प्रतिलेख संपादित करें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.retry": {
-    "text": "Retry transcription",
+    "text": "प्रतिलेखन पुनः प्रयास करें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.timestamps": {
-    "text": "Timestamped segments",
+    "text": "टाइमस्टैम्प्ड खंड",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.noTimestamps": {
-    "text": "No timestamps are available for this transcript.",
+    "text": "इस प्रतिलेख के लिए कोई टाइमस्टैम्प उपलब्ध नहीं है।",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.history": {
-    "text": "Edit history",
+    "text": "इतिहास संपादित करें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportTxt": {
-    "text": "Export TXT",
+    "text": "TXT निर्यात करें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportJson": {
-    "text": "Export JSON",
+    "text": "JSON निर्यात करें",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.handoffSaved": {
-    "text": "Draft clinician handoff saved on this device.",
+    "text": "ड्राफ्ट क्लिनिशियन हैंडऑफ़ इस डिवाइस पर सहेजा गया।",
     "review": "machine_draft",
     "clinical": null
   },
@@ -960,12 +960,12 @@
     "clinical": null
   },
   "regulator.rowsHash": {
-    "text": "rowsHash",
+    "text": "rowHash",
     "review": "machine_draft",
     "clinical": null
   },
   "regulator.tableVersion": {
-    "text": "Table version",
+    "text": "तालिका संस्करण",
     "review": "machine_draft",
     "clinical": null
   },
@@ -975,7 +975,7 @@
     "clinical": null
   },
   "regulator.lanes": {
-    "text": "lanes",
+    "text": "गलियाँ",
     "review": "machine_draft",
     "clinical": null
   },
@@ -1005,7 +1005,7 @@
     "clinical": null
   },
   "regulator.traceOn": {
-    "text": "Trace ON",
+    "text": "ट्रेस चालू करें",
     "review": "machine_draft",
     "clinical": null
   },

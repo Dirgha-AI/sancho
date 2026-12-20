@@ -1,0 +1,92 @@
+{
+  "explainer.timeline.done": {
+    "text": "ho gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.timeline.upcoming": {
+    "text": "abhi nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.benefit": {
+    "text": "acha hissa",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.effort": {
+    "text": "dainik karya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.choice.watchouts": {
+    "text": "savdhan rahen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.watchFor.title": {
+    "text": "in par najar rakhen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.holding": {
+    "text": "docter ki manjuri ka intjaar hai. yah aapke doctor dwara anumodit kiye jaane ke baad dikhai dega.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.approvedBadge": {
+    "text": "docter ne manjuri de di",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.play": {
+    "text": "khelo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.pause": {
+    "text": "viram",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.done": {
+    "text": "samapt",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.parts": {
+    "text": "bhagon",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.action": {
+    "text": "ise apne shabdon mein wapas bataen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.player.voiceUnavailable": {
+    "text": "is device par awaaz anuplabdh hai - jaari rakhne ke liye tap karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.waiting": {
+    "text": "aapke doctor ne abhi tak aapki report puri nahin ki hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.demoChip": {
+    "text": "udaharan vyakhyata - synthetic",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.entry": {
+    "text": "apni report ki vyakhya sunen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "explainer.teachBack.prompt": {
+    "text": "yojna ko apne shabdon mein batayen",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

@@ -22,7 +22,7 @@ import {
 } from "./audit/platform-audit.js";
 import { emitCatalogueEvent } from "./audit/catalogue-audit.js";
 import { OidcConfigError, OidcVerifier } from "./middleware/auth.js";
-import { requireTenantContext } from "./middleware/tenant.js";
+import { createStepUpGuard, requireTenantContext, tenantContextFromClaims } from "./middleware/tenant.js";
 import { createOriginGuard } from "./middleware/origin-guard.js";
 import {
   createSecurityHeadersMiddleware,
@@ -39,6 +39,8 @@ import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
+import { registerReviewRoutes } from "./routes/reviews.js";
+import { MemoryReviewStore, type ReviewStore } from "./review/review-store.js";
 import { registerDeletionRoutes } from "./routes/deletions.js";
 import {
   JsonFileDeletionRequestStore,
@@ -85,6 +87,12 @@ import { MemoryProjectionSource, type SharedProjectionSource } from "./family/pr
 import { MemoryFamilyStore, type FamilyStore } from "./family/store.js";
 import { MemoryCaseStore, type CaseStore } from "./store/case-store.js";
 import { PostgresRlsCaseStore, type PostgresPool } from "./store/postgres-rls-store.js";
+import { AuthSessionStore, OidcLoginService } from "./auth/oidc-login.js";
+import { MfaService } from "./auth/mfa.js";
+import { registerAuthRoutes } from "./auth/routes.js";
+import { SmartService } from "./smart/service.js";
+import { registerSmartRoutes } from "./smart/routes.js";
+import type { SmartClient, SmartLaunchContext } from "./smart/config.js";
 
 export interface AppOptions {
   readonly demoMode: boolean;
@@ -123,6 +131,26 @@ export interface AppOptions {
   readonly oidcRolesClaim?: string;
   /** X5 OIDC: dotted claim path carrying the organization id (default `organizationId`). */
   readonly oidcOrgClaim?: string;
+  /** Browser OIDC login client id (public). Enables Authorization Code + PKCE login when set with oidcIssuerUrl. */
+  readonly oidcClientId?: string;
+  /** OIDC login client secret (confidential clients); read from env and never stored/logged. */
+  readonly oidcClientSecret?: string;
+  /** OIDC callback URL; defaults to `${webOrigin}/v1/auth/callback`. */
+  readonly oidcRedirectUri?: string;
+  /** OIDC login scopes; defaults to `openid profile email`. */
+  readonly oidcScopes?: string;
+  /** Browser session lifetime in seconds (default 3600). */
+  readonly sessionTtlSeconds?: number;
+  /** Require MFA `amr` claim or a live step-up token on sensitive actions. */
+  readonly mfaRequired?: boolean;
+  /** SMART on FHIR launch configuration (client registrations, launch contexts, issuer/audience). */
+  readonly smart?: {
+    readonly issuer: string;
+    readonly fhirBaseUrl: string;
+    readonly clients: readonly SmartClient[];
+    readonly launchContexts?: Readonly<Record<string, SmartLaunchContext>>;
+    readonly standalonePatientId?: string;
+  };
   readonly providerMode?: ProviderMode;
   readonly heyGenKey?: string;
   readonly openrouterKey?: string;
@@ -150,6 +178,12 @@ export interface AppOptions {
    * does not survive a restart. Production deployments pin a key through the server configuration.
    */
   readonly receiptSigningKeyPair?: SigningKeyPair;
+  /**
+   * Ed25519 public keys trusted to sign clinical pack-review records. Live mode
+   * fails closed without a pinned key; demo mode accepts self-consistent embedded
+   * keys when the list is empty.
+   */
+  readonly trustedReviewerKeys?: readonly string[];
 }
 
 export interface AppDeps {
@@ -158,6 +192,8 @@ export interface AppDeps {
   readonly smallestKey?: string;
   /** The case store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
   readonly store?: CaseStore;
+  /** Persisted clinician pack-review records. Defaults to an in-memory store. */
+  readonly reviewStore?: ReviewStore;
   /** Family/Share store (PR-2). Defaults to an in-memory store. */
   readonly familyStore?: FamilyStore;
   /** Shared-projection source (PR-4). Defaults to an empty fixture source (all projections 404). */
@@ -273,6 +309,8 @@ export interface AppDeps {
    * fallback) in `observability/readiness.ts`.
    */
   readonly readinessProbes?: ReadinessProbes;
+  /** Optional pre-built SMART service (tests/embedders); otherwise built from AppOptions.smart. */
+  readonly smart?: SmartService;
 }
 
 const DEFAULT_WEB_ORIGIN = "http://127.0.0.1:5173";
@@ -443,14 +481,55 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
       throw error;
     }
   }
+  let login: OidcLoginService | undefined;
+  if (oidcIssuerUrl.length > 0 && (options.oidcClientId ?? "").trim().length > 0) {
+    try {
+      login = new OidcLoginService({
+        issuer: oidcIssuerUrl,
+        issuerUrl: oidcIssuerUrl,
+        clientId: (options.oidcClientId ?? "").trim(),
+        ...(options.oidcClientSecret !== undefined && options.oidcClientSecret.trim().length > 0
+          ? { clientSecret: options.oidcClientSecret }
+          : {}),
+        redirectUri: (options.oidcRedirectUri ?? "").trim() || `${webOrigin}/v1/auth/callback`,
+        ...(options.oidcScopes !== undefined ? { scopes: options.oidcScopes } : {}),
+        ...(oidcJwksJson.trim().length > 0 ? { jwksJson: oidcJwksJson } : {}),
+        fetch: deps.fetch,
+        now: deps.now,
+        sessionTtlMs: (options.sessionTtlSeconds ?? 3600) * 1000,
+        sessions: new AuthSessionStore({ now: deps.now }),
+        mapClaims: (claims) =>
+          tenantContextFromClaims(claims, true, options.oidcOrgClaim, options.oidcRolesClaim),
+      });
+    } catch (error) {
+      if (error instanceof OidcConfigError) throw new ConfigError(error.message);
+      throw error;
+    }
+  }
+  const mfa = new MfaService({ now: deps.now });
   const auth = {
     jwtSecret,
     jwtIssuer: options.jwtIssuer ?? "sancho",
     oidcVerifier,
     oidcOrgClaim: options.oidcOrgClaim,
     oidcRolesClaim: options.oidcRolesClaim,
+    ...(login === undefined ? {} : { sessions: login.sessions }),
+    mfa,
+    mfaRequired: options.mfaRequired === true,
     now: deps.now,
   };
+  const smart =
+    deps.smart ??
+    (options.smart === undefined
+      ? undefined
+      : new SmartService({
+          issuer: options.smart.issuer,
+          fhirBaseUrl: options.smart.fhirBaseUrl,
+          clients: options.smart.clients,
+          ...(options.smart.launchContexts === undefined ? {} : { launchContexts: options.smart.launchContexts }),
+          ...(options.smart.standalonePatientId === undefined ? {} : { standalonePatientId: options.smart.standalonePatientId }),
+          now: deps.now,
+        }));
   const store = resolveCaseStore(deps);
   const appointments = resolveAppointmentStore(deps);
   const deletionStore = resolveDeletionRequestStore(deps);
@@ -551,7 +630,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
       origin: (origin) => (origin === webOrigin ? origin : null),
       credentials: false,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-      allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization", "X-Request-Id"],
+      allowHeaders: ["Content-Type", "Idempotency-Key", "Authorization", "X-Request-Id", "X-Step-Up-Token"],
       exposeHeaders: ["X-Request-Id"],
       maxAge: 600,
     }),
@@ -581,6 +660,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/appointments/*",
     "/v1/cases",
     "/v1/cases/*",
+    "/v1/reviews",
+    "/v1/reviews/*",
     "/v1/deletion-requests",
     "/v1/deletion-requests/*",
     "/v1/deletions",
@@ -613,6 +694,17 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   ]) {
     app.use(path, requireTenant);
   }
+  app.use("/v1/*", createStepUpGuard(options.demoMode, auth));
+  registerAuthRoutes(app, {
+    demoMode: options.demoMode,
+    auth,
+    ...(login === undefined ? {} : { login }),
+    mfa,
+    mfaRequired: options.mfaRequired === true,
+    webOrigin,
+    now: deps.now,
+  });
+  if (smart !== undefined) registerSmartRoutes(app, smart);
 
   // X3 split: `/v1/health` is liveness only (process up; body shape unchanged for
   // existing probes), `/v1/ready` is readiness (store+ledger writable, providers
@@ -670,6 +762,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   const trustProxy = options.trustProxy ?? parseTrustProxy(process.env.TRUST_PROXY);
   const rateLimit = createRateLimiter();
   const caseRateLimit = createRateLimiter();
+  const reviewStore = deps.reviewStore ?? new MemoryReviewStore();
   registerCaseRoutes(
     app,
     store,
@@ -683,7 +776,15 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     caseRateLimit,
     trustProxy,
     deletionStore,
+    reviewStore,
+    options.trustedReviewerKeys ?? [],
   );
+  registerReviewRoutes(app, {
+    store: reviewStore,
+    demoMode: options.demoMode,
+    auth,
+    trustedReviewerKeys: options.trustedReviewerKeys ?? [],
+  });
   registerDeletionRoutes(
     app,
     store,

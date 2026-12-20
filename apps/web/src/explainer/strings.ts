@@ -2,7 +2,10 @@ import { CATALOGS } from "../i18n/catalogs";
 import { parseCatalog } from "../i18n/catalog";
 import arStrings from "./strings/ar.json";
 import enStrings from "./strings/en.json";
+import esStrings from "./strings/es.json";
+import frStrings from "./strings/fr.json";
 import hiStrings from "./strings/hi.json";
+import hiLatnStrings from "./strings/hi-Latn.json";
 import taStrings from "./strings/ta.json";
 
 /**
@@ -19,8 +22,11 @@ import taStrings from "./strings/ta.json";
 const EXPLAINER_RAW: Readonly<Record<string, unknown>> = {
   en: enStrings,
   hi: hiStrings,
+  "hi-Latn": hiLatnStrings,
   ta: taStrings,
   ar: arStrings,
+  fr: frStrings,
+  es: esStrings,
 };
 
 let registered = false;

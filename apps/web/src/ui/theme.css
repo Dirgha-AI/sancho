@@ -188,3 +188,23 @@
   .card-lift:hover { transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Low-end devices and explicit motion preferences (src/platform/device-profile.ts):
+   the layout and every safety surface stay; only decorative motion is dropped. */
+[data-device-profile="low"] .card-lift,
+[data-device-profile="low"] .press,
+[data-device-profile="low"] .voice-ring,
+[data-device-profile="low"] .calm-enter,
+[data-device-profile="low"] .acoustic-bar,
+[data-reduced-motion="true"] .card-lift,
+[data-reduced-motion="true"] .press,
+[data-reduced-motion="true"] .voice-ring,
+[data-reduced-motion="true"] .calm-enter,
+[data-reduced-motion="true"] .acoustic-bar {
+  transition: none;
+  animation: none;
+}
+[data-device-profile="low"] .card-lift:hover,
+[data-reduced-motion="true"] .card-lift:hover {
+  transform: none;
+}

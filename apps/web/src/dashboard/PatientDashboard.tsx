@@ -427,7 +427,7 @@ export function PatientDashboard(): React.JSX.Element {
 
           <ActionTile
             href={routePath("chat")}
-            icon={<ChatCircleText size={22} weight="duotone" />}
+            icon={<ChatCircleText size={22} weight="duotone" aria-hidden="true" />}
             title={isHindi ? "बातचीत और इतिहास" : "Guided chat"}
             shortNote={isHindi ? "पिछली बातचीत देखें और सवाल पूछें" : "Previous chats & live symptom guide"}
             tooltip={
@@ -451,7 +451,7 @@ export function PatientDashboard(): React.JSX.Element {
 
           <ActionTile
             href={routePath("voiceNotes")}
-            icon={<Microphone size={22} weight="duotone" />}
+            icon={<Microphone size={22} weight="duotone" aria-hidden="true" />}
             title={text("dashboard.voiceNote")}
             shortNote={isHindi ? "ऑफ़लाइन आवाज़ नोट रिकॉर्ड करें" : "Quick offline symptom memo"}
             tooltip={text("dashboard.voiceNoteDescription")}
@@ -471,7 +471,7 @@ export function PatientDashboard(): React.JSX.Element {
 
           <ActionTile
             href={routePath("reminders")}
-            icon={<Bell size={22} weight="duotone" />}
+            icon={<Bell size={22} weight="duotone" aria-hidden="true" />}
             title={text("dashboard.reminders")}
             shortNote={isHindi ? "सुबह-शाम की स्वीकृत दवाइयाँ" : "Doctor-approved dose schedule"}
             tooltip={text("dashboard.remindersDescription")}
@@ -483,7 +483,7 @@ export function PatientDashboard(): React.JSX.Element {
 
           <ActionTile
             href={routePath("clinician")}
-            icon={<Stethoscope size={22} weight="duotone" />}
+            icon={<Stethoscope size={22} weight="duotone" aria-hidden="true" />}
             title={isHindi ? "डॉक्टर कतार" : "Clinician queue"}
             shortNote={isHindi ? "15-सेकंड का मरीज़ सारांश व मंज़ूरी" : "15-sec brief & prescription gate"}
             tooltip={
@@ -502,7 +502,7 @@ export function PatientDashboard(): React.JSX.Element {
         <footer className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border/35 bg-surface p-5">
           <div className="flex flex-wrap items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl border border-border/20 bg-canvas text-primary shadow-xs" aria-hidden="true">
-              <ShieldCheck size={20} weight="duotone" />
+              <ShieldCheck size={20} weight="duotone" aria-hidden="true" />
             </span>
             <div>
               <h2 className="text-base font-semibold text-ink">{text("dashboard.privacyTitle")}</h2>

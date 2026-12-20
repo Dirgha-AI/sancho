@@ -1,0 +1,125 @@
+{
+  "resourceType": "Bundle",
+  "id": "bundle-91000000-0000-4000-8000-000000000004",
+  "meta": {
+    "profile": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle"
+    ]
+  },
+  "identifier": {
+    "system": "urn:sancho:ndhm-document",
+    "value": "91000000-0000-4000-8000-000000000004"
+  },
+  "type": "document",
+  "timestamp": "2026-12-02T10:00:00.000Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:80000000-0000-5000-8000-000000000004",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "composition-91000000-0000-4000-8000-000000000004",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "urn:sancho:ndhm-document-type",
+              "code": "healthdocument",
+              "display": "Health document record"
+            }
+          ],
+          "text": "Health document record"
+        },
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "date": "2026-12-02T10:00:00.000Z",
+        "author": [
+          {
+            "display": "Synthetic Clinician"
+          }
+        ],
+        "title": "Health document record",
+        "section": [
+          {
+            "title": "Documents",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "documents",
+                  "display": "Documents"
+                }
+              ],
+              "text": "Documents"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:a3000000-0000-5000-8000-000000000801"
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/HealthDocumentRecord"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:90000000-0000-4000-8000-000000000001",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "90000000-0000-4000-8000-000000000001",
+        "identifier": [
+          {
+            "system": "urn:sancho:pseudonymous-case",
+            "value": "90000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic Patient"
+          }
+        ],
+        "gender": "unknown",
+        "birthDate": "1990-01-01",
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:a3000000-0000-5000-8000-000000000801",
+      "resource": {
+        "resourceType": "DocumentReference",
+        "id": "90000000-0000-4000-8000-000000000801",
+        "status": "current",
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "date": "2026-12-02T10:00:00.000Z",
+        "type": {
+          "text": "Synthetic document"
+        },
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain; charset=utf-8",
+              "language": "en",
+              "data": "U3ludGhldGljIGRvY3VtZW50IGNvbnRlbnQu",
+              "title": "Synthetic document"
+            }
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference"
+          ]
+        }
+      }
+    }
+  ]
+}
