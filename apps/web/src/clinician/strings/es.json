@@ -1,0 +1,602 @@
+{
+  "clinicianInbox.title": {
+    "text": "Bandeja de entrada del médico",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "Emergencia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "Necesita revisión",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "Rutina",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "Sin emergencias.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "No hay casos poco claros.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "Ningún caso rutinario.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "jugar breve",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "caso abierto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "Aprobar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "Reproducir la aprobación",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "lo he leído",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "Confirmar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "Confirmar por voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "Marcar el hecho como incorrecto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "partes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "Confirmado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "Este tiempo de aprobación ha expirado.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "hecho para volver a comprobar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "hechos para volver a comprobar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "Si, es correcto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "algo cambió",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "Responder por voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "No hay nada que comprobar ahora",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "Esta área es para médicos.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "parte",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "El escrito no pudo leerse en voz alta.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.syntheticCase": {
+    "text": "Estuche sintético · {id}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workspaceTitle": {
+    "text": "Espacio de trabajo de evidencia clínica",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusNeedsReview": {
+    "text": "Necesita revisión médica",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusApproved": {
+    "text": "Aprobado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusDraft": {
+    "text": "Borrador",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.language": {
+    "text": "Idioma",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.queueState": {
+    "text": "Estado de la cola",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagState": {
+    "text": "Estado de bandera roja",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.age": {
+    "text": "edad",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hours": {
+    "text": "{hours} horas",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioEvidence": {
+    "text": "Pruebas sonoras",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioUnavailable": {
+    "text": "La reproducción de audio no está disponible en este navegador.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioLinkedNote": {
+    "text": "El audio original permanece vinculado a este caso.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.showSourceEvidence": {
+    "text": "Mostrar evidencia fuente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.source": {
+    "text": "Fuente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalText": {
+    "text": "Texto original",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.notSupplied": {
+    "text": "No suministrado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptSpan": {
+    "text": "Lapso de transcripción",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.charactersSpan": {
+    "text": "Caracteres {start}–{end}: “{text}”",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.answer": {
+    "text": "respuesta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptStatus": {
+    "text": "transcripción {status}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceMessage": {
+    "text": "Mensaje fuente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segment": {
+    "text": "Segmento",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentRange": {
+    "text": "{start}–{end} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentFrom": {
+    "text": "{start} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audio": {
+    "text": "Audio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.linkedAudioAvailable": {
+    "text": "Pruebas de audio vinculadas disponibles",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.briefTitle": {
+    "text": "Resumen de admisión redactado por AI",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceLinkedFacts": {
+    "text": "Hechos vinculados a la fuente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptEvidence": {
+    "text": "Evidencia de transcripción",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalTranscript": {
+    "text": "Transcripción original",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptNotAvailable": {
+    "text": "No disponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.englishTranslation": {
+    "text": "traducción al inglés",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.translationNotAvailable": {
+    "text": "Traducción no disponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.unknownFields": {
+    "text": "Campos desconocidos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noUnknownFields": {
+    "text": "No se registraron campos desconocidos.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagStateLine": {
+    "text": "Estado de alerta:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.highlightSourceSegment": {
+    "text": "Resaltar segmento fuente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noLinkedSource": {
+    "text": "No hay segmento de origen vinculado.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineRange": {
+    "text": "segmento {start}–{end} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineFrom": {
+    "text": "segmento de {start} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playSegment": {
+    "text": "Reproducir segmento de audio vinculado ({start}–{stop}s)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.stopSegment": {
+    "text": "Detener segmento de audio vinculado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.photoCandidates": {
+    "text": "Candidatos de fotografía",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrUnconfirmed": {
+    "text": "Sin confirmar, de la foto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrNote": {
+    "text": "Requiere aprobación médica explícita. No se utiliza para crear un recordatorio.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noPhotoCandidates": {
+    "text": "No hay candidatos con foto.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditTimeline": {
+    "text": "Cronograma de auditoría",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApproved": {
+    "text": "Receta aprobada y recordatorio creado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditFact": {
+    "text": "Hecho {action}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noClinicianChanges": {
+    "text": "Aún no se han registrado cambios clínicos.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldMedicineName": {
+    "text": "Medicina",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldStrength": {
+    "text": "fuerza",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDose": {
+    "text": "dosis",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldFrequency": {
+    "text": "Frecuencia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDuration": {
+    "text": "Duración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldInstructionText": {
+    "text": "Instrucciones",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.structuredPrescription": {
+    "text": "Prescripción estructurada",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approveAndCreateReminder": {
+    "text": "Aprobar y crear recordatorio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvedReminderCreated": {
+    "text": "Aprobado. Recordatorio creado a partir de instrucciones aprobadas por el médico.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hearReportExplained": {
+    "text": "Escuche su informe explicado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmReminder": {
+    "text": "Confirmar recordatorio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.completeEveryField": {
+    "text": "Complete todos los campos antes de aprobar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.cancel": {
+    "text": "Cancelar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmApproval": {
+    "text": "Confirmar aprobación",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalFailed": {
+    "text": "La aprobación falló. Revise la receta y vuelva a intentarlo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalIncomplete": {
+    "text": "Algunos campos de prescripción aún están incompletos. Complete todos los campos y confirme cada uno antes de aprobar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalCaseNotFound": {
+    "text": "Este caso no se pudo encontrar. Vuelva a cargar el estuche e inténtelo de nuevo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactGranted": {
+    "text": "Aprobado. {count} recordatorios exactos programados.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactDenied": {
+    "text": "Aprobado. {count} recordatorios exactos programados; Se deniega el permiso de notificación.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactRequired": {
+    "text": "Aprobado. Se requiere permiso de alarma exacto; Los recordatorios permanecen disponibles dentro de Sancho.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderBrowserEnabled": {
+    "text": "Aprobado. Los recordatorios en segundo plano en la aplicación y en el navegador están habilitados mientras Sancho se está ejecutando.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderInAppDenied": {
+    "text": "Aprobado. Los recordatorios en la aplicación están activos mientras Sancho está abierto; El permiso de notificación no está disponible.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderNativeFailed": {
+    "text": "Aprobado. Error en la programación del recordatorio nativo; Los recordatorios permanecen disponibles dentro de Sancho.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.backToQueue": {
+    "text": "Volver a la cola de médicos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factReview": {
+    "text": "Revisión de hechos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmFact": {
+    "text": "Confirmar hecho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.editFact": {
+    "text": "Editar hecho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.rejectFact": {
+    "text": "Rechazar hecho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factActionsNote": {
+    "text": "Estas acciones preservan la evidencia original y escriben un evento de auditoría.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.interoperability": {
+    "text": "Interoperabilidad",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhir": {
+    "text": "Exportar FHIR R4",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhirNote": {
+    "text": "Exporta un paquete de documentos local. Los recursos de MedicationRequest aparecen solo para coincidir con las instrucciones aprobadas por el médico.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMomentTitle": {
+    "text": "Juega el momento detrás de un hecho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMoment": {
+    "text": "Reproduzca “{key}” ({start}–{stop}s)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictate": {
+    "text": "Dictar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationListening": {
+    "text": "Escuchando para dictado…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationPending": {
+    "text": "Revise el texto dictado antes de aplicarlo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationConfirm": {
+    "text": "Aplicar dictado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationReject": {
+    "text": "Descartar dictado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationRepair": {
+    "text": "No lo entendí. Dicte de nuevo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationUnavailable": {
+    "text": "El dictado no está disponible en este dispositivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationApplied": {
+    "text": "Dictado aplicado.",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

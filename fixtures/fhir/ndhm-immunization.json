@@ -1,0 +1,216 @@
+{
+  "resourceType": "Bundle",
+  "id": "bundle-91000000-0000-4000-8000-000000000007",
+  "meta": {
+    "profile": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle"
+    ]
+  },
+  "identifier": {
+    "system": "urn:sancho:ndhm-document",
+    "value": "91000000-0000-4000-8000-000000000007"
+  },
+  "type": "document",
+  "timestamp": "2026-12-02T10:00:00.000Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:80000000-0000-5000-8000-000000000007",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "composition-91000000-0000-4000-8000-000000000007",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "urn:sancho:ndhm-document-type",
+              "code": "immunization",
+              "display": "Immunization record"
+            }
+          ],
+          "text": "Immunization record"
+        },
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "encounter": {
+          "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+        },
+        "date": "2026-12-02T10:00:00.000Z",
+        "author": [
+          {
+            "display": "Synthetic Clinician"
+          }
+        ],
+        "title": "Immunization record",
+        "section": [
+          {
+            "title": "Encounter",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "encounter",
+                  "display": "Encounter"
+                }
+              ],
+              "text": "Encounter"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+              }
+            ]
+          },
+          {
+            "title": "Immunizations",
+            "code": {
+              "coding": [
+                {
+                  "system": "urn:sancho:ndhm-section",
+                  "code": "immunizations",
+                  "display": "Immunizations"
+                }
+              ],
+              "text": "Immunizations"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:09000000-0000-5000-8000-000000000401"
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ImmunizationRecord"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:90000000-0000-4000-8000-000000000001",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "90000000-0000-4000-8000-000000000001",
+        "identifier": [
+          {
+            "system": "urn:sancho:pseudonymous-case",
+            "value": "90000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic Patient"
+          }
+        ],
+        "gender": "unknown",
+        "birthDate": "1990-01-01",
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:f6000000-0000-5000-8000-000000000101",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "90000000-0000-4000-8000-000000000101",
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "text": "Synthetic outpatient visit"
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "period": {
+          "start": "2026-12-02T09:30:00.000Z",
+          "end": "2026-12-02T10:00:00.000Z"
+        },
+        "participant": [
+          {
+            "individual": {
+              "display": "Synthetic Clinician"
+            }
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter"
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:09000000-0000-5000-8000-000000000401",
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "90000000-0000-4000-8000-000000000401",
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "urn:sancho:vaccine-code",
+              "code": "synthetic-vaccine",
+              "display": "Synthetic vaccine"
+            }
+          ],
+          "text": "Synthetic vaccine"
+        },
+        "patient": {
+          "reference": "urn:uuid:90000000-0000-4000-8000-000000000001"
+        },
+        "encounter": {
+          "reference": "urn:uuid:f6000000-0000-5000-8000-000000000101"
+        },
+        "occurrenceDateTime": "2026-11-20",
+        "recorded": "2026-11-20",
+        "lotNumber": "SYNTHETIC-LOT-001",
+        "expirationDate": "2027-01-01",
+        "site": {
+          "text": "Left arm"
+        },
+        "route": {
+          "text": "Intramuscular"
+        },
+        "doseQuantity": {
+          "value": 0.5,
+          "unit": "mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL"
+        },
+        "performer": [
+          {
+            "actor": {
+              "display": "Synthetic Clinician"
+            }
+          }
+        ],
+        "protocolApplied": [
+          {
+            "series": "Primary",
+            "doseNumberPositiveInt": 1,
+            "targetDisease": [
+              {
+                "text": "Synthetic target"
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "profile": [
+            "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Immunization"
+          ]
+        }
+      }
+    }
+  ]
+}

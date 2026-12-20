@@ -7,6 +7,7 @@ claim. Definitions per locale row, over the English key set of that surface:
 
 - `Reviewed` / `Machine draft` — entries whose `review` field says so.
 - `Missing/empty` — entries absent, with `review: missing`, or with empty text.
+  That is a gate failure: every registry locale needs localized copy.
 - `Identical to en` — (non-English locales) entries whose text is byte-identical
   to the English entry. The catalog holds English copy for that key; it is not
   localized text in that locale, whatever its review flag says.
@@ -18,40 +19,61 @@ claim. Definitions per locale row, over the English key set of that surface:
   until those entries are marked `machine_draft` (or given real
   localized text). Clinical entries in non-English locales likewise
   stay `machine_draft`: a `reviewed` clinical entry fails the gate
-  until native-reviewer sign-off is recorded.
+  until an explicit native-reviewer sign-off record (`signoff: {reviewer, date}`)
+  is present on the entry.
 
 At runtime a missing or clinical-unreviewed string falls back per
 `apps/web/src/i18n/resolve.ts` (English first for clinical text, then Hindi).
-This table reports catalog state only; it does not rerun that resolution.
+An English fallback in a non-English locale is marked `draft` and `notReviewed`
+so it is never a silent English fallback. This table reports catalog state only;
+it does not rerun that resolution.
 
 ## Catalog coverage by surface and locale
 
 | Surface | Locale | Keys | Reviewed | Machine draft | Missing/empty | Identical to en | Reviewed identical to en | Real copy |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | apps/web/src/checkin/strings | en | 45 | 45 | 0 | 0 | — | — | 45 |
-| apps/web/src/checkin/strings | ar | 45 | 0 | 0 | 45 | 0 | 0 | 0 |
+| apps/web/src/checkin/strings | ar | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
+| apps/web/src/checkin/strings | es | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
+| apps/web/src/checkin/strings | fr | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
 | apps/web/src/checkin/strings | hi | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
-| apps/web/src/checkin/strings | ta | 45 | 0 | 0 | 45 | 0 | 0 | 0 |
+| apps/web/src/checkin/strings | hi-Latn | 45 | 0 | 45 | 0 | 4 | 0 | 41 |
+| apps/web/src/checkin/strings | ta | 45 | 0 | 45 | 0 | 0 | 0 | 45 |
 | apps/web/src/clinician/strings | en | 120 | 120 | 0 | 0 | — | — | 120 |
-| apps/web/src/clinician/strings | ar | 120 | 0 | 8 | 112 | 0 | 0 | 8 |
+| apps/web/src/clinician/strings | ar | 120 | 0 | 120 | 0 | 0 | 0 | 120 |
+| apps/web/src/clinician/strings | es | 120 | 0 | 120 | 0 | 3 | 0 | 117 |
+| apps/web/src/clinician/strings | fr | 120 | 0 | 120 | 0 | 9 | 0 | 111 |
 | apps/web/src/clinician/strings | hi | 120 | 0 | 120 | 0 | 0 | 0 | 120 |
-| apps/web/src/clinician/strings | ta | 120 | 0 | 8 | 112 | 0 | 0 | 8 |
+| apps/web/src/clinician/strings | hi-Latn | 120 | 0 | 120 | 0 | 2 | 0 | 118 |
+| apps/web/src/clinician/strings | ta | 120 | 0 | 120 | 0 | 2 | 0 | 118 |
 | apps/web/src/explainer/strings | en | 18 | 18 | 0 | 0 | — | — | 18 |
-| apps/web/src/explainer/strings | ar | 18 | 0 | 0 | 18 | 0 | 0 | 0 |
+| apps/web/src/explainer/strings | ar | 18 | 0 | 18 | 0 | 0 | 0 | 18 |
+| apps/web/src/explainer/strings | es | 18 | 0 | 18 | 0 | 0 | 0 | 18 |
+| apps/web/src/explainer/strings | fr | 18 | 0 | 18 | 0 | 1 | 0 | 17 |
 | apps/web/src/explainer/strings | hi | 18 | 0 | 18 | 0 | 0 | 0 | 18 |
-| apps/web/src/explainer/strings | ta | 18 | 0 | 0 | 18 | 0 | 0 | 0 |
+| apps/web/src/explainer/strings | hi-Latn | 18 | 0 | 18 | 0 | 0 | 0 | 18 |
+| apps/web/src/explainer/strings | ta | 18 | 0 | 18 | 0 | 0 | 0 | 18 |
 | apps/web/src/family/strings | en | 74 | 74 | 0 | 0 | — | — | 74 |
-| apps/web/src/family/strings | ar | 74 | 0 | 0 | 74 | 0 | 0 | 0 |
+| apps/web/src/family/strings | ar | 74 | 0 | 74 | 0 | 0 | 0 | 74 |
+| apps/web/src/family/strings | es | 74 | 0 | 74 | 0 | 0 | 0 | 74 |
+| apps/web/src/family/strings | fr | 74 | 0 | 74 | 0 | 2 | 0 | 72 |
 | apps/web/src/family/strings | hi | 74 | 0 | 74 | 0 | 0 | 0 | 74 |
-| apps/web/src/family/strings | ta | 74 | 0 | 0 | 74 | 0 | 0 | 0 |
+| apps/web/src/family/strings | hi-Latn | 74 | 0 | 74 | 0 | 0 | 0 | 74 |
+| apps/web/src/family/strings | ta | 74 | 0 | 74 | 0 | 0 | 0 | 74 |
 | apps/web/src/i18n/strings | en | 216 | 134 | 82 | 0 | — | — | 216 |
-| apps/web/src/i18n/strings | ar | 216 | 1 | 188 | 27 | 146 | 0 | 43 |
-| apps/web/src/i18n/strings | hi | 216 | 38 | 177 | 1 | 21 | 0 | 194 |
-| apps/web/src/i18n/strings | ta | 216 | 1 | 188 | 27 | 146 | 0 | 43 |
+| apps/web/src/i18n/strings | ar | 216 | 1 | 215 | 0 | 0 | 0 | 216 |
+| apps/web/src/i18n/strings | es | 216 | 0 | 216 | 0 | 2 | 0 | 214 |
+| apps/web/src/i18n/strings | fr | 216 | 0 | 216 | 0 | 2 | 0 | 214 |
+| apps/web/src/i18n/strings | hi | 216 | 38 | 178 | 0 | 0 | 0 | 216 |
+| apps/web/src/i18n/strings | hi-Latn | 216 | 0 | 216 | 0 | 0 | 0 | 216 |
+| apps/web/src/i18n/strings | ta | 216 | 1 | 215 | 0 | 0 | 0 | 216 |
 | apps/web/src/research/strings | en | 94 | 94 | 0 | 0 | — | — | 94 |
-| apps/web/src/research/strings | ar | 94 | 0 | 1 | 93 | 0 | 0 | 1 |
+| apps/web/src/research/strings | ar | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
+| apps/web/src/research/strings | es | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
+| apps/web/src/research/strings | fr | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
 | apps/web/src/research/strings | hi | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
-| apps/web/src/research/strings | ta | 94 | 0 | 1 | 93 | 0 | 0 | 1 |
+| apps/web/src/research/strings | hi-Latn | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
+| apps/web/src/research/strings | ta | 94 | 0 | 94 | 0 | 0 | 0 | 94 |
 
 ## Chat surface
 
@@ -63,9 +85,12 @@ these catalogs today, so it has no keys in this table.
 | Surface | Locale | Keys | Reviewed | Machine draft | Missing/empty | Identical to en | Reviewed identical to en | Real copy |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | apps/web/src/i18n/strings | en | 77 | 43 | 34 | 0 | — | — | 77 |
-| apps/web/src/i18n/strings | ar | 77 | 0 | 76 | 1 | 53 | 0 | 23 |
+| apps/web/src/i18n/strings | ar | 77 | 0 | 77 | 0 | 0 | 0 | 77 |
+| apps/web/src/i18n/strings | es | 77 | 0 | 77 | 0 | 2 | 0 | 75 |
+| apps/web/src/i18n/strings | fr | 77 | 0 | 77 | 0 | 1 | 0 | 76 |
 | apps/web/src/i18n/strings | hi | 77 | 0 | 77 | 0 | 0 | 0 | 77 |
-| apps/web/src/i18n/strings | ta | 77 | 0 | 76 | 1 | 53 | 0 | 23 |
+| apps/web/src/i18n/strings | hi-Latn | 77 | 0 | 77 | 0 | 0 | 0 | 77 |
+| apps/web/src/i18n/strings | ta | 77 | 0 | 77 | 0 | 0 | 0 | 77 |
 
 Reading the chat rows: a locale with real copy in a review state shown above
 has its own text for those keys; a locale whose real-copy count is 0 there has
@@ -75,22 +100,24 @@ only), so its chat strings come from the English fallback.
 ## Languages listed for chat (Settings)
 
 Settings offers a language for the guided intake/chat flow only when
-that locale has real copy for every chat key in the main patient
-catalog (non-empty and not identical to English; `en` is the
-reference). A locale with only partial or English-copied chat keys
-is not listed until its chat copy is real. This mirrors
-`chatListedLanguages` in `apps/web/src/i18n/resolve.ts`, which
-Settings uses at runtime.
+the free-text chat screen is wired for that locale
+(en, hi, hi-Latn) and the locale has real copy for every
+chat key in the main patient catalog (non-empty and not identical to
+English; `en` is the reference). A locale with only partial or
+English-copied chat keys is not listed until its chat copy is real; a
+locale whose chat screen still renders English is not listed even when
+its catalog is complete. This mirrors `chatListedLanguages` in
+`apps/web/src/i18n/resolve.ts`, which Settings uses at runtime.
 
 | BCP47 | Chat keys with real copy | Chat keys | Listed for chat in Settings |
 | :--- | ---: | ---: | :--- |
 | en | 77 | 77 | yes |
 | hi | 77 | 77 | yes |
 | hi-Latn | 77 | 77 | yes |
-| ta | 23 | 77 | no |
-| ar | 23 | 77 | no |
-| fr | 0 | 77 | no |
-| es | 0 | 77 | no |
+| ta | 77 | 77 | no |
+| ar | 77 | 77 | no |
+| fr | 76 | 77 | no |
+| es | 75 | 77 | no |
 
 ## Language registry locales
 
@@ -98,11 +125,11 @@ Settings uses at runtime.
 | :--- | :--- | :--- |
 | en | full_voice | yes (en.json) |
 | hi | full_voice | yes (hi.json) |
-| hi-Latn | voice_no_tts | no — base hi catalog exists |
+| hi-Latn | voice_no_tts | yes (hi-Latn.json) |
 | ta | full_voice | yes (ta.json) |
 | ar | transcribe_only | yes (ar.json) |
-| fr | text_only | no |
-| es | text_only | no |
+| fr | text_only | yes (fr.json) |
+| es | text_only | yes (es.json) |
 
 A registry locale with no catalog file has no localized strings in this tree;
 every surface falls back for it. Registry tier and review flags live in

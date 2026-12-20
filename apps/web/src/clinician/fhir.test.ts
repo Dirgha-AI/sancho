@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CaseRecord } from "@sancho/core";
 import { DEMO_CASE } from "./screens/ClinicianScreens";
 import { exportCaseFhirJson, fetchCaseFhir } from "./fhir";
+import { validateFhirR4Bundle } from "@sancho/core";
 
 const prescription = {
   id: "30000000-0000-4000-8000-000000000001",
@@ -45,5 +46,26 @@ describe("clinician FHIR export", () => {
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer private-test-token");
     await expect(fetchCaseFhir(fetchFn, { caseId: DEMO_CASE.id, accessToken: "" })).rejects.toThrow("authentication_required");
     expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("exports IPS and profile-shaped bundles offline with no network call", () => {
+    const ips = JSON.parse(exportCaseFhirJson(approvedCase(), "ips"));
+    expect(ips.meta.profile).toContain("http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips");
+    expect(validateFhirR4Bundle(ips)).toEqual([]);
+    const prescription = JSON.parse(exportCaseFhirJson(approvedCase(), "prescription"));
+    expect(prescription.meta.profile).toContain("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
+    expect(validateFhirR4Bundle(prescription)).toEqual([]);
+    const resources = prescription.entry.map((item: { resource: { resourceType: string } }) => item.resource);
+    expect(resources.filter((resource: { resourceType: string }) => resource.resourceType === "MedicationRequest")).toHaveLength(1);
+  });
+
+  it("sends an optional profile as a query parameter while keeping credentials in the header", async () => {
+    const bundle = JSON.parse(exportCaseFhirJson(approvedCase(), "ips"));
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify(bundle), { status: 200 })) as unknown as typeof fetch;
+    await fetchCaseFhir(fetchFn, { caseId: DEMO_CASE.id, accessToken: "private-test-token", profile: "ips" });
+    const [url, init] = vi.mocked(fetchFn).mock.calls[0] ?? [];
+    expect(url).toBe(`/v1/cases/${DEMO_CASE.id}/fhir?profile=ips`);
+    expect(String(url)).not.toContain("private-test-token");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer private-test-token");
   });
 });

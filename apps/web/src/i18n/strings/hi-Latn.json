@@ -1,0 +1,1082 @@
+{
+  "choice.yes": {
+    "text": "han",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.no": {
+    "text": "nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.unsure": {
+    "text": "nishchit nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.repeat": {
+    "text": "dohraen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.stop": {
+    "text": "ruken",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.full_voice": {
+    "text": "purn awaz samarthan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.voice_no_tts": {
+    "text": "voice input, likhit uttar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.transcribe_only": {
+    "text": "bhashan se keval path",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.record_only": {
+    "text": "keval recording, baad mein sansadhit",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.text_only": {
+    "text": "keval path karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.unsupported": {
+    "text": "abhi tak samarthit nahin hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.offline": {
+    "text": "aap offeline han. uttar is device par saheje jaate han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.pending": {
+    "text": "aapke online hone tak bhejne ki pratiksha ki ja rahi hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.sent": {
+    "text": "chikitsak samiksha ke liye saheja gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.title": {
+    "text": "aapatkalin sahayata",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.reason": {
+    "text": "karan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.call": {
+    "text": "112 par call karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.back": {
+    "text": "shuru karne ke liye vaaps",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.emergency": {
+    "text": "aapatkal: abhi 112 par call karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "notice.notReviewed": {
+    "text": "yah prashn abhi kisi anya bhasha mein dikhaya gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "notice.draft": {
+    "text": "machine draft",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "toast.dismiss": {
+    "text": "khaarij karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.title": {
+    "text": "design gailari",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.dialog": {
+    "text": "samvad kholen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.sheet": {
+    "text": "sid panel kholen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.toast": {
+    "text": "adhisuchna dikhaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.progress": {
+    "text": "udaharan pragati",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "consent.intro": {
+    "text": "microphon ka upyog karne se pehle hum aapki anumati mangenge. ek chikitsak aapke uttaron ki samiksha karega. yah app aapatkalin dekhbhal ka sthan nahin leta.",
+    "review": "machine_draft",
+    "clinical": "consent"
+  },
+  "redflag.intro": {
+    "text": "pratyek prashn ka uttar han, nahin ya nishchit nahin mein den.",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "medicine.intro": {
+    "text": "apni dawa keval wahi len jo aapke chikitsak ne aapke nuskhe par likhi ho.",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "brief.title": {
+    "text": "ai-masauda seven sankshipt",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.review": {
+    "text": "chikitsak samiksha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.demo": {
+    "text": "demo chikitsak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.ocrUnconfirmed": {
+    "text": "apusht, photo se",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.approveReminder": {
+    "text": "swikrit karen aur anusmarak banaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.reminder": {
+    "text": "anusmarak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_breathing": {
+    "text": "kya aapko abhi saans lene mein pareshani ho rahi hai?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_chest_pain": {
+    "text": "kya aapko abhi seene mein dard ho raha hai?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_complaint": {
+    "text": "mujhe batao ki aaj tumhe sabse jyada kya pareshan kar raha hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_duration": {
+    "text": "aisa kab se ho raha hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_medicines": {
+    "text": "aap kaun si davaen, vitamin ya poorak lete han? yadi aap jaante hain to kitna sammilit karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_allergies": {
+    "text": "kya aapko koi allergy hai, ya aapko kisi dawa se koi pratikriya hui hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speak": {
+    "text": "bolo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.replay": {
+    "text": "punah chalaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.waiting": {
+    "text": "saheja gaya. pratilikhit hone ki pratiksha men",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "ocr.unconfirmed": {
+    "text": "apusht",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "voiceNotes.title": {
+    "text": "dhwani nots",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.intro": {
+    "text": "is device par ek niji note record karen. mool audio iske pratilekh se juda rahata hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.new": {
+    "text": "voice note record karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.search": {
+    "text": "voice notes khojen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.empty": {
+    "text": "abhi tak koi dhwani note nahin hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.transcript": {
+    "text": "mul-bhasha pratilekh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.createBrief": {
+    "text": "chikitsak sankshipt banaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.briefExplicit": {
+    "text": "yah kriya spasht hai aur swachalit roop se chikitsa tathya nahin banati hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.delete": {
+    "text": "not hataen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.edited": {
+    "text": "sampadit pratilekh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.saveEdit": {
+    "text": "pratilekh sampadan sahejen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.cancelEdit": {
+    "text": "radd karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.edit": {
+    "text": "pratilekh sampadit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.retry": {
+    "text": "pratilekhan punah prayas karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.timestamps": {
+    "text": "timastamped khand",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.noTimestamps": {
+    "text": "is pratilekh ke liye koi timestamp uplabdh nahin hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.history": {
+    "text": "itihas sampadit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.exportTxt": {
+    "text": "TXT niryat karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.exportJson": {
+    "text": "JSON niryat karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.handoffSaved": {
+    "text": "draft clinician handoff is device par saheja gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.kicker": {
+    "text": "sancho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.title": {
+    "text": "aapki parvah, aapke shabdon men",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.intro": {
+    "text": "swasthya seven shuru karen ya ek niji voice note sahejen. aapke mool shabd aapke record se jude rahte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.language": {
+    "text": "bhasha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.activeLanguage": {
+    "text": "sakriya bhasha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.primaryTasks": {
+    "text": "yahan se prarambh karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.startIntake": {
+    "text": "swasthya ka seven shuru karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.startIntakeDescription": {
+    "text": "apni awaaz ya bade button se nirdeshit prashnon ke uttar den.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.startIntakeAction": {
+    "text": "sancho se paramarsh len",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voiceNote": {
+    "text": "voice note record karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voiceNoteDescription": {
+    "text": "apni swayam ki samiksha ya chikitsak ki salah ke liye is upkaran par ek niji note rakhen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voiceNoteAction": {
+    "text": "voice notes kholen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.yourCare": {
+    "text": "aapki saheji gai dekhbhal",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.savedCases": {
+    "text": "saheje gaye mamle",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.savedCasesDescription": {
+    "text": "aapke saheje gaye seven record is device par rakhe jaate han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.viewCases": {
+    "text": "saheje gaye mamle dekhen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.reminders": {
+    "text": "dawa anusmarak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.remindersDescription": {
+    "text": "anusmarak tabhi dikhai dete hain jab koi chikitsak kisi nirdesh ko manjuri de deta hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.viewReminders": {
+    "text": "anusmarak dekhen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.privacyTitle": {
+    "text": "aapki gopniyata aur vikalp",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.privacy": {
+    "text": "ham microphon, camera ya cloud processing ka upyog karne se pehle puchte han. swasthya sambandhi jankari link ya log mein nahin rakhi jaati hai. sahmati aur device bhandaran ki samiksha karne ke liye settings ki janch karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.settings": {
+    "text": "setings",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.online": {
+    "text": "aap online han. saheja gaya karya is device par tab tak rahata hai jab tak wah bhejne ke liye taiyar na ho jaye.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.start": {
+    "text": "recording prarambh karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.stop": {
+    "text": "recording band karo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.consent": {
+    "text": "main is recording ke liye sancho ko apne microphone ka upyog karne dene ke liye sahmat hun.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.back": {
+    "text": "vaaps",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.loading": {
+    "text": "dhwani note load ho raha hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.saved": {
+    "text": "aapka mool audio is device par saheja gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_onset": {
+    "text": "yah pehli baar kab shuru hua?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_pattern": {
+    "text": "kya yah wahin rahata hai, ya aata-jata rahata hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_frequency": {
+    "text": "aisa kitni baar hota hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_location": {
+    "text": "aap ise kahan mahsoos karte han?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_character": {
+    "text": "aap ise apne shabdon mein kaise varnit karenge?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_severity": {
+    "text": "abhi yah kitna majboot ya kathin hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_triggers": {
+    "text": "kya aapne aisi kisi cheez par dhyan diya hai jo ise laati hai ya ise badtar banati hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_relief": {
+    "text": "kya aisa kuch hai jo ise behtar mahsoos karata hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_associated": {
+    "text": "iske saath hi aapne aur kya notice kiya hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_changes": {
+    "text": "kya yah shuru hone ke baad se badal gaya hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_impact": {
+    "text": "yah aapki neend ya samanya gatividhiyon ko kaise prabhavit kar raha hai?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_conditions": {
+    "text": "kya aapki koi swasthya sambandhi samasya chal rahi hai ya pichle operation hue han?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_concerns": {
+    "text": "kya kuch aur hai jo aap chikitsak se janana chahenge?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.chatAction": {
+    "text": "lakshan vartalap prarambh karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voicePromptAction": {
+    "text": "bole gaye sanketon ka upyog karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.secondary": {
+    "text": "jari rakhne ke aur bhi tarike",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.disclaimer": {
+    "text": "sancho chikitsak ki samiksha ke liye aap jo bhi batate hain use record karta hai. isse nidaan nahin hota.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.demoTools": {
+    "text": "demo upkaran",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.demoPatient": {
+    "text": "ek synthetic namuna case load karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.openQueue": {
+    "text": "chikitsak kataar kholen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.home": {
+    "text": "ghar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.intake": {
+    "text": "sevan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.reminders": {
+    "text": "anusmarak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.settings": {
+    "text": "setings",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.questionOf": {
+    "text": "prashn {current} ka {total}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.repeat": {
+    "text": "prashn dohraen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.back": {
+    "text": "vaaps",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.stop": {
+    "text": "sahejen aur samapt karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speakAnswer": {
+    "text": "apna uttar bolo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.saveAnswer": {
+    "text": "uttar sahejen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.continue": {
+    "text": "jari rakhen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.recording": {
+    "text": "recording",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.micUnavailable": {
+    "text": "microfon uplabdh nahin hai. aap text ya button se uttar de sakte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.startChat": {
+    "text": "nirdeshit vartalap prarambh karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.chooseLanguage": {
+    "text": "is baatcheet ke liye bhasha chunen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.chatIntro": {
+    "text": "kuchh chhote prashn chikitsak ki samiksha ke liye aapki chinta ko samajhne mein madad karenge. aap koi bhi prashn chhod sakte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.consentIntro": {
+    "text": "aapke uttar is khule demo mein tab tak rahenge jab tak ki aap alag se cloud sharing ki anumati nahin dete. yah app nidaan nahin karta.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.cloudConsent": {
+    "text": "main in uttaron ko demo clinician seva ko bhejne ke liye sahmat hun.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.yes": {
+    "text": "han",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.no": {
+    "text": "nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.unsure": {
+    "text": "nishchit nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.skip": {
+    "text": "abhi ke liye chhoden",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.typeAnswer": {
+    "text": "apna uttar apne shabdon mein likhen...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.send": {
+    "text": "uttar sahejen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.savedWords": {
+    "text": "aapke shabd is prashn ke saath chikitsak samiksha ke liye rakhe gaye han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.emergency": {
+    "text": "is uttar par tatkal dhyan dene ki aavashyakta ho sakti hai. kripya abhi aapatkalin sahayata len.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.summary": {
+    "text": "apne uttaron ki samiksha karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.summaryIntro": {
+    "text": "aapke uttar aapke dwara sajha ki gai baaton ka record han, nidaan nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.sendToClinician": {
+    "text": "chikitsak samiksha ke liye bhejen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.keepOpen": {
+    "text": "samiksha karte rahen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.cloudRequired": {
+    "text": "cloud sharing band hai. kuch bhi nahin bheja gaya. is case ko bhejne se pehle sajha karne ki anumati den.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.caseCreated": {
+    "text": "mamla chikitsak samiksha (synthetic demo) ke liye bheja gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.home": {
+    "text": "ghar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.urgent": {
+    "text": "atyavashyak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.ready": {
+    "text": "taiyar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.saving": {
+    "text": "saheja ja raha hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.title": {
+    "text": "aawaj ka seven anuplabdh hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.subtitle": {
+    "text": "chikitsiy samiksha puri hone tak dhwani pravah aksham hai. iske bajay tap mode ka upyog karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.start": {
+    "text": "bolna shuru karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.connecting": {
+    "text": "kanect ho raha hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stop": {
+    "text": "samapt karen aur samiksha karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.useTapMode": {
+    "text": "iske bajay tap mode ka upyog karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.waiting": {
+    "text": "sahayak ki pratiksha men...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableTitle": {
+    "text": "aawaz abhi anuplabdh hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableBody": {
+    "text": "aawaj seven niyamon ki naidanik samiksha lambit hai. aap apne uttaron par tap karke jaari rakh sakte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneCloud": {
+    "text": "cloud voice asistent",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneLocal": {
+    "text": "sthaniy awaz sahayak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.consentRequired": {
+    "text": "praarambh karne se pehle anumatiyon mein microphone aur cloud processing ki anumati den.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.refused": {
+    "text": "is device ko voice visit kholne ki anumati nahin hai. kripya tap mode ka upyog karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stillLevelHint": {
+    "text": "mik shant lagta hai - mike button tap karen ya kareeb jaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.question.q_breathing": {
+    "text": "kya aapko abhi saans lene mein pareshani ho rahi hai?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "voice.question.q_chest_pain": {
+    "text": "kya aapko abhi seene mein dard ho raha hai?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "receipt.title": {
+    "text": "hastaksharit anumodan satyapit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.subtitle": {
+    "text": "is device par is rasid ki janch ki jaati hai. koi network nahin, koi server nahin, jarikarta par koi bharosa nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.checking": {
+    "text": "jaanch ho rahi hai...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.verified": {
+    "text": "satyapit",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.notVerified": {
+    "text": "satyapit nahin",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.fieldsHeading": {
+    "text": "saat hastaksharit fild",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.tamper": {
+    "text": "ek kshetra ke saath chhedchhad",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.restore": {
+    "text": "rasid punarsthapit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.offlineNote": {
+    "text": "yah jaanch isi device par hoti hai. kisi network ka upyog nahin kiya jata.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.title": {
+    "text": "aapne kaha:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.confirm": {
+    "text": "han, maine yahi kaha tha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.retry": {
+    "text": "pakd mein nahin aaya - phir se kahna",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.checkMedicines": {
+    "text": "dawa ke naam janchen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.mayStillMishear": {
+    "text": "ho sakta hai ki maine abhi bhi kuch galat suna ho, isliye kripya dhyan se jaanchen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.clinicianReviewTitle": {
+    "text": "aapki dekhbhal team ke liye saheja gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.reasonNotSure": {
+    "text": "aapne kaha ki aap iske baare mein nishchit nahin han, isliye aapka chikitsak iski janch karega.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.reasonDidntCatch": {
+    "text": "do baar prayas karne ke baad bhi hum aapki baat ki pushti nahin kar sake, isliye aapka chikitsak iski janch karega.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlocked": {
+    "text": "aapke bole gaye uttar submit nahin kiye gaye. kuch bhi nahin bheja gaya. apni anumatiyan jaanchen, ya iske bajay tap karke uttar den.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlockedMic": {
+    "text": "microphon anumati band hai, isliye aapke bole gaye uttar submit nahin kiye gaye. anumatiyon mein microphone ko anumati den, ya iske bajay tap karke uttar den.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlockedCloud": {
+    "text": "cloud processing anumati band hai, isliye aapke bole gaye uttar submit nahin kiye gaye. anumatiyon mein cloud processing ki anumati den, ya iske bajay tap karke uttar den.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.title": {
+    "text": "regulater trace viewer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.denied": {
+    "text": "tress vivaran keval niyamakon aur developers ke liye uplabdh han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.showTrace": {
+    "text": "tress dikhaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.hideTrace": {
+    "text": "tress chhipayen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.exportBundle": {
+    "text": "niryat niyamak bandal (PR5 hastakshar karega)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.rowsHash": {
+    "text": "rowHash",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.tableVersion": {
+    "text": "taalika sanskaran",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.events": {
+    "text": "ghatnaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.lanes": {
+    "text": "galiyan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.gateSummary": {
+    "text": "gate faisle",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.detail": {
+    "text": "vivran",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.empty": {
+    "text": "is trace mein koi ghatna nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.fixtureNote": {
+    "text": "synthetic fixture - live data nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.traceError": {
+    "text": "trace ko surakshit roop se nahin khola ja saka. punah prayas karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.traceOn": {
+    "text": "tress chalu karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.minutesLeft": {
+    "text": "minut bache han",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.minuteLeft": {
+    "text": "minut baaki hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "Baat karne ke liye daba kar rakhein, ya shuru/band karne ke liye tap karein",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "Baat karne ke liye daba kar rakhein. Quick tap shuru ya band karta hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "Mera jawab sunayein",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "Aapka jawab baj raha hai…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "Bolna band karein",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "Is device par read-back audio uplabdh nahi hai. Aapke shabd upar dikhaye gaye hain.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "Read-back band ho gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "Apne shabdon mein, aapne kya samjha?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "Jo suna hai woh humein batayein taaki hum check kar sakein.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "Samajh nahi aaya. Kripya phir se bolein.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "Theek se samajh nahi aaya. Kripya phir se bolein.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "Kuch sunai nahi diya. Kripya phir koshish karein.",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

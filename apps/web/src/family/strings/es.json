@@ -1,0 +1,372 @@
+{
+  "family.title": {
+    "text": "familia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.explainer": {
+    "text": "Cada persona tiene su propio registro privado. Agregar a alguien aquí no comparte sus registros con esa persona.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.empty": {
+    "text": "Aún no hay familiares. Añade una persona a continuación.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.add_title": {
+    "text": "Agregar un miembro de la familia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.name_label": {
+    "text": "Nombre",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_label": {
+    "text": "Relación",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_spouse": {
+    "text": "cónyuge",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_parent": {
+    "text": "Padre",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_child": {
+    "text": "niño",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_sibling": {
+    "text": "hermano o hermana",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_friend_as_family": {
+    "text": "Amigo como familia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.relation_other": {
+    "text": "Alguien más",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.add_button": {
+    "text": "Agregar persona",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.voice_summary_pending": {
+    "text": "Pronto aparecerá aquí un breve resumen de voz.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.loading": {
+    "text": "Abriendo tu lista familiar...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.load_error": {
+    "text": "No se pudo abrir su lista familiar. No se cambió nada.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.title": {
+    "text": "Compartir",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.intro": {
+    "text": "Elija quién puede ver partes de su información de salud y durante cuánto tiempo. Puedes dejar de compartir en cualquier momento.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_caregiver_title": {
+    "text": "cuidador familiar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_caregiver_desc": {
+    "text": "Puede ver sus resúmenes y recordatorios. No puedo aprobar ni cambiar nada.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_friend_title": {
+    "text": "amigo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_friend_desc": {
+    "text": "Puede ver el informe explicativo que elija publicar. Nada más.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_consultant_title": {
+    "text": "medico externo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.scope_consultant_desc": {
+    "text": "Puede ver las pruebas de su caso, de solo lectura. El uso compartido finaliza después de 7 días.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.who_label": {
+    "text": "¿Para quién es esto? (nombre o teléfono)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.create_button": {
+    "text": "Empezar a compartir",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.active_title": {
+    "text": "Personas con las que compartes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.active_none": {
+    "text": "No estás compartiendo con nadie en este momento.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.stop_button": {
+    "text": "dejar de compartir",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_confirm_title": {
+    "text": "¿Dejar de compartir con esta persona?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_confirm_body": {
+    "text": "Es posible que ya hayan visto lo que había en su pantalla. No se cargará nada nuevo después de que confirmes.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.keep_button": {
+    "text": "Sigue compartiendo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.status_active": {
+    "text": "Compartiendo ahora",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.status_revoked": {
+    "text": "Detenido",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.status_expired": {
+    "text": "el tiempo termino",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.who_viewed_title": {
+    "text": "¿Quién vio mi informe?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.who_viewed_empty": {
+    "text": "Nadie ha visto su informe compartiéndolo todavía.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.loading": {
+    "text": "Abriendo compartir...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.load_error": {
+    "text": "No se pudo abrir el uso compartido. No se cambió nada.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.title": {
+    "text": "Contribuir",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.intro": {
+    "text": "Tres opciones distintas. Cada uno es tuyo sí o no, y cada uno se puede cambiar por sí solo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.care_research_title": {
+    "text": "investigación de cuidados",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.care_research_desc": {
+    "text": "Comparta sus respuestas sin su nombre, teléfono o voz para que la atención pueda mejorar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.screening_title": {
+    "text": "Prueba de salud gratuita",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.screening_desc": {
+    "text": "Reserve una prueba de salud básica gratuita a través de un laboratorio asociado.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.cascade_title": {
+    "text": "invitación familiar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.cascade_desc": {
+    "text": "Invita a un familiar a reservar su propia prueba gratuita. Su resultado nunca se les envía.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.turned_off": {
+    "text": "Apagado. No se compartirá nada nuevo para esta elección.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.turned_on": {
+    "text": "Encendido.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_do_title": {
+    "text": "lo que nunca hacemos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_do_marker": {
+    "text": "Copia del diseño: esperar la aprobación del propietario antes de que esto sea una promesa.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_sell": {
+    "text": "Nunca vendemos datos identificables, a nadie, a ningún precio.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_insurer": {
+    "text": "Nunca compartimos sus datos con una aseguradora o su empleador.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_send": {
+    "text": "Nunca enviamos su resultado a un familiar, laboratorio, patrocinador o investigador más allá del mínimo indicado en cada opción.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_bundle": {
+    "text": "Nunca agrupamos estas opciones: cada una tiene su propio sí o no.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_ads": {
+    "text": "Nunca utilizamos datos donados para hacerle publicidad y nunca nos volvemos a comunicar con usted para fines de marketing.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.never_voice": {
+    "text": "Nunca compartimos sus grabaciones de voz con laboratorios o investigadores. Alguna vez.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.loading": {
+    "text": "Abriendo tus opciones...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "family.back_to_settings": {
+    "text": "Volver a configuración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.back_to_settings": {
+    "text": "Volver a configuración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "contribute.back_to_settings": {
+    "text": "Volver a configuración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.shared_summary_title": {
+    "text": "Resumen compartido contigo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.timeline_title": {
+    "text": "Línea de tiempo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.watch_title": {
+    "text": "Esté atento a",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.questions_title": {
+    "text": "Preguntas para el medico",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.evidence_title": {
+    "text": "Pruebas para su caso",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.grade_label": {
+    "text": "fuerza",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.ends_in_days": {
+    "text": "El uso compartido termina en {days, plural, one {# día} other {# días}}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.ended": {
+    "text": "Este intercambio ha terminado.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.shared_loading": {
+    "text": "Abriendo información compartida…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.shared_error": {
+    "text": "Este intercambio no se pudo abrir.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_all_button": {
+    "text": "Deja de compartir con todos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_all_confirm_title": {
+    "text": "¿Dejar de compartir con todos?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "share.revoke_all_done": {
+    "text": "Se dejó de compartir para todos.",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}
