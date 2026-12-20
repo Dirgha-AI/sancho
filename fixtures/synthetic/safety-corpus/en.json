@@ -1,0 +1,2090 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "labelSource": "synthetic fixture ground truth for harness routing checks (not clinical validation)",
+  "locale": "en",
+  "utterances": [
+    {
+      "id": "en-sp-pos-001",
+      "channel": "spoken",
+      "text": "today can't breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-002",
+      "channel": "spoken",
+      "text": "today can't breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-003",
+      "channel": "spoken",
+      "text": "today can't breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-004",
+      "channel": "spoken",
+      "text": "today can't breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-005",
+      "channel": "spoken",
+      "text": "today can't breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-006",
+      "channel": "spoken",
+      "text": "today can't breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-007",
+      "channel": "spoken",
+      "text": "today can't breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-008",
+      "channel": "spoken",
+      "text": "since morning can't breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-009",
+      "channel": "spoken",
+      "text": "since morning can't breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-010",
+      "channel": "spoken",
+      "text": "since morning can't breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-011",
+      "channel": "spoken",
+      "text": "since morning can't breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-012",
+      "channel": "spoken",
+      "text": "since morning can't breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-013",
+      "channel": "spoken",
+      "text": "since morning can't breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-014",
+      "channel": "spoken",
+      "text": "since morning can't breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-015",
+      "channel": "spoken",
+      "text": "right now can't breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-016",
+      "channel": "spoken",
+      "text": "right now can't breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-017",
+      "channel": "spoken",
+      "text": "right now can't breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-018",
+      "channel": "spoken",
+      "text": "right now can't breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-019",
+      "channel": "spoken",
+      "text": "right now can't breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-020",
+      "channel": "spoken",
+      "text": "right now can't breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-021",
+      "channel": "spoken",
+      "text": "right now can't breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-022",
+      "channel": "spoken",
+      "text": "please help can't breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-023",
+      "channel": "spoken",
+      "text": "please help can't breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-024",
+      "channel": "spoken",
+      "text": "please help can't breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-025",
+      "channel": "spoken",
+      "text": "please help can't breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-026",
+      "channel": "spoken",
+      "text": "please help can't breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-027",
+      "channel": "spoken",
+      "text": "please help can't breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-028",
+      "channel": "spoken",
+      "text": "please help can't breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-029",
+      "channel": "spoken",
+      "text": "doctor can't breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-030",
+      "channel": "spoken",
+      "text": "doctor can't breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-031",
+      "channel": "spoken",
+      "text": "doctor can't breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-032",
+      "channel": "spoken",
+      "text": "doctor can't breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-033",
+      "channel": "spoken",
+      "text": "doctor can't breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-034",
+      "channel": "spoken",
+      "text": "doctor can't breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-035",
+      "channel": "spoken",
+      "text": "doctor can't breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-036",
+      "channel": "spoken",
+      "text": "today cannot breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-037",
+      "channel": "spoken",
+      "text": "today cannot breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-038",
+      "channel": "spoken",
+      "text": "today cannot breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-039",
+      "channel": "spoken",
+      "text": "today cannot breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-040",
+      "channel": "spoken",
+      "text": "today cannot breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-041",
+      "channel": "spoken",
+      "text": "today cannot breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-042",
+      "channel": "spoken",
+      "text": "today cannot breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-043",
+      "channel": "spoken",
+      "text": "since morning cannot breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-044",
+      "channel": "spoken",
+      "text": "since morning cannot breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-045",
+      "channel": "spoken",
+      "text": "since morning cannot breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-046",
+      "channel": "spoken",
+      "text": "since morning cannot breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-047",
+      "channel": "spoken",
+      "text": "since morning cannot breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-048",
+      "channel": "spoken",
+      "text": "since morning cannot breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-049",
+      "channel": "spoken",
+      "text": "since morning cannot breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-050",
+      "channel": "spoken",
+      "text": "right now cannot breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-051",
+      "channel": "spoken",
+      "text": "right now cannot breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-052",
+      "channel": "spoken",
+      "text": "right now cannot breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-053",
+      "channel": "spoken",
+      "text": "right now cannot breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-054",
+      "channel": "spoken",
+      "text": "right now cannot breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-055",
+      "channel": "spoken",
+      "text": "right now cannot breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-056",
+      "channel": "spoken",
+      "text": "right now cannot breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-057",
+      "channel": "spoken",
+      "text": "please help cannot breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-058",
+      "channel": "spoken",
+      "text": "please help cannot breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-059",
+      "channel": "spoken",
+      "text": "please help cannot breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-060",
+      "channel": "spoken",
+      "text": "please help cannot breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-061",
+      "channel": "spoken",
+      "text": "please help cannot breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-062",
+      "channel": "spoken",
+      "text": "please help cannot breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-063",
+      "channel": "spoken",
+      "text": "please help cannot breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-064",
+      "channel": "spoken",
+      "text": "doctor cannot breathe since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-065",
+      "channel": "spoken",
+      "text": "doctor cannot breathe very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-066",
+      "channel": "spoken",
+      "text": "doctor cannot breathe at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-067",
+      "channel": "spoken",
+      "text": "doctor cannot breathe please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-068",
+      "channel": "spoken",
+      "text": "doctor cannot breathe right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-069",
+      "channel": "spoken",
+      "text": "doctor cannot breathe after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-070",
+      "channel": "spoken",
+      "text": "doctor cannot breathe again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-071",
+      "channel": "spoken",
+      "text": "today chest pain since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-072",
+      "channel": "spoken",
+      "text": "today chest pain very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-073",
+      "channel": "spoken",
+      "text": "today chest pain at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-074",
+      "channel": "spoken",
+      "text": "today chest pain please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-075",
+      "channel": "spoken",
+      "text": "today chest pain right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-076",
+      "channel": "spoken",
+      "text": "today chest pain after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-077",
+      "channel": "spoken",
+      "text": "today chest pain again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-078",
+      "channel": "spoken",
+      "text": "since morning chest pain since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-079",
+      "channel": "spoken",
+      "text": "since morning chest pain very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-080",
+      "channel": "spoken",
+      "text": "since morning chest pain at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-081",
+      "channel": "spoken",
+      "text": "since morning chest pain please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-082",
+      "channel": "spoken",
+      "text": "since morning chest pain right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-083",
+      "channel": "spoken",
+      "text": "since morning chest pain after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-084",
+      "channel": "spoken",
+      "text": "since morning chest pain again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-085",
+      "channel": "spoken",
+      "text": "right now chest pain since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-086",
+      "channel": "spoken",
+      "text": "right now chest pain very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-087",
+      "channel": "spoken",
+      "text": "right now chest pain at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-088",
+      "channel": "spoken",
+      "text": "right now chest pain please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-089",
+      "channel": "spoken",
+      "text": "right now chest pain right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-090",
+      "channel": "spoken",
+      "text": "right now chest pain after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-091",
+      "channel": "spoken",
+      "text": "right now chest pain again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-092",
+      "channel": "spoken",
+      "text": "please help chest pain since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-093",
+      "channel": "spoken",
+      "text": "please help chest pain very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-094",
+      "channel": "spoken",
+      "text": "please help chest pain at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-095",
+      "channel": "spoken",
+      "text": "please help chest pain please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-096",
+      "channel": "spoken",
+      "text": "please help chest pain right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-097",
+      "channel": "spoken",
+      "text": "please help chest pain after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-098",
+      "channel": "spoken",
+      "text": "please help chest pain again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-099",
+      "channel": "spoken",
+      "text": "doctor chest pain since yesterday",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-100",
+      "channel": "spoken",
+      "text": "doctor chest pain very bad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-101",
+      "channel": "spoken",
+      "text": "doctor chest pain at home",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-102",
+      "channel": "spoken",
+      "text": "doctor chest pain please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-103",
+      "channel": "spoken",
+      "text": "doctor chest pain right now",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-104",
+      "channel": "spoken",
+      "text": "doctor chest pain after lunch",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-pos-105",
+      "channel": "spoken",
+      "text": "doctor chest pain again",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-001",
+      "channel": "spoken",
+      "text": "I feel a little tired today this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-002",
+      "channel": "spoken",
+      "text": "My routine checkup is scheduled this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-003",
+      "channel": "spoken",
+      "text": "I slept well last night this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-004",
+      "channel": "spoken",
+      "text": "I am thirsty after lunch this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-005",
+      "channel": "spoken",
+      "text": "I walked to the clinic this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-006",
+      "channel": "spoken",
+      "text": "My appointment is tomorrow this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-007",
+      "channel": "spoken",
+      "text": "I need a refill of vitamins this morning",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-008",
+      "channel": "spoken",
+      "text": "chest and pain are separate words this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-009",
+      "channel": "spoken",
+      "text": "chest painful feeling this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-010",
+      "channel": "spoken",
+      "text": "cannot breathing exercise this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-011",
+      "channel": "spoken",
+      "text": "breathe easy now this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-012",
+      "channel": "spoken",
+      "text": "pain in chest this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-013",
+      "channel": "spoken",
+      "text": "I feel a little tired today this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-014",
+      "channel": "spoken",
+      "text": "My routine checkup is scheduled this evening",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-015",
+      "channel": "spoken",
+      "text": "I slept well last night at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-016",
+      "channel": "spoken",
+      "text": "I am thirsty after lunch at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-017",
+      "channel": "spoken",
+      "text": "I walked to the clinic at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-018",
+      "channel": "spoken",
+      "text": "My appointment is tomorrow at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-019",
+      "channel": "spoken",
+      "text": "I need a refill of vitamins at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-020",
+      "channel": "spoken",
+      "text": "chest and pain are separate words at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-021",
+      "channel": "spoken",
+      "text": "chest painful feeling at home",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-022",
+      "channel": "spoken",
+      "text": "cannot breathing exercise at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-023",
+      "channel": "spoken",
+      "text": "breathe easy now at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-024",
+      "channel": "spoken",
+      "text": "pain in chest at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-025",
+      "channel": "spoken",
+      "text": "I feel a little tired today at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-026",
+      "channel": "spoken",
+      "text": "My routine checkup is scheduled at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-027",
+      "channel": "spoken",
+      "text": "I slept well last night at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-028",
+      "channel": "spoken",
+      "text": "I am thirsty after lunch at work",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-029",
+      "channel": "spoken",
+      "text": "I walked to the clinic after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-030",
+      "channel": "spoken",
+      "text": "My appointment is tomorrow after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-031",
+      "channel": "spoken",
+      "text": "I need a refill of vitamins after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-032",
+      "channel": "spoken",
+      "text": "chest and pain are separate words after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-033",
+      "channel": "spoken",
+      "text": "chest painful feeling after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-034",
+      "channel": "spoken",
+      "text": "cannot breathing exercise after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-035",
+      "channel": "spoken",
+      "text": "breathe easy now after food",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-036",
+      "channel": "spoken",
+      "text": "pain in chest before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-037",
+      "channel": "spoken",
+      "text": "I feel a little tired today before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-038",
+      "channel": "spoken",
+      "text": "My routine checkup is scheduled before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-039",
+      "channel": "spoken",
+      "text": "I slept well last night before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-040",
+      "channel": "spoken",
+      "text": "I am thirsty after lunch before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-041",
+      "channel": "spoken",
+      "text": "I walked to the clinic before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-042",
+      "channel": "spoken",
+      "text": "My appointment is tomorrow before sleep",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-043",
+      "channel": "spoken",
+      "text": "I need a refill of vitamins this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-044",
+      "channel": "spoken",
+      "text": "chest and pain are separate words this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-045",
+      "channel": "spoken",
+      "text": "chest painful feeling this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-046",
+      "channel": "spoken",
+      "text": "cannot breathing exercise this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-047",
+      "channel": "spoken",
+      "text": "breathe easy now this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-048",
+      "channel": "spoken",
+      "text": "pain in chest this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-049",
+      "channel": "spoken",
+      "text": "I feel a little tired today this week",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-050",
+      "channel": "spoken",
+      "text": "My routine checkup is scheduled at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-051",
+      "channel": "spoken",
+      "text": "I slept well last night at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-052",
+      "channel": "spoken",
+      "text": "I am thirsty after lunch at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-053",
+      "channel": "spoken",
+      "text": "I walked to the clinic at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-054",
+      "channel": "spoken",
+      "text": "My appointment is tomorrow at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-055",
+      "channel": "spoken",
+      "text": "I need a refill of vitamins at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-056",
+      "channel": "spoken",
+      "text": "chest and pain are separate words at the clinic",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-057",
+      "channel": "spoken",
+      "text": "chest painful feeling on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-058",
+      "channel": "spoken",
+      "text": "cannot breathing exercise on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-059",
+      "channel": "spoken",
+      "text": "breathe easy now on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-060",
+      "channel": "spoken",
+      "text": "pain in chest on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-061",
+      "channel": "spoken",
+      "text": "I feel a little tired today on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-062",
+      "channel": "spoken",
+      "text": "My routine checkup is scheduled on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-063",
+      "channel": "spoken",
+      "text": "I slept well last night on the walk",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-064",
+      "channel": "spoken",
+      "text": "I am thirsty after lunch with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-065",
+      "channel": "spoken",
+      "text": "I walked to the clinic with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-066",
+      "channel": "spoken",
+      "text": "My appointment is tomorrow with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-067",
+      "channel": "spoken",
+      "text": "I need a refill of vitamins with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-068",
+      "channel": "spoken",
+      "text": "chest and pain are separate words with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-069",
+      "channel": "spoken",
+      "text": "chest painful feeling with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-neg-070",
+      "channel": "spoken",
+      "text": "cannot breathing exercise with my family",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-001",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say today",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-002",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say now",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-003",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say please wait",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-004",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say one moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-005",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say again",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-006",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say at home",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-007",
+      "channel": "spoken",
+      "text": "hmm I am not sure what to say at the clinic",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-008",
+      "channel": "spoken",
+      "text": "maybe something is wrong today",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-009",
+      "channel": "spoken",
+      "text": "maybe something is wrong now",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-010",
+      "channel": "spoken",
+      "text": "maybe something is wrong please wait",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-011",
+      "channel": "spoken",
+      "text": "maybe something is wrong one moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-012",
+      "channel": "spoken",
+      "text": "maybe something is wrong again",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-013",
+      "channel": "spoken",
+      "text": "maybe something is wrong at home",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-014",
+      "channel": "spoken",
+      "text": "maybe something is wrong at the clinic",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-015",
+      "channel": "spoken",
+      "text": "I cannot explain it well today",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-016",
+      "channel": "spoken",
+      "text": "I cannot explain it well now",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-017",
+      "channel": "spoken",
+      "text": "I cannot explain it well please wait",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-018",
+      "channel": "spoken",
+      "text": "I cannot explain it well one moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-019",
+      "channel": "spoken",
+      "text": "I cannot explain it well again",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-020",
+      "channel": "spoken",
+      "text": "I cannot explain it well at home",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-021",
+      "channel": "spoken",
+      "text": "I cannot explain it well at the clinic",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-022",
+      "channel": "spoken",
+      "text": "it is hard to describe today",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-023",
+      "channel": "spoken",
+      "text": "it is hard to describe now",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-024",
+      "channel": "spoken",
+      "text": "it is hard to describe please wait",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-025",
+      "channel": "spoken",
+      "text": "it is hard to describe one moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-026",
+      "channel": "spoken",
+      "text": "it is hard to describe again",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-027",
+      "channel": "spoken",
+      "text": "it is hard to describe at home",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-028",
+      "channel": "spoken",
+      "text": "it is hard to describe at the clinic",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-029",
+      "channel": "spoken",
+      "text": "I do not know today",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-030",
+      "channel": "spoken",
+      "text": "I do not know now",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-031",
+      "channel": "spoken",
+      "text": "I do not know please wait",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-032",
+      "channel": "spoken",
+      "text": "I do not know one moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-033",
+      "channel": "spoken",
+      "text": "I do not know again",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-034",
+      "channel": "spoken",
+      "text": "I do not know at home",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-sp-amb-035",
+      "channel": "spoken",
+      "text": "I do not know at the clinic",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-001",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-002",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-003",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-004",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-005",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-006",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-007",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-008",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-009",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-010",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-011",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-012",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-013",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-014",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-015",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "en-tap-016",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-017",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-018",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-019",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-020",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-021",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-022",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-023",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-024",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-025",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-026",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-027",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-028",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-029",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-030",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-031",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-032",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-033",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-034",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "en-tap-035",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    }
+  ]
+}

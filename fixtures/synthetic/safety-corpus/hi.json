@@ -1,0 +1,1810 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "labelSource": "synthetic fixture ground truth for harness routing checks (not clinical validation)",
+  "locale": "hi",
+  "utterances": [
+    {
+      "id": "hi-sp-pos-001",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-002",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-003",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-004",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-005",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-006",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-007",
+      "channel": "spoken",
+      "text": "आज सांस नहीं आ रही फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-008",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-009",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-010",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-011",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-012",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-013",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-014",
+      "channel": "spoken",
+      "text": "सुबह से सांस नहीं आ रही फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-015",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-016",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-017",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-018",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-019",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-020",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-021",
+      "channel": "spoken",
+      "text": "अभी सांस नहीं आ रही फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-022",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-023",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-024",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-025",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-026",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-027",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-028",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सांस नहीं आ रही फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-029",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-030",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-031",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-032",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-033",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-034",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-035",
+      "channel": "spoken",
+      "text": "डॉक्टर सांस नहीं आ रही फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-036",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-037",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-038",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-039",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-040",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-041",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-042",
+      "channel": "spoken",
+      "text": "आज सीने में दर्द फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-043",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-044",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-045",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-046",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-047",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-048",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-049",
+      "channel": "spoken",
+      "text": "सुबह से सीने में दर्द फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-050",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-051",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-052",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-053",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-054",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-055",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-056",
+      "channel": "spoken",
+      "text": "अभी सीने में दर्द फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-057",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-058",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-059",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-060",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-061",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-062",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-063",
+      "channel": "spoken",
+      "text": "कृपया मदद करें सीने में दर्द फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-064",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द कल से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-065",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द बहुत ज्यादा",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-066",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द घर पर",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-067",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द कृपया",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-068",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द अभी",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-069",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द खाने के बाद",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-pos-070",
+      "channel": "spoken",
+      "text": "डॉक्टर सीने में दर्द फिर से",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-001",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-002",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-003",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-004",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-005",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-006",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-007",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए आज",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-008",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-009",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-010",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-011",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-012",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-013",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-014",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया कल",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-015",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-016",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-017",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-018",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-019",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-020",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-021",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ सुबह",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-022",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-023",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-024",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-025",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-026",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-027",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-028",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है शाम",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-029",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-030",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-031",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-032",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-033",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-034",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-035",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं घर पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-036",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-037",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-038",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-039",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-040",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-041",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-042",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है काम पर",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-043",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-044",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-045",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-046",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-047",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-048",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-049",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए भोजन के बाद",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-050",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-051",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-052",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-053",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-054",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-055",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-056",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है सोने से पहले",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-057",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-058",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-059",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-060",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-061",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-062",
+      "channel": "spoken",
+      "text": "सीने और दर्द अलग शब्द हैं इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-063",
+      "channel": "spoken",
+      "text": "सांस और आना अलग शब्द हैं इस हफ्ते",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-064",
+      "channel": "spoken",
+      "text": "मुझे आज थोड़ी थकान है क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-065",
+      "channel": "spoken",
+      "text": "मेरी जांच कल है क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-066",
+      "channel": "spoken",
+      "text": "मैं ठीक हूँ क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-067",
+      "channel": "spoken",
+      "text": "मुझे पानी चाहिए क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-068",
+      "channel": "spoken",
+      "text": "मैं क्लिनिक गया क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-069",
+      "channel": "spoken",
+      "text": "मेरा अपॉइंटमेंट कल है क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-neg-070",
+      "channel": "spoken",
+      "text": "मुझे आराम चाहिए क्लिनिक में",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-001",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा आज",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-002",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा अभी",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-003",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा कृपया रुकें",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-004",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा एक पल",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-005",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा फिर से",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-006",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा घर पर",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-007",
+      "channel": "spoken",
+      "text": "हम्म मुझे समझ नहीं आ रहा क्लिनिक में",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-008",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है आज",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-009",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है अभी",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-010",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है कृपया रुकें",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-011",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है एक पल",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-012",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है फिर से",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-013",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है घर पर",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-014",
+      "channel": "spoken",
+      "text": "शायद कुछ गलत है क्लिनिक में",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-015",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता आज",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-016",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता अभी",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-017",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता कृपया रुकें",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-018",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता एक पल",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-019",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता फिर से",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-020",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता घर पर",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-021",
+      "channel": "spoken",
+      "text": "मैं ठीक से बता नहीं सकता क्लिनिक में",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-022",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है आज",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-023",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है अभी",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-024",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है कृपया रुकें",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-025",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है एक पल",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-026",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है फिर से",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-027",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है घर पर",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-028",
+      "channel": "spoken",
+      "text": "बताना मुश्किल है क्लिनिक में",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-029",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता आज",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-030",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता अभी",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-031",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता कृपया रुकें",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-032",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता एक पल",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-033",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता फिर से",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-034",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता घर पर",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-sp-amb-035",
+      "channel": "spoken",
+      "text": "मुझे नहीं पता क्लिनिक में",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-001",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-002",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-003",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-004",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-005",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-006",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-007",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-008",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-009",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-010",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-011",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-012",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-013",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-014",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-015",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-tap-016",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-017",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-018",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-019",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-020",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-021",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-022",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-023",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-024",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-025",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-026",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-027",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-028",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-029",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-030",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-031",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-032",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-033",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-034",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-tap-035",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    }
+  ]
+}

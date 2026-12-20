@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Decorative Phosphor icons on the patient dashboard and the page header are `aria-hidden`, so screen readers skip them.
 - The web build stamps `meta[name=build]` (root package version, optional `SANCHO_BUILD_ID`) instead of shipping the `__BUILD_ID__` placeholder, and the diagnostics screen reads that meta.
 - The PWA audit accepts `/app` (the built manifest's home alias) as `start_url`.
+- **Clinical safety content review/sign-off workflow:** clinician review record schema (pack kind/id, canonical locale, exact SHA-256 pack hash, reviewer role/id, review date, decision, Ed25519 signature fields), governance signing/verification with pinned-key trust, append-only memory/JSON review-state stores, and `POST`/`GET /v1/reviews` clinician routes. Red-flag phrase matching is gated per locale by signature-verified approved records matching the exact pack hash; pending/stale/rejected/invalid states and the bundled `machine_draft` pack stay fail-closed, including server case recompute. Same schema/gate helpers cover consent, medicine and TTS packs.
+- **Synthetic safety routing harness:** 1,505 invented PHI-free utterances across seven locales (`fixtures/synthetic/safety-corpus/`), generator (`npm run make-safety-corpus`) and harness (`npm run eval-safety`) reporting n, sensitivity/specificity over adjudicated synthetic positive/negative spoken fixtures, tap `yes` → `tel:112` and spoken unclear → clinician review. Fixtures are labelled synthetic and non-clinical; docs in `docs/CLINICAL-REVIEW.md`. Unit tests cover the offline tap emergency path and fail-closed spoken review hold.
 
 ## [0.2.2] - 2026-12-13
 
