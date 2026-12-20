@@ -1,0 +1,472 @@
+{
+  "research.title": {
+    "text": "Plan de recherche personnel",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.intro": {
+    "text": "Transformez votre propre cas en une question qu'un clinicien peut vérifier. Rien ne quitte cet appareil tant que vous n'autorisez pas le partage de recherche séparé ci-dessous.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentLabel": {
+    "text": "Partagez une copie épurée de mon cas afin qu'un mémoire de recherche puisse être rédigé pour mon clinicien. Mon nom, mon téléphone, mon e-mail et mes identifiants ne quittent jamais cet appareil.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOn": {
+    "text": "Le partage de recherche est activé pour cet instantané.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.consentStateOff": {
+    "text": "Le partage de recherche est désactivé. Le garde bloque le dossier de recherche.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotTitle": {
+    "text": "Que laisserait cet appareil",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveTitle": {
+    "text": "Ne quitte jamais cet appareil",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.neverLeaveLine": {
+    "text": "Le nom, le téléphone, l'e-mail et les identifiants ne quittent jamais cet appareil.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.briefTitle": {
+    "text": "Résumé de recherche",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedTitle": {
+    "text": "Brief de recherche bloqué par le gardien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.playGuidedDemo": {
+    "text": "Jouer à la démo guidée",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearSummary": {
+    "text": "Écoutez le résumé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.hearUnavailable": {
+    "text": "L'écoute du résumé n'est pas disponible sur cet appareil (pas de voix vocales). Lisez plutôt le texte récapitulatif.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step1Title": {
+    "text": "Étape 1 — Consentement séparé pour la recherche",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step2Prefix": {
+    "text": "Étape 2 —",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.step3Prefix": {
+    "text": "Étape 3 —",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.guardLabel": {
+    "text": "Garde brève de recherche",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.blockedBody": {
+    "text": "Le gardien a refusé de rédiger un mémoire de recherche. Rien n'a été créé ou envoyé. Activez le partage de recherche à l’étape 1 pour prévisualiser la rediffusion étiquetée.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonConsentMissing": {
+    "text": "Le consentement à la recherche est OFF, donc un mémoire de recherche est refusé.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftClamped": {
+    "text": "Un projet de modèle est bridé : il permet d'informer un clinicien, de ne jamais procéder seul.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonModelDraftReview": {
+    "text": "Une ébauche de modèle conséquente nécessite un clinicien avant que quoi que ce soit ne se produise.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonRedFlagUnclear": {
+    "text": "Les signaux d’alarme ne sont pas clairs dans cet instantané, un clinicien doit donc les examiner.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.reasonLowAsr": {
+    "text": "La confiance auditive était faible, alors le gardien s'abstient de consulter un clinicien.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechPlaying": {
+    "text": "Lecture du résumé…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFinished": {
+    "text": "J'ai fini de lire le résumé.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.speechFailed": {
+    "text": "Impossible de lire le résumé. Lisez plutôt le texte.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotCaseReference": {
+    "text": "Référence du cas",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotAgeBand": {
+    "text": "Tranche d'âge",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotSymptoms": {
+    "text": "Symptômes (lavés)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotDuration": {
+    "text": "La durée, selon les mots du patient",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotMedicines": {
+    "text": "Médicaments (lavés)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.snapshotQuestion": {
+    "text": "Question, selon les mots du patient",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.notRecorded": {
+    "text": "non enregistré",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.off": {
+    "text": "DÉSACTIVÉ",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.evidenceGrade": {
+    "text": "Niveau de preuve",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.supports": {
+    "text": "Prise en charge",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.contradicts": {
+    "text": "Contradictions",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.gaps": {
+    "text": "Lacunes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.clinicianQuestions": {
+    "text": "Questions pour le clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.inventedPapers": {
+    "text": "Articles inventés dans cette rediffusion (littérature synthétique, pas réelle)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.footerNote": {
+    "text": "Synthèse de recherche - non diagnostique, nécessite une vérification par un clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.englishReplayNote": {
+    "text": "Replay de travail en anglais : l'exemple de brief ci-dessous n'a pas encore été traduit.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.step4Title": {
+    "text": "Étape 4 — Tableau de preuves",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.title": {
+    "text": "Tableau des preuves",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.disclaimer": {
+    "text": "Synthèse de la recherche — non diagnostique, nécessite une vérification par un clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.pendingClinician": {
+    "text": "En attente d'un examen par un clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.approved": {
+    "text": "Approuvé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.anchored": {
+    "text": "Ancré",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.witnessUnavailable": {
+    "text": "Témoin indisponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sourceSynthetic": {
+    "text": "Corpus synthétique",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sourceLive": {
+    "text": "Récupération en direct",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.grade": {
+    "text": "Note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.gradeU": {
+    "text": "Impossible de noter",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.notGraded": {
+    "text": "Non noté – aucune note enregistrée pour cette réclamation.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.gradeReasonNotRecorded": {
+    "text": "Les raisons de note ne sont pas enregistrées pour cette réclamation.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.quality": {
+    "text": "Qualité",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.certainty": {
+    "text": "Certitude",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.relevance": {
+    "text": "Pertinence",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.adjustments": {
+    "text": "Ajustements",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.of": {
+    "text": "de",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.claimsWord": {
+    "text": "réclamations",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noSupporting": {
+    "text": "Aucun papier de support dans l’ensemble inclus.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noContradicting": {
+    "text": "Aucun papier contradictoire dans l’ensemble inclus.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.mentions": {
+    "text": "Mentions / non classé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.notReported": {
+    "text": "non signalé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.sampleSize": {
+    "text": "Taille de l'échantillon",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.whyMayDiffer": {
+    "text": "Pourquoi ils peuvent différer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noDifferenceRecorded": {
+    "text": "Aucune différence explicative enregistrée",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noSpanLine": {
+    "text": "Aucun passage source - synthèse du modèle. Un clinicien doit vérifier cette affirmation.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.showSourcePassage": {
+    "text": "Afficher le passage source",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelFullText": {
+    "text": "texte intégral",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelAbstract": {
+    "text": "extrait abstrait",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelTitleOnly": {
+    "text": "titre seulement",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.levelSynthetic": {
+    "text": "entrée de corpus synthétique",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.counterexamples": {
+    "text": "Contre-exemples",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.noGapsRecorded": {
+    "text": "Aucune lacune enregistrée pour cette planche.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.whatWouldChangeGrade": {
+    "text": "Qu'est-ce qui changerait la note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.voteCountCaption": {
+    "text": "Le décompte des voix n’est pas un élément de preuve. Les lignes sont classées selon le plan d'étude ; un décompte de papiers n'est pas une probabilité d'avoir raison.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.modelSynthesis": {
+    "text": "synthèse de modèle",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.needsClinician": {
+    "text": "a besoin d'un clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.clinicianGradesNote": {
+    "text": "Les notes sont affichées sur le tableau du clinicien.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.withheldTitle": {
+    "text": "Mémoire de recherche retenu par la porte jumelle",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.withheldBody": {
+    "text": "Des variantes contrefactuelles de cet instantané ont modifié le résultat, de sorte qu'aucune réclamation n'a été publiée. Rien sur ce forum ne peut être approuvé.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.deniedTitle": {
+    "text": "Le partage de recherche a été désactivé ou refusé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.deniedBody": {
+    "text": "Le partage de recherche était désactivé ou refusé ; aucun instantané n'a été créé et il n'y a rien à afficher.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableReplayTitle": {
+    "text": "Tableau non disponible pour ce match en replay",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableReplayBody": {
+    "text": "Cet exemple synthétique enregistré n’a pas de tableau de preuves. Aucune donnée de carte n'est affichée pour un appareil de relecture.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.unavailableBoardBody": {
+    "text": "Ce mémoire a été publié sans tableau de preuves, donc aucun tableau n'est présenté ici.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.receiptVerified": {
+    "text": "Reçu de conseil vérifié",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.receiptLegacy": {
+    "text": "Carte héritée non reçue",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpsPatientTitle": {
+    "text": "Questions que votre médecin souhaite vous poser",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpsClinicianTitle": {
+    "text": "Questions de suivi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpDraft": {
+    "text": "Brouillon",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "research.board.followUpConfirmed": {
+    "text": "Confirmé",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

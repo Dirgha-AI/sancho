@@ -4,13 +4,18 @@
  */
 import { Suspense, lazy, type ReactNode } from "react";
 import { matchClinicianRoute } from "../clinician/model/routes";
-import { ClinicianCasePage, ClinicianQueuePage } from "../pages/clinician";
 import { EmergencyPage } from "../pages/emergency";
 import { HomePage } from "../pages/home";
 // Reminders/Settings are lazy (size fix): non-home routes stay out of the
 // initial bundle until rendered, matching every other non-home route.
 const RemindersPage = lazy(() => import("../pages/reminders").then((page) => ({ default: page.RemindersPage })));
 const SettingsPage = lazy(() => import("../pages/settings").then((page) => ({ default: page.SettingsPage })));
+
+// Clinician screens are lazy (size fix): the queue and case view are
+// role-gated, so their review/approval model (and the core approval schemas it
+// imports) must not sit in the initial bundle.
+const ClinicianQueuePage = lazy(() => import("../pages/clinician").then((page) => ({ default: page.ClinicianQueuePage })));
+const ClinicianCasePage = lazy(() => import("../pages/clinician").then((page) => ({ default: page.ClinicianCasePage })));
 
 import { NotFound } from "./NotFound";
 import { routePath, type RouteName } from "./routes";
@@ -71,7 +76,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   chat: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="Sancho Consult" />}><ChatPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   consult: ({ navigate, languageTag }) => <Suspense fallback={<Loading label="consult" />}><ConsultPage languageTag={languageTag} onClose={() => navigate(routePath("home"))} /></Suspense>,
   cases: ({ navigate }) => <Suspense fallback={<Loading label="saved cases" />}><CasesPage onBack={() => navigate(routePath("home"))} /></Suspense>,
-  clinician: ({ navigate }) => <ClinicianQueuePage navigate={navigate} />,
+  clinician: ({ navigate }) => <Suspense fallback={<Loading label="clinician inbox" />}><ClinicianQueuePage navigate={navigate} /></Suspense>,
   reminders: () => <Suspense fallback={<Loading label="reminders" />}><RemindersPage /></Suspense>,
   voiceNotes: ({ navigate }) => <Suspense fallback={<Loading label="voice notes" />}><VoiceNotesPage onNavigate={navigate} /></Suspense>,
   settings: () => <Suspense fallback={<Loading label="settings" />}><SettingsPage /></Suspense>,
@@ -116,7 +121,7 @@ export const DYNAMIC_SCREENS: readonly DynamicScreen[] = [
     render: ({ pathname, navigate }) => {
       const id = CLINICIAN_CASE.exec(pathname)?.[1];
       if (id === undefined) return <NotFound pathname={pathname} />;
-      return <ClinicianCasePage id={decodeURIComponent(id)} navigate={navigate} />;
+      return <Suspense fallback={<Loading label="case workspace" />}><ClinicianCasePage id={decodeURIComponent(id)} navigate={navigate} /></Suspense>;
     },
   },
   {

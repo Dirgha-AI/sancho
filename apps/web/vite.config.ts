@@ -16,6 +16,13 @@ if (process.argv.includes("build")) {
 const appRoot = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
+const appVersion = String(JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).version);
+const requestedBuildId = (process.env.SANCHO_BUILD_ID ?? "").trim();
+if (requestedBuildId !== "" && !/^[A-Za-z0-9._+-]{1,64}$/.test(requestedBuildId)) {
+  throw new Error("SANCHO_BUILD_ID must match [A-Za-z0-9._+-]{1,64}");
+}
+const buildId = requestedBuildId === "" ? appVersion : `${appVersion}+${requestedBuildId}`;
+
 const DEFAULT_API_PORT = 8787;
 
 /** The dev proxy target. The API listens on loopback only (design D6). */
@@ -67,6 +74,16 @@ function routeEntries(): Plugin {
   };
 }
 
+/** Stamps the version record into index.html; the PWA release check reads it back. */
+function buildStamp(): Plugin {
+  return {
+    name: "sancho-build-stamp",
+    transformIndexHtml(html) {
+      return html.replaceAll("__BUILD_ID__", buildId);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Only API_- and SANCHO_CSP_-prefixed variables are read here; no secret reaches the client bundle.
   const env = loadEnv(mode, repoRoot, ["API_", "SANCHO_CSP_"]);
@@ -84,7 +101,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: appRoot,
     envDir: repoRoot,
-    plugins: [react(), tailwindcss(), routeEntries(), VitePWA({ registerType: "autoUpdate", strategies: "generateSW", workbox: { navigateFallbackDenylist: [/^\/v1\//], globPatterns: ["**/*.{js,css,html,woff2,svg,webm}"] }, manifest: { name: "Sancho", short_name: "Sancho", start_url: "/app", display: "standalone", theme_color: "#157347", background_color: "#ffffff", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }] } })],
+    plugins: [react(), tailwindcss(), routeEntries(), buildStamp(), VitePWA({ registerType: "autoUpdate", strategies: "generateSW", workbox: { navigateFallbackDenylist: [/^\/v1\//], globPatterns: ["**/*.{js,css,html,woff2,svg,webm}"] }, manifest: { name: "Sancho", short_name: "Sancho", start_url: "/app", display: "standalone", theme_color: "#157347", background_color: "#ffffff", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }] } })],
     resolve: {
       conditions: ["source"],
       alias: [{ find: /^@\//, replacement: `${appRoot}src/` }],
@@ -118,6 +135,18 @@ export default defineConfig(({ mode }) => {
       // syntax above this target down to chrome83.
       target: "chrome83",
       manifest: true,
+      rollupOptions: {
+        output: {
+          // Rolldown's automatic chunking puts all of @sancho/core in one
+          // chunk, so importing the language registry from the initial route
+          // dragged the case/FHIR/approval schemas (and their zod graph) in
+          // with it. Splitting the registry out lets the rest stay in a shared
+          // chunk that only lazy routes import.
+          codeSplitting: {
+            groups: [{ name: "sancho-core-language", test: /packages[\\/]core[\\/]src[\\/]language[\\/]/, priority: 20 }],
+          },
+        },
+      },
     },
     test: {
       // The route-link test reads every source file, which exceeds vitest's 5 s

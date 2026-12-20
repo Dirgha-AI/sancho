@@ -261,23 +261,26 @@ describe("explainer asset allowlist (SVG-only)", () => {
 describe("explainer i18n keys", () => {
   const explainerKeys = Object.keys(CATALOGS.get("en") ?? {}).filter((key) => key.startsWith("explainer."));
 
-  it("defines keys in all four catalogs with the right review states", () => {
+  it("defines keys in all seven catalogs with the right review states", () => {
     expect(explainerKeys.length).toBeGreaterThanOrEqual(8);
     for (const key of explainerKeys) {
       expect(CATALOGS.get("en")?.[key]?.review, key).toBe("reviewed");
-      expect(CATALOGS.get("hi")?.[key]?.review, key).toBe("machine_draft");
-      expect(CATALOGS.get("hi")?.[key]?.text, key).not.toBe("");
-      for (const tag of ["ta", "ar"]) {
-        expect(CATALOGS.get(tag)?.[key], `${tag}:${key}`).toEqual({ text: "", review: "missing", clinical: null });
+      for (const tag of ["hi", "hi-Latn", "ta", "ar", "fr", "es"]) {
+        expect(CATALOGS.get(tag)?.[key]?.review, `${tag}:${key}`).toBe("machine_draft");
+        expect(CATALOGS.get(tag)?.[key]?.text, `${tag}:${key}`).not.toBe("");
       }
     }
   });
 
-  it("falls back to English for ta/ar missing stubs, marks hi as draft", () => {
+  it("uses localized machine_draft copy for ta/ar/hi instead of English fallback", () => {
+    const enDone = CATALOGS.get("en")?.["explainer.timeline.done"]?.text;
     const ta = resolveString("explainer.timeline.done", lookupLanguage(bundledRegistry, "ta"), bundledRegistry, CATALOGS, () => undefined);
-    expect(ta).toMatchObject({ text: "Done", source: "english" });
+    expect(ta).toMatchObject({ source: "active", draft: true });
+    expect(ta.text).not.toBe("");
+    expect(ta.text).not.toBe(enDone);
     const ar = resolveString("explainer.choice.benefit", lookupLanguage(bundledRegistry, "ar"), bundledRegistry, CATALOGS, () => undefined);
-    expect(ar).toMatchObject({ text: "Good part", source: "english" });
+    expect(ar).toMatchObject({ source: "active", draft: true });
+    expect(ar.text).not.toBe("");
     const hi = resolveString("explainer.timeline.done", lookupLanguage(bundledRegistry, "hi"), bundledRegistry, CATALOGS, () => undefined);
     expect(hi).toMatchObject({ source: "active", draft: true });
     expect(hi.text).not.toBe("");

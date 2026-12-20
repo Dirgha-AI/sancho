@@ -1,4 +1,4 @@
-import { lookupLanguage, type LanguageEntry, type ReviewStatus } from "@sancho/core";
+import { lookupLanguage, type LanguageEntry, type ReviewStatus } from "@sancho/core/language/registry";
 import type { Catalog, ClinicalKind } from "./catalog";
 
 export interface ResolvedString {
@@ -30,9 +30,11 @@ function flagFor(entry: LanguageEntry, kind: ClinicalKind): ReviewStatus {
  * Picks the text to show for one key in the active language.
  *
  * Non-clinical keys use the active text when it is present, otherwise English. A machine draft is marked
- * `draft`. Clinical keys use the active text only when both the catalog entry and the registry flag are
- * `reviewed`. Otherwise they fall back to reviewed English or Hindi with `notReviewed` set, and they never
- * show machine text as reviewed. A key missing from the active catalog calls `onMissing`.
+ * `draft`; an English fallback in a non-English locale is marked both `draft` and `notReviewed` so it is
+ * never a silent English fallback. Clinical keys use the active text only when both the catalog entry and
+ * the registry flag are `reviewed`. Otherwise they fall back to reviewed English or Hindi with
+ * `notReviewed` set, and they never show machine text as reviewed. A key missing from the active catalog
+ * calls `onMissing`.
  */
 export function resolveString(
   key: string,
@@ -62,12 +64,13 @@ export function resolveString(
       };
     }
     if (englishEntry !== undefined && englishEntry.text !== "") {
+      const fellBack = active.bcp47 !== "en";
       return {
         ...base,
         text: englishEntry.text,
         source: "english",
-        notReviewed: false,
-        draft: englishEntry.review === "machine_draft",
+        notReviewed: fellBack,
+        draft: englishEntry.review === "machine_draft" || fellBack,
       };
     }
     return { ...base, text: "", source: "missing", notReviewed: false, draft: false };
@@ -237,6 +240,14 @@ export function englishDraftText(
 export const CHAT_KEY_PREFIXES = ["intake.", "choice.", "tier.", "voice."] as const;
 
 /**
+ * Locales whose free-text chat screen renders localized copy. Chat keys are
+ * translated for every registry locale, but Settings must not offer a chat
+ * language whose chat screen would still silently render English. Keep in
+ * sync with `CHAT_SCREEN_LOCALES` in scripts/check-docs.mjs.
+ */
+export const CHAT_SCREEN_LOCALES = ["en", "hi", "hi-Latn"] as const;
+
+/**
  * True when `tag` (or its base-language catalog) carries real copy for
  * every chat key: non-empty and not byte-identical to English (`en` itself
  * is the reference, so its own non-empty text counts). Mirrors
@@ -261,5 +272,9 @@ export function chatListedLanguages(
   registry: readonly LanguageEntry[],
   catalogs: ReadonlyMap<string, Catalog>,
 ): LanguageEntry[] {
-  return registry.filter((entry) => chatCopyComplete(entry.bcp47, catalogs));
+  return registry.filter(
+    (entry) =>
+      (CHAT_SCREEN_LOCALES as readonly string[]).includes(entry.bcp47) &&
+      chatCopyComplete(entry.bcp47, catalogs),
+  );
 }

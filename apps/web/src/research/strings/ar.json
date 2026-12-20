@@ -1,52 +1,52 @@
 {
   "research.title": {
-    "text": "",
-    "review": "missing",
+    "text": "خطة البحث الشخصية",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "حول حالتك الخاصة إلى سؤال يمكن للطبيب التحقق منه. لا شيء يترك هذا الجهاز حتى تسمح بمشاركة الأبحاث المنفصلة أدناه.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.consentLabel": {
-    "text": "",
-    "review": "missing",
+    "text": "قم بمشاركة نسخة منقحة من حالتي حتى يمكن صياغة ملخص بحثي لطبيبي. اسمي وهاتفي والبريد الإلكتروني ومعرفاتي لا تترك هذا الجهاز أبدًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.consentStateOn": {
-    "text": "",
-    "review": "missing",
+    "text": "مشاركة الأبحاث قيد التشغيل لهذه اللقطة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.consentStateOff": {
-    "text": "",
-    "review": "missing",
+    "text": "مشاركة الأبحاث معطلة. يقوم الحارس بحظر موجز البحث.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "ما من شأنه أن يترك هذا الجهاز",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.neverLeaveTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يترك هذا الجهاز أبدًا",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.neverLeaveLine": {
-    "text": "",
-    "review": "missing",
+    "text": "الاسم والهاتف والبريد الإلكتروني والمعرفات لا تترك هذا الجهاز أبدًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.briefTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "مختصر البحث",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.blockedTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "موجز البحث منعت من قبل الحارس",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.playGuidedDemo": {
@@ -55,418 +55,418 @@
     "clinical": null
   },
   "research.hearSummary": {
-    "text": "",
-    "review": "missing",
+    "text": "استمع إلى الملخص",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.hearUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "سماع الملخص غير متوفر على هذا الجهاز (لا توجد أصوات كلام). اقرأ النص الملخص بدلاً من ذلك.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.step1Title": {
-    "text": "",
-    "review": "missing",
+    "text": "الخطوة 1 – موافقة بحثية منفصلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.step2Prefix": {
-    "text": "",
-    "review": "missing",
+    "text": "الخطوة 2 -",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.step3Prefix": {
-    "text": "",
-    "review": "missing",
+    "text": "الخطوة 3 -",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.guardLabel": {
-    "text": "",
-    "review": "missing",
+    "text": "حارس موجز البحث",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.blockedBody": {
-    "text": "",
-    "review": "missing",
+    "text": "رفض الحارس صياغة ملخص البحث. لم يتم إنشاء أو إرسال أي شيء. قم بتشغيل مشاركة البحث في الخطوة 1 لمعاينة إعادة التشغيل المُسمى.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonConsentMissing": {
-    "text": "",
-    "review": "missing",
+    "text": "الموافقة على البحث معطلة، لذلك تم رفض ملخص البحث.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonModelDraftClamped": {
-    "text": "",
-    "review": "missing",
+    "text": "تم تثبيت المسودة النموذجية: يمكنها إبلاغ الطبيب، ولا تمضي قدمًا بمفردها أبدًا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonModelDraftReview": {
-    "text": "",
-    "review": "missing",
+    "text": "تحتاج مسودة النموذج التبعية إلى طبيب قبل حدوث أي شيء.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonRedFlagUnclear": {
-    "text": "",
-    "review": "missing",
+    "text": "العلامات الحمراء غير واضحة في هذه اللقطة، لذا يجب على الطبيب مراجعتها.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.reasonLowAsr": {
-    "text": "",
-    "review": "missing",
+    "text": "كانت الثقة في السمع منخفضة، لذلك امتنع الحارس عن زيارة الطبيب.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.speechPlaying": {
-    "text": "",
-    "review": "missing",
+    "text": "تشغيل الملخص...",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.speechFinished": {
-    "text": "",
-    "review": "missing",
+    "text": "تم الانتهاء من تشغيل الملخص.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.speechFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "تعذر تشغيل الملخص. اقرأ النص بدلاً من ذلك.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotCaseReference": {
-    "text": "",
-    "review": "missing",
+    "text": "مرجع الحالة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotAgeBand": {
-    "text": "",
-    "review": "missing",
+    "text": "فرقة العمر",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotSymptoms": {
-    "text": "",
-    "review": "missing",
+    "text": "الأعراض (مقشرة)",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotDuration": {
-    "text": "",
-    "review": "missing",
+    "text": "المدة على حد تعبير المريض",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotMedicines": {
-    "text": "",
-    "review": "missing",
+    "text": "الأدوية (المغسولة)",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.snapshotQuestion": {
-    "text": "",
-    "review": "missing",
+    "text": "السؤال على لسان المريض",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.notRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يتم تسجيلها",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.off": {
-    "text": "",
-    "review": "missing",
+    "text": "إيقاف",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.evidenceGrade": {
-    "text": "",
-    "review": "missing",
+    "text": "درجة الأدلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.supports": {
-    "text": "",
-    "review": "missing",
+    "text": "يدعم",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.contradicts": {
-    "text": "",
-    "review": "missing",
+    "text": "يتناقض",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.gaps": {
-    "text": "",
-    "review": "missing",
+    "text": "الفجوات",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.clinicianQuestions": {
-    "text": "",
-    "review": "missing",
+    "text": "أسئلة للطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.inventedPapers": {
-    "text": "",
-    "review": "missing",
+    "text": "أوراق مخترعة في هذه الإعادة (أدب اصطناعي وليس حقيقي)",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.footerNote": {
-    "text": "",
-    "review": "missing",
+    "text": "تركيب البحث - غير تشخيصي، يتطلب التحقق من الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.englishReplayNote": {
-    "text": "",
-    "review": "missing",
+    "text": "إعادة تشغيل العمل باللغة الإنجليزية: لم تتم ترجمة ملخص المثال أدناه بعد.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.step4Title": {
-    "text": "",
-    "review": "missing",
+    "text": "الخطوة 4 - لوحة الأدلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.title": {
-    "text": "",
-    "review": "missing",
+    "text": "لوحة الأدلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.disclaimer": {
-    "text": "",
-    "review": "missing",
+    "text": "تخليق البحث - غير تشخيصي، يتطلب التحقق من الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.pendingClinician": {
-    "text": "",
-    "review": "missing",
+    "text": "في انتظار مراجعة الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.approved": {
-    "text": "",
-    "review": "missing",
+    "text": "تمت الموافقة عليه",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.anchored": {
-    "text": "",
-    "review": "missing",
+    "text": "راسية",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.witnessUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "الشاهد غير متوفر",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.sourceSynthetic": {
-    "text": "",
-    "review": "missing",
+    "text": "الجسم الاصطناعي",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.sourceLive": {
-    "text": "",
-    "review": "missing",
+    "text": "الاسترجاع المباشر",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.grade": {
-    "text": "",
-    "review": "missing",
+    "text": "الصف",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.gradeU": {
-    "text": "",
-    "review": "missing",
+    "text": "غير قادر على التقدير",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.notGraded": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يتم تقديره - لم يتم تسجيل أي درجة لهذه المطالبة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.gradeReasonNotRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يتم تسجيل أسباب الدرجة لهذه المطالبة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.quality": {
-    "text": "",
-    "review": "missing",
+    "text": "الجودة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.certainty": {
-    "text": "",
-    "review": "missing",
+    "text": "اليقين",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.relevance": {
-    "text": "",
-    "review": "missing",
+    "text": "الصلة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.adjustments": {
-    "text": "",
-    "review": "missing",
+    "text": "التعديلات",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.of": {
-    "text": "",
-    "review": "missing",
+    "text": "من",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.claimsWord": {
-    "text": "",
-    "review": "missing",
+    "text": "المطالبات",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noSupporting": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد ورق داعم في المجموعة المتضمنة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noContradicting": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد ورق متناقض في المجموعة المتضمنة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.mentions": {
-    "text": "",
-    "review": "missing",
+    "text": "يذكر / غير مصنف",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.notReported": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يتم الإبلاغ عنها",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.sampleSize": {
-    "text": "",
-    "review": "missing",
+    "text": "حجم العينة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.whyMayDiffer": {
-    "text": "",
-    "review": "missing",
+    "text": "لماذا قد تختلف",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noDifferenceRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يتم تسجيل أي فرق تفسيري",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noSpanLine": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد مرور مصدر - توليف النموذج. يجب على الطبيب التحقق من هذا الادعاء.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.showSourcePassage": {
-    "text": "",
-    "review": "missing",
+    "text": "إظهار مرور المصدر",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelFullText": {
-    "text": "",
-    "review": "missing",
+    "text": "النص الكامل",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelAbstract": {
-    "text": "",
-    "review": "missing",
+    "text": "مقتطف مجردة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelTitleOnly": {
-    "text": "",
-    "review": "missing",
+    "text": "العنوان فقط",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.levelSynthetic": {
-    "text": "",
-    "review": "missing",
+    "text": "دخول الجسم الاصطناعي",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.counterexamples": {
-    "text": "",
-    "review": "missing",
+    "text": "أمثلة مضادة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.noGapsRecorded": {
-    "text": "",
-    "review": "missing",
+    "text": "لا توجد فجوات مسجلة لهذا المجلس.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.whatWouldChangeGrade": {
-    "text": "",
-    "review": "missing",
+    "text": "ما من شأنه أن يغير الصف",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.voteCountCaption": {
-    "text": "",
-    "review": "missing",
+    "text": "عدد الأصوات ليس وزن الأدلة. يتم ترتيب الصفوف حسب تصميم الدراسة؛ عدد الأوراق ليس احتمال أن تكون على حق.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.modelSynthesis": {
-    "text": "",
-    "review": "missing",
+    "text": "توليف النموذج",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.needsClinician": {
-    "text": "",
-    "review": "missing",
+    "text": "يحتاج الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.clinicianGradesNote": {
-    "text": "",
-    "review": "missing",
+    "text": "وتظهر الدرجات على لوحة الطبيب.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.withheldTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "موجز البحث الذي تم حجبه بواسطة البوابة المزدوجة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.withheldBody": {
-    "text": "",
-    "review": "missing",
+    "text": "غيرت المتغيرات المغايرة لهذه اللقطة النتيجة، لذلك لم يتم إصدار أي مطالبات. لا يمكن الموافقة على أي شيء في هذا المنتدى.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.deniedTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "تم إيقاف مشاركة الأبحاث أو رفضها",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.deniedBody": {
-    "text": "",
-    "review": "missing",
+    "text": "تم إيقاف مشاركة الأبحاث أو رفضها؛ لم يتم إنشاء لقطة ولا يوجد شيء لإظهاره.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.unavailableReplayTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "اللوحة غير متوفرة لتركيبات الإعادة هذه",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.unavailableReplayBody": {
-    "text": "",
-    "review": "missing",
+    "text": "هذا المثال الاصطناعي المسجل لا يحتوي على لوحة أدلة. لا يتم عرض بيانات اللوحة الخاصة بتركيبات إعادة التشغيل.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.unavailableBoardBody": {
-    "text": "",
-    "review": "missing",
+    "text": "تم إصدار هذا الموجز بدون لوحة أدلة، لذلك لا تظهر أي لوحة هنا.",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.receiptVerified": {
-    "text": "",
-    "review": "missing",
+    "text": "التحقق من استلام اللوحة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.receiptLegacy": {
-    "text": "",
-    "review": "missing",
+    "text": "لوحة تراث لم يتم استلامها",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpsPatientTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "الأسئلة التي يريد طبيبك طرحها عليك",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpsClinicianTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "أسئلة المتابعة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpDraft": {
-    "text": "",
-    "review": "missing",
+    "text": "مسودة",
+    "review": "machine_draft",
     "clinical": null
   },
   "research.board.followUpConfirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "تم التأكيد",
+    "review": "machine_draft",
     "clinical": null
   }
 }

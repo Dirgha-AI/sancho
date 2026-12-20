@@ -1,0 +1,139 @@
+{
+  "name": "consent-granted-full-m1-m4",
+  "now": "2026-12-19T10:00:00.000Z",
+  "exchanges": [
+    {
+      "request": { "method": "POST", "path": "/api/hiecm/gateway/v3/sessions" },
+      "response": { "status": 202, "body": { "accessToken": "synthetic-session-token", "expiresIn": 1200 } }
+    },
+    {
+      "request": { "method": "GET", "path": "/v4/int/v1/search/searchByHprId/HPID-SYNTH-1" },
+      "response": { "status": 200, "body": { "name": "Synthetic Person" } }
+    },
+    {
+      "request": { "method": "POST", "path": "/abha/api/v3/enrollment/enrol/byAadhaar" },
+      "response": { "status": 200, "body": { "ABHAProfile": { "ABHANumber": "synthetic-abha-1" }, "isNew": true } }
+    },
+    {
+      "request": { "method": "POST", "path": "/abha/api/v3/profile/login/verify" },
+      "response": { "status": 200, "body": { "txnId": "synthetic-verify-txn", "accounts": [] } }
+    },
+    {
+      "request": { "method": "POST", "path": "/v3/consent-requests/init" },
+      "response": { "status": 202, "body": { "consentRequestId": "synthetic-consent-request-1" } }
+    },
+    {
+      "request": { "method": "POST", "path": "/v3/health-information/request/init" },
+      "response": { "status": 202, "body": { "transactionId": "synthetic-transaction-1" } }
+    },
+    {
+      "request": { "method": "POST", "path": "/v3/links/link/init" },
+      "response": { "status": 202, "body": { "linkRefNumber": "synthetic-link-ref-1" } }
+    }
+  ],
+  "operations": [
+    { "op": "m1LookupProfessional", "input": { "hprId": "HPID-SYNTH-1" } },
+    {
+      "op": "m1CreateAbha",
+      "input": { "txnId": "synthetic-txn", "encryptedOtpValue": "synthetic-encrypted-otp", "mobileNumber": "synthetic-mobile" }
+    },
+    { "op": "m1VerifyAbhaOtp", "input": { "txnId": "synthetic-txn", "encryptedOtpValue": "synthetic-encrypted-otp" } },
+    {
+      "op": "requestConsent",
+      "input": {
+        "patientReference": "synthetic-patient-1",
+        "purpose": "CAREMGT",
+        "hiTypes": ["OPConsultation"],
+        "requester": "Synthetic Clinic",
+        "hiuId": "synthetic-hiu"
+      }
+    },
+    {
+      "op": "receiveConsentStatus",
+      "input": {
+        "headers": { "REQUEST-ID": "callback-consent-1", "TIMESTAMP": "2026-12-19T10:00:00.000Z" },
+        "consentArtifact": {
+          "consentId": "synthetic-consent-1",
+          "status": "GRANTED",
+          "grantedAt": "2026-12-19T09:55:00.000Z",
+          "expiresAt": "2026-12-19T11:00:00.000Z",
+          "purpose": "CAREMGT",
+          "hiTypes": ["OPConsultation"],
+          "patientReference": "synthetic-patient-1",
+          "requester": "Synthetic Clinic",
+          "hiuId": "synthetic-hiu",
+          "signature": "synthetic-artifact-signature"
+        }
+      }
+    },
+    {
+      "op": "authorizeAccess",
+      "input": { "consentId": "synthetic-consent-1", "purpose": "CAREMGT", "hiType": "OPConsultation" }
+    },
+    {
+      "op": "requestHealthData",
+      "input": {
+        "consentId": "synthetic-consent-1",
+        "dataPushUrl": "https://hiu.example.test/v3/data-push",
+        "hiType": "OPConsultation"
+      }
+    },
+    {
+      "op": "receiveDataPush",
+      "input": {
+        "transactionId": "synthetic-transaction-1",
+        "entries": [
+          {
+            "careContextReference": "synthetic-care-context-1",
+            "content": "eyJyZXNvdXJjZVR5cGUiOiJPYnNlcnZhdGlvbiIsImlkIjoic3ludGhldGljLW9ic2VydmF0aW9uLTEiLCJzdGF0dXMiOiJmaW5hbCIsImNvZGUiOnsidGV4dCI6IlN5bnRoZXRpYyBibG9vZCBwcmVzc3VyZSJ9LCJzdWJqZWN0Ijp7InJlZmVyZW5jZSI6IlBhdGllbnQvc3ludGhldGljLXBhdGllbnQtMSJ9LCJ2YWx1ZVN0cmluZyI6IjEyMC84MCJ9",
+            "checksum": "dbaa410c3343c63b42c921e12b34c7150dd0a4e2d097cada6f72bb179ca6774d"
+          },
+          {
+            "careContextReference": "synthetic-care-context-2",
+            "content": "eyJyZXNvdXJjZVR5cGUiOiJQYXRpZW50IiwiaWQiOiJzeW50aGV0aWMtcGF0aWVudC0xIiwibmFtZSI6W3sidGV4dCI6IlN5bnRoZXRpYyBQYXRpZW50IEFhcmF2In1dLCJ0ZWxlY29tIjpbeyJzeXN0ZW0iOiJwaG9uZSIsInZhbHVlIjoiKzkxLTkwMDAwLTAwMDAwIn1dfQ==",
+            "checksum": "1c9b52f377e7780315e2c4e8fa2e3b7038d346da0f8c6a56cef5243fa4dc761a"
+          }
+        ]
+      }
+    },
+    {
+      "op": "receiveDataPush",
+      "input": {
+        "transactionId": "synthetic-transaction-1",
+        "entries": [
+          {
+            "careContextReference": "synthetic-care-context-1",
+            "content": "eyJyZXNvdXJjZVR5cGUiOiJPYnNlcnZhdGlvbiIsImlkIjoic3ludGhldGljLW9ic2VydmF0aW9uLTEiLCJzdGF0dXMiOiJmaW5hbCIsImNvZGUiOnsidGV4dCI6IlN5bnRoZXRpYyBibG9vZCBwcmVzc3VyZSJ9LCJzdWJqZWN0Ijp7InJlZmVyZW5jZSI6IlBhdGllbnQvc3ludGhldGljLXBhdGllbnQtMSJ9LCJ2YWx1ZVN0cmluZyI6IjEyMC84MCJ9",
+            "checksum": "dbaa410c3343c63b42c921e12b34c7150dd0a4e2d097cada6f72bb179ca6774d"
+          },
+          {
+            "careContextReference": "synthetic-care-context-2",
+            "content": "eyJyZXNvdXJjZVR5cGUiOiJQYXRpZW50IiwiaWQiOiJzeW50aGV0aWMtcGF0aWVudC0xIiwibmFtZSI6W3sidGV4dCI6IlN5bnRoZXRpYyBQYXRpZW50IEFhcmF2In1dLCJ0ZWxlY29tIjpbeyJzeXN0ZW0iOiJwaG9uZSIsInZhbHVlIjoiKzkxLTkwMDAwLTAwMDAwIn1dfQ==",
+            "checksum": "1c9b52f377e7780315e2c4e8fa2e3b7038d346da0f8c6a56cef5243fa4dc761a"
+          }
+        ]
+      }
+    },
+    {
+      "op": "linkCareContexts",
+      "input": {
+        "patientReference": "synthetic-patient-1",
+        "careContexts": [{ "reference": "synthetic-care-context-1", "display": "Synthetic visit" }]
+      }
+    },
+    {
+      "op": "handleRegistryCallback",
+      "input": {
+        "kind": "link.on-confirm",
+        "headers": { "REQUEST-ID": "callback-link-1", "TIMESTAMP": "2026-12-19T10:00:00.000Z" },
+        "payload": { "linkRefNumber": "synthetic-link-ref-1", "status": "CONFIRMED" }
+      }
+    }
+  ],
+  "expect": {
+    "consentState": "granted",
+    "bundleEntries": 2,
+    "registryOutcome": "processed",
+    "dataPushDuplicate": true
+  }
+}

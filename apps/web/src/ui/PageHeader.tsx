@@ -16,7 +16,7 @@ export function PageHeader({ eyebrow, title, description, back, backLabel = "Bac
     <header className="grid gap-3">
       {back ? (
         <a href={back} className="press inline-flex w-fit items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium shadow-soft hover:bg-muted">
-          <ArrowLeft size={16} weight="bold" /> {backLabel}
+          <ArrowLeft size={16} weight="bold" aria-hidden="true" /> {backLabel}
         </a>
       ) : null}
       <div className="flex items-center gap-3">
