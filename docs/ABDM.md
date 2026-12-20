@@ -1,5 +1,9 @@
 # ABDM M1 adapter skeleton + NRCeS FHIR validation (R5)
 
+> The M2-M4 adapter, consent gate, idempotency/replay layer and sandbox harness
+> are documented in [ABDM-ADAPTER.md](ABDM-ADAPTER.md). This page covers the M1
+> identity/registry transport and FHIR validation.
+
 Status: **skeleton only, config-gated, not wired into any route or UI, no live
 sandbox calls made by tests or CI.** This page records what exists, what the
 owner must supply, what is deliberately not implemented, and the exact FHIR

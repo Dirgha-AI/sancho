@@ -40,7 +40,29 @@ export const REGISTRY_PATH = "packages/core/src/language/data/languages.json";
 /** Main patient catalog; its guided intake/chat keys get a dedicated table. */
 export const PATIENT_CATALOG_SURFACE = "apps/web/src/i18n/strings";
 export const CHAT_KEY_PREFIXES = Object.freeze(["intake.", "choice.", "tier.", "voice."]);
+/**
+ * Locales whose free-text chat screen renders localized copy. The guided
+ * intake/chat catalog keys are translated for every registry locale, but
+ * Settings must not offer a chat language whose chat screen would silently
+ * show English. Keep in sync with `CHAT_SCREEN_LOCALES` in
+ * apps/web/src/i18n/resolve.ts.
+ */
+export const CHAT_SCREEN_LOCALES = Object.freeze(["en", "hi", "hi-Latn"]);
 const KNOWN_REVIEW = new Set(["reviewed", "machine_draft", "missing"]);
+const SIGNOFF_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A clinical non-English entry may be `reviewed` only with an explicit sign-off record. */
+function validSignoff(signoff) {
+  return (
+    signoff !== null &&
+    typeof signoff === "object" &&
+    !Array.isArray(signoff) &&
+    typeof signoff.reviewer === "string" &&
+    signoff.reviewer.trim() !== "" &&
+    typeof signoff.date === "string" &&
+    SIGNOFF_DATE.test(signoff.date)
+  );
+}
 const EXTERNAL_TARGET = /^([a-z][a-z0-9+.-]*:)?\/\//i;
 const SCHEME_TARGET = /^(mailto|tel|data|javascript):/i;
 
@@ -228,13 +250,21 @@ export function analyzeCatalogSurfaces(surfaces) {
           typeof entry === "object" &&
           typeof entry.text === "string" &&
           KNOWN_REVIEW.has(entry.review) &&
-          (entry.clinical === null || typeof entry.clinical === "string");
+          (entry.clinical === null || typeof entry.clinical === "string") &&
+          (entry.signoff === undefined || validSignoff(entry.signoff));
         if (!shapeOk) {
           problems.push({
             file: surface,
             line: 0,
             kind: "i18n-shape",
             message: `${locale} key ${key} is not a {text, review, clinical} entry`,
+          });
+        } else if (entry.review === "missing" || entry.text === "") {
+          problems.push({
+            file: surface,
+            line: 0,
+            kind: "i18n-missing",
+            message: `${locale} key ${key} is missing or empty; every registry locale needs localized copy`,
           });
         }
       }
@@ -280,7 +310,11 @@ export function analyzeCatalogSurfaces(surfaces) {
         }
         const clinicalReviewed = enKeys.filter((key) => {
           const candidate = entries[key];
-          return candidate?.review === "reviewed" && typeof candidate?.clinical === "string";
+          return (
+            candidate?.review === "reviewed" &&
+            typeof candidate?.clinical === "string" &&
+            !validSignoff(candidate?.signoff)
+          );
         });
         if (clinicalReviewed.length > 0) {
           problems.push({
@@ -289,8 +323,27 @@ export function analyzeCatalogSurfaces(surfaces) {
             kind: "i18n-clinical-reviewed",
             message:
               `${locale} has ${clinicalReviewed.length} clinical entr${clinicalReviewed.length === 1 ? "y" : "ies"} ` +
-              `marked reviewed (${clinicalReviewed.slice(0, 5).join(", ")}); ` +
+              `marked reviewed without native-reviewer sign-off (${clinicalReviewed.slice(0, 5).join(", ")}); ` +
               "clinical packs stay machine_draft until native-reviewer sign-off is recorded",
+          });
+        }
+        const clinicalKindMismatch = enKeys.filter((key) => {
+          const candidate = entries[key];
+          return (
+            candidate !== null &&
+            typeof candidate === "object" &&
+            "clinical" in candidate &&
+            candidate.clinical !== enEntries[key].clinical
+          );
+        });
+        if (clinicalKindMismatch.length > 0) {
+          problems.push({
+            file: surface,
+            line: 0,
+            kind: "i18n-clinical-kind",
+            message:
+              `${locale} has ${clinicalKindMismatch.length} entr${clinicalKindMismatch.length === 1 ? "y" : "ies"} ` +
+              `whose clinical kind differs from en (${clinicalKindMismatch.slice(0, 5).join(", ")})`,
           });
         }
       }
@@ -356,6 +409,7 @@ export function chatListedTags(surfaces, registryEntries) {
   if (patient === undefined) return [];
   return registryEntries
     .filter((entry) => {
+      if (!CHAT_SCREEN_LOCALES.includes(entry.bcp47)) return false;
       const { real, total } = chatRealCopyCount(patient, entry.bcp47);
       return total > 0 && real === total;
     })
@@ -382,6 +436,7 @@ export function buildCoverageReport(surfaces, registryEntries) {
     "",
     "- `Reviewed` / `Machine draft` — entries whose `review` field says so.",
     "- `Missing/empty` — entries absent, with `review: missing`, or with empty text.",
+    "  That is a gate failure: every registry locale needs localized copy.",
     "- `Identical to en` — (non-English locales) entries whose text is byte-identical",
     "  to the English entry. The catalog holds English copy for that key; it is not",
     "  localized text in that locale, whatever its review flag says.",
@@ -393,11 +448,14 @@ export function buildCoverageReport(surfaces, registryEntries) {
     "  until those entries are marked `machine_draft` (or given real",
     "  localized text). Clinical entries in non-English locales likewise",
     "  stay `machine_draft`: a `reviewed` clinical entry fails the gate",
-    "  until native-reviewer sign-off is recorded.",
+    "  until an explicit native-reviewer sign-off record (`signoff: {reviewer, date}`)",
+    "  is present on the entry.",
     "",
     "At runtime a missing or clinical-unreviewed string falls back per",
     "`apps/web/src/i18n/resolve.ts` (English first for clinical text, then Hindi).",
-    "This table reports catalog state only; it does not rerun that resolution.",
+    "An English fallback in a non-English locale is marked `draft` and `notReviewed`",
+    "so it is never a silent English fallback. This table reports catalog state only;",
+    "it does not rerun that resolution.",
     "",
     "## Catalog coverage by surface and locale",
     "",
@@ -429,12 +487,14 @@ export function buildCoverageReport(surfaces, registryEntries) {
     "## Languages listed for chat (Settings)",
     "",
     "Settings offers a language for the guided intake/chat flow only when",
-    "that locale has real copy for every chat key in the main patient",
-    "catalog (non-empty and not identical to English; `en` is the",
-    "reference). A locale with only partial or English-copied chat keys",
-    "is not listed until its chat copy is real. This mirrors",
-    "`chatListedLanguages` in `apps/web/src/i18n/resolve.ts`, which",
-    "Settings uses at runtime.",
+    "the free-text chat screen is wired for that locale",
+    `(${CHAT_SCREEN_LOCALES.join(", ")}) and the locale has real copy for every`,
+    "chat key in the main patient catalog (non-empty and not identical to",
+    "English; `en` is the reference). A locale with only partial or",
+    "English-copied chat keys is not listed until its chat copy is real; a",
+    "locale whose chat screen still renders English is not listed even when",
+    "its catalog is complete. This mirrors `chatListedLanguages` in",
+    "`apps/web/src/i18n/resolve.ts`, which Settings uses at runtime.",
     "",
     "| BCP47 | Chat keys with real copy | Chat keys | Listed for chat in Settings |",
     "| :--- | ---: | ---: | :--- |",

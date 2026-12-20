@@ -5,10 +5,10 @@ Compact OpenAPI-3.1-style description of the HTTP API actually registered by
 generated machine-readable OpenAPI document.
 
 - **Source of truth:** `apps/api/src/app.ts` plus the route modules it registers.
-- **Last derived from source:** 2026-12-15.
+- **Last derived from source:** 2026-12-19.
 - **Base URL:** `{BASE_URL}` (for example `https://sancho.example`; locally
   `http://localhost:4000`).
-- **Endpoint count:** **54 real**, **0 PLANNED**. Every path below exists in
+- **Endpoint count:** **70 real**, **0 PLANNED**. Every path below exists in
   `apps/api/src`; no planned endpoint is documented as existing.
 - **Aliases:** `/v1/deletion-requests` and `/v1/deletions` are the same register
   under two names (one loop registers both in `routes/deletions.ts`).
@@ -98,6 +98,31 @@ absent from this contract. Remaining deployment work is configuration, not new
 API surface: point `OIDC_ISSUER_URL`/`OIDC_JWKS_JSON` at the IdP and set the
 organisation/roles claim paths.
 
+### Live browser login, MFA, RBAC and SMART on FHIR (SA7)
+
+See [`docs/IDENTITY.md`](../IDENTITY.md) for configuration and honest limits.
+
+- **Browser OIDC login:** `/v1/auth/login` starts Authorization Code + PKCE;
+  `/v1/auth/callback` exchanges the code server-side, validates the `id_token`
+  and sets an opaque `HttpOnly; SameSite=Lax` session cookie (no tokens in
+  bodies/storage). `/v1/auth/session` returns session metadata or 401
+  `session_expired`; `POST /v1/auth/logout` revokes it. Live tenant routes accept
+  either the bearer token or the session cookie; a bad bearer fails closed.
+- **MFA/step-up:** TOTP enrollment/confirm/step-up under `/v1/auth/mfa/*`.
+  `SANCHO_MFA_REQUIRED=true` makes sensitive actions return 403
+  `step_up_required` unless the verified token/session carries an MFA `amr`
+  claim or the request presents a live, subject/org-bound `X-Step-Up-Token`.
+- **RBAC matrix:** route → action gates are listed in
+  `apps/api/src/middleware/role-matrix.ts`; the role/action table above is the
+  source of truth. Family and shared-summary routes enforce `case_write` /
+  `case_read`; `support_readonly` keeps tenant-wide read and never writes.
+- **SMART on FHIR:** config-gated endpoints `/.well-known/smart-configuration`,
+  `/.well-known/jwks.json`, `/v1/smart/authorize`, `/v1/smart/token`,
+  `/v1/smart/context`, `/v1/smart/fhir/Patient` and
+  `/v1/smart/fhir/Patient/:id`. SMART access tokens are ES256 JWTs validated
+  only by the SMART service and never authenticate tenant routes. State/signing
+  key are in-memory/ephemeral in this build.
+
 ## Error codes
 
 Global envelope codes (`apps/api/src/errors.ts`); endpoints list the ones they
@@ -122,6 +147,8 @@ raise in their tables.
 | `tenant_context_required` | 403 | Token verified but could not form a tenant context. |
 | `tenant_access_denied` | 403 | Role or organisation not authorised for this resource/action. |
 | `origin_not_allowed` | 403 | Foreign `Origin` on a mutation. |
+| `step_up_required` | 403 | MFA step-up (IdP `amr` or `X-Step-Up-Token`) required for a sensitive action. |
+| `session_expired` | 401 | Browser session passed its server-side TTL. |
 | `internal_error` | 500 | Unhandled failure (details never echoed). |
 
 Additional non-envelope responses: `410` `{"error":{"code":"gone",...}}` for a
@@ -130,8 +157,9 @@ client POST of `trace_shown`; `503` `{"status":"not_ready",...}` from
 
 ## Resource groups
 
-Counts: core 4, cases 8, deletion register 10, appointments 5, voice 2,
-providers 8, crew 1, research 1, lab 2, family/shared 10, regulator 3 → **54**.
+Counts: core 4, auth/MFA 9, SMART 7, cases 8, deletion register 10,
+appointments 5, voice 2, providers 8, crew 1, research 1, lab 2, family/shared
+10, regulator 3 → **70**.
 
 ### Core / discovery (4)
 
@@ -145,6 +173,32 @@ providers 8, crew 1, research 1, lab 2, family/shared 10, regulator 3 → **54**
 ```bash
 curl -s "$BASE_URL/v1/health"
 ```
+
+### Identity / MFA (9)
+
+| Method | Path | Auth | Request | Response | Errors |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/v1/auth/config` | P | — | 200 `{demoMode, loginEnabled, oidcEnabled, issuer, clientId, scopes, mfaRequired, mfaEnrollmentAvailable, sessionCookie, loginUrl, logoutUrl, sessionUrl}` | — |
+| GET | `/v1/auth/login` | P | — | 302 to IdP authorization endpoint (PKCE/state/nonce) | `provider_unconfigured` (503), `provider_error` (502) |
+| GET | `/v1/auth/callback` | P | Query `code`, `state` (or `error`); optional `format=json` | 302 to `${WEB_ORIGIN}/?auth=complete` with `Set-Cookie: sancho_session=…; HttpOnly; SameSite=Lax` (or 200 metadata when `format=json`) | `unauthenticated` (401), `tenant_context_required` (403) |
+| POST | `/v1/auth/logout` | P | — | 204, clears cookie and revokes server-side session | `origin_not_allowed` |
+| GET | `/v1/auth/session` | P | Cookie session | 200 `{authenticated, subjectId, organizationId, roles, expiresAtISO, mfa}` | `unauthenticated` (401), `session_expired` (401) |
+| POST | `/v1/auth/mfa/enroll` | A | — | 201 `{secret, otpauthUri, algorithm:"SHA1", digits:6, period:30}` | `unauthenticated`, `conflict` (already confirmed), `origin_not_allowed` |
+| POST | `/v1/auth/mfa/verify` | A | `{code:"000000"}` | 200 `{enabled:true}` | `invalid_request`, `conflict`, `rate_limited`, `unauthenticated` |
+| POST | `/v1/auth/mfa/step-up` | A | `{code:"000000"}` | 200 `{stepUpToken, expiresAtISO, expiresInSeconds}` (5 min, subject/org-bound) | `step_up_required`, `invalid_request`, `rate_limited`, `unauthenticated` |
+| GET | `/v1/auth/mfa/status` | A | — | 200 `{enabled, required}` | `unauthenticated` |
+
+### SMART on FHIR (7)
+
+| Method | Path | Auth | Request | Response | Errors |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/.well-known/smart-configuration` | P | — | 200 SMART discovery metadata | — |
+| GET | `/.well-known/jwks.json` | P | — | 200 `{keys:[ES256 public JWK]}` | — |
+| GET | `/v1/smart/authorize` | P | Query `client_id, redirect_uri, response_type=code, scope, state, aud, launch?, code_challenge?, code_challenge_method=S256` | 302 to registered `redirect_uri` with `code`+`state` or `error`+`state` | 400 `{error}` for invalid client/redirect |
+| POST | `/v1/smart/token` | P | Form `grant_type=authorization_code` (`code, redirect_uri, client_id, client_secret?, code_verifier`) or `refresh_token` (`refresh_token, client_id, client_secret?, scope?`); Basic client auth also accepted | 200 `{access_token, token_type:"Bearer", expires_in, scope, refresh_token?}` | 400 `{error:"invalid_request"/"invalid_grant"/"invalid_scope"/"unsupported_grant_type"}`, 401 `{error:"invalid_client"}`, `origin_not_allowed` |
+| GET | `/v1/smart/context` | SMART Bearer | — | 200 `{patient, encounter?, fhirUser?, organizationId?, scope, clientId, expiresAtISO}` | 401 `{error:"invalid_token"}` |
+| GET | `/v1/smart/fhir/Patient` | SMART Bearer | Requires search permission (`patient/*.rs` or equivalent) | 200 synthetic searchset `Bundle` for the launch patient | 401 `invalid_token`, 403 `insufficient_scope` |
+| GET | `/v1/smart/fhir/Patient/:id` | SMART Bearer | Requires read permission and matching patient context | 200 synthetic `Patient` (`application/fhir+json`) | 401 `invalid_token`, 403 `insufficient_scope` |
 
 ### Cases (8)
 

@@ -1,0 +1,227 @@
+{
+  "checkin.start": {
+    "text": "Commencer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.opening.ask": {
+    "text": "Comment te sens-tu en ce moment ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.voiceSimulated": {
+    "text": "SIMULATION VOCALE",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.question": {
+    "text": "Le médicament d'aujourd'hui a-t-il été oublié ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.taken": {
+    "text": "Pris",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.willTake": {
+    "text": "je vais le prendre maintenant",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.med.notTaken": {
+    "text": "Pas pris",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.calm": {
+    "text": "Respirez lentement d’abord. Nous examinerons tout sereinement, un par un.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.next": {
+    "text": "Suivant",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.report.doctorPrompt": {
+    "text": "Devons-nous en parler au médecin ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.confirm": {
+    "text": "Confirmer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.skip": {
+    "text": "Pas maintenant",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.booked": {
+    "text": "Réservation de démo - la clinique vous appellera",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.booking.mirrorPrefix": {
+    "text": "Réservation :",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.openPayment": {
+    "text": "Ouvrir l'écran de paiement",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.demoNote": {
+    "text": "Démo - aucun paiement réel ne sera effectué",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.payDemo": {
+    "text": "Payer une démo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancel": {
+    "text": "Annuler",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.placed": {
+    "text": "Commande passée (démo)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cancelled": {
+    "text": "La commande a été annulée",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.research": {
+    "text": "Partager mon rapport pour la recherche médicale, sans détails privés ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.secondOpinion": {
+    "text": "Partager mon rapport pour avis d'un autre médecin (hors consultation) ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.family": {
+    "text": "Partager mon résumé avec un membre de ma famille ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.consent.saved": {
+    "text": "Votre choix a été enregistré",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.well.close": {
+    "text": "Très bien ! S'il vous plaît, prenez soin de vous. Reviens ici si tu as besoin de quoi que ce soit.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.continue": {
+    "text": "Continuer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.question": {
+    "text": "Combien de jours de médicaments reste-t-il ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip1": {
+    "text": "1 jour",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip2": {
+    "text": "2 jours",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chip3": {
+    "text": "3 jours",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chipWeek": {
+    "text": "1 semaine",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.stock.chipMonth": {
+    "text": "1 mois",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.amountDemo": {
+    "text": "Montant de la démo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.refused": {
+    "text": "Ce médicament n'est pas disponible actuellement. La commande n'a pas été passée.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionNotAvailable": {
+    "text": "pas disponible pour le moment",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionInstead": {
+    "text": "Au lieu de cela, celui-ci fonctionnera :",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionAccept": {
+    "text": "Celui-ci fonctionnera",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.substitutionRemove": {
+    "text": "Supprimez ce médicament",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.payee": {
+    "text": "Bénéficiaire",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.openUpiApp": {
+    "text": "Ouvrir l'application de paiement",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.iPaidCheck": {
+    "text": "j'ai effectué le paiement",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentPending": {
+    "text": "Le paiement n'est pas encore confirmé. Veuillez vérifier à nouveau dans quelques instants.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.paymentFailed": {
+    "text": "Le paiement n'a pas été confirmé (démo)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.cod": {
+    "text": "Paiement à la livraison",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "checkin.pharmacy.codConfirmed": {
+    "text": "Paiement à la livraison confirmé (démo)",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

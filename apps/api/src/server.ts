@@ -18,6 +18,7 @@ import {
 import { seedDemoCasesForConfig } from "./demo-seed.js";
 import { securityHeadersFor } from "./middleware/security-headers.js";
 import { registerWebShell } from "./web-shell.js";
+import { parseSmartClientsJson, parseSmartLaunchContextsJson } from "./smart/config.js";
 import {
   resolveApprovalReceiptTrust,
   signingKeyPairFromPrivateKeyPem,
@@ -285,6 +286,24 @@ const deletionRegisterDeps: Pick<AppDeps, "deletionStore" | "deletionPostgresPoo
     ? { deletionPostgresPool: deletionPgPool }
     : { deletionStore: deletionStore as DeletionRequestStore };
 
+const smartConfigured =
+  config.smartClientsJsonPresent ||
+  config.smartLaunchContextsJsonPresent ||
+  config.smartIssuerUrl !== undefined ||
+  config.smartFhirBaseUrl !== undefined;
+const smartIssuer = config.smartIssuerUrl ?? config.oidcIssuerUrl ?? "https://sancho.local";
+const smartOptions = smartConfigured
+  ? {
+      issuer: smartIssuer,
+      fhirBaseUrl: config.smartFhirBaseUrl ?? `${smartIssuer}/fhir`,
+      clients: parseSmartClientsJson(process.env.SMART_CLIENTS_JSON),
+      launchContexts: parseSmartLaunchContextsJson(process.env.SMART_LAUNCH_CONTEXT_JSON),
+      ...(config.smartStandalonePatientId === undefined
+        ? {}
+        : { standalonePatientId: config.smartStandalonePatientId }),
+    }
+  : undefined;
+
 // Persisted clinician pack-review state: memory for the ephemeral memory
 // case store, a JSON sidecar beside case data for durable stores. A malformed
 // review file refuses startup (JsonFileReviewStore throws).
@@ -310,6 +329,13 @@ const app = createApp(
     oidcAudience: config.oidcAudience,
     oidcRolesClaim: config.oidcRolesClaim,
     oidcOrgClaim: config.oidcOrgClaim,
+    oidcClientId: config.oidcClientId,
+    oidcClientSecret: process.env.OIDC_CLIENT_SECRET,
+    oidcRedirectUri: config.oidcRedirectUri,
+    oidcScopes: config.oidcScopes,
+    sessionTtlSeconds: config.sessionTtlSeconds,
+    mfaRequired: config.mfaRequired,
+    ...(smartOptions === undefined ? {} : { smart: smartOptions }),
     providerMode: config.providerMode,
     openrouterKey: process.env.OPENROUTER_API_KEY,
     nebiusKey: process.env.NEBIUS_API_TOKEN,

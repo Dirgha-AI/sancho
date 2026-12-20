@@ -2,9 +2,15 @@ import { registerSW } from "virtual:pwa-register";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { classifyDevice, degradationFor, applyDeviceProfile, readDeviceSignals } from "./platform/device-profile";
 import { isRecordingActive } from "./shell/recording";
 import { setUpdateAction, createUpdateGate } from "./pwa/update";
 import "./ui/theme.css";
+
+// Low-end phones get fewer animations and one upload at a time; the plan is
+// published as data attributes so CSS and components read the same decision.
+const deviceSignals = readDeviceSignals(navigator, (query) => window.matchMedia(query));
+applyDeviceProfile(document.documentElement, degradationFor(classifyDevice(deviceSignals), deviceSignals));
 
 const updateGate = createUpdateGate(isRecordingActive, () => window.dispatchEvent(new Event("pwa-update-available")));
 const updateSW = registerSW({ immediate: true, onNeedRefresh: updateGate.onNeedRefresh });

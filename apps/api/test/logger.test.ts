@@ -43,6 +43,34 @@ describe("createLogger", () => {
     });
   });
 
+  it("drops PHI and notice content from consent-related log entries", () => {
+    const lines: string[] = [];
+    createLogger((line) => lines.push(line)).log({
+      route: "/v1/cases/:id",
+      status: 201,
+      durationMs: 9,
+      language: "en",
+      consentFlags: { microphone: true, cloud_processing: false },
+      patientName: "SYNTH-PATIENT-NAME",
+      phone: "SYNTH-PHONE-9876543210",
+      transcript: "SYNTH-TRANSCRIPT",
+      aadhaar: "1234 5678 9012",
+      noticeSnapshot: { noticeVersion: "dpdp-notice-v1", content: "SYNTH-NOTICE-CONTENT" },
+    } as unknown as LogLine);
+
+    expect(lines).toHaveLength(1);
+    const parsed = JSON.parse(lines[0] ?? "{}") as Record<string, unknown>;
+    expect(parsed).toEqual({
+      route: "/v1/cases/:id",
+      status: 201,
+      durationMs: 9,
+      language: "en",
+      consentFlags: { microphone: true, cloud_processing: false },
+    });
+    expect(lines[0]).not.toContain("SYNTH-");
+    expect(lines[0]).not.toContain("1234 5678 9012");
+  });
+
   it("keeps an explicit requestId correlation field (X3)", () => {
     const lines: string[] = [];
     createLogger((line) => lines.push(line)).log({

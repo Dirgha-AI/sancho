@@ -19,7 +19,7 @@ function entryFor(tag: string): LanguageEntry {
 }
 
 describe("string catalogs", () => {
-  it("all four demo catalogs define the same keys", () => {
+  it("all seven registry catalogs define the same keys", () => {
     const keySets = [...CATALOGS.values()].map((catalog) => Object.keys(catalog).sort());
     const [first, ...rest] = keySets;
     expect(first).toBeDefined();
@@ -28,8 +28,9 @@ describe("string catalogs", () => {
     }
   });
 
-  it("covers the four demo languages", () => {
-    expect([...CATALOGS.keys()].sort()).toEqual(["ar", "en", "hi", "ta"]);
+  it("covers every language registry locale", () => {
+    expect([...CATALOGS.keys()].sort()).toEqual(["ar", "en", "es", "fr", "hi", "hi-Latn", "ta"]);
+    expect([...CATALOGS.keys()].sort()).toEqual(registry.map((entry) => entry.bcp47).sort());
   });
 
   it("rejects an entry with an unknown review status, naming only the tag", () => {
@@ -54,6 +55,38 @@ describe("string catalogs", () => {
     expect(() =>
       parseCatalog("en", { "choice.yes": { text: "Yes", review: "missing", clinical: null } }),
     ).toThrow("string catalog en is invalid");
+  });
+
+  it("accepts a native signoff record only on a reviewed entry", () => {
+    const signed = parseCatalog("ta", {
+      "consent.intro": {
+        text: "ஒப்புதல்",
+        review: "reviewed",
+        clinical: "consent",
+        signoff: { reviewer: "Native reviewer", date: "2026-12-19" },
+      },
+    });
+    expect(signed["consent.intro"]?.signoff?.reviewer).toBe("Native reviewer");
+    expect(() =>
+      parseCatalog("ta", {
+        "consent.intro": {
+          text: "ஒப்புதல்",
+          review: "machine_draft",
+          clinical: "consent",
+          signoff: { reviewer: "Native reviewer", date: "2026-12-19" },
+        },
+      }),
+    ).toThrow("string catalog ta is invalid");
+    expect(() =>
+      parseCatalog("ta", {
+        "consent.intro": {
+          text: "ஒப்புதல்",
+          review: "reviewed",
+          clinical: "consent",
+          signoff: { reviewer: "", date: "19-12-2026" },
+        },
+      }),
+    ).toThrow("string catalog ta is invalid");
   });
 });
 
@@ -83,7 +116,7 @@ describe("resolveString, non-clinical keys", () => {
       missing.push([key, tag]),
     );
     expect(missing).toEqual([["choice.yes", "hi"]]);
-    expect(result).toMatchObject({ text: "Yes", source: "english", draft: false });
+    expect(result).toMatchObject({ text: "Yes", source: "english", draft: true, notReviewed: true });
   });
 
   it("returns empty text and source missing when neither language has the key", () => {
@@ -172,15 +205,24 @@ describe("englishDraftText", () => {
 });
 
 describe("chatListedLanguages", () => {
-  it("lists only locales with complete real chat copy", () => {
+  it("lists only locales whose chat screen is wired and whose chat copy is complete", () => {
     expect(chatListedLanguages(registry, CATALOGS).map((entry) => entry.bcp47)).toEqual(["en", "hi", "hi-Latn"]);
   });
 
-  it("reports partial or catalog-less locales as not chat-complete", () => {
-    expect(chatCopyComplete("ta", CATALOGS)).toBe(false);
-    expect(chatCopyComplete("ar", CATALOGS)).toBe(false);
-    expect(chatCopyComplete("fr", CATALOGS)).toBe(false);
+  it("keeps catalog locales off the chat list until the chat screen is wired", () => {
+    expect(chatCopyComplete("ta", CATALOGS)).toBe(true);
+    expect(chatCopyComplete("ar", CATALOGS)).toBe(true);
     expect(chatCopyComplete("hi-Latn", CATALOGS)).toBe(true);
+    const listed = chatListedLanguages(registry, CATALOGS).map((entry) => entry.bcp47);
+    for (const tag of ["ta", "ar", "fr", "es"]) expect(listed).not.toContain(tag);
+  });
+
+  it("reports a catalog with a missing chat key as not chat-complete", () => {
+    const partial = new Map<string, Catalog>([
+      ["en", parseCatalog("en", { "intake.speak": { text: "Speak", review: "reviewed", clinical: null } })],
+      ["hi", parseCatalog("hi", {})],
+    ]);
+    expect(chatCopyComplete("hi", partial)).toBe(false);
   });
 });
 

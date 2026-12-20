@@ -1,4 +1,4 @@
-import { ReviewStatus } from "@sancho/core";
+import { ReviewStatus } from "@sancho/core/language/registry";
 import { z } from "zod";
 import en from "./strings/en.json";
 
@@ -9,11 +9,18 @@ export type ClinicalKind = (typeof CLINICAL_KINDS)[number];
 /** Dotted keys such as `choice.yes` or `tier.voice_no_tts`. */
 const KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
 
+/** Native-reviewer sign-off required before a clinical entry can be marked `reviewed`. */
+const SignoffSchema = z.strictObject({
+  reviewer: z.string().trim().min(1),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
 const CatalogEntrySchema = z
   .strictObject({
     text: z.string(),
     review: ReviewStatus,
     clinical: z.enum(CLINICAL_KINDS).nullable(),
+    signoff: SignoffSchema.optional(),
   })
   .superRefine((entry, context) => {
     if (entry.review === "missing" && entry.text !== "") {
@@ -21,6 +28,9 @@ const CatalogEntrySchema = z
     }
     if (entry.review !== "missing" && entry.text === "") {
       context.addIssue({ code: "custom", message: "an entry with text needs a review status", path: ["text"] });
+    }
+    if (entry.signoff !== undefined && entry.review !== "reviewed") {
+      context.addIssue({ code: "custom", message: "sign-off requires a reviewed entry", path: ["signoff"] });
     }
   });
 

@@ -244,7 +244,8 @@ function stringField(record: Record<string, unknown>, key: string): string | und
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-function requireNonBlank(value: string, field: string): string {
+/** Rejects a blank input value, naming only the field. Shared by the M1-M4 adapter modules. */
+export function requireNonBlank(value: string, field: string): string {
   if (value.trim() === "") throw new AbdmValidationError(field);
   return value;
 }

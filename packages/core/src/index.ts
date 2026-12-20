@@ -144,7 +144,6 @@ export {
   type ConditionInput,
   type DiagnosticReportInput,
   type EncounterInput,
-  type FhirCoding,
   type ImmunizationInput,
   type ImmunizationProtocolInput,
 } from "./fhir-clinical.js";
@@ -165,6 +164,29 @@ export {
   type NdhmObservationInput,
   type NdhmPatientInput,
 } from "./fhir-profiles.js";
+export {
+  CachedSubsetEntry,
+  RegistrationStatus,
+  TERMINOLOGY_SUBSET_FORMAT,
+  TerminologyCodeSystem,
+  attributionFor,
+  buildCodeableConcept,
+  buildCoding,
+  bundledLocalSubset,
+  bundledTerminologyRegister,
+  codeSystemBySystem,
+  codeableConceptForEntry,
+  findCodeSystem,
+  loadCachedSubset,
+  loadTerminologyRegister,
+  mapFactKeyToCode,
+  searchCachedSubset,
+  type CachedSubset,
+  type CodeableConceptInput,
+  type CodingInput,
+  type FhirCodeableConcept,
+  type FhirCoding,
+} from "./terminology/index.js";
 export {
   APPOINTMENT_ACTIVE_STATUSES,
   AppointmentRecordV1,

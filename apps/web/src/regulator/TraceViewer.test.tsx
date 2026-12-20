@@ -261,12 +261,14 @@ describe("regulator i18n chrome keys", () => {
     }
   });
 
-  it("carries hi as machine_draft text and ta/ar as honest missing entries", () => {
+  it("carries machine_draft localized text in every non-English locale", () => {
     for (const key of Object.keys(TRACE_VIEWER_EN)) {
       expect(hi[key]?.review).toBe("machine_draft");
       expect(hi[key]?.text).not.toBe("");
-      expect(ta[key]).toEqual({ text: "", review: "missing", clinical: null });
-      expect(ar[key]).toEqual({ text: "", review: "missing", clinical: null });
+      for (const catalog of [ta, ar, CATALOGS.get("fr") ?? {}, CATALOGS.get("es") ?? {}, CATALOGS.get("hi-Latn") ?? {}]) {
+        expect(catalog[key]?.review).toBe("machine_draft");
+        expect(catalog[key]?.text).not.toBe("");
+      }
     }
   });
 });
