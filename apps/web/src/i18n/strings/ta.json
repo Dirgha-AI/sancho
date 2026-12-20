@@ -145,292 +145,292 @@
     "clinical": "redFlag"
   },
   "medicine.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் மருத்துவர் உங்கள் மருந்துச் சீட்டில் எழுதியிருப்பதால் மட்டுமே உங்கள் மருந்தை எடுத்துக் கொள்ளுங்கள்.",
+    "review": "machine_draft",
     "clinical": "medicine"
   },
   "brief.title": {
-    "text": "AI-drafted intake brief",
+    "text": "AI-வரைவு உட்கொள்ளும் சுருக்கம்",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.review": {
-    "text": "Clinician review",
+    "text": "மருத்துவரின் ஆய்வு",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.demo": {
-    "text": "Demo clinician",
+    "text": "டெமோ மருத்துவர்",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.ocrUnconfirmed": {
-    "text": "Unconfirmed, from photo",
+    "text": "புகைப்படத்திலிருந்து உறுதிப்படுத்தப்படவில்லை",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.approveReminder": {
-    "text": "Approve and create reminder",
+    "text": "நினைவூட்டலை அனுமதித்து உருவாக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "clinician.reminder": {
-    "text": "Reminder",
+    "text": "நினைவூட்டல்",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_breathing": {
-    "text": "Are you having trouble breathing right now?",
+    "text": "உங்களுக்கு இப்போது மூச்சு விடுவதில் சிரமம் உள்ளதா?",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "q.q_chest_pain": {
-    "text": "Are you having chest pain right now?",
+    "text": "உங்களுக்கு இப்போது நெஞ்சு வலி வருகிறதா?",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "q.q_complaint": {
-    "text": "Tell me what is bothering you most today.",
+    "text": "இன்று உங்களை மிகவும் தொந்தரவு செய்வது என்னவென்று சொல்லுங்கள்.",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_duration": {
-    "text": "How long has this been happening?",
+    "text": "இது எவ்வளவு காலமாக நடக்கிறது?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_medicines": {
-    "text": "What medicines, vitamins or supplements do you take? If you know, include how much.",
+    "text": "நீங்கள் என்ன மருந்துகள், வைட்டமின்கள் அல்லது சப்ளிமெண்ட்ஸ் எடுத்துக்கொள்கிறீர்கள்? உங்களுக்குத் தெரிந்தால், எவ்வளவு என்பதைச் சேர்க்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_allergies": {
-    "text": "Do you have any allergies, or have you had a reaction to a medicine?",
+    "text": "உங்களுக்கு ஏதேனும் ஒவ்வாமை உள்ளதா, அல்லது மருந்துக்கு எதிர்வினையா?",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.speak": {
-    "text": "Speak",
+    "text": "பேசு",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.replay": {
-    "text": "Replay",
+    "text": "மீண்டும் விளையாடு",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.waiting": {
-    "text": "Saved. Waiting to be transcribed",
+    "text": "சேமிக்கப்பட்டது. எழுதுவதற்கு காத்திருக்கிறது",
     "review": "machine_draft",
     "clinical": null
   },
   "ocr.unconfirmed": {
-    "text": "Unconfirmed",
+    "text": "உறுதி செய்யப்படவில்லை",
     "review": "machine_draft",
     "clinical": "medicine"
   },
   "voiceNotes.title": {
-    "text": "Voice notes",
+    "text": "குரல் குறிப்புகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.intro": {
-    "text": "Record a private note on this device. The original audio stays linked to its transcript.",
+    "text": "இந்தச் சாதனத்தில் தனிப்பட்ட குறிப்பைப் பதிவுசெய்யவும். அசல் ஆடியோ அதன் டிரான்ஸ்கிரிப்டுடன் இணைக்கப்பட்டிருக்கும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.new": {
-    "text": "Record a voice note",
+    "text": "குரல் குறிப்பை பதிவு செய்யவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.search": {
-    "text": "Search voice notes",
+    "text": "குரல் குறிப்புகளைத் தேடுங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.empty": {
-    "text": "No voice notes yet.",
+    "text": "இன்னும் குரல் குறிப்புகள் இல்லை.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.transcript": {
-    "text": "Original-language transcript",
+    "text": "அசல் மொழி டிரான்ஸ்கிரிப்ட்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.createBrief": {
-    "text": "Create clinician brief",
+    "text": "மருத்துவரின் சுருக்கத்தை உருவாக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.briefExplicit": {
-    "text": "This action is explicit and does not create medical facts automatically.",
+    "text": "இந்த நடவடிக்கை வெளிப்படையானது மற்றும் மருத்துவ உண்மைகளை தானாக உருவாக்காது.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.delete": {
-    "text": "Delete note",
+    "text": "குறிப்பை நீக்கு",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.edited": {
-    "text": "Edited transcript",
+    "text": "திருத்தப்பட்ட டிரான்ஸ்கிரிப்ட்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.saveEdit": {
-    "text": "Save transcript edit",
+    "text": "டிரான்ஸ்கிரிப்ட் திருத்தத்தைச் சேமிக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.cancelEdit": {
-    "text": "Cancel",
+    "text": "ரத்து செய்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.edit": {
-    "text": "Edit transcript",
+    "text": "டிரான்ஸ்கிரிப்டைத் திருத்து",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.retry": {
-    "text": "Retry transcription",
+    "text": "டிரான்ஸ்கிரிப்ஷனை மீண்டும் முயற்சிக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.timestamps": {
-    "text": "Timestamped segments",
+    "text": "நேரமுத்திரையிடப்பட்ட பிரிவுகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.noTimestamps": {
-    "text": "No timestamps are available for this transcript.",
+    "text": "இந்த டிரான்ஸ்கிரிப்ட்டுக்கு நேர முத்திரைகள் எதுவும் இல்லை.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.history": {
-    "text": "Edit history",
+    "text": "வரலாற்றைத் திருத்தவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportTxt": {
-    "text": "Export TXT",
+    "text": "ஏற்றுமதி TXT",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.exportJson": {
-    "text": "Export JSON",
+    "text": "JSON ஐ ஏற்றுமதி செய்யவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.handoffSaved": {
-    "text": "Draft clinician handoff saved on this device.",
+    "text": "இந்தச் சாதனத்தில் வரைவு மருத்துவரின் ஒப்படைப்பு சேமிக்கப்பட்டது.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.kicker": {
-    "text": "Sancho",
+    "text": "சாஞ்சோ",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.title": {
-    "text": "Your care, in your words",
+    "text": "உங்கள் கவனிப்பு, உங்கள் வார்த்தைகளில்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.intro": {
-    "text": "Start a health intake or save a private voice note. Your original words stay linked to your record.",
+    "text": "சுகாதார உட்கொள்ளலைத் தொடங்கவும் அல்லது தனிப்பட்ட குரல் குறிப்பைச் சேமிக்கவும். உங்கள் அசல் வார்த்தைகள் உங்கள் பதிவோடு இணைக்கப்பட்டிருக்கும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.language": {
-    "text": "Language",
+    "text": "மொழி",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.activeLanguage": {
-    "text": "Active language",
+    "text": "செயலில் மொழி",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.primaryTasks": {
-    "text": "Start here",
+    "text": "இங்கே தொடங்குங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.startIntake": {
-    "text": "Start health intake",
+    "text": "சுகாதார உட்கொள்ளலைத் தொடங்குங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.startIntakeDescription": {
-    "text": "Answer guided questions with your voice or large buttons.",
+    "text": "உங்கள் குரல் அல்லது பெரிய பொத்தான்கள் மூலம் வழிகாட்டப்பட்ட கேள்விகளுக்கு பதிலளிக்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.startIntakeAction": {
-    "text": "Consult Sancho",
+    "text": "சான்சோவை ஆலோசிக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voiceNote": {
-    "text": "Record a voice note",
+    "text": "குரல் குறிப்பை பதிவு செய்யவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voiceNoteDescription": {
-    "text": "Keep a private note on this device for your own review or a clinician handoff.",
+    "text": "உங்கள் சொந்த மதிப்பாய்வுக்காக அல்லது மருத்துவரிடம் ஒப்படைப்பதற்காக இந்தச் சாதனத்தில் தனிப்பட்ட குறிப்பை வைத்திருங்கள்.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voiceNoteAction": {
-    "text": "Open voice notes",
+    "text": "குரல் குறிப்புகளைத் திறக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.yourCare": {
-    "text": "Your saved care",
+    "text": "உங்கள் சேமித்த பாதுகாப்பு",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.savedCases": {
-    "text": "Saved cases",
+    "text": "சேமிக்கப்பட்ட வழக்குகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.savedCasesDescription": {
-    "text": "Your saved intake records are kept on this device.",
+    "text": "நீங்கள் சேமித்த உட்கொள்ளும் பதிவுகள் இந்தச் சாதனத்தில் வைக்கப்பட்டுள்ளன.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.viewCases": {
-    "text": "View saved cases",
+    "text": "சேமிக்கப்பட்ட வழக்குகளைப் பார்க்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.reminders": {
-    "text": "Medicine reminders",
+    "text": "மருந்து நினைவூட்டல்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.remindersDescription": {
-    "text": "Reminders appear only after a clinician approves an instruction.",
+    "text": "ஒரு மருத்துவர் அறிவுறுத்தலுக்கு ஒப்புதல் அளித்த பின்னரே நினைவூட்டல்கள் தோன்றும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.viewReminders": {
-    "text": "View reminders",
+    "text": "நினைவூட்டல்களைக் காண்க",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.privacyTitle": {
-    "text": "Your privacy and choices",
+    "text": "உங்கள் தனியுரிமை மற்றும் தேர்வுகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.privacy": {
-    "text": "We ask before using the microphone, camera, or cloud processing. Health information is not placed in links or logs. Check Settings to review consent and device storage.",
+    "text": "மைக்ரோஃபோன், கேமரா அல்லது கிளவுட் செயலாக்கத்தைப் பயன்படுத்துவதற்கு முன்பு நாங்கள் கேட்கிறோம். சுகாதார தகவல் இணைப்புகள் அல்லது பதிவுகளில் வைக்கப்படவில்லை. ஒப்புதல் மற்றும் சாதன சேமிப்பகத்தை மதிப்பாய்வு செய்ய அமைப்புகளைச் சரிபார்க்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
@@ -440,402 +440,402 @@
     "clinical": null
   },
   "dashboard.online": {
-    "text": "You are online. Saved work stays on this device until it is ready to send.",
+    "text": "நீங்கள் ஆன்லைனில் இருக்கிறீர்கள். இந்தச் சாதனம் அனுப்பத் தயாராகும் வரை சேமித்த வேலை இருக்கும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.start": {
-    "text": "Start recording",
+    "text": "பதிவைத் தொடங்கு",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.stop": {
-    "text": "Stop recording",
+    "text": "பதிவு செய்வதை நிறுத்து",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.consent": {
-    "text": "I agree to let Sancho use my microphone for this recording.",
+    "text": "இந்த ரெக்கார்டிங்கிற்கு எனது மைக்ரோஃபோனை சாஞ்சோ பயன்படுத்த அனுமதிக்க ஒப்புக்கொள்கிறேன்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.back": {
-    "text": "Back",
+    "text": "மீண்டும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.loading": {
-    "text": "Loading voice note?",
+    "text": "குரல் குறிப்பை ஏற்றுகிறதா?",
     "review": "machine_draft",
     "clinical": null
   },
   "voiceNotes.saved": {
-    "text": "Your original audio is saved on this device.",
+    "text": "உங்கள் அசல் ஆடியோ இந்தச் சாதனத்தில் சேமிக்கப்பட்டுள்ளது.",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_onset": {
-    "text": "When did this first begin?",
+    "text": "இது எப்போது முதலில் தொடங்கியது?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_pattern": {
-    "text": "Does it stay there, or does it come and go?",
+    "text": "அது அங்கேயே நிற்கிறதா, வந்து சேருமா?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_frequency": {
-    "text": "How often does it happen?",
+    "text": "எவ்வளவு அடிக்கடி நடக்கும்?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_location": {
-    "text": "Where do you feel it?",
+    "text": "நீங்கள் அதை எங்கே உணர்கிறீர்கள்?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_character": {
-    "text": "How would you describe it in your own words?",
+    "text": "அதை உங்கள் சொந்த வார்த்தைகளில் எப்படி விவரிப்பீர்கள்?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_severity": {
-    "text": "How strong or difficult is it right now?",
+    "text": "இப்போது எவ்வளவு வலிமையாக அல்லது கடினமாக உள்ளது?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_triggers": {
-    "text": "Have you noticed anything that brings it on or makes it worse?",
+    "text": "அதைக் கொண்டுவரும் அல்லது மோசமாக்கும் எதையும் நீங்கள் கவனித்தீர்களா?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_relief": {
-    "text": "Is there anything that makes it feel better?",
+    "text": "அதை நன்றாக உணர வைக்கும் ஏதாவது இருக்கிறதா?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_associated": {
-    "text": "What else have you noticed along with it?",
+    "text": "அதனுடன் நீங்கள் வேறு என்ன கவனித்தீர்கள்?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_changes": {
-    "text": "Has it changed since it began?",
+    "text": "அது தொடங்கியதிலிருந்து மாறிவிட்டதா?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_impact": {
-    "text": "How is this affecting your sleep or usual activities?",
+    "text": "இது உங்கள் தூக்கம் அல்லது வழக்கமான செயல்பாடுகளை எவ்வாறு பாதிக்கிறது?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_conditions": {
-    "text": "Do you have any ongoing health conditions or past operations?",
+    "text": "உங்களிடம் ஏதேனும் தற்போதைய சுகாதார நிலைமைகள் அல்லது கடந்தகால செயல்பாடுகள் உள்ளதா?",
     "review": "machine_draft",
     "clinical": null
   },
   "q.q_concerns": {
-    "text": "Is there anything else you would like the clinician to know?",
+    "text": "மருத்துவரிடம் நீங்கள் வேறு ஏதாவது தெரிந்து கொள்ள விரும்புகிறீர்களா?",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.chatAction": {
-    "text": "Start symptom conversation",
+    "text": "அறிகுறி உரையாடலைத் தொடங்குங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.voicePromptAction": {
-    "text": "Use spoken prompts",
+    "text": "பேச்சுத் தூண்டுதல்களைப் பயன்படுத்தவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.secondary": {
-    "text": "More ways to continue",
+    "text": "தொடர மேலும் வழிகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.disclaimer": {
-    "text": "Sancho records what you tell it for clinician review. It does not diagnose.",
+    "text": "மருத்துவரின் மதிப்பாய்விற்கு நீங்கள் சொல்வதை Sancho பதிவு செய்கிறார். இது கண்டறியவில்லை.",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.demoTools": {
-    "text": "Demo tools",
+    "text": "டெமோ கருவிகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.demoPatient": {
-    "text": "Load a synthetic sample case",
+    "text": "செயற்கை மாதிரி பெட்டியை ஏற்றவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "dashboard.openQueue": {
-    "text": "Open clinician queue",
+    "text": "மருத்துவர் வரிசையைத் திறக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.home": {
-    "text": "Home",
+    "text": "வீடு",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.intake": {
-    "text": "Intake",
+    "text": "உட்கொள்ளல்",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.reminders": {
-    "text": "Reminders",
+    "text": "நினைவூட்டல்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "shell.settings": {
-    "text": "Settings",
+    "text": "அமைப்புகள்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.questionOf": {
-    "text": "Question {current} of {total}",
+    "text": "{total} இன் {current} கேள்வி",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.repeat": {
-    "text": "Repeat question",
+    "text": "மீண்டும் கேள்வி",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.back": {
-    "text": "Back",
+    "text": "மீண்டும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.stop": {
-    "text": "Save and finish",
+    "text": "சேமித்து முடிக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.speakAnswer": {
-    "text": "Speak your answer",
+    "text": "உங்கள் பதிலைப் பேசுங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.saveAnswer": {
-    "text": "Save answer",
+    "text": "பதிலைச் சேமிக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.continue": {
-    "text": "Continue",
+    "text": "தொடரவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.recording": {
-    "text": "Recording",
+    "text": "பதிவு செய்தல்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.micUnavailable": {
-    "text": "Microphone is unavailable. You can answer with text or buttons.",
+    "text": "மைக்ரோஃபோன் கிடைக்கவில்லை. நீங்கள் உரை அல்லது பொத்தான்கள் மூலம் பதிலளிக்கலாம்.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.startChat": {
-    "text": "Start a guided conversation",
+    "text": "வழிகாட்டப்பட்ட உரையாடலைத் தொடங்குங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.chooseLanguage": {
-    "text": "Choose the language for this conversation",
+    "text": "இந்த உரையாடலுக்கான மொழியைத் தேர்ந்தெடுக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.chatIntro": {
-    "text": "A few short questions will help capture your concern for clinician review. You can skip any question.",
+    "text": "மருத்துவரின் மதிப்பாய்வுக்கான உங்கள் கவலையைப் புரிந்துகொள்ள சில சிறிய கேள்விகள் உதவும். நீங்கள் எந்த கேள்வியையும் தவிர்க்கலாம்.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.consentIntro": {
-    "text": "Your answers stay in this open demo unless you separately allow cloud sharing. This app does not diagnose.",
+    "text": "கிளவுட் பகிர்வை நீங்கள் தனித்தனியாக அனுமதிக்காத வரை, உங்கள் பதில்கள் இந்த திறந்த டெமோவில் இருக்கும். இந்த ஆப்ஸ் கண்டறியவில்லை.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.cloudConsent": {
-    "text": "I agree to send these answers to the demo clinician service.",
+    "text": "இந்த பதில்களை டெமோ மருத்துவ சேவைக்கு அனுப்ப ஒப்புக்கொள்கிறேன்.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.yes": {
-    "text": "Yes",
+    "text": "ஆம்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.no": {
-    "text": "No",
+    "text": "இல்லை",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.unsure": {
-    "text": "Not sure",
+    "text": "உறுதியாக தெரியவில்லை",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.skip": {
-    "text": "Skip for now",
+    "text": "இப்போதைக்கு தவிர்க்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.typeAnswer": {
-    "text": "Type your answer in your own words…",
+    "text": "உங்கள் சொந்த வார்த்தைகளில் உங்கள் பதிலை உள்ளிடவும்...",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.send": {
-    "text": "Save answer",
+    "text": "பதிலைச் சேமிக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.savedWords": {
-    "text": "Your words are kept with this question for clinician review.",
+    "text": "இந்தக் கேள்வியுடன் உங்கள் வார்த்தைகள் மருத்துவரின் மதிப்பாய்வுக்காக வைக்கப்பட்டுள்ளன.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.emergency": {
-    "text": "This answer may need urgent attention. Please seek emergency help now.",
+    "text": "இந்த பதில் அவசர கவனம் தேவைப்படலாம். உடனடியாக அவசர உதவியை நாடுங்கள்.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.summary": {
-    "text": "Review your answers",
+    "text": "உங்கள் பதில்களை மதிப்பாய்வு செய்யவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.summaryIntro": {
-    "text": "Your answers are a record of what you shared, not a diagnosis.",
+    "text": "உங்கள் பதில்கள் நீங்கள் பகிர்ந்தவற்றின் பதிவாகும், கண்டறிதல் அல்ல.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.sendToClinician": {
-    "text": "Send for clinician review",
+    "text": "மருத்துவரின் ஆய்வுக்கு அனுப்பவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.keepOpen": {
-    "text": "Keep reviewing",
+    "text": "தொடர்ந்து மதிப்பாய்வு செய்யவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.cloudRequired": {
-    "text": "Cloud sharing is off. Nothing was sent. Allow sharing before you send this case.",
+    "text": "கிளவுட் பகிர்வு முடக்கப்பட்டுள்ளது. எதுவும் அனுப்பப்படவில்லை. இந்த வழக்கை அனுப்பும் முன் பகிர அனுமதிக்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.caseCreated": {
-    "text": "Case sent for clinician review (synthetic demo).",
+    "text": "மருத்துவரின் மதிப்பாய்வுக்காக வழக்கு அனுப்பப்பட்டது (செயற்கை டெமோ).",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.home": {
-    "text": "Home",
+    "text": "வீடு",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.urgent": {
-    "text": "Urgent",
+    "text": "அவசரம்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.ready": {
-    "text": "Ready",
+    "text": "தயார்",
     "review": "machine_draft",
     "clinical": null
   },
   "intake.saving": {
-    "text": "Saving",
+    "text": "சேமிப்பு",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.title": {
-    "text": "Voice intake is unavailable",
+    "text": "குரல் உட்கொள்ளல் கிடைக்கவில்லை",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.subtitle": {
-    "text": "The voice flow is disabled until clinical review is complete. Use tap mode instead.",
+    "text": "மருத்துவ ஆய்வு முடியும் வரை குரல் ஓட்டம் முடக்கப்பட்டுள்ளது. அதற்கு பதிலாக தட்டுதல் பயன்முறையைப் பயன்படுத்தவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.start": {
-    "text": "Start speaking",
+    "text": "பேச ஆரம்பியுங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.connecting": {
-    "text": "Connecting…",
+    "text": "இணைக்கிறது…",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.stop": {
-    "text": "Finish and review",
+    "text": "முடித்து மதிப்பாய்வு செய்யவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.useTapMode": {
-    "text": "Use tap mode instead",
+    "text": "அதற்கு பதிலாக தட்டுதல் பயன்முறையைப் பயன்படுத்தவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.waiting": {
-    "text": "Waiting for the assistant…",
+    "text": "உதவியாளருக்காகக் காத்திருக்கிறது…",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.unavailableTitle": {
-    "text": "Voice is unavailable right now",
+    "text": "குரல் இப்போது கிடைக்கவில்லை",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.unavailableBody": {
-    "text": "Clinical review of the voice intake rules is pending. You can continue by tapping your answers.",
+    "text": "குரல் உட்கொள்ளும் விதிகளின் மருத்துவ ஆய்வு நிலுவையில் உள்ளது. உங்கள் பதில்களைத் தட்டுவதன் மூலம் நீங்கள் தொடரலாம்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.laneCloud": {
-    "text": "Cloud voice assistant",
+    "text": "கிளவுட் குரல் உதவியாளர்",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.laneLocal": {
-    "text": "Local voice assistant",
+    "text": "உள்ளூர் குரல் உதவியாளர்",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.consentRequired": {
-    "text": "Allow microphone and cloud processing in Permissions before starting.",
+    "text": "தொடங்கும் முன் அனுமதிகளில் மைக்ரோஃபோன் மற்றும் கிளவுட் செயலாக்கத்தை அனுமதிக்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.refused": {
-    "text": "This device is not allowed to open a voice visit. Please use tap mode.",
+    "text": "குரல் வருகையைத் திறக்க இந்தச் சாதனம் அனுமதிக்கப்படவில்லை. தட்டிப் பயன்முறையைப் பயன்படுத்தவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.stillLevelHint": {
-    "text": "",
-    "review": "missing",
+    "text": "மைக் அமைதியாக இருப்பது போல் தெரிகிறது - மைக் பட்டனைத் தட்டவும் அல்லது அருகில் செல்லவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "voice.question.q_breathing": {
-    "text": "Are you having trouble breathing right now?",
+    "text": "உங்களுக்கு இப்போது மூச்சு விடுவதில் சிரமம் உள்ளதா?",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "voice.question.q_chest_pain": {
-    "text": "Are you having chest pain right now?",
+    "text": "உங்களுக்கு இப்போது நெஞ்சு வலி வருகிறதா?",
     "review": "machine_draft",
     "clinical": "redFlag"
   },
   "receipt.title": {
-    "text": "Verify a signed approval",
+    "text": "கையொப்பமிடப்பட்ட ஒப்புதலைச் சரிபார்க்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
@@ -845,178 +845,178 @@
     "clinical": null
   },
   "receipt.checking": {
-    "text": "Checking…",
+    "text": "சரிபார்க்கிறது…",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.verified": {
-    "text": "Verified",
+    "text": "சரிபார்க்கப்பட்டது",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.notVerified": {
-    "text": "Not verified",
+    "text": "சரிபார்க்கப்படவில்லை",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.fieldsHeading": {
-    "text": "The seven signed fields",
+    "text": "ஏழு கையொப்பமிட்ட புலங்கள்",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.tamper": {
-    "text": "Tamper with a field",
+    "text": "ஒரு வயலைச் சேதப்படுத்து",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.restore": {
-    "text": "Restore the receipt",
+    "text": "ரசீதை மீட்டெடுக்கவும்",
     "review": "machine_draft",
     "clinical": null
   },
   "receipt.offlineNote": {
-    "text": "This check happens on this device. No network is used.",
+    "text": "இந்தச் சோதனை இந்தச் சாதனத்தில் நடக்கும். நெட்வொர்க் பயன்படுத்தப்படவில்லை.",
     "review": "machine_draft",
     "clinical": null
   },
   "readback.title": {
-    "text": "",
-    "review": "missing",
+    "text": "நீங்கள் சொன்னீர்கள்:",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.confirm": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆம், அதைத்தான் சொன்னேன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.retry": {
-    "text": "",
-    "review": "missing",
+    "text": "பிடிக்கவில்லை - மீண்டும் சொல்",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.checkMedicines": {
-    "text": "",
-    "review": "missing",
+    "text": "மருந்து பெயர்களை சரிபார்க்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.mayStillMishear": {
-    "text": "",
-    "review": "missing",
+    "text": "நான் இன்னும் ஏதாவது தவறாகக் கேட்டிருக்கலாம், எனவே கவனமாகச் சரிபார்க்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.clinicianReviewTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் பராமரிப்பு குழுவிற்காக சேமிக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.reasonNotSure": {
-    "text": "",
-    "review": "missing",
+    "text": "நீங்கள் இதைப் பற்றி உறுதியாக தெரியவில்லை, எனவே உங்கள் மருத்துவர் அதைச் சரிபார்ப்பார்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "readback.reasonDidntCatch": {
-    "text": "",
-    "review": "missing",
+    "text": "இரண்டு முறை முயற்சி செய்தும் நீங்கள் சொன்னதை எங்களால் உறுதிப்படுத்த முடியவில்லை, எனவே உங்கள் மருத்துவர் அதைச் சரிபார்ப்பார்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "voice.guardBlocked": {
-    "text": "Your spoken answers were not submitted. Nothing was sent. Check your permissions, or answer by tapping instead.",
+    "text": "உங்கள் பேச்சு பதில்கள் சமர்ப்பிக்கப்படவில்லை. எதுவும் அனுப்பப்படவில்லை. உங்கள் அனுமதிகளைச் சரிபார்க்கவும் அல்லது அதற்குப் பதிலாக தட்டுவதன் மூலம் பதிலளிக்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.guardBlockedMic": {
-    "text": "Microphone permission is off, so your spoken answers were not submitted. Allow the microphone in Permissions, or answer by tapping instead.",
+    "text": "மைக்ரோஃபோன் அனுமதி முடக்கப்பட்டுள்ளது, எனவே உங்கள் பேச்சு பதில்கள் சமர்ப்பிக்கப்படவில்லை. அனுமதிகளில் மைக்ரோஃபோனை அனுமதிக்கவும் அல்லது அதற்குப் பதிலாக தட்டுவதன் மூலம் பதிலளிக்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "voice.guardBlockedCloud": {
-    "text": "Cloud processing permission is off, so your spoken answers were not submitted. Allow cloud processing in Permissions, or answer by tapping instead.",
+    "text": "கிளவுட் செயலாக்க அனுமதி முடக்கப்பட்டுள்ளது, எனவே உங்கள் பேச்சு பதில்கள் சமர்ப்பிக்கப்படவில்லை. அனுமதிகளில் கிளவுட் செயலாக்கத்தை அனுமதிக்கவும் அல்லது அதற்குப் பதிலாக தட்டுவதன் மூலம் பதிலளிக்கவும்.",
     "review": "machine_draft",
     "clinical": null
   },
   "regulator.title": {
-    "text": "",
-    "review": "missing",
+    "text": "ரெகுலேட்டர் டிரேஸ் வியூவர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.denied": {
-    "text": "",
-    "review": "missing",
+    "text": "ட்ரேஸ் விவரங்கள் கட்டுப்பாட்டாளர்கள் மற்றும் டெவலப்பர்களுக்கு மட்டுமே கிடைக்கும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.showTrace": {
-    "text": "",
-    "review": "missing",
+    "text": "தடயத்தைக் காட்டு",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.hideTrace": {
-    "text": "",
-    "review": "missing",
+    "text": "தடயத்தை மறை",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.exportBundle": {
-    "text": "",
-    "review": "missing",
+    "text": "ஏற்றுமதி ரெகுலேட்டர் பண்டில் (PR5 கையொப்பமிடும்)",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.rowsHash": {
-    "text": "",
-    "review": "missing",
+    "text": "வரிசைகள் ஹாஷ்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.tableVersion": {
-    "text": "",
-    "review": "missing",
+    "text": "அட்டவணை பதிப்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.events": {
-    "text": "",
-    "review": "missing",
+    "text": "நிகழ்வுகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.lanes": {
-    "text": "",
-    "review": "missing",
+    "text": "பாதைகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.gateSummary": {
-    "text": "",
-    "review": "missing",
+    "text": "கேட் தீர்ப்புகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.detail": {
-    "text": "",
-    "review": "missing",
+    "text": "விவரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.empty": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த தடத்தில் நிகழ்வுகள் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.fixtureNote": {
-    "text": "",
-    "review": "missing",
+    "text": "செயற்கை சாதனம் - நேரடி தரவு அல்ல.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.traceError": {
-    "text": "",
-    "review": "missing",
+    "text": "தடயத்தை பாதுகாப்பாக திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.traceOn": {
-    "text": "",
-    "review": "missing",
+    "text": "டிரேஸ் ஆன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.minutesLeft": {
-    "text": "",
-    "review": "missing",
+    "text": "நிமிடங்கள் உள்ளன",
+    "review": "machine_draft",
     "clinical": null
   },
   "regulator.minuteLeft": {
-    "text": "",
-    "review": "missing",
+    "text": "இன்னும் நிமிடம்",
+    "review": "machine_draft",
     "clinical": null
   }
 }

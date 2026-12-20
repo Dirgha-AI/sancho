@@ -196,8 +196,8 @@
     {
       "path": "docs/i18n-coverage.md",
       "category": "docs",
-      "bytes": 5712,
-      "sha256": "1d08bdbe42e1a256e09e5fde2e6e006ad9c3d77d6cf5a28dc9475a1d50a97521"
+      "bytes": 7651,
+      "sha256": "ac979528379d809d47659df16ce8418add809c0cbb16878a5b94acf186f71485"
     },
     {
       "path": "docs/licences.md",
@@ -292,8 +292,8 @@
     {
       "path": "scripts/test/check-docs.test.mjs",
       "category": "tests",
-      "bytes": 8522,
-      "sha256": "f8db0a2074b08027a782fe280297fc06ee8edf56fd72fe5ab60e53242899e9b1"
+      "bytes": 10793,
+      "sha256": "39b9ae200e2ab37a7793c071d20b0fd767190115dcad8f438ffe53d7fde5e2d2"
     },
     {
       "path": "scripts/test/check-fhir.test.mjs",
@@ -466,7 +466,7 @@
   ],
   "totals": {
     "files": 77,
-    "bytes": 578846
+    "bytes": 583056
   },
-  "digest": "d9116036b52f1208572cfe4697e38f1a10a4375a86ad278359c14ef45c38e693"
+  "digest": "183505df67486ad4e608afb18a8dda331f45ede468d1d36628bce490645807da"
 }
