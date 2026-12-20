@@ -30,8 +30,9 @@ test.describe("E06 patient dashboard", () => {
 
   test("keeps controls keyboard reachable and at least 56px tall", async ({ page }) => {
     await page.goto("/");
-    // min-h-14 controls are exactly 56px at rest but can report 55.99998px
-    // mid-font-swap (sub-pixel transient); measure after fonts settle.
+    // min-h-14 controls are exactly 56px at rest but layout can report a
+    // sub-pixel height (e.g. 55.99993896484375px) after fonts settle; allow
+    // only floating-point noise, not a genuinely shorter target.
     await page.evaluate(() => document.fonts.ready);
     const controls = page.locator("main a[href]:visible, main select:visible");
     const count = await controls.count();
@@ -39,7 +40,7 @@ test.describe("E06 patient dashboard", () => {
     for (let index = 0; index < count; index += 1) {
       const control = controls.nth(index);
       const box = await control.boundingBox();
-      expect(box?.height, `control ${index} is below the touch target`).toBeGreaterThanOrEqual(56);
+      expect(box?.height, `control ${index} is below the touch target`).toBeGreaterThanOrEqual(55.99);
       await control.focus();
       await expect(control).toBeFocused();
       const ring = await control.evaluate((element) => getComputedStyle(element).outlineStyle !== "none" || getComputedStyle(element).boxShadow !== "none");

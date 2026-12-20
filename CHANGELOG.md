@@ -54,6 +54,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Touch-target e2e no longer fails on sub-pixel rounding:** the patient
+  dashboard test asserted `box.height >= 56`, but Chromium can report a
+  `min-h-14` (56px) control as `55.99993896484375px` after font settle. The test
+  now allows floating-point noise (`>= 55.99`) while still rejecting a
+  genuinely shorter target; no CSS change. `tests/e2e/dashboard.spec.ts`.
 - Decorative Phosphor icons on the patient dashboard and the page header are `aria-hidden`, so screen readers skip them.
 - The web build stamps `meta[name=build]` (root package version, optional `SANCHO_BUILD_ID`) instead of shipping the `__BUILD_ID__` placeholder, and the diagnostics screen reads that meta.
 - The PWA audit accepts `/app` (the built manifest's home alias) as `start_url`.
