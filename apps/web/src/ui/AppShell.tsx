@@ -11,7 +11,7 @@ import {
   Moon,
   SpeakerHigh,
   Sun,
-} from "@phosphor-icons/react";
+} from "./glyph";
 import { browserStorage } from "@/i18n/prefs";
 import { LANGUAGE_CHANGE_EVENT, useStrings } from "@/i18n/useStrings";
 import { DemoDataBadge } from "./DemoDataBadge";

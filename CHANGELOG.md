@@ -46,6 +46,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Shell icons no longer ship every weight:** the demo build's initial route is 190.58 KiB gzip, down from 201.90 KiB, putting it ~6.4 KiB inside the 200 KiB limit after #33's fail-closed lazy split. The page-weight was Phosphor: each icon module carries all six weights, and `PhoneCall`/`Warning` were hoisted into the entry's static imports (and `modulepreload`) because two lazy screens shared them. The eager shell (`AppShell`, `MobileNav`, `StatusBanner`, `InfoTip`, `PageHeader`) and the four `PhoneCall` / `Warning` call sites now use `apps/web/src/ui/glyph.tsx`, a local single-weight subset of the same MIT-licensed Phosphor paths. No route, string, i18n catalog or behaviour changed.
+
 - **Initial route split back under the size budget:** the initial route is 186,078 B gzip (182 KiB), down from 202,857 B (198 KiB), leaving ~18 KiB of headroom under the 200 KiB limit instead of ~2 KiB. The page-weight came from `@sancho/core`'s barrel: the i18n hook imported `bundledRegistry` from the package root, so Rolldown's package-level chunking pulled the case/FHIR/approval schemas and their zod graph into the first paint. Changes: `@sancho/core` now exports `./language/registry` and `apps/web/src/i18n/*` plus the design gallery import that subpath; a `codeSplitting` group keeps the language registry in its own chunk; the clinician queue/case screens and the medicine-reminder host are lazy with Suspense fallbacks (both were already role-gated or background-only). No route, string or behaviour was removed.
 
 ### Fixed

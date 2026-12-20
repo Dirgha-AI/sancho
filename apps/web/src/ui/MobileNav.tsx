@@ -21,7 +21,7 @@ import {
   Users,
   WarningCircle,
   X,
-} from "@phosphor-icons/react";
+} from "./glyph";
 import { Link } from "./router";
 import { ROUTES, routePath, type RouteName } from "./routes";
 

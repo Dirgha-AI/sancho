@@ -4,13 +4,13 @@ import {
   ChatCircleText,
   DownloadSimple,
   Globe,
-  PhoneCall,
   ShieldCheck,
   Stethoscope,
   TextAa,
   Trash,
   Wrench,
 } from "@phosphor-icons/react";
+import { PhoneCall } from "../ui/glyph";
 import { browserStorage, readLargeText, writeLargeText, applyTextSize } from "../i18n/prefs";
 import { CATALOGS } from "../i18n/catalogs";
 import { chatListedLanguages } from "../i18n/resolve";
