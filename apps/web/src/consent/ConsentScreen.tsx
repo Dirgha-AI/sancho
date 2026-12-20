@@ -2,6 +2,7 @@ import { useState } from "react";
 import { bundledRegistry, lookupLanguage } from "@sancho/core";
 import { CONSENT_KINDS, makeConsent, mintedCloudProvider, type ConsentKind } from "./consent";
 import { CATALOGS } from "../i18n/catalogs";
+import { useCatalogReady } from "../i18n/useCatalog";
 import { englishDraftText, resolveString } from "../i18n/resolve";
 import { BigChoice } from "../ui/BigChoice";
 import { Button } from "../ui/button";
@@ -28,6 +29,7 @@ export function ConsentScreen({
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const entry = lookupLanguage(bundledRegistry, language);
+  useCatalogReady(entry.bcp47);
   const isHindi = entry.bcp47 === "hi" || entry.bcp47.startsWith("hi-");
   const resolvedIntro = resolveString("consent.intro", entry, bundledRegistry, CATALOGS, () => undefined);
   // Nothing is reviewed yet, so resolution returns no text: show the English

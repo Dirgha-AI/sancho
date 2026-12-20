@@ -1,7 +1,9 @@
 import { registerSW } from "virtual:pwa-register";
-import { StrictMode } from "react";
+import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { loadCatalog } from "./i18n/catalogs";
+import { startupLanguageTag } from "./i18n/useStrings";
 import { classifyDevice, degradationFor, applyDeviceProfile, readDeviceSignals } from "./platform/device-profile";
 import { isRecordingActive } from "./shell/recording";
 import { setUpdateAction, createUpdateGate } from "./pwa/update";
@@ -34,8 +36,27 @@ if (!container) {
   throw new Error("Missing #root element in index.html");
 }
 
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+/** Shown only while a non-eager locale catalog is still arriving. */
+function StartupSplash(): React.JSX.Element {
+  return (
+    <p role="status" className="grid min-h-dvh place-items-center p-6 text-base text-muted-foreground">
+      Loading Sancho…
+    </p>
+  );
+}
+
+const root = createRoot(container);
+
+// Fetch the stored locale's catalog before the first render, so a returning
+// reader never sees a flash of English. en/hi are eager and resolve without a
+// network round trip; the Suspense boundary covers any later language switch
+// that renders before its catalog settles.
+void loadCatalog(startupLanguageTag()).then(() => {
+  root.render(
+    <StrictMode>
+      <Suspense fallback={<StartupSplash />}>
+        <App />
+      </Suspense>
+    </StrictMode>,
+  );
+});

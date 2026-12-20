@@ -68,7 +68,7 @@ export function IntakeScreen({ onBack }: { onBack: () => void }): React.JSX.Elem
     if (!language) return;
     applyDocumentLanguage(document.documentElement, language);
     void loadScriptFont(language.script);
-    setAppLanguage(language.bcp47);
+    void setAppLanguage(language.bcp47);
   }, [language]);
 
   // A language chosen outside intake (Settings/AppShell writes vc.lang) is

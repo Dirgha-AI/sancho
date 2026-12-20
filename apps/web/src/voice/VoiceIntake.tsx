@@ -83,7 +83,7 @@ export function VoiceIntake({ text, languageTag, onNavigate }: VoiceIntakeProps)
 
   useEffect(() => {
     languageRef.current = lookupLanguage(bundledRegistry, voiceLanguage(languageTag));
-    setAppLanguage(languageRef.current.bcp47);
+    void setAppLanguage(languageRef.current.bcp47);
   }, [languageTag]);
 
   const finish = useCallback(

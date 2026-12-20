@@ -23,6 +23,7 @@ import {
 import { needsReadBackClinicianReview, shouldShowReadBackMirror } from "./readback";
 import { SanchoAudio } from "@/native/SanchoAudio";
 import { CATALOGS } from "@/i18n/catalogs";
+import { useCatalogReady } from "@/i18n/useCatalog";
 import { resolveString } from "@/i18n/resolve";
 import { requestMicrophone, startTake, type Take } from "./recorder";
 import { promptAudioUrl } from "./promptManifest";
@@ -44,6 +45,9 @@ function labelText(key: string, language: IntakeState["language"], fallback: str
 
 export function QuestionView({ state, question, pathway, onEvent, onTake }: QuestionViewProps): React.JSX.Element {
   const isQuestion = state.step.kind === "question";
+  // The question can arrive before its locale catalog chunk (the language was
+  // just picked); re-render once it lands instead of leaving English fallback.
+  useCatalogReady(state.language.bcp47);
   const phase = state.step.kind === "question" ? state.step.phase : "ready";
   const isHindi = state.language.bcp47 === "hi" || state.language.bcp47 === "hi-Latn";
   const takeRef = useRef<{ stop: () => Promise<Take> } | null>(null);

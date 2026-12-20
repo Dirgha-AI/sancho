@@ -13,7 +13,7 @@ import {
   Sun,
 } from "@phosphor-icons/react";
 import { browserStorage } from "@/i18n/prefs";
-import { LANGUAGE_CHANGE_EVENT, useStrings } from "@/i18n/useStrings";
+import { setAppLanguage, useStrings } from "@/i18n/useStrings";
 import { DemoDataBadge } from "./DemoDataBadge";
 import { InfoTip } from "./InfoTip";
 import { isNavActive, MobileNav } from "./MobileNav";
@@ -94,9 +94,8 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
 
   const toggleLanguage = () => {
     const next = isHindi ? "en" : "hi";
-    storage?.setItem("vc.lang", next);
+    void setAppLanguage(next);
     playChime("tap");
-    window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
   };
 
   const toggleTheme = () => {

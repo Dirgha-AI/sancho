@@ -149,6 +149,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
+      // Every test reads the shared locale catalogs synchronously; this
+      // preloads all of them once the catalogs became lazy per locale.
+      setupFiles: ["./src/i18n/test-setup.ts"],
       // The route-link test reads every source file, which exceeds vitest's 5 s
       // default on a loaded 8 GB machine. This raises the budget; no assertion changes.
       testTimeout: 30_000,

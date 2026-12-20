@@ -1,4 +1,4 @@
-import { CATALOGS } from "../i18n/catalogs";
+import { mergeCatalog } from "../i18n/catalogs";
 import { parseCatalog } from "../i18n/catalog";
 import arStrings from "./strings/ar.json";
 import enStrings from "./strings/en.json";
@@ -14,11 +14,11 @@ import taStrings from "./strings/ta.json";
  *
  * The main catalogs (`src/i18n/strings/*.json`) intentionally do NOT carry
  * the 74 `family.*`/`share.*`/`contribute.*` keys: importing this module
- * registers them into the shared `CATALOGS` records (parsed + validated
- * through the same `parseCatalog` gate) before any family screen renders,
- * so the sync `resolveString` API and rendered text are unchanged — there
- * is no loading flash because registration is synchronous at chunk eval.
- * Only the lazy family route chunks import this module.
+ * merges them into the shared `CATALOGS` records through `mergeCatalog`
+ * (parsed + validated through the same `parseCatalog` gate), so the sync
+ * `resolveString` API and rendered text are unchanged. If that locale's
+ * catalog chunk loads after this module, the merge is replayed when it
+ * arrives. Only the lazy family route chunks import this module.
  */
 
 const FAMILY_RAW: Readonly<Record<string, unknown>> = {
@@ -38,9 +38,7 @@ export function registerFamilyStrings(): void {
   if (registered) return;
   registered = true;
   for (const [tag, raw] of Object.entries(FAMILY_RAW)) {
-    const catalog = CATALOGS.get(tag);
-    if (catalog === undefined) continue;
-    Object.assign(catalog, parseCatalog(tag, raw));
+    mergeCatalog(tag, parseCatalog(tag, raw));
   }
 }
 

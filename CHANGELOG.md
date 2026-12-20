@@ -19,6 +19,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   telemetry is allowlisted and PHI-free; tests cover en/hi/ta/ar RTL,
   reduced motion, live regions and fake-clock latency budgets. Docs:
   `docs/VOICE-UX.md`. Android device smoke remains outstanding.
+- **Lazy per-locale web catalogs:** the initial route now carries only the
+  fallback copy (English universal fallback, Hindi clinical fallback);
+  `hi-Latn`, `ta`, `ar`, `fr` and `es` load as separate chunks when they
+  become the active language, with the stored language preloaded before the
+  first render and atomic switches. Surface registries (explainer, check-in,
+  clinician, research, family) merge through the same live catalog registry,
+  so a locale that loads later still receives their keys. No catalog copy
+  changed; the 200 KiB initial-route budget is unchanged.
 - **FHIR R4/R5 + profile-shaped bundles + IPS (SA8 slice):** resource builders and reverse mappers for Encounter, Condition, AllergyIntolerance, Immunization and DiagnosticReport; profile-shaped document bundles carrying NRCeS IG 6.5.0 `meta.profile` URLs for OPConsult/Prescription/Wellness/HealthDocument/DiagnosticReport/Discharge/Immunization/Invoice plus synthetic PHI-free fixtures; IPS R4 patient summary Composition with the required Problem List, Allergies and Intolerances, Medication Summary and Immunizations sections (minimal LOINC code set with attribution); R5 read/adapt path for mechanical R5 resource differences; offline structural validator extended with reference integrity, profile URL registry checks, required fields and a code-system licence register (SNOMED CT/ICD not bundled); `GET /v1/cases/:id/fhir?profile=ips|<ndhm profile>` with fail-closed consent gating; offline web export for IPS/profile bundles. External HL7 validator was not run for these bundles and no NRCeS/IPS conformance is claimed; see `docs/FHIR.md`.
 - **Identity, RBAC, MFA + SMART on FHIR launch (SA7):**
   - Live browser OIDC login (`/v1/auth/config|login|callback|session|logout`) with Authorization Code + PKCE, discovery, state/nonce/id_token validation, server-side sessions in an `HttpOnly; SameSite=Lax` cookie (no tokens in response bodies or browser storage) and configurable session TTL/expiry (`session_expired`).
