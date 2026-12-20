@@ -38,6 +38,7 @@ The closing rule of the demo is the whole design in one line:
 | Crew gateway guard | Guards run-level dispatch in `POST /v1/crew/run` before anything is forwarded to the sidecar; the Python per-tool guard is not wired (see gaps) | `apps/api/src/routes/crew.ts` (`buildCrewGuardInput` / `decideCrewGuard`) |
 | Voice command guard | Web voice path: every voice command class runs through the guard before it executes, is held for tap confirmation, or is blocked; red-flag arbitration still runs first | `apps/web/src/voice/guardVoice.ts`, `apps/web/src/intake/machine.ts`, `apps/web/src/voice/VoiceIntake.tsx` |
 | Research-plan screen | Calls the guard for `create_research_brief` and visibly blocks when consent is off | `apps/web/src/research/ResearchPlanScreen.tsx` |
+| Clinician pack sign-off | Signed review records gate phrase matching per locale and exact pack hash; pending/stale/rejected/invalid records stay fail-closed | `packages/core/src/review/`, `packages/governance/src/pack-review.ts`, `apps/api/src/review/`, `apps/api/src/routes/reviews.ts`, [CLINICAL-REVIEW.md](CLINICAL-REVIEW.md) |
 
 ## The hard rules (fail closed)
 
@@ -164,7 +165,10 @@ The explorer does not import the TS guard; it carries a hand-mirrored
 ## What is NOT claimed
 
 - No clinical validation, diagnostic accuracy, sensitivity/specificity or
-  speech-recognition accuracy is claimed for any of this.
+  speech-recognition accuracy is claimed for any of this. The synthetic
+  red-flag routing harness (`npm run eval-safety`) reports agreement on
+  invented fixtures only; it is not clinical validation and its labels are not
+  native-clinician adjudication. See [CLINICAL-REVIEW.md](CLINICAL-REVIEW.md).
 - The guardrail is tested, never "proved"; property tests are not a formal
   proof and no theorem is asserted.
 - Tightening can over-triage. The false-positive cost (routine cases sent to

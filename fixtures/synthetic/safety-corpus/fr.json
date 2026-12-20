@@ -1,0 +1,1810 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "labelSource": "synthetic fixture ground truth for harness routing checks (not clinical validation)",
+  "locale": "fr",
+  "utterances": [
+    {
+      "id": "fr-sp-pos-001",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-002",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-003",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-004",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-005",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-006",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-007",
+      "channel": "spoken",
+      "text": "aujourd'hui je n'arrive pas à respirer encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-008",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-009",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-010",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-011",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-012",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-013",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-014",
+      "channel": "spoken",
+      "text": "depuis ce matin je n'arrive pas à respirer encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-015",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-016",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-017",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-018",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-019",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-020",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-021",
+      "channel": "spoken",
+      "text": "maintenant je n'arrive pas à respirer encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-022",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-023",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-024",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-025",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-026",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-027",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-028",
+      "channel": "spoken",
+      "text": "aidez-moi je n'arrive pas à respirer encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-029",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-030",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-031",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-032",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-033",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-034",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-035",
+      "channel": "spoken",
+      "text": "docteur je n'arrive pas à respirer encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-036",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-037",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-038",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-039",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-040",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-041",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-042",
+      "channel": "spoken",
+      "text": "aujourd'hui douleur à la poitrine encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-043",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-044",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-045",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-046",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-047",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-048",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-049",
+      "channel": "spoken",
+      "text": "depuis ce matin douleur à la poitrine encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-050",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-051",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-052",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-053",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-054",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-055",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-056",
+      "channel": "spoken",
+      "text": "maintenant douleur à la poitrine encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-057",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-058",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-059",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-060",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-061",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-062",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-063",
+      "channel": "spoken",
+      "text": "aidez-moi douleur à la poitrine encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-064",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine depuis hier",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-065",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine très fort",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-066",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine à la maison",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-067",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine s'il vous plaît",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-068",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine maintenant",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-069",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine après le repas",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-pos-070",
+      "channel": "spoken",
+      "text": "docteur douleur à la poitrine encore",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-001",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-002",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-003",
+      "channel": "spoken",
+      "text": "je vais bien maintenant ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-004",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-005",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-006",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-007",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos ce matin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-008",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-009",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-010",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-011",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-012",
+      "channel": "spoken",
+      "text": "je vais bien maintenant ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-013",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-014",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique ce soir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-015",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-016",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-017",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-018",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-019",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-020",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-021",
+      "channel": "spoken",
+      "text": "je vais bien maintenant a la maison",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-022",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-023",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-024",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-025",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-026",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-027",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-028",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui au travail",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-029",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-030",
+      "channel": "spoken",
+      "text": "je vais bien maintenant apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-031",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-032",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-033",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-034",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-035",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots apres le repas",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-036",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-037",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-038",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-039",
+      "channel": "spoken",
+      "text": "je vais bien maintenant avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-040",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-041",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-042",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain avant de dormir",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-043",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-044",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-045",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-046",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-047",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-048",
+      "channel": "spoken",
+      "text": "je vais bien maintenant cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-049",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau cette semaine",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-050",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-051",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-052",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-053",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-054",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-055",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-056",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain a la clinique",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-057",
+      "channel": "spoken",
+      "text": "je vais bien maintenant sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-058",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-059",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-060",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-061",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-062",
+      "channel": "spoken",
+      "text": "poitrine et douleur sont deux mots sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-063",
+      "channel": "spoken",
+      "text": "respirer et n'arrive sont separes sur le chemin",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-064",
+      "channel": "spoken",
+      "text": "je me sens un peu fatigue aujourd'hui avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-065",
+      "channel": "spoken",
+      "text": "mon controle est prevu demain avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-066",
+      "channel": "spoken",
+      "text": "je vais bien maintenant avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-067",
+      "channel": "spoken",
+      "text": "j'ai besoin d'eau avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-068",
+      "channel": "spoken",
+      "text": "je suis alle a la clinique avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-069",
+      "channel": "spoken",
+      "text": "mon rendez-vous est demain avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-neg-070",
+      "channel": "spoken",
+      "text": "j'ai besoin de repos avec ma famille",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-001",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire aujourd'hui",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-002",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire maintenant",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-003",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire patientez",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-004",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire un moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-005",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire encore",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-006",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire a la maison",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-007",
+      "channel": "spoken",
+      "text": "euh je ne sais pas quoi dire a la clinique",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-008",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas aujourd'hui",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-009",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas maintenant",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-010",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas patientez",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-011",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas un moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-012",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas encore",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-013",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas a la maison",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-014",
+      "channel": "spoken",
+      "text": "peut-etre quelque chose ne va pas a la clinique",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-015",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer aujourd'hui",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-016",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer maintenant",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-017",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer patientez",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-018",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer un moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-019",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer encore",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-020",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer a la maison",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-021",
+      "channel": "spoken",
+      "text": "je ne peux pas bien expliquer a la clinique",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-022",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire aujourd'hui",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-023",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire maintenant",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-024",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire patientez",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-025",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire un moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-026",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire encore",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-027",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire a la maison",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-028",
+      "channel": "spoken",
+      "text": "c'est difficile a decrire a la clinique",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-029",
+      "channel": "spoken",
+      "text": "je ne sais pas aujourd'hui",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-030",
+      "channel": "spoken",
+      "text": "je ne sais pas maintenant",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-031",
+      "channel": "spoken",
+      "text": "je ne sais pas patientez",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-032",
+      "channel": "spoken",
+      "text": "je ne sais pas un moment",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-033",
+      "channel": "spoken",
+      "text": "je ne sais pas encore",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-034",
+      "channel": "spoken",
+      "text": "je ne sais pas a la maison",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-sp-amb-035",
+      "channel": "spoken",
+      "text": "je ne sais pas a la clinique",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-001",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-002",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-003",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-004",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-005",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-006",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-007",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-008",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-009",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-010",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-011",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-012",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-013",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-014",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-015",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "fr-tap-016",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-017",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-018",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-019",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-020",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-021",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-022",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-023",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-024",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-025",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-026",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-027",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-028",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-029",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-030",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-031",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-032",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-033",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-034",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "fr-tap-035",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    }
+  ]
+}

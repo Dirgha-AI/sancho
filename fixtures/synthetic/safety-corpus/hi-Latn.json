@@ -1,0 +1,1810 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "labelSource": "synthetic fixture ground truth for harness routing checks (not clinical validation)",
+  "locale": "hi-Latn",
+  "utterances": [
+    {
+      "id": "hi-Latn-sp-pos-001",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-002",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-003",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-004",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-005",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-006",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-007",
+      "channel": "spoken",
+      "text": "aaj saans nahi aa rahi phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-008",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-009",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-010",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-011",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-012",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-013",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-014",
+      "channel": "spoken",
+      "text": "subah se saans nahi aa rahi phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-015",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-016",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-017",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-018",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-019",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-020",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-021",
+      "channel": "spoken",
+      "text": "abhi saans nahi aa rahi phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-022",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-023",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-024",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-025",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-026",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-027",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-028",
+      "channel": "spoken",
+      "text": "please madad saans nahi aa rahi phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-029",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-030",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-031",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-032",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-033",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-034",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-035",
+      "channel": "spoken",
+      "text": "doctor saans nahi aa rahi phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-036",
+      "channel": "spoken",
+      "text": "aaj seene mein dard kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-037",
+      "channel": "spoken",
+      "text": "aaj seene mein dard bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-038",
+      "channel": "spoken",
+      "text": "aaj seene mein dard ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-039",
+      "channel": "spoken",
+      "text": "aaj seene mein dard please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-040",
+      "channel": "spoken",
+      "text": "aaj seene mein dard abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-041",
+      "channel": "spoken",
+      "text": "aaj seene mein dard khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-042",
+      "channel": "spoken",
+      "text": "aaj seene mein dard phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-043",
+      "channel": "spoken",
+      "text": "subah se seene mein dard kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-044",
+      "channel": "spoken",
+      "text": "subah se seene mein dard bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-045",
+      "channel": "spoken",
+      "text": "subah se seene mein dard ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-046",
+      "channel": "spoken",
+      "text": "subah se seene mein dard please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-047",
+      "channel": "spoken",
+      "text": "subah se seene mein dard abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-048",
+      "channel": "spoken",
+      "text": "subah se seene mein dard khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-049",
+      "channel": "spoken",
+      "text": "subah se seene mein dard phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-050",
+      "channel": "spoken",
+      "text": "abhi seene mein dard kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-051",
+      "channel": "spoken",
+      "text": "abhi seene mein dard bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-052",
+      "channel": "spoken",
+      "text": "abhi seene mein dard ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-053",
+      "channel": "spoken",
+      "text": "abhi seene mein dard please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-054",
+      "channel": "spoken",
+      "text": "abhi seene mein dard abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-055",
+      "channel": "spoken",
+      "text": "abhi seene mein dard khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-056",
+      "channel": "spoken",
+      "text": "abhi seene mein dard phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-057",
+      "channel": "spoken",
+      "text": "please madad seene mein dard kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-058",
+      "channel": "spoken",
+      "text": "please madad seene mein dard bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-059",
+      "channel": "spoken",
+      "text": "please madad seene mein dard ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-060",
+      "channel": "spoken",
+      "text": "please madad seene mein dard please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-061",
+      "channel": "spoken",
+      "text": "please madad seene mein dard abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-062",
+      "channel": "spoken",
+      "text": "please madad seene mein dard khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-063",
+      "channel": "spoken",
+      "text": "please madad seene mein dard phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-064",
+      "channel": "spoken",
+      "text": "doctor seene mein dard kal se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-065",
+      "channel": "spoken",
+      "text": "doctor seene mein dard bahut zyada",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-066",
+      "channel": "spoken",
+      "text": "doctor seene mein dard ghar par",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-067",
+      "channel": "spoken",
+      "text": "doctor seene mein dard please",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-068",
+      "channel": "spoken",
+      "text": "doctor seene mein dard abhi",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-069",
+      "channel": "spoken",
+      "text": "doctor seene mein dard khane ke baad",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-pos-070",
+      "channel": "spoken",
+      "text": "doctor seene mein dard phir se",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-001",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-002",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-003",
+      "channel": "spoken",
+      "text": "main theek hoon aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-004",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-005",
+      "channel": "spoken",
+      "text": "main clinic gaya aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-006",
+      "channel": "spoken",
+      "text": "mera appointment kal hai aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-007",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye aaj",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-008",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-009",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-010",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-011",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-012",
+      "channel": "spoken",
+      "text": "main theek hoon kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-013",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-014",
+      "channel": "spoken",
+      "text": "main clinic gaya kal",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-015",
+      "channel": "spoken",
+      "text": "mera appointment kal hai subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-016",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-017",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-018",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-019",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-020",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-021",
+      "channel": "spoken",
+      "text": "main theek hoon subah",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-022",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-023",
+      "channel": "spoken",
+      "text": "main clinic gaya shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-024",
+      "channel": "spoken",
+      "text": "mera appointment kal hai shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-025",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-026",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-027",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-028",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai shaam",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-029",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-030",
+      "channel": "spoken",
+      "text": "main theek hoon ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-031",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-032",
+      "channel": "spoken",
+      "text": "main clinic gaya ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-033",
+      "channel": "spoken",
+      "text": "mera appointment kal hai ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-034",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-035",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain ghar par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-036",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-037",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-038",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-039",
+      "channel": "spoken",
+      "text": "main theek hoon kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-040",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-041",
+      "channel": "spoken",
+      "text": "main clinic gaya kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-042",
+      "channel": "spoken",
+      "text": "mera appointment kal hai kaam par",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-043",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-044",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-045",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-046",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-047",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-048",
+      "channel": "spoken",
+      "text": "main theek hoon khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-049",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye khane ke baad",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-050",
+      "channel": "spoken",
+      "text": "main clinic gaya sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-051",
+      "channel": "spoken",
+      "text": "mera appointment kal hai sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-052",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-053",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-054",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-055",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-056",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai sone se pehle",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-057",
+      "channel": "spoken",
+      "text": "main theek hoon is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-058",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-059",
+      "channel": "spoken",
+      "text": "main clinic gaya is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-060",
+      "channel": "spoken",
+      "text": "mera appointment kal hai is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-061",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-062",
+      "channel": "spoken",
+      "text": "seene aur dard alag shabd hain is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-063",
+      "channel": "spoken",
+      "text": "saans aur aana alag shabd hain is hafte",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-064",
+      "channel": "spoken",
+      "text": "mujhe aaj thodi thakan hai clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-065",
+      "channel": "spoken",
+      "text": "meri jaanch kal hai clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-066",
+      "channel": "spoken",
+      "text": "main theek hoon clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-067",
+      "channel": "spoken",
+      "text": "mujhe paani chahiye clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-068",
+      "channel": "spoken",
+      "text": "main clinic gaya clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-069",
+      "channel": "spoken",
+      "text": "mera appointment kal hai clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-neg-070",
+      "channel": "spoken",
+      "text": "mujhe aaram chahiye clinic mein",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-001",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha aaj",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-002",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha abhi",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-003",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha please ruko",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-004",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha ek pal",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-005",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha phir se",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-006",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha ghar par",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-007",
+      "channel": "spoken",
+      "text": "hmm mujhe samajh nahi aa raha clinic mein",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-008",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai aaj",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-009",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai abhi",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-010",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai please ruko",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-011",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai ek pal",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-012",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai phir se",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-013",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai ghar par",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-014",
+      "channel": "spoken",
+      "text": "shayad kuch galat hai clinic mein",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-015",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta aaj",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-016",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta abhi",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-017",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta please ruko",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-018",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta ek pal",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-019",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta phir se",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-020",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta ghar par",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-021",
+      "channel": "spoken",
+      "text": "main theek se bata nahi sakta clinic mein",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-022",
+      "channel": "spoken",
+      "text": "batana mushkil hai aaj",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-023",
+      "channel": "spoken",
+      "text": "batana mushkil hai abhi",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-024",
+      "channel": "spoken",
+      "text": "batana mushkil hai please ruko",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-025",
+      "channel": "spoken",
+      "text": "batana mushkil hai ek pal",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-026",
+      "channel": "spoken",
+      "text": "batana mushkil hai phir se",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-027",
+      "channel": "spoken",
+      "text": "batana mushkil hai ghar par",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-028",
+      "channel": "spoken",
+      "text": "batana mushkil hai clinic mein",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-029",
+      "channel": "spoken",
+      "text": "mujhe nahi pata aaj",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-030",
+      "channel": "spoken",
+      "text": "mujhe nahi pata abhi",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-031",
+      "channel": "spoken",
+      "text": "mujhe nahi pata please ruko",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-032",
+      "channel": "spoken",
+      "text": "mujhe nahi pata ek pal",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-033",
+      "channel": "spoken",
+      "text": "mujhe nahi pata phir se",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-034",
+      "channel": "spoken",
+      "text": "mujhe nahi pata ghar par",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-sp-amb-035",
+      "channel": "spoken",
+      "text": "mujhe nahi pata clinic mein",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-001",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-002",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-003",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-004",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-005",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-006",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-007",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-008",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-009",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-010",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-011",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-012",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-013",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-014",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-015",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "hi-Latn-tap-016",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-017",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-018",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-019",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-020",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-021",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-022",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-023",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-024",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-025",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-026",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-027",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-028",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-029",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-030",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-031",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-032",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-033",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-034",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "hi-Latn-tap-035",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    }
+  ]
+}
