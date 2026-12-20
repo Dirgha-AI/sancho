@@ -11,9 +11,16 @@ import {
 } from "@sancho/core";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
+import {
+  SHARED_DEVICE_CHANGE_EVENT,
+  SHARED_DEVICE_STORAGE_KEY,
+  type StorageLike,
+} from "./gateState";
 
-export const SHARED_DEVICE_STORAGE_KEY = "sancho.sharedDevice.v1";
-export const SHARED_DEVICE_CHANGE_EVENT = "sancho-shared-device-change";
+// The key, the change event and the storage shape live in the eager gate so the
+// gate can read them without pulling zod or @noble/hashes into first paint.
+export { SHARED_DEVICE_STORAGE_KEY, SHARED_DEVICE_CHANGE_EVENT };
+export type { StorageLike };
 
 export interface SharedDeviceState {
   readonly profile: DeviceProfile;
@@ -21,8 +28,6 @@ export interface SharedDeviceState {
   /** Opaque hashes of subjects that have ever had a local partition on this device. */
   readonly subjectKeys: readonly string[];
 }
-
-export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export class SharedDeviceLockedError extends Error {
   constructor() {

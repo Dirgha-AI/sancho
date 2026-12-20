@@ -1,23 +1,30 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { browserStorage } from "../i18n/prefs";
-import { LockedDeviceScreen } from "./SharedDeviceScreen";
 import {
   SHARED_DEVICE_CHANGE_EVENT,
-  readSharedDeviceState,
-  type SharedDeviceState,
-} from "./session";
+  gateAllowsContent,
+  readGateState,
+  type GateState,
+} from "./gateState";
+import { LockedScreen } from "./LockedScreen";
 
 /**
  * When a shared-device profile exists and its session is locked, every route
  * renders the lock/handover screen instead of the app content. Without a shared
  * profile (default single-device use) children render unchanged.
+ *
+ * Only `gateState.ts` is loaded eagerly; the handover, store, export and
+ * recorder code behind the buttons is imported on demand. A failed import
+ * leaves the device locked, so laziness can never widen access.
  */
 export function SharedDeviceGate({ children }: { readonly children: ReactNode }): React.JSX.Element {
   const storage = browserStorage();
-  const [state, setState] = useState<SharedDeviceState | null>(null);
+  // Decided synchronously on the first render so a locked phone never paints
+  // the app content for a frame while an effect catches up.
+  const [state, setState] = useState<GateState>(() => readGateState(storage));
 
   useEffect(() => {
-    const refresh = () => setState(readSharedDeviceState(storage));
+    const refresh = () => setState(readGateState(storage));
     refresh();
     if (typeof window === "undefined") return;
     window.addEventListener(SHARED_DEVICE_CHANGE_EVENT, refresh);
@@ -28,13 +35,13 @@ export function SharedDeviceGate({ children }: { readonly children: ReactNode })
     };
   }, [storage]);
 
-  if (state !== null && state.session.locked) {
+  if (!gateAllowsContent(state)) {
     return (
-      <LockedDeviceScreen
-        state={state}
+      <LockedScreen
+        variant={state.kind === "locked" ? "locked" : "indeterminate"}
         storage={storage}
         nowISO={() => new Date().toISOString()}
-        onState={setState}
+        onResolved={() => setState(readGateState(storage))}
       />
     );
   }
