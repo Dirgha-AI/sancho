@@ -222,7 +222,7 @@ describe("CDS Hooks discovery and negative auth", () => {
   it("rejects a bad bearer token with the generic 401", async () => {
     const { app } = setup();
     const response = await app.request("/v1/cds-services", {
-      headers: { authorization: "Bearer synthetic.invalid.token" },
+      headers: { authorization: "Bearer synthetic.invalid" },
     });
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ error: { code: "unauthenticated" } });
