@@ -4,13 +4,13 @@ import {
   ChatCircleText,
   DownloadSimple,
   Globe,
-  PhoneCall,
   ShieldCheck,
   Stethoscope,
   TextAa,
   Trash,
   Wrench,
 } from "@phosphor-icons/react";
+import { PhoneCall } from "../ui/glyph";
 import { browserStorage, readLargeText, writeLargeText, applyTextSize } from "../i18n/prefs";
 import { CATALOGS } from "../i18n/catalogs";
 import { chatListedLanguages } from "../i18n/resolve";
@@ -22,6 +22,8 @@ import { routePath } from "../ui/routes";
 import type { CaseSummary, LocalStore } from "../store/local";
 import type { ZipEntry } from "../export/zip";
 import { googleCalendarEnabledFromBuildEnv } from "../appointments/googleCalendarFlag";
+import { appendSharedDeviceAudit } from "../shared-device/audit";
+import { readSharedDeviceState } from "../shared-device/session";
 
 const TechnicalDetails = lazy(() => import("./TechnicalDetails").then((m) => ({ default: m.TechnicalDetails })));
 // PR-6a dark gate: the Google section chunk is only ever loaded when the
@@ -91,6 +93,15 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
         for (const entry of await exportCaseFiles(activeStore, item.id)) entries.push({ name: `cases/${item.id}/${entry.name}`, bytes: entry.bytes });
       }
       downloadZip(entries, `sancho-data-${new Date().toISOString().slice(0, 10)}.zip`);
+      const device = readSharedDeviceState(storage);
+      if (device !== null && !device.session.locked && device.session.activeSubjectId !== null) {
+        appendSharedDeviceAudit(storage, {
+          action: "subject_access",
+          actorRef: device.session.activeSubjectId,
+          atISO: new Date().toISOString(),
+          metadata: { case_count: cases.length, exported: true },
+        });
+      }
       setDataMessage(
         isHindi
           ? `${cases.length} केस और ${consents.length} अनुमति रिकॉर्ड डाउनलोड हो गए।`
@@ -123,6 +134,15 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
         }
       }
       await activeStore.deleteEverything();
+      const deviceBeforeWipe = readSharedDeviceState(storage);
+      if (deviceBeforeWipe !== null && deviceBeforeWipe.session.activeSubjectId !== null) {
+        appendSharedDeviceAudit(storage, {
+          action: "subject_wiped",
+          actorRef: deviceBeforeWipe.session.activeSubjectId,
+          atISO: new Date().toISOString(),
+          metadata: { case_count: caseCount ?? 0, completed: true },
+        });
+      }
       // X21: delete-all clears every Dexie table (chatThreads included) and
       // deletes the database; also scrub any never-migrated legacy plaintext
       // chat keys so deleted threads cannot resurrect on the next mount.
@@ -285,6 +305,9 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
           </Link>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href={routePath("device")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {isHindi ? "साझा फ़ोन" : "Shared phone"}
+          </Link>
           <Link href={routePath("family")} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
             {isHindi ? "परिवार" : "Family"}
           </Link>

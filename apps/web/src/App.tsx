@@ -8,6 +8,7 @@ import { NotFound } from "./ui/NotFound";
 import { canonicalPath, matchRoute, type RouteName } from "./ui/routes";
 import { DYNAMIC_SCREENS, ROUTE_SCREENS } from "./ui/screens";
 import { NavigationContext } from "./ui/router";
+import { SharedDeviceGate } from "./shared-device/SharedDeviceGate";
 
 const GALLERY_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DESIGN_GALLERY === "true";
 const DesignGallery = GALLERY_ENABLED ? lazy(() => import("./routes/design/DesignGallery")) : null;
@@ -56,7 +57,7 @@ export function App() {
         <Suspense fallback={null}>
           <UpdatePrompt />
         </Suspense>
-        {content}
+        <SharedDeviceGate>{content}</SharedDeviceGate>
       </AppShell>
     </NavigationContext.Provider>
   );

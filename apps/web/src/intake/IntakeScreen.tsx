@@ -1,5 +1,6 @@
 import { createCaseId, bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core";
-import { Camera, FirstAidKit, Heartbeat, PhoneCall, WarningCircle } from "@phosphor-icons/react";
+import { Camera, FirstAidKit, Heartbeat, WarningCircle } from "@phosphor-icons/react";
+import { PhoneCall } from "@/ui/glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/ui/button";
 import { EmergencyScreen } from "@/emergency/EmergencyScreen";

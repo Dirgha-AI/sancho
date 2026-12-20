@@ -10,6 +10,7 @@ import { HomePage } from "../pages/home";
 // initial bundle until rendered, matching every other non-home route.
 const RemindersPage = lazy(() => import("../pages/reminders").then((page) => ({ default: page.RemindersPage })));
 const SettingsPage = lazy(() => import("../pages/settings").then((page) => ({ default: page.SettingsPage })));
+const DevicePage = lazy(() => import("../pages/device").then((page) => ({ default: page.DevicePage })));
 
 // Clinician screens are lazy (size fix): the queue and case view are
 // role-gated, so their review/approval model (and the core approval schemas it
@@ -80,6 +81,7 @@ export const ROUTE_SCREENS: Readonly<Record<RouteName, (context: ScreenContext) 
   reminders: () => <Suspense fallback={<Loading label="reminders" />}><RemindersPage /></Suspense>,
   voiceNotes: ({ navigate }) => <Suspense fallback={<Loading label="voice notes" />}><VoiceNotesPage onNavigate={navigate} /></Suspense>,
   settings: () => <Suspense fallback={<Loading label="settings" />}><SettingsPage /></Suspense>,
+  device: () => <Suspense fallback={<Loading label="shared phone" />}><DevicePage /></Suspense>,
   consent: ({ navigate }) => <Suspense fallback={<Loading label="permissions" />}><ConsentPage navigate={navigate} /></Suspense>,
   privacy: () => <Suspense fallback={<Loading label="privacy notice" />}><PrivacyPage /></Suspense>,
   receipt: () => <Suspense fallback={<Loading label="receipt" />}><ReceiptPage /></Suspense>,

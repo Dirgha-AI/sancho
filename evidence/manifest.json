@@ -182,6 +182,12 @@
       "sha256": "2986f2c35ae9e3e177b1aa6b34421336d835ca56772d59d279f665749788137f"
     },
     {
+      "path": "docs/SHARED-DEVICES.md",
+      "category": "docs",
+      "bytes": 5865,
+      "sha256": "15b04de609b3440f80ef7e3d0d8d968a4b8072777cdf33b9e5c3667cbe83a87c"
+    },
+    {
       "path": "docs/SOVEREIGN-DEPLOYMENT.md",
       "category": "docs",
       "bytes": 7758,
@@ -495,8 +501,8 @@
     }
   ],
   "totals": {
-    "files": 82,
-    "bytes": 636295
+    "files": 83,
+    "bytes": 642160
   },
-  "digest": "dd56218f9f77458543c40f6eb8ada1b0e5dcd916586f625cb804b7d2e2d7e018"
+  "digest": "e00b126edc40546e9440f4678b52dea18652ec287d7b00080bd946745ca92403"
 }

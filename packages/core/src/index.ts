@@ -484,6 +484,36 @@ export {
   type CaseAccessOptions,
   type CaseAccessReason,
 } from "./case-access/index.js";
+// Shared-device profiles, session lock/handover, proxy/minor consent flags, audit builder.
+export {
+  CaregiverProxyConsent,
+  DeviceProfile,
+  DeviceSession,
+  DeviceSessionRole,
+  MinorConsent,
+  SHARED_DEVICE_AUDIT_ACTIONS,
+  SharedDeviceAuditEvent,
+  assertRecordAccess,
+  assertSessionSubject,
+  createDeviceProfile,
+  createDeviceSession,
+  createSharedDeviceAuditEvent,
+  evaluateCaregiverProxy,
+  evaluateMinorConsent,
+  filterSubjectRecords,
+  handoverSession,
+  lockDeviceSession,
+  shouldAutoLock,
+  CAREGIVER_PROXY_REASONS,
+  MINOR_CONSENT_REASONS,
+  type CaregiverProxyDecision,
+  type CaregiverProxyReason,
+  type MinorConsentDecision,
+  type MinorConsentReason,
+  type SessionAccessDecision,
+  type SessionAccessReason,
+  type SharedDeviceAuditAction,
+} from "./shared-device/index.js";
 // Content PHI scanning (privacy tripwire; findings carry kind and span only).
 export {
   PHI_FIELD_NAME_EXTRAS,

@@ -69,6 +69,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/reminders": /Loading reminders/,
   "/voice-notes": /Loading voice notes/,
   "/settings": /Loading settings/,
+  "/device": /Loading shared phone/,
   "/consent": /Loading permissions/,
   "/privacy": /Loading privacy notice/,
   "/emergency": /Emergency help/,

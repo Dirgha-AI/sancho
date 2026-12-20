@@ -74,6 +74,15 @@ export type PlatformAuditAction =
   | "family_grant_revoke_all"
   | "family_optin_changed"
   | "family_projection_shown"
+  // Shared-device / handover slice (SA5): handover, lock, subject-scoped
+  // access/export/wipe, denied cross-subject access, caregiver/minor consent.
+  | "device_handover"
+  | "device_lock"
+  | "subject_access"
+  | "subject_access_denied"
+  | "subject_wipe"
+  | "caregiver_proxy_consent"
+  | "minor_guardian_consent"
   // SA11: CDS Hooks invocations, clinician overrides and FHIR audit export.
   | "cds_hook_invoked"
   | "cds_override_recorded"
