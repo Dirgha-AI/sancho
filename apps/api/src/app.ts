@@ -61,6 +61,9 @@ import {
   type AuditSink,
   type TraceSource,
 } from "./routes/regulator.js";
+import { registerCdsRoutes } from "./routes/cds.js";
+import { registerAuditExportRoutes } from "./routes/audit.js";
+import type { RuleOverrideLogStore } from "./cds/override-log.js";
 import {
   JsonlAuditSink,
   createJsonlPlatformAuditSink,
@@ -295,6 +298,11 @@ export interface AppDeps {
    * for durability. A Postgres ledger backend is deferred (see audit-ledger.ts).
    */
   readonly auditLedger?: AuditLedgerStore;
+  /**
+   * SA11 clinician override log for CDS cards. Defaults to an in-memory store;
+   * the standalone server wires a JSON file store for durable case-store kinds.
+   */
+  readonly overrideLogStore?: RuleOverrideLogStore;
   /**
    * X3 readiness probe overrides (tests/embedders). Each override replaces the
    * backend's own writable probe for `GET /v1/ready`; a throwing override reads
@@ -674,8 +682,12 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/lab/brief",
     "/v1/lab/boards/*",
     "/v1/audit/events",
+    "/v1/audit/export",
     "/v1/regulator/trace",
     "/v1/regulator/bundle",
+    "/v1/cds-services",
+    "/v1/cds-services/*",
+    "/v1/cds/overrides",
     "/v1/family",
     "/v1/family/*",
     "/v1/shared/summary-for/*",
@@ -900,6 +912,17 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     ...(deps.regulatorBundleKeyPair === undefined && bundleKeyPath !== ""
       ? { bundleSigning: () => loadPinnedBundleKey(bundleKeyPath) }
       : {}),
+    now: serverNow,
+  });
+  registerCdsRoutes(app, store, options.demoMode, auth, {
+    platformAudit,
+    auditLedger,
+    now: serverNow,
+    ...(deps.overrideLogStore === undefined ? {} : { overrideLog: deps.overrideLogStore }),
+  });
+  registerAuditExportRoutes(app, options.demoMode, auth, {
+    platformAudit,
+    auditLedger,
     now: serverNow,
   });
 

@@ -17,8 +17,16 @@ import {
   resolveClinicianInboxCases,
   type ClinicianHomeCase,
 } from "../model/storeInbox";
+import {
+  OFFLINE_SNAPSHOT_KEY,
+  offlineSnapshotFromInboxCases,
+  readOfflineSnapshot,
+  type OfflineSnapshot,
+  type SnapshotStorage,
+} from "../model/workflow";
 import { ApproveMirrorPanel } from "./ApproveMirrorPanel";
 import { ClinicianInbox, type ClinicianInboxCase } from "./ClinicianInbox";
+import { OfflineSnapshotPanel } from "./ClinicianWorkflow";
 
 /**
  * Clinician home surface (inbox PR4): inbox + brief playback + approval
@@ -54,6 +62,11 @@ export interface ClinicianHomeProps {
   readonly speechProvider?: BriefSpeechProvider;
   readonly disputeStore?: DisputeStore;
   readonly nowISO?: string;
+  /** Offline read: preloaded snapshot (tests/demo) or storage backing the last saved queue list. */
+  readonly offlineSnapshot?: OfflineSnapshot;
+  readonly offlineStorage?: SnapshotStorage;
+  /** Test seam: start in the store-load-failed state so the offline fallback renders synchronously. */
+  readonly initialStoreError?: boolean;
 }
 
 interface PlaybackView {
@@ -81,9 +94,12 @@ export function ClinicianHome(props: ClinicianHomeProps): React.JSX.Element {
     demoMode: props.demoMode,
     fetchFn: props.fetchFn,
     accessToken: props.accessToken,
+    offlineStorage: props.offlineStorage,
+    nowISO,
   });
   const [storeCases, setStoreCases] = useState<readonly ClinicianHomeCase[] | null>(null);
-  const [storeLoadFailed, setStoreLoadFailed] = useState(false);
+  const [storeLoadFailed, setStoreLoadFailed] = useState(props.initialStoreError ?? false);
+  const [offlineSnapshot, setOfflineSnapshot] = useState<OfflineSnapshot | null>(props.offlineSnapshot ?? null);
   useEffect(() => {
     if (!usesStore || role !== "clinician") return;
     let cancelled = false;
@@ -95,10 +111,24 @@ export function ClinicianHome(props: ClinicianHomeProps): React.JSX.Element {
       ...(input.accessToken === undefined ? {} : { accessToken: input.accessToken }),
     })
       .then((loaded) => {
-        if (!cancelled) setStoreCases(loaded);
+        if (cancelled) return;
+        setStoreCases(loaded);
+        if (input.offlineStorage !== undefined) {
+          try {
+            const snapshot = offlineSnapshotFromInboxCases(loaded, input.nowISO);
+            input.offlineStorage.setItem(OFFLINE_SNAPSHOT_KEY, JSON.stringify(snapshot));
+          } catch {
+            // Offline snapshot is best-effort; live inbox rendering never depends on storage.
+          }
+        }
       })
       .catch(() => {
-        if (!cancelled) setStoreLoadFailed(true);
+        if (cancelled) return;
+        setStoreLoadFailed(true);
+        if (input.offlineStorage !== undefined) {
+          const cached = readOfflineSnapshot(input.offlineStorage);
+          if (cached !== null) setOfflineSnapshot(cached);
+        }
       });
     return () => {
       cancelled = true;
@@ -175,6 +205,13 @@ export function ClinicianHome(props: ClinicianHomeProps): React.JSX.Element {
   }
 
   if (usesStore && storeLoadFailed) {
+    if (offlineSnapshot !== null) {
+      return (
+        <section className="grid min-w-0 gap-5">
+          <OfflineSnapshotPanel snapshot={offlineSnapshot} />
+        </section>
+      );
+    }
     return (
       <section className="grid gap-5">
         <p role="alert" data-testid="clinician-inbox-error" className="text-sm text-muted-foreground">
