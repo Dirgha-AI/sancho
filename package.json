@@ -29,6 +29,8 @@
     "check-fhir": "node scripts/check-fhir.mjs",
     "check-docs": "node scripts/check-docs.mjs",
     "eval-asr": "node scripts/eval-asr.mjs",
+    "eval-safety": "node scripts/eval-safety.mjs",
+    "make-safety-corpus": "node scripts/make-safety-corpus.mjs",
     "load-baseline": "node scripts/load-baseline.mjs",
         "notices": "node scripts/notices.mjs",
         "gates": "node scripts/gates.mjs",
