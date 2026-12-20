@@ -8,6 +8,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **ABDM M1-M4 adapter + sandbox harness (`apps/api/src/abdm/`):** M2 consent
+  state machine (granted/denied/expired/revoked, fail-closed access with a
+  pinned artifact digest), M3 data transfer (consent-gated health-information
+  request, checksum-verified data push, transaction replay protection, FHIR
+  collection bundle assembly) and M4 HIP/HIU registry callbacks, all behind an
+  injectable transport with modeled `REQUEST-ID`/`TIMESTAMP`/`X-CM-ID`/
+  `X-HIP-ID`/`X-HIU-ID`/`X-SIGNATURE` headers. Inbound envelopes are freshness-
+  checked (5-minute replay window), writes are idempotent per key with conflict
+  on a changed payload, and log events/errors carry only allowlisted tokens
+  (no PII). A fixture-replay sandbox harness (`runAbdmSandboxScenario`) drives
+  M1-M4 end to end offline with a fixed clock, plus synthetic granted/denied/
+  expired/revoked scenarios. Docs: `docs/ABDM-ADAPTER.md` (includes the owner
+  sandbox checklist). No live sandbox calls; no route/UI wiring.
 - **Offline speech packs and guarded local STT boundary:** added a speech-pack manifest with model id, languages, size, registered SHA-256 checksum and licence/provenance fields, plus a fail-closed download/verify/remove manager with an injectable fetcher (offline fixture tests). Added a guarded on-device STT provider with an injectable adapter that returns text, confidence and language, fails closed on low-confidence/empty/unsupported/aborted inputs, reports honest `model_unavailable`/`runtime_unavailable` states and exposes installed-only language coverage. Settings now downloads/verifies/removes real packs instead of toggling a local flag; see [`docs/OFFLINE-STT.md`](docs/OFFLINE-STT.md). Device smoke and an on-device runtime adapter remain open.
 - **Consent and privacy compliance pack (SA6):** standalone offline DPDP notice at `/privacy` with itemised data/purposes, rights, one-tap withdrawal, DPO/grievance contact (owner-set placeholder), all 22 Eighth Schedule language options with honest English-draft fallback, versioned notice snapshots with BLAKE3 digest verification, consent history/export with PHI-stripping allowlist, fail-closed decline/withdraw/expiry matrix, retention policy surface, privacy-safe consent audit lines, HIPAA safeguard mapping doc, breach runbook stub and owner legal-review checklist. No certification claims; legal review remains an owner item.
 - **Terminology and coding (SA10):** terminology licence register and code-system catalog for SNOMED CT (NRCeS/MLDS terms, metadata only), LOINC (attribution, capped), ICD-10/ICD-11 (WHO terms, metadata only), UCUM (licence flagged unverified) and a local clean-room fixture; fail-closed `loadTerminologyRegister`, `loadCachedSubset`, `searchCachedSubset`/`mapFactKeyToCode` mapping helpers, and FHIR R4 `buildCoding`/`buildCodeableConcept` builders; `scripts/terminology-licence-gate.mjs` (`npm run terminology:gate`) rejects unlicensed, mislabelled, over-cap or unattributed bundled terminology content; offline cached clean-room fixture with PHI-free tests; clinician `CodingPicker` combobox with ARIA labels, keyboard navigation and visible attribution; `docs/TERMINOLOGY.md` with licence citations and honest limits.
