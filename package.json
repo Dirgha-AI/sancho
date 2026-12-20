@@ -26,6 +26,7 @@
         "release:android": "node scripts/release-android.mjs",
         "sbom:mobile": "node scripts/mobile-sbom.mjs",
         "licences": "node scripts/licences.mjs",
+    "terminology:gate": "node scripts/terminology-licence-gate.mjs",
         "security-audit": "node scripts/security-audit.mjs",
     "check-providers": "node scripts/check-providers.mjs",
     "gen-receipt-key": "node scripts/gen-receipt-key.mjs",
