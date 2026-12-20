@@ -1,7 +1,7 @@
 import { buildReminder, createApprovedInstruction, type ApprovedInstruction, type LanguageEntry, type OcrCandidate, type Reminder } from "@sancho/core";
 
 export type DraftFieldName = "medicineName" | "strength" | "dose" | "frequency" | "duration" | "instructionText";
-export interface DraftField { readonly value: string; readonly source: "typed" | "ocr_candidate"; readonly confirmed: boolean }
+export interface DraftField { readonly value: string; readonly source: "typed" | "ocr_candidate" | "dictated"; readonly confirmed: boolean }
 export interface PrescriptionDraft {
   readonly caseId: string; readonly languageTag: string;
   readonly fields: Readonly<Record<DraftFieldName, DraftField>>;
@@ -19,7 +19,7 @@ export function confirmField(draft: PrescriptionDraft, field: DraftFieldName): P
 }
 export function approvalState(draft: PrescriptionDraft, _registry: readonly LanguageEntry[]) {
   const missing = FIELD_NAMES.filter((name) => draft.fields[name].value.trim() === "");
-  const unconfirmed = FIELD_NAMES.filter((name) => draft.fields[name].source === "ocr_candidate" && !draft.fields[name].confirmed);
+  const unconfirmed = FIELD_NAMES.filter((name) => draft.fields[name].source !== "typed" && !draft.fields[name].confirmed);
   const needsAcknowledgement = draft.instructionReview !== "reviewed";
   return { enabled: missing.length === 0 && unconfirmed.length === 0 && (!needsAcknowledgement || draft.acknowledgedUnreviewed), missing, unconfirmed, needsAcknowledgement } as const;
 }

@@ -1018,5 +1018,65 @@
     "text": "minut baaki hai",
     "review": "machine_draft",
     "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "Baat karne ke liye daba kar rakhein, ya shuru/band karne ke liye tap karein",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "Baat karne ke liye daba kar rakhein. Quick tap shuru ya band karta hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "Mera jawab sunayein",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "Aapka jawab baj raha hai…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "Bolna band karein",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "Is device par read-back audio uplabdh nahi hai. Aapke shabd upar dikhaye gaye hain.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "Read-back band ho gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "Apne shabdon mein, aapne kya samjha?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "Jo suna hai woh humein batayein taaki hum check kar sakein.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "Samajh nahi aaya. Kripya phir se bolein.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "Theek se samajh nahi aaya. Kripya phir se bolein.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "Kuch sunai nahi diya. Kripya phir koshish karein.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

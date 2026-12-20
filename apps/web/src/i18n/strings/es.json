@@ -1018,5 +1018,65 @@
     "text": "minuto restante",
     "review": "machine_draft",
     "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "Mantén para hablar o toca para iniciar y detener",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "Mantén presionado para hablar. Un toque rápido inicia o detiene.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "Reproducir mi respuesta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "Reproduciendo tu respuesta…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "Dejar de hablar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "El audio de lectura no está disponible en este dispositivo. Tus palabras se muestran arriba.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "Lectura detenida.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "Con tus propias palabras, ¿qué entendiste?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "Cuéntanos lo que escuchaste para que podamos comprobarlo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "No te entendí. Dilo de nuevo, por favor.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "No te entendí con claridad. Dilo de nuevo, por favor.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "No escuché nada. Inténtalo de nuevo.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

@@ -559,6 +559,46 @@
     "review": "reviewed",
     "clinical": null
   },
+  "clinicianCase.dictate": {
+    "text": "Dictate",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationListening": {
+    "text": "Listening for dictation…",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationPending": {
+    "text": "Check the dictated text before applying it",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationConfirm": {
+    "text": "Apply dictation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationReject": {
+    "text": "Discard dictation",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationRepair": {
+    "text": "I didn't catch that. Please dictate again.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationUnavailable": {
+    "text": "Dictation is not available on this device.",
+    "review": "reviewed",
+    "clinical": null
+  },
+  "clinicianCase.dictationApplied": {
+    "text": "Dictation applied.",
+    "review": "reviewed",
+    "clinical": null
+  },
   "clinicianCase.saveFact": {
     "text": "Save fact",
     "review": "reviewed",

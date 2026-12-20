@@ -1018,5 +1018,65 @@
     "text": "minute restante",
     "review": "machine_draft",
     "clinical": null
+  },
+  "voice.holdToTalk": {
+    "text": "Maintenez pour parler, ou touchez pour démarrer et arrêter",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.holdHint": {
+    "text": "Maintenez appuyé pour parler. Un appui rapide démarre ou arrête.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlay": {
+    "text": "Lire ma réponse",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackPlaying": {
+    "text": "Lecture de votre réponse…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stopSpeaking": {
+    "text": "Arrêter la parole",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackUnavailable": {
+    "text": "La lecture audio n'est pas disponible sur cet appareil. Vos mots sont affichés ci-dessus.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.readBackStopped": {
+    "text": "Lecture arrêtée.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackPrompt": {
+    "text": "Avec vos propres mots, qu'avez-vous compris ?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.teachBackHint": {
+    "text": "Dites-nous ce que vous avez entendu pour que nous puissions vérifier.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.empty": {
+    "text": "Je n'ai pas compris. Veuillez le dire à nouveau.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.lowConfidence": {
+    "text": "Je n'ai pas bien compris. Veuillez le dire à nouveau.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.repair.noSpeech": {
+    "text": "Je n'ai rien entendu. Veuillez réessayer.",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

@@ -559,6 +559,46 @@
     "review": "machine_draft",
     "clinical": null
   },
+  "clinicianCase.dictate": {
+    "text": "أملِ بالصوت",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationListening": {
+    "text": "جارٍ الاستماع إلى الإملاء…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationPending": {
+    "text": "راجع النص المملّى قبل تطبيقه",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationConfirm": {
+    "text": "تطبيق الإملاء",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationReject": {
+    "text": "تجاهل الإملاء",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationRepair": {
+    "text": "لم أفهم ذلك. يرجى الإملاء مرة أخرى.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationUnavailable": {
+    "text": "الإملاء غير متوفر على هذا الجهاز.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.dictationApplied": {
+    "text": "تم تطبيق الإملاء.",
+    "review": "machine_draft",
+    "clinical": null
+  },
   "clinicianCase.saveFact": {
     "text": "Save fact",
     "review": "machine_draft",

@@ -16,6 +16,19 @@ import { scheduleApprovedInstruction } from "../../reminders/nativeSchedule";
 import { SanchoAlarms } from "../../native/SanchoAlarms";
 import { downloadCaseFhir } from "../fhir";
 import { approvalState, previewReminder, type DraftFieldName, type PrescriptionDraft } from "../model/prescription";
+import {
+  applyDictationToFact,
+  applyDictationToPrescription,
+  beginDictation,
+  confirmDictation,
+  createBrowserDictationProvider,
+  receiveDictation,
+  rejectDictation,
+  type DictationProvider,
+  type DictationSession,
+  type DictationTarget,
+} from "../model/dictation";
+import { DictationControl } from "./DictationControl";
 import type { CaseSource } from "../model/source";
 import { PlaybackPanel, useCaseAudioSrc } from "./PlaybackPanel";
 import { DemoExplainerEntryButton, markExplainerDemoApproved } from "../../explainer/ExplainerScreen";
@@ -175,7 +188,7 @@ function EvidenceDetails({ record, fact }: { readonly record: CaseRecord; readon
   );
 }
 
-export function BriefPanel({ record }: { readonly record: CaseRecord }) {
+export function BriefPanel({ record, onRecordChange }: { readonly record: CaseRecord; readonly onRecordChange?: (updated: CaseRecord) => void }) {
   const { text } = useStrings();
   const brief = factBrief(record);
   const language = lookupLanguage(bundledRegistry, record.languageDetected ?? "en");
@@ -224,7 +237,16 @@ export function BriefPanel({ record }: { readonly record: CaseRecord }) {
           <h2 id="facts-title">{text("clinicianCase.sourceLinkedFacts")}</h2>
           <div className="grid gap-2">
             {brief.reportedFacts.map((fact) => (
-              <FactRow key={fact.id} record={record} factId={fact.id} value={fact.value} source={fact.source} highlighted={highlightedFactId === fact.id} onHighlightSource={setHighlightedFactId} />
+              <FactRow
+                key={fact.id}
+                record={record}
+                factId={fact.id}
+                value={fact.value}
+                source={fact.source}
+                highlighted={highlightedFactId === fact.id}
+                onHighlightSource={setHighlightedFactId}
+                {...(onRecordChange === undefined ? {} : { onRecordChange })}
+              />
             ))}
           </div>
         </section>
@@ -265,14 +287,48 @@ export function BriefPanel({ record }: { readonly record: CaseRecord }) {
     </Card>
   );
 }
-export function FactRow({ record, factId, value, source, highlighted, onHighlightSource }: { readonly record: CaseRecord; readonly factId: string; readonly value: string; readonly source: Parameters<typeof chipFor>[0]; readonly highlighted?: boolean; readonly onHighlightSource?: (factId: string) => void }) {
+export function FactRow({ record, factId, value, source, highlighted, onHighlightSource, onRecordChange, dictationProvider }: { readonly record: CaseRecord; readonly factId: string; readonly value: string; readonly source: Parameters<typeof chipFor>[0]; readonly highlighted?: boolean; readonly onHighlightSource?: (factId: string) => void; readonly onRecordChange?: (updated: CaseRecord) => void; readonly dictationProvider?: DictationProvider }) {
   const { text } = useStrings();
   const fact = record.facts.find((item) => item.id === factId);
   const segmentWindow = fact === undefined ? null : factPlaybackWindow(fact);
   const audioSrc = useCaseAudioSrc(record.id, segmentWindow !== null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingSegment, setPlayingSegment] = useState(false);
+  const [provider] = useState<DictationProvider>(() => dictationProvider ?? createBrowserDictationProvider("en-IN"));
+  const [dictation, setDictation] = useState<DictationSession | null>(null);
   if (fact === undefined) return null;
+  const dictateFact = async (): Promise<void> => {
+    const target: DictationTarget = { kind: "fact", factId };
+    let session = beginDictation(target, Date.now());
+    setDictation(session);
+    if (!provider.availability().available) {
+      setDictation({ ...session, status: "unavailable" });
+      return;
+    }
+    try {
+      const result = await provider.transcribeOnce();
+      session = receiveDictation(session, result, Date.now());
+      setDictation(session);
+    } catch {
+      setDictation({ ...session, status: "unavailable" });
+    }
+  };
+  const confirmFactDictation = (): void => {
+    if (dictation === null) return;
+    const confirmed = confirmDictation(dictation);
+    setDictation(confirmed);
+    const next = applyDictationToFact(
+      record,
+      confirmed,
+      { clinicianId: DEMO_CLINICIAN.clinicianId, now: new Date().toISOString() },
+      () => crypto.randomUUID(),
+    );
+    if (next !== record) onRecordChange?.(next);
+  };
+  const rejectFactDictation = (): void => {
+    if (dictation === null) return;
+    setDictation(rejectDictation(dictation));
+  };
   const linked = linkedEvidenceView(fact);
   const toggleSegment = () => {
     const audio = audioRef.current;
@@ -338,6 +394,15 @@ export function FactRow({ record, factId, value, source, highlighted, onHighligh
           {text("clinicianCase.audioUnavailable")}
         </audio>
       ) : null}
+      <DictationControl
+        target={{ kind: "fact", factId }}
+        {...(dictation === null ? {} : { session: dictation })}
+        label={text("clinicianCase.factReview")}
+        providerAvailable={provider.availability().available}
+        onDictate={() => void dictateFact()}
+        onConfirm={confirmFactDictation}
+        onReject={rejectFactDictation}
+      />
       <EvidenceDetails record={record} fact={fact} />
     </div>
   );
@@ -420,7 +485,7 @@ function localDate(value: Date): string {
 function initialDraft(record: CaseRecord, startDate: string): PrescriptionDraft {
   return { caseId: record.id, languageTag: record.languageDetected ?? "en", fields: blankFields, schedule: { timesOfDay: ["08:00", "20:00"], startDate, durationDays: 7 }, instructionReview: "reviewed", acknowledgedUnreviewed: false };
 }
-export function PrescriptionForm({ record, source, onApproved }: { readonly record: CaseRecord; readonly source: CaseSource; readonly onApproved: (updated: CaseRecord) => void }) {
+export function PrescriptionForm({ record, source, onApproved, dictationProvider }: { readonly record: CaseRecord; readonly source: CaseSource; readonly onApproved: (updated: CaseRecord) => void; readonly dictationProvider?: DictationProvider }) {
   const { text } = useStrings();
   const [now] = useState(() => new Date().toISOString());
   const [draft, setDraft] = useState(() => initialDraft(record, localDate(new Date(now))));
@@ -428,6 +493,35 @@ export function PrescriptionForm({ record, source, onApproved }: { readonly reco
   const [done, setDone] = useState(false);
   const [reminderStatus, setReminderStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [provider] = useState<DictationProvider>(() => dictationProvider ?? createBrowserDictationProvider("en-IN"));
+  const [dictation, setDictation] = useState<{ readonly field: DraftFieldName; readonly session: DictationSession } | null>(null);
+  const dictateField = async (field: DraftFieldName): Promise<void> => {
+    const target: DictationTarget = { kind: "prescription", field };
+    let session = beginDictation(target, Date.now());
+    setDictation({ field, session });
+    if (!provider.availability().available) {
+      setDictation({ field, session: { ...session, status: "unavailable" } });
+      return;
+    }
+    try {
+      const result = await provider.transcribeOnce();
+      session = receiveDictation(session, result, Date.now());
+      setDictation({ field, session });
+    } catch {
+      setDictation({ field, session: { ...session, status: "unavailable" } });
+    }
+  };
+  const confirmFieldDictation = (field: DraftFieldName): void => {
+    if (dictation === null || dictation.field !== field) return;
+    const confirmed = confirmDictation(dictation.session);
+    setDictation({ field, session: confirmed });
+    const next = applyDictationToPrescription(draft, confirmed);
+    if (next !== draft) setDraft(next);
+  };
+  const rejectFieldDictation = (): void => {
+    if (dictation === null) return;
+    setDictation({ field: dictation.field, session: rejectDictation(dictation.session) });
+  };
   const state = approvalState(draft, bundledRegistry);
   const preview = useMemo(() => (state.enabled ? previewReminder({ draft, clinicianId: DEMO_CLINICIAN.clinicianId, now, registry: bundledRegistry }) : null), [draft, state.enabled, now]);
   const confirmApproval = async () => {
@@ -465,14 +559,26 @@ export function PrescriptionForm({ record, source, onApproved }: { readonly reco
       <CardContent>
         <div className="grid gap-3 sm:grid-cols-2">
           {(Object.entries(draft.fields) as [keyof typeof draft.fields, (typeof draft.fields)[keyof typeof draft.fields]][]).map(([name, field]) => (
-            <label key={name} className={`grid min-w-0 gap-1 break-words text-sm font-medium text-ink-muted ${name === "instructionText" ? "sm:col-span-2" : ""}`}>
-              {text(FIELD_KEYS[name])}
-              <input
-                className="w-full min-w-0 rounded-xl border border-border/40 bg-canvas px-3 py-2 text-base font-normal text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                value={field.value}
-                onChange={(event) => setDraft({ ...draft, fields: { ...draft.fields, [name]: { ...field, value: event.target.value, source: "typed", confirmed: true } } })}
+            <div key={name} className={`grid min-w-0 gap-1 ${name === "instructionText" ? "sm:col-span-2" : ""}`}>
+              <label htmlFor={`prescription-${name}`} className="grid min-w-0 gap-1 break-words text-sm font-medium text-ink-muted">
+                {text(FIELD_KEYS[name])}
+                <input
+                  id={`prescription-${name}`}
+                  className="w-full min-w-0 rounded-xl border border-border/40 bg-canvas px-3 py-2 text-base font-normal text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                  value={field.value}
+                  onChange={(event) => setDraft({ ...draft, fields: { ...draft.fields, [name]: { ...field, value: event.target.value, source: "typed", confirmed: true } } })}
+                />
+              </label>
+              <DictationControl
+                target={{ kind: "prescription", field: name }}
+                {...(dictation !== null && dictation.field === name ? { session: dictation.session } : {})}
+                label={text(FIELD_KEYS[name])}
+                providerAvailable={provider.availability().available}
+                onDictate={() => void dictateField(name)}
+                onConfirm={() => confirmFieldDictation(name)}
+                onReject={rejectFieldDictation}
               />
-            </label>
+            </div>
           ))}
         </div>
         <Button type="button" className="mt-4 min-h-12 w-full sm:w-auto" disabled={!state.enabled} onClick={() => setDialog(true)}>
@@ -523,7 +629,7 @@ export function CasePage({ record, onBack }: { readonly record: CaseRecord; read
         <div className="grid min-w-0 gap-4">
           <AudioEvidence record={current} />
           <PlaybackPanel record={current} />
-          <BriefPanel record={current} />
+          <BriefPanel record={current} onRecordChange={setCurrent} />
           <ClinicianWorkflow record={current} onRecordChange={setCurrent} nowISO={now} />
         </div>
         <aside className="grid min-w-0 gap-4 lg:sticky lg:top-4">

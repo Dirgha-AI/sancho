@@ -206,6 +206,12 @@
       "sha256": "8e9cfe4428760f5c07ead578a52b427a96a41c9c56ece527e7002d31305892e5"
     },
     {
+      "path": "docs/VOICE-UX.md",
+      "category": "docs",
+      "bytes": 7536,
+      "sha256": "1fbc5c195c76997c211d6fd8fbf585ff80021d9f1e0bdb73e166a25c9b5b5f06"
+    },
+    {
       "path": "docs/api/OPENAPI.md",
       "category": "docs",
       "bytes": 38225,
@@ -233,7 +239,7 @@
       "path": "docs/i18n-coverage.md",
       "category": "docs",
       "bytes": 7657,
-      "sha256": "45cff08154a3dd22eb5612cd8049e8e4e12422c9fef92da783d8b524b5dce1fe"
+      "sha256": "0f3398b1fd2e7a6b4186247585aa1873eee548706acee9ab8950752b58953719"
     },
     {
       "path": "docs/licences.md",
@@ -501,8 +507,8 @@
     }
   ],
   "totals": {
-    "files": 83,
-    "bytes": 642160
+    "files": 84,
+    "bytes": 649696
   },
-  "digest": "e00b126edc40546e9440f4678b52dea18652ec287d7b00080bd946745ca92403"
+  "digest": "4b4541a4d88ca5f340ccc26842b9f226b9eafa312556edef24ba0438f571d905"
 }

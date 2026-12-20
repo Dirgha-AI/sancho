@@ -1,4 +1,4 @@
-import { CATALOGS } from "../i18n/catalogs";
+import { mergeCatalog } from "../i18n/catalogs";
 import { parseCatalog } from "../i18n/catalog";
 import arStrings from "./strings/ar.json";
 import enStrings from "./strings/en.json";
@@ -12,12 +12,12 @@ import taStrings from "./strings/ta.json";
  * Research strings, split out of the main catalogs for the initial-bundle
  * size budget (one-Sancho consolidation, same pattern as checkin/strings,
  * clinician/strings, family/strings and explainer/strings). Importing this
- * module registers the `research.*` keys into the shared `CATALOGS`
- * records synchronously at chunk eval (parsed through the same
- * `parseCatalog` gate), before any research screen renders — the sync
- * `resolveString` API and rendered text are unchanged, no loading flash.
- * Only the lazy research route chunk imports this module (via the
- * research screen components).
+ * module merges the `research.*` keys into the shared `CATALOGS` records
+ * through `mergeCatalog` (parsed through the same `parseCatalog` gate); if
+ * that locale's catalog chunk loads later, the merge is replayed when it
+ * arrives, so the sync `resolveString` API and rendered text are unchanged
+ * with no loading flash. Only the lazy research route chunk imports this
+ * module (via the research screen components).
  */
 
 const RESEARCH_RAW: Readonly<Record<string, unknown>> = {
@@ -37,9 +37,7 @@ export function registerResearchStrings(): void {
   if (registered) return;
   registered = true;
   for (const [tag, raw] of Object.entries(RESEARCH_RAW)) {
-    const catalog = CATALOGS.get(tag);
-    if (catalog === undefined) continue;
-    Object.assign(catalog, parseCatalog(tag, raw));
+    mergeCatalog(tag, parseCatalog(tag, raw));
   }
 }
 

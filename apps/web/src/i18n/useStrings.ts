@@ -1,6 +1,6 @@
 import { bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core/language/registry";
-import { useEffect, useMemo, useState } from "react";
-import { CATALOGS } from "./catalogs";
+import { use, useEffect, useMemo, useState } from "react";
+import { CATALOGS, catalogTag, isCatalogLoaded, loadCatalog } from "./catalogs";
 import { loadScriptFont } from "./fonts";
 import { browserStorage } from "./prefs";
 import {
@@ -18,14 +18,23 @@ function readLanguageTag(): string {
   return browserStorage()?.getItem("vc.lang") ?? "en";
 }
 
-function catalogTag(entry: LanguageEntry): string {
-  return CATALOGS.has(entry.bcp47) ? entry.bcp47 : entry.bcp47.split("-")[0] ?? "en";
+/** The stored UI language tag, defaulting to English. Read before the first render. */
+export function startupLanguageTag(): string {
+  return readLanguageTag();
 }
 
-/** Publishes one language to every useStrings consumer, so no screen can drift from the active language. */
-export function setAppLanguage(tag: string): void {
-  browserStorage()?.setItem("vc.lang", tag);
-  window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
+/**
+ * Publishes one language to every useStrings consumer, so no screen can drift
+ * from the active language. The locale catalog is loaded first, so the switch
+ * is atomic: no screen renders the new language against the old catalog.
+ * Callers may fire and forget; the app-level Suspense boundary covers any
+ * consumer that renders before the load settles.
+ */
+export function setAppLanguage(tag: string): Promise<void> {
+  return loadCatalog(tag).then(() => {
+    browserStorage()?.setItem("vc.lang", tag);
+    window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
+  });
 }
 
 export function useStrings(): {
@@ -40,6 +49,13 @@ export function useStrings(): {
     return () => window.removeEventListener(LANGUAGE_CHANGE_EVENT, onLanguageChange);
   }, []);
   const language = useMemo(() => lookupLanguage(bundledRegistry, tag), [tag]);
+  // The active catalog is eager (en/hi), preloaded by setAppLanguage, or
+  // fetched here. `use` suspends only in that last case, and the app-level
+  // Suspense boundary keeps the UI on a loading screen instead of mixing
+  // languages.
+  if (!isCatalogLoaded(language.bcp47)) {
+    use(loadCatalog(language.bcp47));
+  }
   useEffect(() => {
     applyDocumentLanguage(document.documentElement, language);
     // Lazy per-script font (separate chunk, never in the initial bundle).
@@ -74,5 +90,5 @@ export function useStrings(): {
 }
 
 export function catalogForLanguage(entry: LanguageEntry): string {
-  return catalogTag(entry);
+  return catalogTag(entry.bcp47);
 }

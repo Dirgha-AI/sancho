@@ -15,6 +15,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Voice UX completion (SA3 slice):** hold-to-talk control with a tap mirror
+  (press-and-hold or quick tap to latch; keyboard and cancel paths), spoken
+  read-back of patient answers through a pluggable TTS adapter with an honest
+  unavailable state and on-device-only offline path, teach-back prompt,
+  barge-in/stop that cancels in-flight TTS and recording, and
+  system-initiated repair for empty/no-speech/low-confidence transcripts.
+  Clinician dictation is wired into prescription fields and fact rows behind
+  explicit confirm/reject before applying (fact edits are audited). Voice
+  telemetry is allowlisted and PHI-free; tests cover en/hi/ta/ar RTL,
+  reduced motion, live regions and fake-clock latency budgets. Docs:
+  `docs/VOICE-UX.md`. Android device smoke remains outstanding.
+- **Lazy per-locale web catalogs:** the initial route now carries only the
+  fallback copy (English universal fallback, Hindi clinical fallback);
+  `hi-Latn`, `ta`, `ar`, `fr` and `es` load as separate chunks when they
+  become the active language, with the stored language preloaded before the
+  first render and atomic switches. Surface registries (explainer, check-in,
+  clinician, research, family) merge through the same live catalog registry,
+  so a locale that loads later still receives their keys. No catalog copy
+  changed; the 200 KiB initial-route budget is unchanged.
 - **Shared-device & patient handover (SA5):** device profiles and session lock with a lock/handover screen; per-subject local storage partitions (hashed subject references, separate encrypted Dexie database per subject) so handover A → lock → B shows no previous-subject cases, uploads or chat; subject-scoped export and delete-all; offline capture/queue isolation across handover; explicit caregiver-proxy and minor-guardian consent flags with an 18th-birthday boundary; local hash-chained device audit entries for lock, handover, access, wipe and consent.
 - **API shared-device endpoints and audit:** `GET /v1/me/export`, `DELETE /v1/me/data`, `POST /v1/device/lock`, `POST /v1/device/handover`, and `GET|POST /v1/me/proxy-consent` with live-mode subject binding, per-subject purge through the deletion register, and PHI-free `device_lock`, `device_handover`, `subject_access`, `subject_access_denied`, `subject_wipe`, `caregiver_proxy_consent` and `minor_guardian_consent` ledger entries. Docs in `docs/SHARED-DEVICES.md`.
 

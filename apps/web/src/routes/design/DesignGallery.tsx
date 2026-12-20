@@ -3,6 +3,7 @@ import { Warning } from "../../ui/glyph";
 import type * as React from "react";
 import { useEffect } from "react";
 import { CATALOGS } from "@/i18n/catalogs";
+import { useCatalogReady } from "@/i18n/useCatalog";
 import type { StringKey } from "@/i18n/catalog";
 import { loadScriptFont } from "@/i18n/fonts";
 import { applyTextSize } from "@/i18n/prefs";
@@ -57,6 +58,7 @@ export default function DesignGallery({ options }: DesignGalleryProps): React.JS
 }
 
 function GalleryBody({ entry, options }: { readonly entry: LanguageEntry; readonly options: GalleryOptions }) {
+  useCatalogReady(entry.bcp47);
   const resolve = (key: StringKey): ResolvedString => resolveString(key, entry, bundledRegistry, CATALOGS, logMissing);
   const show = (key: StringKey): string => {
     const text = resolve(key).text;

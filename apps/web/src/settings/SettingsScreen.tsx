@@ -13,8 +13,9 @@ import {
 import { PhoneCall } from "../ui/glyph";
 import { browserStorage, readLargeText, writeLargeText, applyTextSize } from "../i18n/prefs";
 import { CATALOGS } from "../i18n/catalogs";
-import { chatListedLanguages } from "../i18n/resolve";
-import { LANGUAGE_CHANGE_EVENT, useStrings } from "../i18n/useStrings";
+import { CHAT_SCREEN_LOCALES, chatListedLanguages } from "../i18n/resolve";
+import { useCatalogsReady } from "../i18n/useCatalog";
+import { setAppLanguage, useStrings } from "../i18n/useStrings";
 import { Button } from "../ui/button";
 import { InfoTip } from "../ui/InfoTip";
 import { Link } from "../ui/router";
@@ -192,8 +193,10 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
 
   // Only languages with complete real chat copy are offered for chat; a
   // language already stored on this device stays selectable so its choice
-  // is never silently discarded or shown blank.
-  const listedLanguages = chatListedLanguages(bundledRegistry, CATALOGS);
+  // is never silently discarded or shown blank. The chat catalogs are lazy,
+  // so the list fills in once their chunks are loaded.
+  const chatCatalogsReady = useCatalogsReady(CHAT_SCREEN_LOCALES);
+  const listedLanguages = chatCatalogsReady ? chatListedLanguages(bundledRegistry, CATALOGS) : [];
   const currentLanguageEntry = bundledRegistry.find((x) => x.bcp47 === language);
   const languageOptions =
     currentLanguageEntry !== undefined &&
@@ -239,8 +242,7 @@ export function SettingsScreen({ store }: { store?: LocalStore }) {
             value={language}
             onChange={(e) => {
               setLanguage(e.target.value);
-              storage?.setItem("vc.lang", e.target.value);
-              window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
+              void setAppLanguage(e.target.value);
             }}
             className="min-h-12 min-w-0 max-w-full rounded-lg border border-input bg-background px-3 text-base"
           >
