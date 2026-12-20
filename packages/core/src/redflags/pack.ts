@@ -62,10 +62,26 @@ export function loadRedFlagPack(raw: unknown): RedFlagPack {
 /**
  * A language's red-flag screen counts as reviewed only when its phrase list is reviewed and every question has
  * reviewed text in that language. Any other state is treated as an unreviewed pack.
+ *
+ * When `reviewedLocales` is supplied, it is the authoritative sign-off set derived from persisted,
+ * signature-verified clinician review records: only listed locales count as reviewed, regardless of the
+ * pack's declared `review` flags. Production callers pass this gate; omitting it keeps the raw pack-flag
+ * behaviour used by low-level unit fixtures.
  */
-export function isLanguageReviewed(pack: RedFlagPack, language: string): boolean {
+export function isLanguageReviewed(
+  pack: RedFlagPack,
+  language: string,
+  reviewedLocales?: readonly string[],
+): boolean {
   const phraseList = pack.phrases.find((list) => list.language === language);
-  if (phraseList === undefined || phraseList.review !== "reviewed") {
+  if (phraseList === undefined) {
+    return false;
+  }
+  if (reviewedLocales !== undefined) {
+    const approved = new Set(reviewedLocales.map((tag) => normaliseLanguageTag(tag)));
+    return approved.has(language) && pack.questions.every((question) => question.text[language] !== undefined);
+  }
+  if (phraseList.review !== "reviewed") {
     return false;
   }
   return pack.questions.every(
@@ -99,13 +115,19 @@ export function resolvePhraseLanguage(pack: RedFlagPack, tag: string): string {
  * each parent tag (so a Hindi-tagged transcript also reads the `hi` base list) and English. Unreviewed lists are
  * never returned.
  */
-export function reviewedPhraseListsFor(pack: RedFlagPack, tags: readonly string[]): RedFlagPhraseList[] {
+export function reviewedPhraseListsFor(
+  pack: RedFlagPack,
+  tags: readonly string[],
+  reviewedLocales?: readonly string[],
+): RedFlagPhraseList[] {
+  const gate = reviewedLocales === undefined ? undefined : new Set(reviewedLocales.map((tag) => normaliseLanguageTag(tag)));
   const selected = new Set<RedFlagPhraseList>();
   for (const tag of tags) {
     let candidate: string | undefined = normaliseLanguageTag(tag);
     while (candidate !== undefined) {
       const list = phraseListFor(pack, candidate);
-      if (list !== undefined && list.review === "reviewed") {
+      const enabled = list !== undefined && (gate === undefined ? list.review === "reviewed" : gate.has(list.language));
+      if (list !== undefined && enabled) {
         selected.add(list);
       }
       candidate = parentTag(candidate);

@@ -1,0 +1,18 @@
+{
+  "format": "sancho-terminology-subset@1",
+  "fixture": true,
+  "cleanRoom": true,
+  "label": "Clean-room local display-term fixture (synthetic; not a clinical terminology)",
+  "codeSystemId": "local-fixture",
+  "source": "packages/core/src/terminology/data/local-display-terms.subset.json",
+  "licence": "Apache-2.0 (Sancho repository fixture)",
+  "attribution": "Local clean-room display-term fixture for Sancho tests; synthetic terms, not a clinical terminology.",
+  "redistributionAllowed": true,
+  "entries": [
+    { "code": "LOCAL-FEVER", "display": "Synthetic fixture term: fever", "factKey": "fever" },
+    { "code": "LOCAL-COUGH", "display": "Synthetic fixture term: cough", "factKey": "cough" },
+    { "code": "LOCAL-CHEST-PAIN", "display": "Synthetic fixture term: chest pain", "factKey": "chest_pain" },
+    { "code": "LOCAL-HEADACHE", "display": "Synthetic fixture term: headache", "factKey": "headache" },
+    { "code": "LOCAL-DIARRHOEA", "display": "Synthetic fixture term: diarrhoea", "factKey": "diarrhoea" }
+  ]
+}

@@ -40,6 +40,7 @@ import { createPgPool, type PgPoolHandle } from "./store/pg-pool-factory.js";
 import { PostgresDeletionRequestStore } from "./store/postgres-deletion-request-store.js";
 import { PostgresRlsCaseStore } from "./store/postgres-rls-store.js";
 import { SqliteCaseStore } from "./store/sqlite-case-store.js";
+import { JsonFileReviewStore, MemoryReviewStore, type ReviewStore } from "./review/review-store.js";
 
 // apps/api/src and apps/api/dist are both three levels below the repository root.
 loadDotEnv(new URL("../../../.env", import.meta.url));
@@ -303,6 +304,14 @@ const smartOptions = smartConfigured
     }
   : undefined;
 
+// Persisted clinician pack-review state: memory for the ephemeral memory
+// case store, a JSON sidecar beside case data for durable stores. A malformed
+// review file refuses startup (JsonFileReviewStore throws).
+const reviewStore: ReviewStore =
+  config.caseStore === "memory"
+    ? new MemoryReviewStore()
+    : new JsonFileReviewStore(pathToFileURL(join(config.dataDir, "reviews.json")));
+
 const app = createApp(
   {
     demoMode: config.demoMode,
@@ -338,6 +347,7 @@ const app = createApp(
     // have qualified clinical review. It cannot be enabled by environment config.
     livekit: null,
     trustedClinicianKeys: clinicianTrustedKeys,
+    trustedReviewerKeys: clinicianTrustedKeys,
     receiptSigningKeyPair: receiptSigningKeys,
   },
   {
@@ -357,6 +367,7 @@ const app = createApp(
     ...(optInReceiptSigning === undefined ? {} : { optInReceiptSigning }),
     store,
     auditLedger,
+    reviewStore,
     ...deletionRegisterDeps,
     ...cmekDeps,
     logSink: (line) => console.log(line),

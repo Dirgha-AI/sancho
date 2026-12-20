@@ -39,6 +39,8 @@ import { createProviders } from "./providers/factory.js";
 import { supportsRoute } from "./providers/router.js";
 import type { DemoFixtures } from "./providers/demo.js";
 import { registerCaseRoutes } from "./routes/cases.js";
+import { registerReviewRoutes } from "./routes/reviews.js";
+import { MemoryReviewStore, type ReviewStore } from "./review/review-store.js";
 import { registerDeletionRoutes } from "./routes/deletions.js";
 import {
   JsonFileDeletionRequestStore,
@@ -173,6 +175,12 @@ export interface AppOptions {
    * does not survive a restart. Production deployments pin a key through the server configuration.
    */
   readonly receiptSigningKeyPair?: SigningKeyPair;
+  /**
+   * Ed25519 public keys trusted to sign clinical pack-review records. Live mode
+   * fails closed without a pinned key; demo mode accepts self-consistent embedded
+   * keys when the list is empty.
+   */
+  readonly trustedReviewerKeys?: readonly string[];
 }
 
 export interface AppDeps {
@@ -181,6 +189,8 @@ export interface AppDeps {
   readonly smallestKey?: string;
   /** The case store. Defaults to an in-memory store, so nothing is written to disk unless the caller passes one. */
   readonly store?: CaseStore;
+  /** Persisted clinician pack-review records. Defaults to an in-memory store. */
+  readonly reviewStore?: ReviewStore;
   /** Family/Share store (PR-2). Defaults to an in-memory store. */
   readonly familyStore?: FamilyStore;
   /** Shared-projection source (PR-4). Defaults to an empty fixture source (all projections 404). */
@@ -642,6 +652,8 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     "/v1/appointments/*",
     "/v1/cases",
     "/v1/cases/*",
+    "/v1/reviews",
+    "/v1/reviews/*",
     "/v1/deletion-requests",
     "/v1/deletion-requests/*",
     "/v1/deletions",
@@ -738,6 +750,7 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
   const trustProxy = options.trustProxy ?? parseTrustProxy(process.env.TRUST_PROXY);
   const rateLimit = createRateLimiter();
   const caseRateLimit = createRateLimiter();
+  const reviewStore = deps.reviewStore ?? new MemoryReviewStore();
   registerCaseRoutes(
     app,
     store,
@@ -751,7 +764,15 @@ export function createApp(options: AppOptions, deps: AppDeps = {}): Hono {
     caseRateLimit,
     trustProxy,
     deletionStore,
+    reviewStore,
+    options.trustedReviewerKeys ?? [],
   );
+  registerReviewRoutes(app, {
+    store: reviewStore,
+    demoMode: options.demoMode,
+    auth,
+    trustedReviewerKeys: options.trustedReviewerKeys ?? [],
+  });
   registerDeletionRoutes(
     app,
     store,
