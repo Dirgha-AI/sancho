@@ -19,3 +19,9 @@ cat tests/results/e2e.json      # e2e counts
 
 Bundle size comes from `scripts/size.mjs` (`npm run size`, needs a prior build).
 Counts are evidence about the code, not proof of clinical safety.
+
+Synthetic red-flag routing harness (no network; needs built `@sancho/core`):
+`npm run eval-safety` (or `node scripts/eval-safety.mjs --json`). It reports
+n, sensitivity/specificity over adjudicated synthetic positive/negative spoken
+fixtures, and spoken-vs-tap routing; it is **not** clinical validation. See
+[CLINICAL-REVIEW.md](CLINICAL-REVIEW.md).
