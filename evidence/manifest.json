@@ -106,8 +106,8 @@
     {
       "path": "docs/ARCHITECTURE.md",
       "category": "docs",
-      "bytes": 63346,
-      "sha256": "70dbac3465dbf25fc1fdb3016057d7c71ce53d063f67a9d521bd1b45c6e87b02"
+      "bytes": 65395,
+      "sha256": "b6e3a46b5cfbb2a35cb844e263968bb5b1b25c60304450c737d1a9abc93258d8"
     },
     {
       "path": "docs/CLINICAL-REVIEW.md",
@@ -138,6 +138,12 @@
       "category": "docs",
       "bytes": 17836,
       "sha256": "c7bda7fe7d9dd55d5291214d12d44bfcb52426cf96706cc6d39b58c36ac7df75"
+    },
+    {
+      "path": "docs/IDENTITY.md",
+      "category": "docs",
+      "bytes": 12769,
+      "sha256": "6a563cc86d11a9431ddb563aff183f9dd49ea933e20c3b2b2ef883da570ab5f3"
     },
     {
       "path": "docs/OFFLINE-STT.md",
@@ -172,8 +178,8 @@
     {
       "path": "docs/api/OPENAPI.md",
       "category": "docs",
-      "bytes": 30859,
-      "sha256": "af026ce30034e45eaa8e73cb6bbed122d20d1c40a035de5ac0d18a868e3ad550"
+      "bytes": 35970,
+      "sha256": "e1bab53c944c9054fbb893259fe2c5db41bc7f303e1bc8f9c473d1eac37f7a0f"
     },
     {
       "path": "docs/decisions/0001-governance-boundary.md",
@@ -465,8 +471,8 @@
     }
   ],
   "totals": {
-    "files": 77,
-    "bytes": 583056
+    "files": 78,
+    "bytes": 602985
   },
-  "digest": "183505df67486ad4e608afb18a8dda331f45ede468d1d36628bce490645807da"
+  "digest": "a045ce806831ad300349a969797aad43bebdf6329afe5b113ac868199ef26f69"
 }

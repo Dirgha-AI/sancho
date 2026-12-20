@@ -21,6 +21,8 @@ export const ERROR_CODES = [
   "tenant_context_required",
   "tenant_access_denied",
   "origin_not_allowed",
+  "step_up_required",
+  "session_expired",
   "internal_error",
 ] as const;
 
@@ -46,6 +48,8 @@ const STATUS: Readonly<Record<ErrorCode, ErrorStatus>> = {
   tenant_context_required: 403,
   tenant_access_denied: 403,
   origin_not_allowed: 403,
+  step_up_required: 403,
+  session_expired: 401,
   internal_error: 500,
 };
 
@@ -68,6 +72,8 @@ const MESSAGES: Readonly<Record<ErrorCode, string>> = {
   tenant_context_required: "A tenant context is required for this request.",
   tenant_access_denied: "The tenant context cannot access this resource.",
   origin_not_allowed: "The request origin is not allowed.",
+  step_up_required: "Multi-factor step-up verification is required for this action.",
+  session_expired: "Your session has expired. Sign in again.",
   internal_error: "The gateway could not complete the request.",
 };
 

@@ -775,6 +775,36 @@ clinician page's role prop or the demo tenant as identity assurance.
 - `apps/api/src/store/postgres-rls-store.ts`, `apps/api/src/crypto/cmek-manager.ts`
 - [`docs/decisions/0001-governance-boundary.md`](decisions/0001-governance-boundary.md)
 
+### Identity, MFA, RBAC and SMART on FHIR launch (SA7)
+
+Full details and owner-only configuration are in [`docs/IDENTITY.md`](IDENTITY.md).
+
+- **Browser OIDC login.** Setting `OIDC_CLIENT_ID` with `OIDC_ISSUER_URL` enables
+  Authorization Code + PKCE login (`/v1/auth/login` → callback → token exchange →
+  `id_token` validation). Sessions are opaque server-side handles delivered as an
+  `HttpOnly; SameSite=Lax` cookie; no token/secret enters a response body or
+  browser storage. `SANCHO_SESSION_TTL_SECONDS` controls expiry; expired sessions
+  return `session_expired` on `/v1/auth/session` and `unauthenticated` on tenant
+  routes. An explicit bad `Authorization` header never falls back to a cookie.
+- **MFA and step-up.** Built-in TOTP (RFC 6238) enrollment/confirm/step-up routes
+  under `/v1/auth/mfa/*`; `SANCHO_MFA_REQUIRED=true` gates sensitive actions
+  (approval, export, delete, deletion register, regulator bundle, grant revoke)
+  on either an IdP `amr` MFA claim or a bound `X-Step-Up-Token`. WebAuthn/passkeys
+  are not built in-repo (use IdP MFA with `amr`); TOTP/step-up state is in-memory.
+- **RBAC matrix.** `apps/api/src/middleware/role-matrix.ts` documents route →
+  action gates backed by `authorizeTenantAction`; family and shared-summary
+  routes now enforce `case_write`/`case_read`, and `support_readonly` keeps
+  tenant-wide case read (still never writes).
+- **SMART on FHIR App Launch 2.x.** Config-gated (`SMART_CLIENTS_JSON`,
+  `SMART_LAUNCH_CONTEXT_JSON`, `SMART_ISSUER_URL`, `SMART_FHIR_BASE_URL`):
+  discovery/JWKS, authorize (EHR + standalone, PKCE, launch context), token
+  (code + rotating refresh), `/v1/smart/context` and granular-scope synthetic
+  FHIR Patient read/search. SMART tokens never authenticate tenant routes; state
+  and signing key are ephemeral in this build.
+- **Web expiry UX.** A live-only banner shows active/offline/expired session
+  state (assertive alert on expiry, 56px sign-in target, saved-work wording) and
+  never clears local data or uses `localStorage` for auth values.
+
 ### CMEK — local key-file KMS provider (X16)
 
 `apps/api/src/crypto/local-kms-provider.ts` implements one local KMS
