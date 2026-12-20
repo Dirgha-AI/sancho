@@ -70,6 +70,7 @@ const PAGE_MARKERS: Readonly<Record<string, RegExp>> = {
   "/voice-notes": /Loading voice notes/,
   "/settings": /Loading settings/,
   "/consent": /Loading permissions/,
+  "/privacy": /Loading privacy notice/,
   "/emergency": /Emergency help/,
   "/voice": /Loading Sancho Consult/,
   "/receipt": /Loading receipt/,
