@@ -239,7 +239,7 @@
       "path": "docs/i18n-coverage.md",
       "category": "docs",
       "bytes": 7657,
-      "sha256": "45cff08154a3dd22eb5612cd8049e8e4e12422c9fef92da783d8b524b5dce1fe"
+      "sha256": "0f3398b1fd2e7a6b4186247585aa1873eee548706acee9ab8950752b58953719"
     },
     {
       "path": "docs/licences.md",
@@ -510,5 +510,5 @@
     "files": 84,
     "bytes": 649696
   },
-  "digest": "03bcda20671b407eb7be7bad30f3abbad4a6d9fcfba6fa9de7d3d43bb159d5e1"
+  "digest": "4b4541a4d88ca5f340ccc26842b9f226b9eafa312556edef24ba0438f571d905"
 }
