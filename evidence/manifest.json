@@ -206,6 +206,12 @@
       "sha256": "f5c215f7ea9b5d988d559dbb2033f251a955889b1b6de7c265e98e650b2964ea"
     },
     {
+      "path": "docs/ops/RELEASE-ANDROID.md",
+      "category": "docs",
+      "bytes": 9871,
+      "sha256": "0b77ffed16e16f58f179e0a5a127964b96ee2addc7aa2cb4e581756589be47e6"
+    },
+    {
       "path": "docs/ops/automation.md",
       "category": "docs",
       "bytes": 3514,
@@ -258,6 +264,12 @@
       "category": "claims",
       "bytes": 12555,
       "sha256": "117a1ecf4bbc267a26872c1f3ef9ef0a62633f6cc4486edf5da892aae4d6f403"
+    },
+    {
+      "path": "scripts/test/android-release.test.mjs",
+      "category": "tests",
+      "bytes": 6349,
+      "sha256": "6d90637da4591452cd0393a0167666c5ed6f5253b7b933e061b67baf82542653"
     },
     {
       "path": "scripts/test/backup-script.test.mjs",
@@ -368,6 +380,12 @@
       "sha256": "2aaf93461ac293fac1f783568080b4340bd72c096f2d8584e142d451d0f152d0"
     },
     {
+      "path": "scripts/test/mobile-sbom.test.mjs",
+      "category": "tests",
+      "bytes": 7840,
+      "sha256": "a5692ab21a61a59dad57fc9daa25fc280b8c2e64de1d32286189adf2106f74db"
+    },
+    {
       "path": "scripts/test/notices.test.mjs",
       "category": "tests",
       "bytes": 730,
@@ -376,8 +394,14 @@
     {
       "path": "scripts/test/pwa-audit.test.mjs",
       "category": "tests",
-      "bytes": 1338,
-      "sha256": "8b39d5ba53e9e99d2ccc4a5bbe105108f145f83b7291463f9355de73ee0df7fb"
+      "bytes": 1698,
+      "sha256": "b0948bce4f3d79c769532f7de7c1e5994b7947c3ffcbd7669a06965814efa893"
+    },
+    {
+      "path": "scripts/test/pwa-release.test.mjs",
+      "category": "tests",
+      "bytes": 7872,
+      "sha256": "e629237df3cdbb9def76bc947b45e2354b55912368dd1ad01c9f511fce0e6095"
     },
     {
       "path": "scripts/test/queue-lock.test.mjs",
@@ -441,8 +465,8 @@
     }
   ],
   "totals": {
-    "files": 73,
-    "bytes": 546554
+    "files": 77,
+    "bytes": 578846
   },
-  "digest": "b5df9f8996249e265bd5490f454abaea90b3f5da9652ba7b94a3b6adce7231a1"
+  "digest": "d9116036b52f1208572cfe4697e38f1a10a4375a86ad278359c14ef45c38e693"
 }
