@@ -135,6 +135,18 @@ export default defineConfig(({ mode }) => {
       // syntax above this target down to chrome83.
       target: "chrome83",
       manifest: true,
+      rollupOptions: {
+        output: {
+          // Rolldown's automatic chunking puts all of @sancho/core in one
+          // chunk, so importing the language registry from the initial route
+          // dragged the case/FHIR/approval schemas (and their zod graph) in
+          // with it. Splitting the registry out lets the rest stay in a shared
+          // chunk that only lazy routes import.
+          codeSplitting: {
+            groups: [{ name: "sancho-core-language", test: /packages[\\/]core[\\/]src[\\/]language[\\/]/, priority: 20 }],
+          },
+        },
+      },
     },
     test: {
       // The route-link test reads every source file, which exceeds vitest's 5 s
