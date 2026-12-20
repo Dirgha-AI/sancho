@@ -2,8 +2,7 @@
 
 > **Status: engineering draft for legal review, not legal advice and not a
 > certification.** The legal-review checklist at the end is an owner item.
-> Nothing in this repository claims DPDP compliance, HIPAA compliance, SOC 2,
-> ISO 27001 or any other certification or audit outcome.
+> Nothing in this repository claims DPDP compliance, HIPAA compliance, or SOC 2 compliance, and no ISO 27001 certification or any other certification or audit outcome.
 
 This document describes the SA6 surface: a standalone DPDP-style notice,
 consent history and export, the decline/withdraw/expiry matrix, the retention

@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **SA14 sovereign deployment, evidence & freeze:** air-gapped compose override (`deploy/airgap/docker-compose.airgap.yml`, `pull_policy: never` for every service) with an offline image-transfer procedure in `docs/SOVEREIGN-DEPLOYMENT.md`; static air-gap validator (`scripts/ops/airgap-check.mjs`: pinned-image allowlist, loopback-only ports, local networks only, no analytics/telemetry markers in shipped source/HTML/compose/env, blank provider credentials in the sovereign env example); one-command backup → restore → integrity, deletion (with failing negative control) and tampered-backup-refusal drill (`scripts/ops/sovereign-drill.mjs`); hash-sealed evidence manifest generator/checker (`scripts/ops/evidence-pack.mjs`); docs claims checker (`scripts/ops/claims-check.mjs`) for stale/unsupported medical, regulatory, compliance, GxP, accuracy and guarantee claims; freeze/handoff state note in `docs/FREEZE.md`; coverage in `scripts/test/sovereign-freeze.test.mjs`.
 - **ABDM M1-M4 adapter + sandbox harness (`apps/api/src/abdm/`):** M2 consent
   state machine (granted/denied/expired/revoked, fail-closed access with a
   pinned artifact digest), M3 data transfer (consent-gated health-information

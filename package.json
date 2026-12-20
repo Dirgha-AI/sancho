@@ -41,7 +41,11 @@
         "guardrail:explorer": "node scripts/make-guardrail-table.mjs --check && node scripts/guardrail-explorer.mjs --check-table --json-out tests/results/guardrail-explorer.json",
         "dev": "node scripts/dev.mjs",
         "demo:offline": "npm run build --silent && node scripts/demo-offline.mjs",
-        "e2e": "node scripts/e2e.mjs"
+        "e2e": "node scripts/e2e.mjs",
+        "airgap:check": "node scripts/ops/airgap-check.mjs",
+        "claims:check": "node scripts/ops/claims-check.mjs",
+        "evidence:pack": "node scripts/ops/evidence-pack.mjs --check",
+        "sovereign:drill": "node scripts/ops/sovereign-drill.mjs"
     },
     "devDependencies": {
         "@types/node": "24.19.2",
