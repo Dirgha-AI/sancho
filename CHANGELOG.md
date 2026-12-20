@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **E06 touch-target e2e check tolerates sub-pixel layout rounding.** A correct
+  56px control can measure 55.99993896484375 in Chromium; the spec now allows
+  0.05px around the 56px contract, so a real 55px regression still fails.
+
+
 ### Added
 
 - **Shared-device & patient handover (SA5):** device profiles and session lock with a lock/handover screen; per-subject local storage partitions (hashed subject references, separate encrypted Dexie database per subject) so handover A → lock → B shows no previous-subject cases, uploads or chat; subject-scoped export and delete-all; offline capture/queue isolation across handover; explicit caregiver-proxy and minor-guardian consent flags with an 18th-birthday boundary; local hash-chained device audit entries for lock, handover, access, wipe and consent.

@@ -30,8 +30,12 @@ test.describe("E06 patient dashboard", () => {
 
   test("keeps controls keyboard reachable and at least 56px tall", async ({ page }) => {
     await page.goto("/");
-    // min-h-14 controls are exactly 56px at rest but can report 55.99998px
-    // mid-font-swap (sub-pixel transient); measure after fonts settle.
+    // min-h-14 controls are exactly 56 CSS px at rest. Chromium reports the
+    // laid-out box in device-independent pixels with float rounding, so a
+    // correct 56px control can measure 55.99993896484375. The contract is
+    // "56px, not 55", so allow sub-pixel layout rounding and nothing more.
+    const TOUCH_TARGET_PX = 56;
+    const SUBPIXEL_TOLERANCE_PX = 0.05;
     await page.evaluate(() => document.fonts.ready);
     const controls = page.locator("main a[href]:visible, main select:visible");
     const count = await controls.count();
@@ -39,7 +43,7 @@ test.describe("E06 patient dashboard", () => {
     for (let index = 0; index < count; index += 1) {
       const control = controls.nth(index);
       const box = await control.boundingBox();
-      expect(box?.height, `control ${index} is below the touch target`).toBeGreaterThanOrEqual(56);
+      expect(box?.height, `control ${index} is below the touch target`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX - SUBPIXEL_TOLERANCE_PX);
       await control.focus();
       await expect(control).toBeFocused();
       const ring = await control.evaluate((element) => getComputedStyle(element).outlineStyle !== "none" || getComputedStyle(element).boxShadow !== "none");
