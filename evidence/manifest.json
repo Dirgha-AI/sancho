@@ -92,10 +92,16 @@
       "sha256": "dd07592e133c3429f1f21cd68e4bc6a70dbe134d67bdc119714f1a116a0daa1a"
     },
     {
+      "path": "docs/ABDM-ADAPTER.md",
+      "category": "docs",
+      "bytes": 9383,
+      "sha256": "0d245b6e7d57584a9a6e9669354444971799f6d764427f99bb8a2391e67831f6"
+    },
+    {
       "path": "docs/ABDM.md",
       "category": "docs",
-      "bytes": 10864,
-      "sha256": "c66a71ef087acbe74e636d34b8ab6a86bac56523e5b726ee0acb11d9b9bb58f3"
+      "bytes": 11076,
+      "sha256": "369a82bce84627fc327a192a6c6e4040a9581df3d0638bd145fe41d43a92a9ec"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -435,8 +441,8 @@
     }
   ],
   "totals": {
-    "files": 72,
-    "bytes": 536959
+    "files": 73,
+    "bytes": 546554
   },
-  "digest": "6313f8279b735188e0de2ca1a127dbc575deb91c0970aef723f5418bfd3a5671"
+  "digest": "b5df9f8996249e265bd5490f454abaea90b3f5da9652ba7b94a3b6adce7231a1"
 }
