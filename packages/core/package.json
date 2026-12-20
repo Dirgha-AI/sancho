@@ -8,7 +8,12 @@
                               "source":  "./src/index.ts",
                               "types":  "./dist/index.d.ts",
                               "default":  "./dist/index.js"
-                          }
+                          },
+                    "./language/registry":  {
+                                               "source":  "./src/language/registry.ts",
+                                               "types":  "./dist/language/registry.d.ts",
+                                               "default":  "./dist/language/registry.js"
+                                           }
                 },
     "files":  [
                   "dist"

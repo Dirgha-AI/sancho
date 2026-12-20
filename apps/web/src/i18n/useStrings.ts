@@ -1,4 +1,4 @@
-import { bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core";
+import { bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core/language/registry";
 import { useEffect, useMemo, useState } from "react";
 import { CATALOGS } from "./catalogs";
 import { loadScriptFont } from "./fonts";
