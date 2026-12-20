@@ -1,4 +1,4 @@
-import { lookupLanguage, type LanguageEntry, type ReviewStatus } from "@sancho/core";
+import { lookupLanguage, type LanguageEntry, type ReviewStatus } from "@sancho/core/language/registry";
 import type { Catalog, ClinicalKind } from "./catalog";
 
 export interface ResolvedString {

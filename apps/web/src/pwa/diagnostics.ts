@@ -22,7 +22,7 @@ export async function readDiagnostics(): Promise<Diagnostics> {
     camera: media?.getUserMedia ? "supported" : "unsupported",
     notifications: typeof Notification === "undefined" ? "unsupported" : "supported",
     online: typeof navigator === "undefined" ? true : navigator.onLine,
-    version: import.meta.env.VITE_APP_VERSION ?? "0.0.0",
+    version: typeof document === "undefined" ? "0.0.0" : document.querySelector('meta[name="build"]')?.getAttribute("content") ?? "0.0.0",
   };
 }
 

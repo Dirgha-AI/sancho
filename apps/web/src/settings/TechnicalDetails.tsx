@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { apiPath, CapabilitiesResponseSchema, type CapabilitiesResponse } from "@sancho/core";
-import { browserStorage } from "../i18n/prefs";
 import {
-  getModelPackState,
-  MODEL_PACKS,
-  removeModelPack,
-  setModelPackState,
-  type ModelPackInstallState,
-  type ModelPackState,
-} from "../models/registry";
+  createBrowserSpeechPackStore,
+  downloadSpeechPack,
+  getSpeechPackStatus,
+  removeSpeechPack,
+  SPEECH_PACKS,
+  type SpeechPack,
+  type SpeechPackInstallState,
+  type SpeechPackStatus,
+} from "../models/speech-packs";
 import { SanchoAlarms, type NativeAlarmReadiness } from "../native/SanchoAlarms";
 import { SanchoAudio, type NativeAudioReadiness } from "../native/SanchoAudio";
 import { SanchoVault, type NativeVaultReadiness } from "../native/SanchoVault";
@@ -31,12 +32,17 @@ const CAPABILITY_LABELS: Readonly<Record<ProviderRoute, { readonly en: string; r
 };
 
 /** Plain words for pack install states; snake_case values never reach the patient. */
-const PACK_STATE_LABELS: Readonly<Record<ModelPackInstallState, { readonly en: string; readonly hi: string }>> = {
+const PACK_STATE_LABELS: Readonly<Record<SpeechPackInstallState, { readonly en: string; readonly hi: string }>> = {
   not_installed: { en: "Not downloaded yet", hi: "अभी डाउनलोड नहीं हुआ" },
-  installed: { en: "Downloaded", hi: "डाउनलोड हो गया" },
+  downloading: { en: "Downloading", hi: "डाउनलोड हो रहा है" },
+  installed: { en: "Downloaded and checked", hi: "डाउनलोड और जाँच हो गया" },
   removing: { en: "Being removed", hi: "हटाया जा रहा है" },
   failed: { en: "Download did not work", hi: "डाउनलोड नहीं हो पाया" },
 };
+
+function upsertPackStatus(current: readonly SpeechPackStatus[], next: SpeechPackStatus): readonly SpeechPackStatus[] {
+  return [...current.filter((state) => state.packId !== next.packId), next];
+}
 
 function permissionStateLabel(value: PermissionState, isHindi: boolean): string {
   switch (value) {
@@ -61,11 +67,11 @@ function supportLabel(value: string | undefined, isHindi: boolean): string {
 export function TechnicalDetails({ language }: { readonly language: string }): React.JSX.Element {
   const isHindi = language === "hi" || language.startsWith("hi-");
   const t = (en: string, hi: string): string => (isHindi ? hi : en);
-  const storage = browserStorage();
+  const packStore = useMemo(() => createBrowserSpeechPackStore(), []);
   const [persist, setPersist] = useState<PermissionState>("checking");
   const [diagnostics, setDiagnostics] = useState<Diagnostics>();
-  const [packStates, setPackStates] = useState<readonly ModelPackState[]>(() =>
-    MODEL_PACKS.map((pack) => getModelPackState(pack.id, storage ?? undefined)),
+  const [packStates, setPackStates] = useState<readonly SpeechPackStatus[]>(() =>
+    SPEECH_PACKS.map((pack) => ({ packId: pack.id, state: "not_installed", updatedAt: new Date(0).toISOString() })),
   );
   const [capabilities, setCapabilities] = useState<CapabilitiesResponse | null>(null);
   const [capabilityStatus, setCapabilityStatus] = useState<CapabilityStatus>("checking");
@@ -85,6 +91,9 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
     const controller = new AbortController();
     void requestPersistence().then(setPersist);
     void readDiagnostics().then(setDiagnostics);
+    void Promise.all(SPEECH_PACKS.map((pack) => getSpeechPackStatus(pack.id, packStore))).then((statuses) => {
+      if (alive) setPackStates(statuses);
+    });
     void fetch(apiPath("/v1/capabilities", {}), { headers: { accept: "application/json" }, signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("capabilities_unavailable");
@@ -119,14 +128,20 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
       window.removeEventListener("online", refresh);
       window.removeEventListener("offline", refresh);
     };
-  }, []);
+  }, [packStore]);
 
-  const changePack = (packId: string, action: "install" | "remove") => {
-    const next =
-      action === "install"
-        ? setModelPackState(packId, "installed", storage ?? undefined)
-        : removeModelPack(packId, storage ?? undefined);
-    setPackStates((current) => [...current.filter((state) => state.packId !== packId), next]);
+  const changePack = async (pack: SpeechPack, action: "install" | "remove") => {
+    if (action === "install") {
+      setPackStates((current) =>
+        upsertPackStatus(current, { packId: pack.id, state: "downloading", updatedAt: new Date().toISOString() }),
+      );
+      await downloadSpeechPack(pack, { store: packStore });
+      const status = await getSpeechPackStatus(pack.id, packStore);
+      setPackStates((current) => upsertPackStatus(current, status));
+      return;
+    }
+    const status = await removeSpeechPack(pack.id, { store: packStore });
+    setPackStates((current) => upsertPackStatus(current, status));
   };
 
   return (
@@ -139,7 +154,7 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
             "वैकल्पिक ऑफ़लाइन आवाज़ पैक। पैक न होने पर भी रिकॉर्डिंग चलती रहती है।",
           )}
         </p>
-        {MODEL_PACKS.map((pack) => {
+        {SPEECH_PACKS.map((pack) => {
           const state = packStates.find((item) => item.packId === pack.id)?.state ?? "not_installed";
           const supported = pack.languages.includes(language) || pack.languages.includes(language.split("-")[0] ?? "");
           return (
@@ -152,19 +167,19 @@ export function TechnicalDetails({ language }: { readonly language: string }): R
                   : t("Recording only (no speech pack for this language)", "केवल रिकॉर्डिंग (इस भाषा के लिए आवाज़ पैक नहीं है)")}
               </p>
               <p className="text-sm">
-                {t("Size", "आकार")}: {formatBytes(pack.sizeBytes)} · {t("Free to use licence", "मुफ़्त इस्तेमाल का लाइसेंस")}
+                {t("Size", "आकार")}: {formatBytes(pack.sizeBytes)} · {t("Licence", "लाइसेंस")}: {pack.licence}
               </p>
-              <p className="text-sm">
+              <p role="status" className="text-sm">
                 {t("Status", "स्थिति")}: {isHindi ? PACK_STATE_LABELS[state].hi : PACK_STATE_LABELS[state].en}
               </p>
               <div className="flex gap-2">
-                {state === "not_installed" ? (
-                  <Button type="button" onClick={() => changePack(pack.id, "install")}>
-                    {t("Download the offline language pack", "ऑफ़लाइन भाषा पैक डाउनलोड करें")}
+                {state === "installed" || state === "removing" ? (
+                  <Button type="button" variant="outline" onClick={() => void changePack(pack, "remove")}>
+                    {t("Remove pack", "पैक हटाएँ")}
                   </Button>
                 ) : (
-                  <Button type="button" variant="outline" onClick={() => changePack(pack.id, "remove")}>
-                    {t("Remove pack", "पैक हटाएँ")}
+                  <Button type="button" onClick={() => void changePack(pack, "install")} disabled={state === "downloading"}>
+                    {t("Download the offline language pack", "ऑफ़लाइन भाषा पैक डाउनलोड करें")}
                   </Button>
                 )}
               </div>

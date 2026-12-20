@@ -1,4 +1,4 @@
-import { ReviewStatus } from "@sancho/core";
+import { ReviewStatus } from "@sancho/core/language/registry";
 import { z } from "zod";
 import en from "./strings/en.json";
 

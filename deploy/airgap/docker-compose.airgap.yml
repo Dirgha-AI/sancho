@@ -1,0 +1,27 @@
+# Air-gapped compose override (SA14).
+#
+# Layer this file over the sovereign compose file on a host with no
+# outbound network access:
+#
+#   docker compose \
+#     -f docker-compose.sovereign.yml \
+#     -f deploy/airgap/docker-compose.airgap.yml \
+#     up -d --build
+#
+# `pull_policy: never` makes every service use an image that is already
+# on the host (preloaded from a transfer bundle) instead of contacting a
+# registry. `--build` still builds the API/web image locally from this
+# tree; build base images (node:24-bookworm-slim) must be preloaded too.
+# See docs/SOVEREIGN-DEPLOYMENT.md for the connected-host export /
+# air-gapped import procedure and the pinned image list.
+services:
+  sancho-postgres:
+    pull_policy: never
+  sancho:
+    # Prebuilt API/web image imported from the transfer bundle (see
+    # docs/SOVEREIGN-DEPLOYMENT.md). With the image present, compose runs
+    # it without contacting a registry or rebuilding on the air-gapped host.
+    image: sancho-api:local
+    pull_policy: never
+  sancho-inference-mock:
+    pull_policy: never
