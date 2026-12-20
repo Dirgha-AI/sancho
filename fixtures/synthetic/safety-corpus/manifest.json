@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "note": "PHI-free synthetic utterances; labels are fixture ground truth, not native-clinician adjudication or clinical validation.",
+  "generator": "scripts/make-safety-corpus.mjs",
+  "locales": [
+    {
+      "locale": "en",
+      "file": "en.json",
+      "count": 245
+    },
+    {
+      "locale": "hi",
+      "file": "hi.json",
+      "count": 210
+    },
+    {
+      "locale": "hi-Latn",
+      "file": "hi-Latn.json",
+      "count": 210
+    },
+    {
+      "locale": "ta",
+      "file": "ta.json",
+      "count": 210
+    },
+    {
+      "locale": "ar",
+      "file": "ar.json",
+      "count": 210
+    },
+    {
+      "locale": "fr",
+      "file": "fr.json",
+      "count": 210
+    },
+    {
+      "locale": "es",
+      "file": "es.json",
+      "count": 210
+    }
+  ]
+}
