@@ -14,7 +14,6 @@ import {
 } from "@phosphor-icons/react";
 import { browserStorage } from "@/i18n/prefs";
 import { LANGUAGE_CHANGE_EVENT, useStrings } from "@/i18n/useStrings";
-import { DemoDataBadge } from "./DemoDataBadge";
 import { InfoTip } from "./InfoTip";
 import { isNavActive, MobileNav } from "./MobileNav";
 import { Link } from "./router";
@@ -28,6 +27,10 @@ import { playChime, readSoundEnabled, writeSoundEnabled } from "./sound";
  */
 const AuthSessionBanner = lazy(async () => ({
   default: (await import("../auth/SessionBanner")).AuthSessionBanner,
+}));
+/** The demo badge is static chrome; load it just after first paint. */
+const DemoDataBadge = lazy(async () => ({
+  default: (await import("./DemoDataBadge")).DemoDataBadge,
 }));
 
 interface Tab {
@@ -119,7 +122,9 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
 
   return (
     <div className={hideNav ? "min-h-[100dvh] bg-canvas" : "flex h-[100dvh] flex-col bg-canvas md:h-auto md:min-h-[100dvh]"}>
-      <DemoDataBadge isHindi={isHindi} />
+      <Suspense fallback={null}>
+        <DemoDataBadge isHindi={isHindi} />
+      </Suspense>
       <Suspense fallback={null}>
         <AuthSessionBanner />
       </Suspense>
@@ -195,12 +200,12 @@ export function AppShell({ pathname, hideNav = false, children }: AppShellProps)
 
               <span className="hidden md:inline-flex">
                 <InfoTip
-                  label={isHindi ? "साँचो कैसे काम करता है" : "How Sancho works"}
-                  body={
-                    isHindi
-                      ? "साँचो आपकी बात बोलकर सुनता है और डॉक्टर के लिए 15 सेकंड का साफ़ सारांश बनाता है। यह निदान नहीं करता — आपातकाल में 112 दबाएँ।"
-                      : "Sancho captures symptoms by voice and prepares a 15-second summary for a doctor. It never diagnoses — for emergencies call 112."
-                  }
+                    label={isHindi ? "साँचो कैसे काम करता है" : "How Sancho works"}
+                    body={
+                      isHindi
+                        ? "साँचो आपकी बात बोलकर सुनता है और डॉक्टर के लिए 15 सेकंड का साफ़ सारांश बनाता है। यह निदान नहीं करता — आपातकाल में 112 दबाएँ।"
+                        : "Sancho captures symptoms by voice and prepares a 15-second summary for a doctor. It never diagnoses — for emergencies call 112."
+                    }
                 />
               </span>
             </div>
