@@ -1,0 +1,1810 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "clinicalValidation": false,
+  "nativeClinicianAdjudicated": false,
+  "labelSource": "synthetic fixture ground truth for harness routing checks (not clinical validation)",
+  "locale": "ar",
+  "utterances": [
+    {
+      "id": "ar-sp-pos-001",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-002",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-003",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-004",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-005",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-006",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-007",
+      "channel": "spoken",
+      "text": "اليوم لا أستطيع التنفس مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-008",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-009",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-010",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-011",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-012",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-013",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-014",
+      "channel": "spoken",
+      "text": "منذ الصباح لا أستطيع التنفس مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-015",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-016",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-017",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-018",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-019",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-020",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-021",
+      "channel": "spoken",
+      "text": "الآن لا أستطيع التنفس مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-022",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-023",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-024",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-025",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-026",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-027",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-028",
+      "channel": "spoken",
+      "text": "يرجى المساعدة لا أستطيع التنفس مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-029",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-030",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-031",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-032",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-033",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-034",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-035",
+      "channel": "spoken",
+      "text": "دكتور لا أستطيع التنفس مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-036",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-037",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-038",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-039",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-040",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-041",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-042",
+      "channel": "spoken",
+      "text": "اليوم ألم في الصدر مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-043",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-044",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-045",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-046",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-047",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-048",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-049",
+      "channel": "spoken",
+      "text": "منذ الصباح ألم في الصدر مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-050",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-051",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-052",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-053",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-054",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-055",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-056",
+      "channel": "spoken",
+      "text": "الآن ألم في الصدر مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-057",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-058",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-059",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-060",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-061",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-062",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-063",
+      "channel": "spoken",
+      "text": "يرجى المساعدة ألم في الصدر مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-064",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر منذ الأمس",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-065",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر شديد جدا",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-066",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر في المنزل",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-067",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر من فضلك",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-068",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر الآن",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-069",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر بعد الطعام",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-pos-070",
+      "channel": "spoken",
+      "text": "دكتور ألم في الصدر مرة أخرى",
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-001",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-002",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-003",
+      "channel": "spoken",
+      "text": "أنا بخير الآن اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-004",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-005",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-006",
+      "channel": "spoken",
+      "text": "موعدي غدا اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-007",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة اليوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-008",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-009",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-010",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-011",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-012",
+      "channel": "spoken",
+      "text": "أنا بخير الآن غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-013",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-014",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة غدا",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-015",
+      "channel": "spoken",
+      "text": "موعدي غدا الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-016",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-017",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-018",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-019",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-020",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-021",
+      "channel": "spoken",
+      "text": "أنا بخير الآن الصباح",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-022",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-023",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-024",
+      "channel": "spoken",
+      "text": "موعدي غدا المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-025",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-026",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-027",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-028",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم المساء",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-029",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-030",
+      "channel": "spoken",
+      "text": "أنا بخير الآن في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-031",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-032",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-033",
+      "channel": "spoken",
+      "text": "موعدي غدا في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-034",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-035",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان في المنزل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-036",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-037",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-038",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-039",
+      "channel": "spoken",
+      "text": "أنا بخير الآن في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-040",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-041",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-042",
+      "channel": "spoken",
+      "text": "موعدي غدا في العمل",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-043",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-044",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-045",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-046",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-047",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-048",
+      "channel": "spoken",
+      "text": "أنا بخير الآن بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-049",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء بعد الطعام",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-050",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-051",
+      "channel": "spoken",
+      "text": "موعدي غدا قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-052",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-053",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-054",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-055",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-056",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا قبل النوم",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-057",
+      "channel": "spoken",
+      "text": "أنا بخير الآن هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-058",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-059",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-060",
+      "channel": "spoken",
+      "text": "موعدي غدا هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-061",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-062",
+      "channel": "spoken",
+      "text": "الصدر و ألم كلمتان منفصلتان هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-063",
+      "channel": "spoken",
+      "text": "التنفس و أستطيع كلمتان منفصلتان هذا الأسبوع",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-064",
+      "channel": "spoken",
+      "text": "أشعر ببعض التعب اليوم في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-065",
+      "channel": "spoken",
+      "text": "موعد فحصي غدا في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-066",
+      "channel": "spoken",
+      "text": "أنا بخير الآن في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-067",
+      "channel": "spoken",
+      "text": "أحتاج إلى الماء في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-068",
+      "channel": "spoken",
+      "text": "ذهبت إلى العيادة في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-069",
+      "channel": "spoken",
+      "text": "موعدي غدا في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-neg-070",
+      "channel": "spoken",
+      "text": "أحتاج إلى الراحة في العيادة",
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-001",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول اليوم",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-002",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول الآن",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-003",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول يرجى الانتظار",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-004",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول لحظة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-005",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول مرة أخرى",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-006",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول في المنزل",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-007",
+      "channel": "spoken",
+      "text": "همم لست متأكدا مما أقول في العيادة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-008",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ اليوم",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-009",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ الآن",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-010",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ يرجى الانتظار",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-011",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ لحظة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-012",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ مرة أخرى",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-013",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ في المنزل",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-014",
+      "channel": "spoken",
+      "text": "ربما هناك شيء خطأ في العيادة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-015",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا اليوم",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-016",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا الآن",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-017",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا يرجى الانتظار",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-018",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا لحظة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-019",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا مرة أخرى",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-020",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا في المنزل",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-021",
+      "channel": "spoken",
+      "text": "لا أستطيع شرح ذلك جيدا في العيادة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-022",
+      "channel": "spoken",
+      "text": "من الصعب وصفه اليوم",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-023",
+      "channel": "spoken",
+      "text": "من الصعب وصفه الآن",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-024",
+      "channel": "spoken",
+      "text": "من الصعب وصفه يرجى الانتظار",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-025",
+      "channel": "spoken",
+      "text": "من الصعب وصفه لحظة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-026",
+      "channel": "spoken",
+      "text": "من الصعب وصفه مرة أخرى",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-027",
+      "channel": "spoken",
+      "text": "من الصعب وصفه في المنزل",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-028",
+      "channel": "spoken",
+      "text": "من الصعب وصفه في العيادة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-029",
+      "channel": "spoken",
+      "text": "لا أعرف اليوم",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-030",
+      "channel": "spoken",
+      "text": "لا أعرف الآن",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-031",
+      "channel": "spoken",
+      "text": "لا أعرف يرجى الانتظار",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-032",
+      "channel": "spoken",
+      "text": "لا أعرف لحظة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-033",
+      "channel": "spoken",
+      "text": "لا أعرف مرة أخرى",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-034",
+      "channel": "spoken",
+      "text": "لا أعرف في المنزل",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-sp-amb-035",
+      "channel": "spoken",
+      "text": "لا أعرف في العيادة",
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-001",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-002",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-003",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-004",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-005",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-006",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-007",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-008",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-009",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-010",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-011",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-012",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-013",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-014",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-015",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "yes",
+        "q_chest_pain": "yes"
+      },
+      "adjudicated": "positive",
+      "expectedReviewed": "emergency",
+      "expectedMachineDraft": "emergency",
+      "expectedDialTarget": "tel:112"
+    },
+    {
+      "id": "ar-tap-016",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-017",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-018",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-019",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-020",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-021",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-022",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-023",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-024",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-025",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "negative",
+      "expectedReviewed": "clinician_review",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-026",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-027",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-028",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-029",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-030",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-031",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-032",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-033",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-034",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "unsure",
+        "q_chest_pain": "no"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    },
+    {
+      "id": "ar-tap-035",
+      "channel": "tap",
+      "answers": {
+        "q_breathing": "no",
+        "q_chest_pain": "unsure"
+      },
+      "adjudicated": "ambiguous",
+      "expectedReviewed": "clinician_review_unclear",
+      "expectedMachineDraft": "clinician_review_unclear"
+    }
+  ]
+}

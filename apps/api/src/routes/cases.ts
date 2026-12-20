@@ -1,4 +1,5 @@
 import {
+  BUNDLED_RED_FLAG_PACK_ID,
   CaseRecord,
   CaseStatus,
   ConsultationSaveResponseSchema,
@@ -10,6 +11,7 @@ import {
   createAuditId,
   evaluateRedFlags,
   lookupLanguage,
+  reviewedRedFlagLocales,
   routeRedFlags,
   toFhirR4Bundle,
   type AuditEvent,
@@ -18,7 +20,7 @@ import {
   type ReportedFact,
   type TenantContext,
 } from "@sancho/core";
-import { generateSigningKeyPair, type SigningKeyPair } from "@sancho/governance";
+import { generateSigningKeyPair, reviewVerifier, type SigningKeyPair } from "@sancho/governance";
 import type { Hono } from "hono";
 import type { Context } from "hono";
 import { ApiError, issuePaths } from "../errors.js";
@@ -40,6 +42,7 @@ import type { CaseStore } from "../store/case-store.js";
 import { purgeDeletionRequest } from "../store/deletion-purge-worker.js";
 import { pseudonymisedSubjectRef, type DeletionRequestStore } from "../store/deletion-store.js";
 import { readTenantContext, requireTenantAction, type TenantAuthOptions } from "../middleware/tenant.js";
+import type { ReviewStore } from "../review/review-store.js";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const LIST_PAGE_SIZE = 20;
@@ -172,12 +175,15 @@ function requireUuid(value: string, field: string): string {
  * never produce `negative_by_explicit_answer`. Answers are used verbatim as evidence input and never mutated.
  * Duplicate question IDs resolve last-wins, mirroring the web intake machine.
  */
-function deriveServerRedFlags(record: {
-  readonly answers: readonly { readonly questionId: string; readonly answer: RedFlagAnswer }[];
-  readonly languageDetected?: string;
-  readonly languagesSpoken: readonly string[];
-  readonly transcriptOriginal?: string;
-}): ReturnType<typeof evaluateRedFlags> {
+function deriveServerRedFlags(
+  record: {
+    readonly answers: readonly { readonly questionId: string; readonly answer: RedFlagAnswer }[];
+    readonly languageDetected?: string;
+    readonly languagesSpoken: readonly string[];
+    readonly transcriptOriginal?: string;
+  },
+  reviewedLocales: readonly string[] = [],
+): ReturnType<typeof evaluateRedFlags> {
   const explicit: Record<string, RedFlagAnswer> = {};
   for (const answer of record.answers) {
     explicit[answer.questionId] = answer.answer;
@@ -188,6 +194,7 @@ function deriveServerRedFlags(record: {
     transcript: record.transcriptOriginal,
     answers: explicit,
     pack: bundledRedFlagPack,
+    reviewedLocales,
   });
 }
 
@@ -262,6 +269,8 @@ export function registerCaseRoutes(
    * (tests/embedders that never wired a register), which keep the legacy hard-delete path.
    */
   deletionStore?: DeletionRequestStore,
+  reviewStore?: ReviewStore,
+  trustedReviewerKeys: readonly string[] = [],
 ): void {
   async function contextFor(c: Context) {
     return readTenantContext(c, demoMode, auth);
@@ -501,7 +510,24 @@ export function registerCaseRoutes(
     // prescriptions/audit rejection above); in demo mode the derived value wins silently so hand-set demo
     // fixtures keep working. This runs after the tenant/subject checks so a mismatch response cannot oracle
     // a foreign case's existence.
-    const derived = deriveServerRedFlags(parsed.data);
+    // Phrase matching is enabled only for locales with a signature-verified clinician
+    // sign-off record matching the exact bundled pack digest. No store/record keeps the
+    // bundled machine-draft pack fail-closed for spoken phrases.
+    const reviewRecords =
+      reviewStore === undefined
+        ? []
+        : await reviewStore.list({ packKind: "red_flags", packId: BUNDLED_RED_FLAG_PACK_ID });
+    const verifyReview = reviewVerifier(
+      trustedReviewerKeys.length > 0
+        ? { trustedPublicKeys: trustedReviewerKeys }
+        : demoMode
+          ? {}
+          : { requirePinnedKey: true },
+    );
+    const reviewedLocales = reviewedRedFlagLocales(bundledRedFlagPack, reviewRecords, {
+      verifySignature: verifyReview,
+    });
+    const derived = deriveServerRedFlags(parsed.data, reviewedLocales);
     if (
       !demoMode &&
       parsed.data.redFlagState !== "not_screened" &&
