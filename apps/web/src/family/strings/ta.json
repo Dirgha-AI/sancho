@@ -1,372 +1,372 @@
 {
   "family.title": {
-    "text": "",
-    "review": "missing",
+    "text": "குடும்பம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.explainer": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒவ்வொரு நபருக்கும் அவரவர் தனிப்பட்ட பதிவு உள்ளது. இங்கு ஒருவரைச் சேர்ப்பது உங்கள் பதிவுகளை அவர்களுடன் பகிர்ந்து கொள்ளாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.empty": {
-    "text": "",
-    "review": "missing",
+    "text": "இன்னும் குடும்ப உறுப்பினர்கள் இல்லை. கீழே ஒரு நபரைச் சேர்க்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.add_title": {
-    "text": "",
-    "review": "missing",
+    "text": "குடும்ப உறுப்பினரைச் சேர்க்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.name_label": {
-    "text": "",
-    "review": "missing",
+    "text": "பெயர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_label": {
-    "text": "",
-    "review": "missing",
+    "text": "உறவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_spouse": {
-    "text": "",
-    "review": "missing",
+    "text": "மனைவி",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_parent": {
-    "text": "",
-    "review": "missing",
+    "text": "பெற்றோர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_child": {
-    "text": "",
-    "review": "missing",
+    "text": "குழந்தை",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_sibling": {
-    "text": "",
-    "review": "missing",
+    "text": "சகோதரன் அல்லது சகோதரி",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_friend_as_family": {
-    "text": "",
-    "review": "missing",
+    "text": "குடும்பம் போன்ற நண்பர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.relation_other": {
-    "text": "",
-    "review": "missing",
+    "text": "வேறு யாரோ",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.add_button": {
-    "text": "",
-    "review": "missing",
+    "text": "நபரைச் சேர்க்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.voice_summary_pending": {
-    "text": "",
-    "review": "missing",
+    "text": "குறுகிய குரல் சுருக்கம் விரைவில் இங்கே தோன்றும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.loading": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் குடும்பப் பட்டியலைத் திறக்கிறது…",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.load_error": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் குடும்பப் பட்டியலைத் திறக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.title": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிர்தல்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் உடல்நலத் தகவலின் சில பகுதிகளை யார் பார்க்கலாம், எவ்வளவு நேரம் பார்க்கலாம் என்பதைத் தேர்வுசெய்யவும். நீங்கள் எப்போது வேண்டுமானாலும் பகிர்வதை நிறுத்தலாம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_caregiver_title": {
-    "text": "",
-    "review": "missing",
+    "text": "குடும்ப பராமரிப்பாளர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_caregiver_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் சுருக்கங்களையும் நினைவூட்டல்களையும் பார்க்கலாம். எதையும் அங்கீகரிக்கவோ மாற்றவோ முடியாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_friend_title": {
-    "text": "",
-    "review": "missing",
+    "text": "நண்பர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_friend_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "நீங்கள் வெளியிடத் தேர்ந்தெடுத்த விளக்க அறிக்கையைப் பார்க்கலாம். வேறொன்றுமில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_consultant_title": {
-    "text": "",
-    "review": "missing",
+    "text": "வெளி மருத்துவர்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.scope_consultant_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் வழக்கிற்கான ஆதாரங்களைப் பார்க்க முடியும், படிக்க மட்டும். 7 நாட்களுக்குப் பிறகு பகிர்தல் முடிவடைகிறது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.who_label": {
-    "text": "",
-    "review": "missing",
+    "text": "இது யாருக்காக? (பெயர் அல்லது தொலைபேசி)",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.create_button": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிரத் தொடங்குங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.active_title": {
-    "text": "",
-    "review": "missing",
+    "text": "நீங்கள் பகிரும் நபர்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.active_none": {
-    "text": "",
-    "review": "missing",
+    "text": "நீங்கள் இப்போது யாருடனும் பகிர்ந்து கொள்ளவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.stop_button": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிர்வதை நிறுத்துங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_confirm_title": {
-    "text": "",
-    "review": "missing",
+    "text": "இவருடன் பகிர்வதை நிறுத்தவா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_confirm_body": {
-    "text": "",
-    "review": "missing",
+    "text": "அவர்களின் திரையில் இருந்ததை அவர்கள் ஏற்கனவே பார்த்திருக்கலாம். உறுதிப்படுத்திய பிறகு புதிதாக எதுவும் ஏற்றப்படாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.keep_button": {
-    "text": "",
-    "review": "missing",
+    "text": "தொடர்ந்து பகிருங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.status_active": {
-    "text": "",
-    "review": "missing",
+    "text": "இப்போது பகிர்கிறேன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.status_revoked": {
-    "text": "",
-    "review": "missing",
+    "text": "நிறுத்தப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.status_expired": {
-    "text": "",
-    "review": "missing",
+    "text": "நேரம் முடிந்தது",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.who_viewed_title": {
-    "text": "",
-    "review": "missing",
+    "text": "என் அறிக்கையை யார் பார்த்தார்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.who_viewed_empty": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிர்வு மூலம் உங்கள் அறிக்கையை இதுவரை யாரும் பார்க்கவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.loading": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிர்வைத் திறக்கிறது…",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.load_error": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிர்தலைத் திறக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.title": {
-    "text": "",
-    "review": "missing",
+    "text": "பங்களிக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.intro": {
-    "text": "",
-    "review": "missing",
+    "text": "மூன்று தனித்தனி தேர்வுகள். ஒவ்வொன்றும் உங்கள் சொந்த ஆம் அல்லது இல்லை, மேலும் ஒவ்வொன்றும் அதன் சொந்தமாக மாற்றப்படலாம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.care_research_title": {
-    "text": "",
-    "review": "missing",
+    "text": "பராமரிப்பு ஆராய்ச்சி",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.care_research_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் பெயர், ஃபோன் அல்லது குரல் இல்லாமல் உங்கள் பதில்களைப் பகிரவும், இதன் மூலம் கவனிப்பு மேம்படும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.screening_title": {
-    "text": "",
-    "review": "missing",
+    "text": "இலவச சுகாதார பரிசோதனை",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.screening_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "கூட்டாளர் ஆய்வகம் மூலம் இலவச அடிப்படை சுகாதாரப் பரிசோதனையை முன்பதிவு செய்யுங்கள்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.cascade_title": {
-    "text": "",
-    "review": "missing",
+    "text": "குடும்ப அழைப்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.cascade_desc": {
-    "text": "",
-    "review": "missing",
+    "text": "தங்கள் சொந்த இலவச சோதனையை பதிவு செய்ய உறவினரை அழைக்கவும். உங்கள் முடிவு அவர்களுக்கு அனுப்பப்படாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.turned_off": {
-    "text": "",
-    "review": "missing",
+    "text": "அணைக்கப்பட்டது. இந்தத் தேர்வுக்காக புதிதாக எதுவும் பகிரப்படாது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.turned_on": {
-    "text": "",
-    "review": "missing",
+    "text": "இயக்கப்பட்டது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_do_title": {
-    "text": "",
-    "review": "missing",
+    "text": "நாம் ஒருபோதும் செய்யாதது",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_do_marker": {
-    "text": "",
-    "review": "missing",
+    "text": "வடிவமைப்பு நகல் - இது ஒரு வாக்குறுதியாகும் முன் உரிமையாளரின் ஒப்புதலுக்காக காத்திருக்கிறது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_sell": {
-    "text": "",
-    "review": "missing",
+    "text": "அடையாளம் காணக்கூடிய தரவை நாங்கள் ஒருபோதும் விற்க மாட்டோம் - யாருக்கும், எந்த விலையிலும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_insurer": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் தரவை காப்பீட்டாளர் அல்லது உங்கள் முதலாளியுடன் நாங்கள் ஒருபோதும் பகிர்ந்து கொள்ள மாட்டோம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_send": {
-    "text": "",
-    "review": "missing",
+    "text": "குறைந்தபட்சம் ஒவ்வொரு தேர்வுப் பெயர்களுக்கும் அப்பால் உங்கள் முடிவை உறவினர், ஆய்வகம், ஸ்பான்சர் அல்லது ஆராய்ச்சியாளருக்கு நாங்கள் அனுப்ப மாட்டோம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_bundle": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்தத் தேர்வுகளை நாங்கள் ஒருபோதும் தொகுக்க மாட்டோம்: ஒவ்வொன்றும் அதன் சொந்த ஆம் அல்லது இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_ads": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்களுக்கு விளம்பரம் செய்ய நன்கொடை அளிக்கப்பட்ட தரவை நாங்கள் ஒருபோதும் பயன்படுத்துவதில்லை, மேலும் சந்தைப்படுத்துவதற்காக உங்களை மீண்டும் தொடர்பு கொள்ள மாட்டோம்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.never_voice": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் குரல் பதிவுகளை நாங்கள் ஒருபோதும் ஆய்வகங்களுடனோ அல்லது ஆய்வாளர்களுடனோ பகிர மாட்டோம். எப்போதும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.loading": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் தேர்வுகளைத் திறக்கிறது…",
+    "review": "machine_draft",
     "clinical": null
   },
   "family.back_to_settings": {
-    "text": "",
-    "review": "missing",
+    "text": "அமைப்புகளுக்குத் திரும்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.back_to_settings": {
-    "text": "",
-    "review": "missing",
+    "text": "அமைப்புகளுக்குத் திரும்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "contribute.back_to_settings": {
-    "text": "",
-    "review": "missing",
+    "text": "அமைப்புகளுக்குத் திரும்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.shared_summary_title": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கம் உங்களுடன் பகிர்ந்து கொள்ளப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.timeline_title": {
-    "text": "",
-    "review": "missing",
+    "text": "காலவரிசை",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.watch_title": {
-    "text": "",
-    "review": "missing",
+    "text": "கவனிக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.questions_title": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவருக்கான கேள்விகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.evidence_title": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் வழக்குக்கான ஆதாரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.grade_label": {
-    "text": "",
-    "review": "missing",
+    "text": "வலிமை",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.ends_in_days": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிர்வு {days, plural, one {# நாள்} other {# நாட்கள்}}ல் முடிவடையும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.ended": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்தப் பகிர்வு முடிந்தது",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.shared_loading": {
-    "text": "",
-    "review": "missing",
+    "text": "பகிரப்பட்ட தகவலைத் திறக்கிறது…",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.shared_error": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்தப் பகிர்வைத் திறக்க முடியவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_all_button": {
-    "text": "",
-    "review": "missing",
+    "text": "அனைவருடனும் பகிர்வதை நிறுத்துங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_all_confirm_title": {
-    "text": "",
-    "review": "missing",
+    "text": "அனைவருடனும் பகிர்வதை நிறுத்தவா?",
+    "review": "machine_draft",
     "clinical": null
   },
   "share.revoke_all_done": {
-    "text": "",
-    "review": "missing",
+    "text": "அனைவருக்கும் பகிர்தல் நிறுத்தப்பட்டது.",
+    "review": "machine_draft",
     "clinical": null
   }
 }

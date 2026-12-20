@@ -558,29 +558,29 @@ describe("highlightedSegments", () => {
 });
 
 describe("board i18n catalogs", () => {
-  it("has board keys in en (reviewed), hi (machine_draft), and ta/ar (missing stubs)", () => {
+  it("has board keys in en (reviewed) and every non-English locale (machine_draft)", () => {
     const boardKeys = Object.keys(EN).filter((key) => key.startsWith("research.board."));
     expect(boardKeys.length).toBeGreaterThan(0);
-    for (const tag of ["en", "hi", "ta", "ar"] as const) {
+    for (const tag of ["en", "hi", "hi-Latn", "ta", "ar", "fr", "es"] as const) {
       const catalog = CATALOGS.get(tag);
       expect(catalog, tag).toBeDefined();
       for (const key of boardKeys) {
         const entry = catalog?.[key];
         expect(entry, `${tag}:${key}`).toBeDefined();
         if (tag === "en") expect(entry?.review).toBe("reviewed");
-        if (tag === "hi") expect(entry?.review).toBe("machine_draft");
-        if (tag === "ta" || tag === "ar") {
-          expect(entry?.review).toBe("missing");
-          expect(entry?.text).toBe("");
+        else {
+          expect(entry?.review, `${tag}:${key}`).toBe("machine_draft");
+          expect(entry?.text, `${tag}:${key}`).not.toBe("");
         }
       }
     }
   });
 
-  it("falls back to English for a ta board key", () => {
+  it("uses localized machine_draft copy for a ta board key", () => {
     const ta = lookupLanguage(bundledRegistry, "ta");
     const result = resolveString("research.board.withheldTitle", ta, bundledRegistry, CATALOGS, () => undefined);
-    expect(result.text).toBe(EN["research.board.withheldTitle"]?.text);
-    expect(result.source).toBe("english");
+    expect(result.text).not.toBe(EN["research.board.withheldTitle"]?.text);
+    expect(result.source).toBe("active");
+    expect(result.draft).toBe(true);
   });
 });

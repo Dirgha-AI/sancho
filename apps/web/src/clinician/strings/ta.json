@@ -1,562 +1,562 @@
 {
   "clinicianInbox.title": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவரின் இன்பாக்ஸ்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.emergency": {
-    "text": "",
-    "review": "missing",
+    "text": "அவசரநிலை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.needsReview": {
-    "text": "",
-    "review": "missing",
+    "text": "மதிப்பாய்வு தேவை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.routine": {
-    "text": "",
-    "review": "missing",
+    "text": "வழக்கமான",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.noEmergencies": {
-    "text": "",
-    "review": "missing",
+    "text": "அவசரநிலைகள் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.noUnclear": {
-    "text": "",
-    "review": "missing",
+    "text": "தெளிவற்ற வழக்குகள் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.noRoutine": {
-    "text": "",
-    "review": "missing",
+    "text": "வழக்கமான வழக்குகள் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.playBrief": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கமாக விளையாடு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.openCase": {
-    "text": "",
-    "review": "missing",
+    "text": "திறந்த வழக்கு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.approve": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒப்புதல்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.playMirror": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒப்புதலை மீண்டும் இயக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.readIt": {
-    "text": "",
-    "review": "missing",
+    "text": "நான் அதைப் படித்திருக்கிறேன்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.confirm": {
-    "text": "",
-    "review": "missing",
+    "text": "உறுதிப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.confirmByVoice": {
-    "text": "",
-    "review": "missing",
+    "text": "குரல் மூலம் உறுதிப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.dispute": {
-    "text": "",
-    "review": "missing",
+    "text": "உண்மையை தவறாகக் குறிக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.parts": {
-    "text": "",
-    "review": "missing",
+    "text": "பாகங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.confirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "உறுதி செய்யப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.expired": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த ஒப்புதல் காலம் காலாவதியானது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.recheckOne": {
-    "text": "",
-    "review": "missing",
+    "text": "மீண்டும் சரிபார்க்க வேண்டிய உண்மை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.recheckMany": {
-    "text": "",
-    "review": "missing",
+    "text": "மீண்டும் சரிபார்க்க வேண்டிய உண்மைகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.yes": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆம், அது சரிதான்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.changed": {
-    "text": "",
-    "review": "missing",
+    "text": "ஏதோ மாறிவிட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.voice": {
-    "text": "",
-    "review": "missing",
+    "text": "குரல் மூலம் பதில்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.empty": {
-    "text": "",
-    "review": "missing",
+    "text": "இப்போது சரிபார்க்க எதுவும் இல்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianHome.denied": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த பகுதி மருத்துவர்களுக்கானது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianHome.part": {
-    "text": "",
-    "review": "missing",
+    "text": "பகுதி",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianHome.playbackError": {
-    "text": "",
-    "review": "missing",
+    "text": "சுருக்கத்தை உரக்கப் படிக்க முடியவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.syntheticCase": {
-    "text": "",
-    "review": "missing",
+    "text": "செயற்கை வழக்கு · {id}",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.workspaceTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவ சான்று பணியிடம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.statusNeedsReview": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவரின் ஆய்வு தேவை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.statusApproved": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.statusDraft": {
-    "text": "",
-    "review": "missing",
+    "text": "வரைவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.language": {
-    "text": "",
-    "review": "missing",
+    "text": "மொழி",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.queueState": {
-    "text": "",
-    "review": "missing",
+    "text": "வரிசை நிலை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.redFlagState": {
-    "text": "",
-    "review": "missing",
+    "text": "சிவப்புக் கொடி மாநிலம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.age": {
-    "text": "",
-    "review": "missing",
+    "text": "வயது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.hours": {
-    "text": "",
-    "review": "missing",
+    "text": "{hours} மணிநேரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audioEvidence": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆடியோ ஆதாரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audioUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த உலாவியில் ஆடியோ பிளேபேக் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audioLinkedNote": {
-    "text": "",
-    "review": "missing",
+    "text": "அசல் ஆடியோ இந்த வழக்கில் இணைக்கப்பட்டுள்ளது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.showSourceEvidence": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆதார ஆதாரங்களைக் காட்டு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.source": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆதாரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.originalText": {
-    "text": "",
-    "review": "missing",
+    "text": "அசல் உரை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.notSupplied": {
-    "text": "",
-    "review": "missing",
+    "text": "வழங்கப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptSpan": {
-    "text": "",
-    "review": "missing",
+    "text": "டிரான்ஸ்கிரிப்ட் இடைவெளி",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.charactersSpan": {
-    "text": "",
-    "review": "missing",
+    "text": "எழுத்துகள் {start}–{end}: “{text}”",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.answer": {
-    "text": "",
-    "review": "missing",
+    "text": "பதில்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptStatus": {
-    "text": "",
-    "review": "missing",
+    "text": "டிரான்ஸ்கிரிப்ட் {status}",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.sourceMessage": {
-    "text": "",
-    "review": "missing",
+    "text": "மூல செய்தி",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segment": {
-    "text": "",
-    "review": "missing",
+    "text": "பிரிவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentRange": {
-    "text": "",
-    "review": "missing",
+    "text": "{start}–{end} ms",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentFrom": {
-    "text": "",
-    "review": "missing",
+    "text": "{start} ms",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audio": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆடியோ",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.linkedAudioAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "இணைக்கப்பட்ட ஆடியோ ஆதாரம் உள்ளது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.briefTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "AI-வரைவு உட்கொள்ளும் சுருக்கம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.sourceLinkedFacts": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆதாரத்துடன் இணைக்கப்பட்ட உண்மைகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptEvidence": {
-    "text": "",
-    "review": "missing",
+    "text": "டிரான்ஸ்கிரிப்ட் ஆதாரம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.originalTranscript": {
-    "text": "",
-    "review": "missing",
+    "text": "அசல் டிரான்ஸ்கிரிப்ட்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptNotAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "கிடைக்கவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.englishTranslation": {
-    "text": "",
-    "review": "missing",
+    "text": "ஆங்கில மொழிபெயர்ப்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.translationNotAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "மொழிபெயர்ப்பு கிடைக்கவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.unknownFields": {
-    "text": "",
-    "review": "missing",
+    "text": "தெரியாத புலங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noUnknownFields": {
-    "text": "",
-    "review": "missing",
+    "text": "அறியப்படாத புலங்கள் எதுவும் பதிவு செய்யப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.redFlagStateLine": {
-    "text": "",
-    "review": "missing",
+    "text": "சிவப்புக் கொடி மாநிலம்:",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.highlightSourceSegment": {
-    "text": "",
-    "review": "missing",
+    "text": "மூலப் பகுதியை முன்னிலைப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noLinkedSource": {
-    "text": "",
-    "review": "missing",
+    "text": "இணைக்கப்பட்ட மூலப் பிரிவு இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentInlineRange": {
-    "text": "",
-    "review": "missing",
+    "text": "பிரிவு {start}–{end} ms",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentInlineFrom": {
-    "text": "",
-    "review": "missing",
+    "text": "{start} ms இலிருந்து பிரிவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.playSegment": {
-    "text": "",
-    "review": "missing",
+    "text": "இணைக்கப்பட்ட ஆடியோ பிரிவை இயக்கவும் ({start}–{stop}s)",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.stopSegment": {
-    "text": "",
-    "review": "missing",
+    "text": "இணைக்கப்பட்ட ஆடியோ பிரிவை நிறுத்து",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.photoCandidates": {
-    "text": "",
-    "review": "missing",
+    "text": "புகைப்பட வேட்பாளர்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.ocrUnconfirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "புகைப்படத்திலிருந்து உறுதிப்படுத்தப்படவில்லை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.ocrNote": {
-    "text": "",
-    "review": "missing",
+    "text": "வெளிப்படையான மருத்துவரின் ஒப்புதல் தேவை. நினைவூட்டலை உருவாக்கப் பயன்படுத்தப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noPhotoCandidates": {
-    "text": "",
-    "review": "missing",
+    "text": "புகைப்பட வேட்பாளர்கள் இல்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.auditTimeline": {
-    "text": "",
-    "review": "missing",
+    "text": "தணிக்கை காலவரிசை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.auditApproved": {
-    "text": "",
-    "review": "missing",
+    "text": "மருந்து பரிந்துரைக்கப்பட்டது மற்றும் நினைவூட்டல் உருவாக்கப்பட்டது",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.auditFact": {
-    "text": "",
-    "review": "missing",
+    "text": "உண்மை {action}",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noClinicianChanges": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவரின் மாற்றங்கள் எதுவும் இதுவரை பதிவு செய்யப்படவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldMedicineName": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவம்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldStrength": {
-    "text": "",
-    "review": "missing",
+    "text": "வலிமை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldDose": {
-    "text": "",
-    "review": "missing",
+    "text": "டோஸ்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldFrequency": {
-    "text": "",
-    "review": "missing",
+    "text": "அதிர்வெண்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldDuration": {
-    "text": "",
-    "review": "missing",
+    "text": "கால அளவு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldInstructionText": {
-    "text": "",
-    "review": "missing",
+    "text": "வழிமுறைகள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.structuredPrescription": {
-    "text": "",
-    "review": "missing",
+    "text": "கட்டமைக்கப்பட்ட மருந்துச்சீட்டு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approveAndCreateReminder": {
-    "text": "",
-    "review": "missing",
+    "text": "நினைவூட்டலை அனுமதித்து உருவாக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvedReminderCreated": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. மருத்துவரால் அங்கீகரிக்கப்பட்ட அறிவுறுத்தலில் இருந்து நினைவூட்டல் உருவாக்கப்பட்டது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.hearReportExplained": {
-    "text": "",
-    "review": "missing",
+    "text": "உங்கள் அறிக்கையின் விளக்கத்தைக் கேளுங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.confirmReminder": {
-    "text": "",
-    "review": "missing",
+    "text": "நினைவூட்டலை உறுதிப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.completeEveryField": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒப்புதல் அளிப்பதற்கு முன் ஒவ்வொரு துறையையும் முடிக்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.cancel": {
-    "text": "",
-    "review": "missing",
+    "text": "ரத்து செய்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.confirmApproval": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகாரத்தை உறுதிப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvalFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒப்புதல் தோல்வியடைந்தது. மருந்துச் சீட்டைச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvalIncomplete": {
-    "text": "",
-    "review": "missing",
+    "text": "சில மருந்துப் புலங்கள் இன்னும் முழுமையடையாமல் உள்ளன. ஒப்புதல் அளிப்பதற்கு முன் ஒவ்வொரு புலத்தையும் பூர்த்தி செய்து ஒவ்வொன்றையும் உறுதிப்படுத்தவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvalCaseNotFound": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த வழக்கை கண்டுபிடிக்க முடியவில்லை. வழக்கை மீண்டும் ஏற்றி மீண்டும் முயலவும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderExactGranted": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. {count} சரியான நினைவூட்டல்கள் திட்டமிடப்பட்டுள்ளன.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderExactDenied": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. {count} சரியான நினைவூட்டல்கள் திட்டமிடப்பட்டுள்ளன; அறிவிப்பு அனுமதி மறுக்கப்பட்டது.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderExactRequired": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. சரியான அலாரம் அனுமதி தேவை; நினைவூட்டல்கள் Sancho உள்ளே இருக்கும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderBrowserEnabled": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. Sancho இயங்கும் போது ஆப்ஸ் மற்றும் உலாவி பின்னணி நினைவூட்டல்கள் இயக்கப்படும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderInAppDenied": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. Sancho திறந்திருக்கும் போது ஆப்ஸ் நினைவூட்டல்கள் செயலில் இருக்கும்; அறிவிப்பு அனுமதி கிடைக்கவில்லை.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderNativeFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "அங்கீகரிக்கப்பட்டது. உள்ளூர் நினைவூட்டல் திட்டமிடல் தோல்வியடைந்தது; நினைவூட்டல்கள் Sancho உள்ளே இருக்கும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.backToQueue": {
-    "text": "",
-    "review": "missing",
+    "text": "மருத்துவரின் வரிசைக்குத் திரும்பு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.factReview": {
-    "text": "",
-    "review": "missing",
+    "text": "உண்மை ஆய்வு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.confirmFact": {
-    "text": "",
-    "review": "missing",
+    "text": "உண்மையை உறுதிப்படுத்தவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.editFact": {
-    "text": "",
-    "review": "missing",
+    "text": "உண்மையை திருத்து",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.rejectFact": {
-    "text": "",
-    "review": "missing",
+    "text": "உண்மையை நிராகரிக்கவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.factActionsNote": {
-    "text": "",
-    "review": "missing",
+    "text": "இந்த செயல்கள் அசல் சான்றுகளை பாதுகாக்கின்றன மற்றும் தணிக்கை நிகழ்வை எழுதுகின்றன.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.interoperability": {
-    "text": "",
-    "review": "missing",
+    "text": "இயங்கக்கூடிய தன்மை",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.exportFhir": {
-    "text": "",
-    "review": "missing",
+    "text": "FHIR R4 ஐ ஏற்றுமதி செய்யவும்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.exportFhirNote": {
-    "text": "",
-    "review": "missing",
+    "text": "உள்ளூர் ஆவணத் தொகுப்பை ஏற்றுமதி செய்கிறது. பொருந்தக்கூடிய மருத்துவரால் அங்கீகரிக்கப்பட்ட வழிமுறைகளுக்கு மட்டுமே மருந்து கோரிக்கை ஆதாரங்கள் தோன்றும்.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.playMomentTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "ஒரு உண்மைக்குப் பின்னால் உள்ள தருணத்தை விளையாடுங்கள்",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.playMoment": {
-    "text": "",
-    "review": "missing",
+    "text": "“{key}” ({start}–{stop}s) விளையாடு",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.saveFact": {

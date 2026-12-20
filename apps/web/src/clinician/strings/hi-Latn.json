@@ -1,0 +1,922 @@
+{
+  "clinicianInbox.title": {
+    "text": "chikitsak inbox",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "aapatkal",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "samiksha ki jarurat hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "dincharya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "koi aapaat sthiti nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "koi aspasht mamla nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "koi niyamit mamle nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "sankshipt khelen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "khula mamla",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "swikrit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "anumodan wapas chalaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "maine ise padha hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "pushti karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "aawaj se pushti karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "tathya ko galat chinhit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "bhagon",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "pushti ki gai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "yah anumodan samay samapt ho gaya hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "tathya dobara jaanchne ke liye",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "punah janchne yogya tathya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "han, yah sahi hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "kuchh badal gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "aawaj se uttar den",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "abhi janchne ke liye kuch bhi nahin hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "yah kshetra chikitsakon ke liye hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "bhag",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "sankshipt vivaran zor se nahin padha ja saka.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.syntheticCase": {
+    "text": "synthetic case · {id}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workspaceTitle": {
+    "text": "chikitsak sakshya karyakshetra",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusNeedsReview": {
+    "text": "chikitsak ki samiksha ki aavashyakta hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusApproved": {
+    "text": "swikrit",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusDraft": {
+    "text": "draft",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.language": {
+    "text": "bhasha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.queueState": {
+    "text": "katar sthiti",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagState": {
+    "text": "lal jhanda rajya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.age": {
+    "text": "umra",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hours": {
+    "text": "{hours} ghante",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioEvidence": {
+    "text": "audio sakshya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioUnavailable": {
+    "text": "is browser mein audio playback uplabdh nahin hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioLinkedNote": {
+    "text": "mul audio is mamle se juda hua hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.showSourceEvidence": {
+    "text": "srot sakshya dikhaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.source": {
+    "text": "srot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalText": {
+    "text": "mul path",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.notSupplied": {
+    "text": "aapurti nahin ki gai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptSpan": {
+    "text": "pratilekh avdhi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.charactersSpan": {
+    "text": "akshar {start}–{end}: “{text}”",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.answer": {
+    "text": "uttar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptStatus": {
+    "text": "pratilekh {status}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceMessage": {
+    "text": "srot sandesh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segment": {
+    "text": "khand",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentRange": {
+    "text": "{start}–{end} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentFrom": {
+    "text": "{start} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audio": {
+    "text": "audio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.linkedAudioAvailable": {
+    "text": "linked audio sakshya uplabdh han",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.briefTitle": {
+    "text": "ai-masauda seven sankshipt",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceLinkedFacts": {
+    "text": "srot se jude tathya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptEvidence": {
+    "text": "pratilekh sakshya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalTranscript": {
+    "text": "mul pratilekh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptNotAvailable": {
+    "text": "uplabdh nahin hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.englishTranslation": {
+    "text": "angreji anuvaad",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.translationNotAvailable": {
+    "text": "anuvaad uplabdh nahin hai",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.unknownFields": {
+    "text": "agyat fild",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noUnknownFields": {
+    "text": "koi agyat field record nahin kiya gaya.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagStateLine": {
+    "text": "lal-jhanda sthiti:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.highlightSourceSegment": {
+    "text": "srot khand ko highlight karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noLinkedSource": {
+    "text": "koi link kiya gaya srot khand nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineRange": {
+    "text": "khand {start}–{end} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineFrom": {
+    "text": "{start} ms se khand",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playSegment": {
+    "text": "link kiya gaya audio segment chalayen ({start}–{stop}s)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.stopSegment": {
+    "text": "link kiye gaye audio segment ko roken",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.photoCandidates": {
+    "text": "photo ummidwar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrUnconfirmed": {
+    "text": "apusht, photo se",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrNote": {
+    "text": "spasht chikitsak anumodan ki aavashyakta hai. anusmarak banane ke liye upyog nahin kiya jata.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noPhotoCandidates": {
+    "text": "koi photo ummedwar nahin.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditTimeline": {
+    "text": "audit samayrekha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApproved": {
+    "text": "nuskha swikrit aur anusmarak banaya gaya",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditFact": {
+    "text": "tathya {action}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noClinicianChanges": {
+    "text": "abhi tak koi chikitsak parivartan darj nahin kiya gaya hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldMedicineName": {
+    "text": "chikitsa",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldStrength": {
+    "text": "taakat",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDose": {
+    "text": "khurak",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldFrequency": {
+    "text": "aavritti",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDuration": {
+    "text": "avdhi",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldInstructionText": {
+    "text": "anudesh",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.structuredPrescription": {
+    "text": "sanrchit nuskha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approveAndCreateReminder": {
+    "text": "swikrit karen aur anusmarak banaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvedReminderCreated": {
+    "text": "swikrit. chikitsak-anumodit nirdesh se banaya gaya anusmarak.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hearReportExplained": {
+    "text": "apni report ki vyakhya sunen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmReminder": {
+    "text": "anusmarak ki pushti karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.completeEveryField": {
+    "text": "anumodan dene se pehle pratyek field ko pura karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.cancel": {
+    "text": "radd karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmApproval": {
+    "text": "anumodan ki pushti karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalFailed": {
+    "text": "anumodan vifal. kripya nuskhe ki samiksha karen aur punah prayas karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalIncomplete": {
+    "text": "kuchh nuskhe field abhi bhi adhure han. anumodan dene se pehle pratyek field ko pura karen aur pratyek ki pushti karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalCaseNotFound": {
+    "text": "yah mamla nahin mil saka. case punah load karen aur punah prayas karen.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactGranted": {
+    "text": "anumat. {count} sateek anusmarak nirdharit.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactDenied": {
+    "text": "anumat. {count} sateek anusmarak nirdharit; adhisuchna anumati aswikar kar di gai hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactRequired": {
+    "text": "anumat. sateek alarm anumati aavashyak hai; sancho ke andar anusmarak uplabdh rahte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderBrowserEnabled": {
+    "text": "anumat. jab sancho chal raha ho to in-app aur browser background reminder saksham hote han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderInAppDenied": {
+    "text": "anumat. sancho khula hone par in-app reminder sakriya rahte han; adhisuchna anumati anuplabdh hai.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderNativeFailed": {
+    "text": "anumat. mool anusmarak scheduling vifal; sancho ke andar anusmarak uplabdh rahte han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.backToQueue": {
+    "text": "chikitsak kataar par wapas jaen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factReview": {
+    "text": "tathya samiksha",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmFact": {
+    "text": "tathya ki pushti karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.editFact": {
+    "text": "tathya sampadit karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.rejectFact": {
+    "text": "tathya ko aswikar karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factActionsNote": {
+    "text": "ye karvaiyan mool sakshya ko surakshit rakhti hain aur ek audit event likhti han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.interoperability": {
+    "text": "antarsanchalniyata",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhir": {
+    "text": "fhir r4 niryat karen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhirNote": {
+    "text": "ek sthaniya dastavej bandal niryat karta hai. MedicationRequest sansadhan keval chikitsak-anumodit nirdeshon se mail khane ke liye dikhai dete han.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMomentTitle": {
+    "text": "kisi tathya ke peeche ka kshan khelen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMoment": {
+    "text": "“{key}” ({start}–{stop}s) chalayen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.saveFact": {
+    "text": "Save fact",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factListAria": {
+    "text": "Facts for review",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factEvidenceQuote": {
+    "text": "Evidence quote",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factEvidenceRef": {
+    "text": "Evidence reference",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapTitle": {
+    "text": "SOAP note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapTemplate": {
+    "text": "Template",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapApplyTemplate": {
+    "text": "Apply template",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSave": {
+    "text": "Save note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSaved": {
+    "text": "SOAP note saved to the audit timeline.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapEmpty": {
+    "text": "Add at least one SOAP section before saving.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSubjective": {
+    "text": "Subjective",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapObjective": {
+    "text": "Objective",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapAssessment": {
+    "text": "Assessment",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapPlan": {
+    "text": "Plan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionOrders": {
+    "text": "Orders",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLabs": {
+    "text": "Labs",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionMeds": {
+    "text": "Meds",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionNewLabel": {
+    "text": "New item",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEvidenceQuote": {
+    "text": "Evidence quote",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEvidenceRef": {
+    "text": "Evidence reference",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionAdd": {
+    "text": "Add item",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEmpty": {
+    "text": "No items yet.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLinkedEvidence": {
+    "text": "Linked evidence",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLabelRequired": {
+    "text": "Enter an item label.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.schedulingTitle": {
+    "text": "Scheduling",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleDate": {
+    "text": "Date",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleStart": {
+    "text": "Start",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleEnd": {
+    "text": "End",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleBook": {
+    "text": "Book slot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleBooked": {
+    "text": "Slot booked: {date} {start}–{end}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleConflict": {
+    "text": "That slot overlaps an existing booking.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleInvalid": {
+    "text": "Enter a valid date and time between 08:00 and 18:00.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleSavedSlot": {
+    "text": "Booked slot: {date} {start}–{end}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepTitle": {
+    "text": "Two-step approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusDraft": {
+    "text": "Draft",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusAwaiting": {
+    "text": "Awaiting second clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusApproved": {
+    "text": "Approved by two clinicians",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusCancelled": {
+    "text": "Approval cancelled",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRequest": {
+    "text": "Request approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepSecond": {
+    "text": "Second clinician sign-off",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepCancel": {
+    "text": "Cancel approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedUnsigned": {
+    "text": "A signed clinician id is required.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedNotRequested": {
+    "text": "Request approval before second sign-off.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedSameSigner": {
+    "text": "A second, different clinician must sign.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedApproved": {
+    "text": "An approved case cannot be changed.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepNote": {
+    "text": "Requires a first request and a second, different clinician sign-off before approval.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRequestSigner": {
+    "text": "Requesting clinician id",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepSecondSigner": {
+    "text": "Second clinician id",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxTitle": {
+    "text": "Role inbox",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleClinician": {
+    "text": "Clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleSupervisor": {
+    "text": "Supervisor",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxFilterLabel": {
+    "text": "Filter by role",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffToSupervisor": {
+    "text": "Hand off to supervisor",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffToClinician": {
+    "text": "Hand off to clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffDone": {
+    "text": "Handed off to {role}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxEmpty": {
+    "text": "No cases in this role inbox.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineTitle": {
+    "text": "Offline snapshot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineNote": {
+    "text": "Showing the last saved queue snapshot. Live updates are unavailable.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineEmpty": {
+    "text": "No saved snapshot available.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffSummaryTitle": {
+    "text": "Handoff summary",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffSummaryNote": {
+    "text": "Structured identifiers are redacted; names and addresses are not covered.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redactionNote": {
+    "text": "Structured identifiers only (Aadhaar, PAN, phone, email); names and addresses are not covered.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workflowTitle": {
+    "text": "Clinician workflow",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSoap": {
+    "text": "SOAP note updated",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSection": {
+    "text": "Order, lab or medicine item added",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSchedule": {
+    "text": "Schedule slot booked",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalRequested": {
+    "text": "Approval requested",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalSecond": {
+    "text": "Second clinician sign-off recorded",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalCancelled": {
+    "text": "Approval cancelled",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalRefused": {
+    "text": "Approval action refused",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditHandoff": {
+    "text": "Queue handoff recorded",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionsTitle": {
+    "text": "Orders, labs and medicines",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

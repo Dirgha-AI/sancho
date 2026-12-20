@@ -1,92 +1,92 @@
 {
   "explainer.timeline.done": {
-    "text": "",
-    "review": "missing",
+    "text": "تم",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.timeline.upcoming": {
-    "text": "",
-    "review": "missing",
+    "text": "ليس بعد",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.choice.benefit": {
-    "text": "",
-    "review": "missing",
+    "text": "جزء جيد",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.choice.effort": {
-    "text": "",
-    "review": "missing",
+    "text": "العمل اليومي",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.choice.watchouts": {
-    "text": "",
-    "review": "missing",
+    "text": "احترس",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.watchFor.title": {
-    "text": "",
-    "review": "missing",
+    "text": "انتبه لهذه",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.holding": {
-    "text": "",
-    "review": "missing",
+    "text": "في انتظار موافقة الطبيب. سيظهر هذا بعد موافقة طبيبك عليه.",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.approvedBadge": {
-    "text": "",
-    "review": "missing",
+    "text": "وافق الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.player.play": {
-    "text": "",
-    "review": "missing",
+    "text": "العب",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.player.pause": {
-    "text": "",
-    "review": "missing",
+    "text": "وقفة",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.player.done": {
-    "text": "",
-    "review": "missing",
+    "text": "انتهى",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.player.parts": {
-    "text": "",
-    "review": "missing",
+    "text": "أجزاء",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.teachBack.action": {
-    "text": "",
-    "review": "missing",
+    "text": "أخبرها مرة أخرى بكلماتك",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.player.voiceUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "الصوت غير متاح على هذا الجهاز - انقر للمتابعة",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.waiting": {
-    "text": "",
-    "review": "missing",
+    "text": "طبيبك لم ينته من تقريرك بعد",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.demoChip": {
-    "text": "",
-    "review": "missing",
+    "text": "مثال توضيحي - اصطناعي",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.entry": {
-    "text": "",
-    "review": "missing",
+    "text": "استمع لشرح تقريرك",
+    "review": "machine_draft",
     "clinical": null
   },
   "explainer.teachBack.prompt": {
-    "text": "",
-    "review": "missing",
+    "text": "أخبر الخطة مرة أخرى بكلماتك الخاصة",
+    "review": "machine_draft",
     "clinical": null
   }
 }

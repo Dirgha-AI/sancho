@@ -1,0 +1,1022 @@
+{
+  "choice.yes": {
+    "text": "si",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.no": {
+    "text": "No",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.unsure": {
+    "text": "No estoy seguro",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.repeat": {
+    "text": "repetir",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "choice.stop": {
+    "text": "Detener",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.full_voice": {
+    "text": "Soporte de voz completo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.voice_no_tts": {
+    "text": "Entrada de voz, respuestas escritas.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.transcribe_only": {
+    "text": "Solo voz a texto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.record_only": {
+    "text": "Sólo grabación, procesada más tarde",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.text_only": {
+    "text": "Sólo texto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "tier.unsupported": {
+    "text": "Aún no es compatible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.offline": {
+    "text": "Estás desconectado. Las respuestas se guardan en este dispositivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.pending": {
+    "text": "Esperando enviar hasta que esté en línea.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.sent": {
+    "text": "Guardado para revisión médica.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.title": {
+    "text": "ayuda de emergencia",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.reason": {
+    "text": "Razón",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.call": {
+    "text": "Llama al 112",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "emergency.back": {
+    "text": "volver al inicio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "banner.emergency": {
+    "text": "Emergencia: llama ya al 112.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "notice.notReviewed": {
+    "text": "Esta pregunta se muestra en otro idioma por ahora.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "notice.draft": {
+    "text": "Proyecto de máquina",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "toast.dismiss": {
+    "text": "Descartar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.title": {
+    "text": "Galería de diseño",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.dialog": {
+    "text": "Abrir diálogo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.sheet": {
+    "text": "Panel lateral abierto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.toast": {
+    "text": "Mostrar notificación",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "gallery.progress": {
+    "text": "Ejemplo de progreso",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "consent.intro": {
+    "text": "Le pediremos su permiso antes de utilizar el micrófono. Un médico revisará sus respuestas. Esta aplicación no reemplaza la atención de emergencia.",
+    "review": "machine_draft",
+    "clinical": "consent"
+  },
+  "redflag.intro": {
+    "text": "Responda cada pregunta con sí, no o no estoy seguro.",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "medicine.intro": {
+    "text": "Tome su medicamento únicamente como su médico lo indicó en su receta.",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "brief.title": {
+    "text": "Resumen de admisión redactado por AI",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.review": {
+    "text": "Revisión clínica",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.demo": {
+    "text": "Clínico de demostración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.ocrUnconfirmed": {
+    "text": "Sin confirmar, de la foto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.approveReminder": {
+    "text": "Aprobar y crear recordatorio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinician.reminder": {
+    "text": "Recordatorio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_breathing": {
+    "text": "¿Tiene problemas para respirar en este momento?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_chest_pain": {
+    "text": "¿Tiene dolor en el pecho en este momento?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "q.q_complaint": {
+    "text": "Dime qué es lo que más te molesta hoy.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_duration": {
+    "text": "¿Cuánto tiempo lleva sucediendo esto?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_medicines": {
+    "text": "¿Qué medicamentos, vitaminas o suplementos toma? Si lo sabes, incluye cuánto.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_allergies": {
+    "text": "¿Tiene alguna alergia o ha tenido una reacción a algún medicamento?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speak": {
+    "text": "hablar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.replay": {
+    "text": "Reproducir",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.waiting": {
+    "text": "Guardado. Esperando ser transcrito",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "ocr.unconfirmed": {
+    "text": "Sin confirmar",
+    "review": "machine_draft",
+    "clinical": "medicine"
+  },
+  "voiceNotes.title": {
+    "text": "Notas de voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.intro": {
+    "text": "Graba una nota privada en este dispositivo. El audio original permanece vinculado a su transcripción.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.new": {
+    "text": "Grabar una nota de voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.search": {
+    "text": "Buscar notas de voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.empty": {
+    "text": "Aún no hay notas de voz.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.transcript": {
+    "text": "Transcripción del idioma original",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.createBrief": {
+    "text": "Crear informe médico",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.briefExplicit": {
+    "text": "Esta acción es explícita y no crea hechos médicos automáticamente.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.delete": {
+    "text": "Eliminar nota",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.edited": {
+    "text": "Transcripción editada",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.saveEdit": {
+    "text": "Guardar edición de transcripción",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.cancelEdit": {
+    "text": "Cancelar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.edit": {
+    "text": "Editar transcripción",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.retry": {
+    "text": "Reintentar la transcripción",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.timestamps": {
+    "text": "Segmentos con marca de tiempo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.noTimestamps": {
+    "text": "No hay marcas de tiempo disponibles para esta transcripción.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.history": {
+    "text": "Editar historial",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.exportTxt": {
+    "text": "Exportar texto",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.exportJson": {
+    "text": "Exportar JSON",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.handoffSaved": {
+    "text": "Borrador de transferencia del médico guardado en este dispositivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.kicker": {
+    "text": "sancho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.title": {
+    "text": "Tu cuidado, en tus palabras.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.intro": {
+    "text": "Inicie una ingesta de salud o guarde una nota de voz privada. Sus palabras originales permanecen vinculadas a su registro.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.language": {
+    "text": "Idioma",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.activeLanguage": {
+    "text": "Lenguaje activo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.primaryTasks": {
+    "text": "Empieza aquí",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.startIntake": {
+    "text": "Iniciar ingesta de salud",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.startIntakeDescription": {
+    "text": "Responde preguntas guiadas con tu voz o botones grandes.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.startIntakeAction": {
+    "text": "Consultar a Sancho",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voiceNote": {
+    "text": "Grabar una nota de voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voiceNoteDescription": {
+    "text": "Mantenga una nota privada en este dispositivo para su propia revisión o para una transferencia médica.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voiceNoteAction": {
+    "text": "Abrir notas de voz",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.yourCare": {
+    "text": "Tu cuidado guardado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.savedCases": {
+    "text": "Casos guardados",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.savedCasesDescription": {
+    "text": "Sus registros de ingesta guardados se guardan en este dispositivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.viewCases": {
+    "text": "Ver casos guardados",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.reminders": {
+    "text": "recordatorios de medicamentos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.remindersDescription": {
+    "text": "Los recordatorios aparecen solo después de que un médico aprueba una instrucción.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.viewReminders": {
+    "text": "Ver recordatorios",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.privacyTitle": {
+    "text": "Su privacidad y opciones",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.privacy": {
+    "text": "Preguntamos antes de utilizar el micrófono, la cámara o el procesamiento en la nube. La información de salud no se coloca en enlaces ni registros. Verifique Configuración para revisar el consentimiento y el almacenamiento del dispositivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.settings": {
+    "text": "Configuración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.online": {
+    "text": "Estás en línea. El trabajo guardado permanece en este dispositivo hasta que esté listo para enviarse.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.start": {
+    "text": "Empezar a grabar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.stop": {
+    "text": "dejar de grabar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.consent": {
+    "text": "Acepto que Sancho use mi micrófono para esta grabación.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.back": {
+    "text": "Atrás",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.loading": {
+    "text": "¿Cargando nota de voz?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voiceNotes.saved": {
+    "text": "Su audio original se guarda en este dispositivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_onset": {
+    "text": "¿Cuándo empezó esto?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_pattern": {
+    "text": "¿Se queda ahí o va y viene?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_frequency": {
+    "text": "¿Con qué frecuencia sucede?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_location": {
+    "text": "¿Dónde lo sientes?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_character": {
+    "text": "¿Cómo lo describirías con tus propias palabras?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_severity": {
+    "text": "¿Qué tan fuerte o difícil es ahora?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_triggers": {
+    "text": "¿Has notado algo que lo provoque o lo empeore?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_relief": {
+    "text": "¿Hay algo que lo haga sentir mejor?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_associated": {
+    "text": "¿Qué más has notado junto con esto?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_changes": {
+    "text": "¿Ha cambiado desde que empezó?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_impact": {
+    "text": "¿Cómo afecta esto a su sueño o a sus actividades habituales?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_conditions": {
+    "text": "¿Tiene alguna condición de salud actual o operaciones pasadas?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "q.q_concerns": {
+    "text": "¿Hay algo más que le gustaría que supiera el médico?",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.chatAction": {
+    "text": "Iniciar conversación sobre síntomas",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.voicePromptAction": {
+    "text": "Utilice indicaciones habladas",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.secondary": {
+    "text": "Más formas de continuar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.disclaimer": {
+    "text": "Sancho registra lo que usted le cuenta para revisión del médico. No diagnostica.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.demoTools": {
+    "text": "Herramientas de demostración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.demoPatient": {
+    "text": "Cargar un estuche de muestra sintético",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "dashboard.openQueue": {
+    "text": "Cola abierta de médicos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.home": {
+    "text": "Inicio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.intake": {
+    "text": "ingesta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.reminders": {
+    "text": "Recordatorios",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "shell.settings": {
+    "text": "Configuración",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.questionOf": {
+    "text": "Pregunta {current} de {total}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.repeat": {
+    "text": "repetir pregunta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.back": {
+    "text": "Atrás",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.stop": {
+    "text": "Guardar y terminar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.speakAnswer": {
+    "text": "Di tu respuesta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.saveAnswer": {
+    "text": "Guardar respuesta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.continue": {
+    "text": "Continuar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.recording": {
+    "text": "Grabación",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.micUnavailable": {
+    "text": "El micrófono no está disponible. Puedes responder con texto o botones.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.startChat": {
+    "text": "Iniciar una conversación guiada",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.chooseLanguage": {
+    "text": "Elige el idioma para esta conversación",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.chatIntro": {
+    "text": "Unas cuantas preguntas breves ayudarán a captar su inquietud para que la revise el médico. Puedes saltarte cualquier pregunta.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.consentIntro": {
+    "text": "Sus respuestas permanecen en esta demostración abierta a menos que permita compartir la nube por separado. Esta aplicación no diagnostica.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.cloudConsent": {
+    "text": "Acepto enviar estas respuestas al servicio clínico de demostración.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.yes": {
+    "text": "si",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.no": {
+    "text": "No",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.unsure": {
+    "text": "No estoy seguro",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.skip": {
+    "text": "Saltar por ahora",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.typeAnswer": {
+    "text": "Escribe tu respuesta con tus propias palabras...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.send": {
+    "text": "Guardar respuesta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.savedWords": {
+    "text": "Sus palabras se guardan con esta pregunta para revisión médica.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.emergency": {
+    "text": "Esta respuesta puede necesitar atención urgente. Busque ayuda de emergencia ahora.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.summary": {
+    "text": "Revisa tus respuestas",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.summaryIntro": {
+    "text": "Tus respuestas son un registro de lo que compartiste, no un diagnóstico.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.sendToClinician": {
+    "text": "Enviar para revisión médica",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.keepOpen": {
+    "text": "Sigue revisando",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.cloudRequired": {
+    "text": "El uso compartido de la nube está desactivado. No se envió nada. Permita compartir antes de enviar este caso.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.caseCreated": {
+    "text": "Caso enviado para revisión médica (demostración sintética).",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.home": {
+    "text": "Inicio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.urgent": {
+    "text": "Urgente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.ready": {
+    "text": "Listo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "intake.saving": {
+    "text": "Ahorro",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.title": {
+    "text": "La entrada de voz no está disponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.subtitle": {
+    "text": "El flujo de voz se desactiva hasta que se completa la revisión clínica. Utilice el modo toque en su lugar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.start": {
+    "text": "empezar a hablar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.connecting": {
+    "text": "Conectando…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stop": {
+    "text": "Terminar y revisar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.useTapMode": {
+    "text": "Utilice el modo toque en su lugar",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.waiting": {
+    "text": "Esperando al asistente...",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableTitle": {
+    "text": "La voz no está disponible en este momento",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.unavailableBody": {
+    "text": "Está pendiente la revisión clínica de las reglas de admisión de voz. Puedes continuar tocando tus respuestas.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneCloud": {
+    "text": "Asistente de voz en la nube",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.laneLocal": {
+    "text": "Asistente de voz local",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.consentRequired": {
+    "text": "Permita el procesamiento del micrófono y la nube en Permisos antes de comenzar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.refused": {
+    "text": "Este dispositivo no puede abrir una visita de voz. Utilice el modo toque.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.stillLevelHint": {
+    "text": "El micrófono parece silencioso: toque el botón del micrófono o acérquese",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.question.q_breathing": {
+    "text": "¿Tiene problemas para respirar en este momento?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "voice.question.q_chest_pain": {
+    "text": "¿Tiene dolor en el pecho en este momento?",
+    "review": "machine_draft",
+    "clinical": "redFlag"
+  },
+  "receipt.title": {
+    "text": "Verificar una aprobación firmada",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.subtitle": {
+    "text": "Este recibo se verifica en este dispositivo. Sin red, sin servidor, sin confianza en el emisor.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.checking": {
+    "text": "Comprobando…",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.verified": {
+    "text": "Verificado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.notVerified": {
+    "text": "No verificado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.fieldsHeading": {
+    "text": "Los siete campos firmados",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.tamper": {
+    "text": "Manipular un campo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.restore": {
+    "text": "Restaurar el recibo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "receipt.offlineNote": {
+    "text": "Esta verificación se realiza en este dispositivo. No se utiliza ninguna red.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.title": {
+    "text": "Tu dijiste:",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.confirm": {
+    "text": "Si, eso es lo que dije",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.retry": {
+    "text": "No entendí - di de nuevo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.checkMedicines": {
+    "text": "Verifique los nombres de los medicamentos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.mayStillMishear": {
+    "text": "Es posible que aún haya escuchado mal algo, así que compruébelo con atención.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.clinicianReviewTitle": {
+    "text": "Guardado para su equipo de atención",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.reasonNotSure": {
+    "text": "Usted dijo que no estaba seguro de esto, por lo que su médico lo comprobará.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "readback.reasonDidntCatch": {
+    "text": "No pudimos confirmar lo que dijo después de intentarlo dos veces, por lo que su médico lo comprobará.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlocked": {
+    "text": "Sus respuestas habladas no fueron enviadas. No se envió nada. Verifique sus permisos o responda tocando.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlockedMic": {
+    "text": "El permiso del micrófono está desactivado, por lo que no se enviaron sus respuestas habladas. Permita el micrófono en Permisos o responda tocando en su lugar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "voice.guardBlockedCloud": {
+    "text": "El permiso de procesamiento en la nube está desactivado, por lo que no se enviaron sus respuestas habladas. Permita el procesamiento en la nube en Permisos o responda tocando en su lugar.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.title": {
+    "text": "Visor de trazas del regulador",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.denied": {
+    "text": "Los detalles de seguimiento solo están disponibles para reguladores y desarrolladores.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.showTrace": {
+    "text": "Mostrar rastro",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.hideTrace": {
+    "text": "Ocultar rastro",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.exportBundle": {
+    "text": "Paquete de reguladores de exportación (PR5 firmará)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.rowsHash": {
+    "text": "filasHash",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.tableVersion": {
+    "text": "Versión de mesa",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.events": {
+    "text": "eventos",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.lanes": {
+    "text": "carriles",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.gateSummary": {
+    "text": "Veredictos de puerta",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.detail": {
+    "text": "Detalle",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.empty": {
+    "text": "No hay eventos en este rastro.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.fixtureNote": {
+    "text": "Accesorio sintético, no datos en vivo.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.traceError": {
+    "text": "El rastreo no se pudo abrir de forma segura. Intentar otra vez.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.traceOn": {
+    "text": "Seguimiento activado",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.minutesLeft": {
+    "text": "minutos restantes",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "regulator.minuteLeft": {
+    "text": "minuto restante",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}

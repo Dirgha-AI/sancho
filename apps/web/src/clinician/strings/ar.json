@@ -1,562 +1,562 @@
 {
   "clinicianInbox.title": {
-    "text": "",
-    "review": "missing",
+    "text": "البريد الوارد للطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.emergency": {
-    "text": "",
-    "review": "missing",
+    "text": "الطوارئ",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.needsReview": {
-    "text": "",
-    "review": "missing",
+    "text": "يحتاج إلى مراجعة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.routine": {
-    "text": "",
-    "review": "missing",
+    "text": "روتين",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.noEmergencies": {
-    "text": "",
-    "review": "missing",
+    "text": "لا حالات الطوارئ.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.noUnclear": {
-    "text": "",
-    "review": "missing",
+    "text": "لا توجد حالات غير واضحة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.noRoutine": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد حالات روتينية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.playBrief": {
-    "text": "",
-    "review": "missing",
+    "text": "العب باختصار",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.openCase": {
-    "text": "",
-    "review": "missing",
+    "text": "قضية مفتوحة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.approve": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.playMirror": {
-    "text": "",
-    "review": "missing",
+    "text": "قم بتشغيل الموافقة مرة أخرى",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.readIt": {
-    "text": "",
-    "review": "missing",
+    "text": "لقد قرأته",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.confirm": {
-    "text": "",
-    "review": "missing",
+    "text": "تأكيد",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.confirmByVoice": {
-    "text": "",
-    "review": "missing",
+    "text": "تأكيد عن طريق الصوت",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.dispute": {
-    "text": "",
-    "review": "missing",
+    "text": "ضع علامة على الحقيقة خاطئة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.parts": {
-    "text": "",
-    "review": "missing",
+    "text": "أجزاء",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.confirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "تم التأكيد",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.mirror.expired": {
-    "text": "",
-    "review": "missing",
+    "text": "لقد انتهت مدة الموافقة هذه",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.recheckOne": {
-    "text": "",
-    "review": "missing",
+    "text": "حقيقة لإعادة التحقق",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.recheckMany": {
-    "text": "",
-    "review": "missing",
+    "text": "حقائق لإعادة التحقق",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.yes": {
-    "text": "",
-    "review": "missing",
+    "text": "نعم هذا صحيح",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.changed": {
-    "text": "",
-    "review": "missing",
+    "text": "تغير شيء ما",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.voice": {
-    "text": "",
-    "review": "missing",
+    "text": "الإجابة بالصوت",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianInbox.reask.empty": {
-    "text": "",
-    "review": "missing",
+    "text": "لا شيء للتحقق الآن",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianHome.denied": {
-    "text": "",
-    "review": "missing",
+    "text": "هذه المنطقة مخصصة للأطباء.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianHome.part": {
-    "text": "",
-    "review": "missing",
+    "text": "جزء",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianHome.playbackError": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يمكن قراءة الموجز بصوت عال.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.syntheticCase": {
-    "text": "",
-    "review": "missing",
+    "text": "حالة اصطناعية · {id}",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.workspaceTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "مساحة عمل الأدلة السريرية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.statusNeedsReview": {
-    "text": "",
-    "review": "missing",
+    "text": "يحتاج إلى مراجعة الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.statusApproved": {
-    "text": "",
-    "review": "missing",
+    "text": "تمت الموافقة عليه",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.statusDraft": {
-    "text": "",
-    "review": "missing",
+    "text": "مسودة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.language": {
-    "text": "",
-    "review": "missing",
+    "text": "اللغة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.queueState": {
-    "text": "",
-    "review": "missing",
+    "text": "حالة قائمة الانتظار",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.redFlagState": {
-    "text": "",
-    "review": "missing",
+    "text": "دولة العلم الأحمر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.age": {
-    "text": "",
-    "review": "missing",
+    "text": "العمر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.hours": {
-    "text": "",
-    "review": "missing",
+    "text": "{hours} ساعات",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audioEvidence": {
-    "text": "",
-    "review": "missing",
+    "text": "الأدلة الصوتية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audioUnavailable": {
-    "text": "",
-    "review": "missing",
+    "text": "تشغيل الصوت غير متاح في هذا المتصفح.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audioLinkedNote": {
-    "text": "",
-    "review": "missing",
+    "text": "يظل الصوت الأصلي مرتبطًا بهذه الحالة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.showSourceEvidence": {
-    "text": "",
-    "review": "missing",
+    "text": "عرض الأدلة المصدرية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.source": {
-    "text": "",
-    "review": "missing",
+    "text": "المصدر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.originalText": {
-    "text": "",
-    "review": "missing",
+    "text": "النص الأصلي",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.notSupplied": {
-    "text": "",
-    "review": "missing",
+    "text": "غير متوفر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptSpan": {
-    "text": "",
-    "review": "missing",
+    "text": "نطاق النص",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.charactersSpan": {
-    "text": "",
-    "review": "missing",
+    "text": "الشخصيات {start}–{end}: “{text}”",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.answer": {
-    "text": "",
-    "review": "missing",
+    "text": "الإجابة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptStatus": {
-    "text": "",
-    "review": "missing",
+    "text": "نسخة {status}",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.sourceMessage": {
-    "text": "",
-    "review": "missing",
+    "text": "رسالة المصدر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segment": {
-    "text": "",
-    "review": "missing",
+    "text": "شريحة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentRange": {
-    "text": "",
-    "review": "missing",
+    "text": "{start}–{end} مللي ثانية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentFrom": {
-    "text": "",
-    "review": "missing",
+    "text": "{start} مللي ثانية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.audio": {
-    "text": "",
-    "review": "missing",
+    "text": "الصوت",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.linkedAudioAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "الأدلة الصوتية المرتبطة متاحة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.briefTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "موجز تناول تمت صياغته بواسطة الذكاء الاصطناعي",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.sourceLinkedFacts": {
-    "text": "",
-    "review": "missing",
+    "text": "الحقائق المرتبطة بالمصدر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptEvidence": {
-    "text": "",
-    "review": "missing",
+    "text": "أدلة النسخ",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.originalTranscript": {
-    "text": "",
-    "review": "missing",
+    "text": "النص الأصلي",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.transcriptNotAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "غير متوفر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.englishTranslation": {
-    "text": "",
-    "review": "missing",
+    "text": "الترجمة الانجليزية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.translationNotAvailable": {
-    "text": "",
-    "review": "missing",
+    "text": "الترجمة غير متوفرة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.unknownFields": {
-    "text": "",
-    "review": "missing",
+    "text": "حقول غير معروفة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noUnknownFields": {
-    "text": "",
-    "review": "missing",
+    "text": "لم يتم تسجيل أي حقول غير معروفة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.redFlagStateLine": {
-    "text": "",
-    "review": "missing",
+    "text": "دولة العلم الأحمر:",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.highlightSourceSegment": {
-    "text": "",
-    "review": "missing",
+    "text": "تسليط الضوء على شريحة المصدر",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noLinkedSource": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد مقطع مصدر مرتبط.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentInlineRange": {
-    "text": "",
-    "review": "missing",
+    "text": "المقطع {start}–{end} مللي ثانية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.segmentInlineFrom": {
-    "text": "",
-    "review": "missing",
+    "text": "مقطع من {start} مللي ثانية",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.playSegment": {
-    "text": "",
-    "review": "missing",
+    "text": "تشغيل المقطع الصوتي المرتبط ({start}–{stop}s)",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.stopSegment": {
-    "text": "",
-    "review": "missing",
+    "text": "إيقاف مقطع الصوت المرتبط",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.photoCandidates": {
-    "text": "",
-    "review": "missing",
+    "text": "صور المرشحين",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.ocrUnconfirmed": {
-    "text": "",
-    "review": "missing",
+    "text": "غير مؤكد، من الصورة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.ocrNote": {
-    "text": "",
-    "review": "missing",
+    "text": "يتطلب موافقة صريحة من الطبيب. لا يستخدم لإنشاء تذكير.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noPhotoCandidates": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يوجد مرشحين للصور.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.auditTimeline": {
-    "text": "",
-    "review": "missing",
+    "text": "الجدول الزمني للتدقيق",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.auditApproved": {
-    "text": "",
-    "review": "missing",
+    "text": "تمت الموافقة على الوصفة الطبية وتم إنشاء التذكير",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.auditFact": {
-    "text": "",
-    "review": "missing",
+    "text": "حقيقة {action}",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.noClinicianChanges": {
-    "text": "",
-    "review": "missing",
+    "text": "لم تسجل أي تغييرات الطبيب حتى الآن.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldMedicineName": {
-    "text": "",
-    "review": "missing",
+    "text": "الطب",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldStrength": {
-    "text": "",
-    "review": "missing",
+    "text": "القوة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldDose": {
-    "text": "",
-    "review": "missing",
+    "text": "جرعة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldFrequency": {
-    "text": "",
-    "review": "missing",
+    "text": "التردد",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldDuration": {
-    "text": "",
-    "review": "missing",
+    "text": "المدة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.fieldInstructionText": {
-    "text": "",
-    "review": "missing",
+    "text": "تعليمات",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.structuredPrescription": {
-    "text": "",
-    "review": "missing",
+    "text": "وصفة طبية منظمة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approveAndCreateReminder": {
-    "text": "",
-    "review": "missing",
+    "text": "الموافقة وإنشاء التذكير",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvedReminderCreated": {
-    "text": "",
-    "review": "missing",
+    "text": "تمت الموافقة عليه. تم إنشاء التذكير بناءً على التعليمات المعتمدة من قبل الطبيب.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.hearReportExplained": {
-    "text": "",
-    "review": "missing",
+    "text": "استمع لشرح تقريرك",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.confirmReminder": {
-    "text": "",
-    "review": "missing",
+    "text": "تأكيد التذكير",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.completeEveryField": {
-    "text": "",
-    "review": "missing",
+    "text": "أكمل كل حقل قبل الموافقة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.cancel": {
-    "text": "",
-    "review": "missing",
+    "text": "إلغاء",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.confirmApproval": {
-    "text": "",
-    "review": "missing",
+    "text": "تأكيد الموافقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvalFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "فشلت الموافقة. يرجى مراجعة الوصفة الطبية والمحاولة مرة أخرى.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvalIncomplete": {
-    "text": "",
-    "review": "missing",
+    "text": "بعض حقول الوصفات الطبية لا تزال غير مكتملة. أكمل كل حقل وقم بتأكيد كل حقل قبل الموافقة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.approvalCaseNotFound": {
-    "text": "",
-    "review": "missing",
+    "text": "لا يمكن العثور على هذه الحالة. أعد تحميل الحالة ثم حاول مرة أخرى.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderExactGranted": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة. {count} تمت جدولة التذكيرات الدقيقة.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderExactDenied": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة. {count} تمت جدولة التذكيرات الدقيقة؛ تم رفض إذن الإعلام.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderExactRequired": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة. مطلوب إذن التنبيه الدقيق؛ تظل التذكيرات متاحة داخل سانشو.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderBrowserEnabled": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة. يتم تمكين التذكيرات الخلفية داخل التطبيق والمتصفح أثناء تشغيل Sancho.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderInAppDenied": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة. تكون التذكيرات داخل التطبيق نشطة أثناء فتح Sancho؛ إذن الإعلام غير متوفر.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.reminderNativeFailed": {
-    "text": "",
-    "review": "missing",
+    "text": "موافقة. فشلت جدولة التذكير الأصلي؛ تظل التذكيرات متاحة داخل سانشو.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.backToQueue": {
-    "text": "",
-    "review": "missing",
+    "text": "العودة إلى قائمة الانتظار الطبيب",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.factReview": {
-    "text": "",
-    "review": "missing",
+    "text": "مراجعة الحقائق",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.confirmFact": {
-    "text": "",
-    "review": "missing",
+    "text": "تأكيد الحقيقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.editFact": {
-    "text": "",
-    "review": "missing",
+    "text": "تحرير الحقيقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.rejectFact": {
-    "text": "",
-    "review": "missing",
+    "text": "رفض الحقيقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.factActionsNote": {
-    "text": "",
-    "review": "missing",
+    "text": "تحافظ هذه الإجراءات على الأدلة الأصلية وتكتب حدث التدقيق.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.interoperability": {
-    "text": "",
-    "review": "missing",
+    "text": "إمكانية التشغيل البيني",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.exportFhir": {
-    "text": "",
-    "review": "missing",
+    "text": "تصدير FHIR R4",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.exportFhirNote": {
-    "text": "",
-    "review": "missing",
+    "text": "تصدير حزمة المستندات المحلية. تظهر موارد MedicationRequest فقط لمطابقة التعليمات المعتمدة من قبل الطبيب.",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.playMomentTitle": {
-    "text": "",
-    "review": "missing",
+    "text": "العب اللحظة خلف الحقيقة",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.playMoment": {
-    "text": "",
-    "review": "missing",
+    "text": "تشغيل \"{key}\" ({start}–{stop}s)",
+    "review": "machine_draft",
     "clinical": null
   },
   "clinicianCase.saveFact": {

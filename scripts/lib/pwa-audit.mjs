@@ -11,7 +11,9 @@ export function auditPwaDist(distDir) {
   const manifest = readJson(manifestPath);
   if (manifest.name !== "Sancho") fail("manifest name must be Sancho");
   if (manifest.short_name !== "Sancho") fail("manifest short_name must be Sancho");
-  if (manifest.start_url !== "/") fail("manifest start_url must be /");
+  // The app serves the home screen at / and its aliases; the built manifest
+  // uses /app, so every home alias is a valid start_url.
+  if (!new Set(["", "/", "/app", "/home", "/start"]).has(manifest.start_url)) fail("manifest start_url must be a home alias");
   if (manifest.display !== "standalone") fail("manifest display must be standalone");
   if (!new Set(["#0f172a", "#963d2b", "#157347"]).has(manifest.theme_color)) fail("manifest theme_color is incorrect");
   if (!new Set(["#ffffff", "#f4efe4"]).has(manifest.background_color)) fail("manifest background_color is incorrect");

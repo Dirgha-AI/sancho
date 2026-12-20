@@ -1,0 +1,922 @@
+{
+  "clinicianInbox.title": {
+    "text": "Boîte de réception du clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.emergency": {
+    "text": "Urgence",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.needsReview": {
+    "text": "Besoin d'un examen",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.routine": {
+    "text": "Routine",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noEmergencies": {
+    "text": "Aucune urgence.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noUnclear": {
+    "text": "Pas de cas flous.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.noRoutine": {
+    "text": "Pas de cas courants.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.playBrief": {
+    "text": "Jouez brièvement",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.openCase": {
+    "text": "Cas ouvert",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.approve": {
+    "text": "Approuver",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.playMirror": {
+    "text": "Rejouer l'approbation",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.readIt": {
+    "text": "je l'ai lu",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirm": {
+    "text": "Confirmer",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmByVoice": {
+    "text": "Confirmer vocalement",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.dispute": {
+    "text": "Marquer le fait comme étant erroné",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.parts": {
+    "text": "pièces",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.confirmed": {
+    "text": "Confirmé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.mirror.expired": {
+    "text": "Ce délai d'approbation a expiré",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.recheckOne": {
+    "text": "fait à revérifier",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.recheckMany": {
+    "text": "faits à revérifier",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.yes": {
+    "text": "Oui, c'est exact",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.changed": {
+    "text": "Quelque chose a changé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.voice": {
+    "text": "Réponse vocale",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianInbox.reask.empty": {
+    "text": "Rien à vérifier pour le moment",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.denied": {
+    "text": "Cet espace est réservé aux cliniciens.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.part": {
+    "text": "partie",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianHome.playbackError": {
+    "text": "Le mémoire n'a pas pu être lu à haute voix.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.syntheticCase": {
+    "text": "Étui synthétique · {id}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workspaceTitle": {
+    "text": "Espace de travail sur les preuves cliniques",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusNeedsReview": {
+    "text": "Nécessite un examen par un clinicien",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusApproved": {
+    "text": "Approuvé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.statusDraft": {
+    "text": "Brouillon",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.language": {
+    "text": "Langue",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.queueState": {
+    "text": "État de la file d'attente",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagState": {
+    "text": "État d’alerte",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.age": {
+    "text": "Âge",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hours": {
+    "text": "{hours} heures",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioEvidence": {
+    "text": "Preuve audio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioUnavailable": {
+    "text": "La lecture audio n'est pas disponible dans ce navigateur.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audioLinkedNote": {
+    "text": "L'audio original reste lié à cette affaire.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.showSourceEvidence": {
+    "text": "Afficher les preuves sources",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.source": {
+    "text": "Source",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalText": {
+    "text": "Texte original",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.notSupplied": {
+    "text": "Non fourni",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptSpan": {
+    "text": "Durée de la transcription",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.charactersSpan": {
+    "text": "Caractères {start}–{end} : « {text} »",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.answer": {
+    "text": "Réponse",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptStatus": {
+    "text": "transcription {status}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceMessage": {
+    "text": "Message source",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segment": {
+    "text": "Segment",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentRange": {
+    "text": "{start}–{end} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentFrom": {
+    "text": "{start} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.audio": {
+    "text": "Audio",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.linkedAudioAvailable": {
+    "text": "Preuve audio liée disponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.briefTitle": {
+    "text": "Dossier d'admission rédigé par AI",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sourceLinkedFacts": {
+    "text": "Faits liés à la source",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptEvidence": {
+    "text": "Preuve de transcription",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.originalTranscript": {
+    "text": "Transcription originale",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.transcriptNotAvailable": {
+    "text": "Non disponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.englishTranslation": {
+    "text": "Traduction anglaise",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.translationNotAvailable": {
+    "text": "Traduction non disponible",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.unknownFields": {
+    "text": "Champs inconnus",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noUnknownFields": {
+    "text": "Aucun champ inconnu enregistré.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redFlagStateLine": {
+    "text": "État d’alerte :",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.highlightSourceSegment": {
+    "text": "Mettre en surbrillance le segment source",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noLinkedSource": {
+    "text": "Aucun segment source lié.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineRange": {
+    "text": "segment {start}–{end} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.segmentInlineFrom": {
+    "text": "segment de {start} ms",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playSegment": {
+    "text": "Lire le segment audio lié ({start}–{stop}s)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.stopSegment": {
+    "text": "Arrêter le segment audio lié",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.photoCandidates": {
+    "text": "Photo candidats",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrUnconfirmed": {
+    "text": "Non confirmé, d'après photo",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.ocrNote": {
+    "text": "Nécessite l’approbation explicite du clinicien. Non utilisé pour créer un rappel.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noPhotoCandidates": {
+    "text": "Pas de photo de candidats.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditTimeline": {
+    "text": "Chronologie de l'audit",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApproved": {
+    "text": "Ordonnance approuvée et rappel créé",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditFact": {
+    "text": "Fait {action}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.noClinicianChanges": {
+    "text": "Aucun changement de clinicien n’a encore été enregistré.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldMedicineName": {
+    "text": "Médecine",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldStrength": {
+    "text": "Force",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDose": {
+    "text": "Dose",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldFrequency": {
+    "text": "Fréquence",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldDuration": {
+    "text": "Durée",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.fieldInstructionText": {
+    "text": "Instructions",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.structuredPrescription": {
+    "text": "Prescription structurée",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approveAndCreateReminder": {
+    "text": "Approuver et créer un rappel",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvedReminderCreated": {
+    "text": "Approuvé. Rappel créé à partir des instructions approuvées par le clinicien.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.hearReportExplained": {
+    "text": "Écoutez votre rapport expliqué",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmReminder": {
+    "text": "Confirmer le rappel",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.completeEveryField": {
+    "text": "Remplissez tous les champs avant d’approuver.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.cancel": {
+    "text": "Annuler",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmApproval": {
+    "text": "Confirmer l'approbation",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalFailed": {
+    "text": "L'approbation a échoué. Veuillez consulter l'ordonnance et réessayer.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalIncomplete": {
+    "text": "Certains champs de prescription sont encore incomplets. Remplissez chaque champ et confirmez chacun avant d'approuver.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.approvalCaseNotFound": {
+    "text": "Ce cas n'a pas pu être trouvé. Rechargez le dossier et réessayez.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactGranted": {
+    "text": "Approuvé. {count} rappels exacts programmés.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactDenied": {
+    "text": "Approuvé. {count} rappels exacts programmés ; l'autorisation de notification est refusée.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderExactRequired": {
+    "text": "Approuvé. Une autorisation d'alarme exacte est requise ; les rappels restent disponibles à l’intérieur de Sancho.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderBrowserEnabled": {
+    "text": "Approuvé. Les rappels en arrière-plan dans l'application et dans le navigateur sont activés pendant l'exécution de Sancho.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderInAppDenied": {
+    "text": "Approuvé. Les rappels dans l'application sont actifs lorsque Sancho est ouvert ; l'autorisation de notification n'est pas disponible.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.reminderNativeFailed": {
+    "text": "Approuvé. La planification des rappels natifs a échoué ; les rappels restent disponibles à l’intérieur de Sancho.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.backToQueue": {
+    "text": "Retour à la file d'attente des cliniciens",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factReview": {
+    "text": "Examen des faits",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.confirmFact": {
+    "text": "Confirmer le fait",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.editFact": {
+    "text": "Modifier le fait",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.rejectFact": {
+    "text": "Rejeter le fait",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factActionsNote": {
+    "text": "Ces actions préservent les preuves originales et rédigent un événement d'audit.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.interoperability": {
+    "text": "Interopérabilité",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhir": {
+    "text": "Exporter FHIR R4",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.exportFhirNote": {
+    "text": "Exporte un ensemble de documents locaux. Les ressources MedicationRequest apparaissent uniquement pour les instructions correspondantes approuvées par le clinicien.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMomentTitle": {
+    "text": "Jouez le moment derrière un fait",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.playMoment": {
+    "text": "Jouez à « {key} » ({start}–{stop}s)",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.saveFact": {
+    "text": "Save fact",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factListAria": {
+    "text": "Facts for review",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factEvidenceQuote": {
+    "text": "Evidence quote",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factEvidenceRef": {
+    "text": "Evidence reference",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapTitle": {
+    "text": "SOAP note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapTemplate": {
+    "text": "Template",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapApplyTemplate": {
+    "text": "Apply template",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSave": {
+    "text": "Save note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSaved": {
+    "text": "SOAP note saved to the audit timeline.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapEmpty": {
+    "text": "Add at least one SOAP section before saving.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSubjective": {
+    "text": "Subjective",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapObjective": {
+    "text": "Objective",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapAssessment": {
+    "text": "Assessment",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapPlan": {
+    "text": "Plan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionOrders": {
+    "text": "Orders",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLabs": {
+    "text": "Labs",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionMeds": {
+    "text": "Meds",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionNewLabel": {
+    "text": "New item",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEvidenceQuote": {
+    "text": "Evidence quote",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEvidenceRef": {
+    "text": "Evidence reference",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionAdd": {
+    "text": "Add item",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEmpty": {
+    "text": "No items yet.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLinkedEvidence": {
+    "text": "Linked evidence",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLabelRequired": {
+    "text": "Enter an item label.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.schedulingTitle": {
+    "text": "Scheduling",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleDate": {
+    "text": "Date",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleStart": {
+    "text": "Start",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleEnd": {
+    "text": "End",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleBook": {
+    "text": "Book slot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleBooked": {
+    "text": "Slot booked: {date} {start}–{end}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleConflict": {
+    "text": "That slot overlaps an existing booking.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleInvalid": {
+    "text": "Enter a valid date and time between 08:00 and 18:00.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleSavedSlot": {
+    "text": "Booked slot: {date} {start}–{end}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepTitle": {
+    "text": "Two-step approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusDraft": {
+    "text": "Draft",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusAwaiting": {
+    "text": "Awaiting second clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusApproved": {
+    "text": "Approved by two clinicians",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusCancelled": {
+    "text": "Approval cancelled",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRequest": {
+    "text": "Request approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepSecond": {
+    "text": "Second clinician sign-off",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepCancel": {
+    "text": "Cancel approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedUnsigned": {
+    "text": "A signed clinician id is required.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedNotRequested": {
+    "text": "Request approval before second sign-off.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedSameSigner": {
+    "text": "A second, different clinician must sign.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedApproved": {
+    "text": "An approved case cannot be changed.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepNote": {
+    "text": "Requires a first request and a second, different clinician sign-off before approval.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRequestSigner": {
+    "text": "Requesting clinician id",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepSecondSigner": {
+    "text": "Second clinician id",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxTitle": {
+    "text": "Role inbox",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleClinician": {
+    "text": "Clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleSupervisor": {
+    "text": "Supervisor",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxFilterLabel": {
+    "text": "Filter by role",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffToSupervisor": {
+    "text": "Hand off to supervisor",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffToClinician": {
+    "text": "Hand off to clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffDone": {
+    "text": "Handed off to {role}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxEmpty": {
+    "text": "No cases in this role inbox.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineTitle": {
+    "text": "Offline snapshot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineNote": {
+    "text": "Showing the last saved queue snapshot. Live updates are unavailable.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineEmpty": {
+    "text": "No saved snapshot available.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffSummaryTitle": {
+    "text": "Handoff summary",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffSummaryNote": {
+    "text": "Structured identifiers are redacted; names and addresses are not covered.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redactionNote": {
+    "text": "Structured identifiers only (Aadhaar, PAN, phone, email); names and addresses are not covered.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workflowTitle": {
+    "text": "Clinician workflow",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSoap": {
+    "text": "SOAP note updated",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSection": {
+    "text": "Order, lab or medicine item added",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSchedule": {
+    "text": "Schedule slot booked",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalRequested": {
+    "text": "Approval requested",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalSecond": {
+    "text": "Second clinician sign-off recorded",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalCancelled": {
+    "text": "Approval cancelled",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalRefused": {
+    "text": "Approval action refused",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditHandoff": {
+    "text": "Queue handoff recorded",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionsTitle": {
+    "text": "Orders, labs and medicines",
+    "review": "machine_draft",
+    "clinical": null
+  }
+}
