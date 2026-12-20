@@ -598,5 +598,365 @@
     "text": "டிக்டேஷன் பயன்படுத்தப்பட்டது.",
     "review": "machine_draft",
     "clinical": null
+  },
+  "clinicianCase.saveFact": {
+    "text": "Save fact",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factListAria": {
+    "text": "Facts for review",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factEvidenceQuote": {
+    "text": "Evidence quote",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.factEvidenceRef": {
+    "text": "Evidence reference",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapTitle": {
+    "text": "SOAP note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapTemplate": {
+    "text": "Template",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapApplyTemplate": {
+    "text": "Apply template",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSave": {
+    "text": "Save note",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSaved": {
+    "text": "SOAP note saved to the audit timeline.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapEmpty": {
+    "text": "Add at least one SOAP section before saving.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapSubjective": {
+    "text": "Subjective",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapObjective": {
+    "text": "Objective",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapAssessment": {
+    "text": "Assessment",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.soapPlan": {
+    "text": "Plan",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionOrders": {
+    "text": "Orders",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLabs": {
+    "text": "Labs",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionMeds": {
+    "text": "Meds",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionNewLabel": {
+    "text": "New item",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEvidenceQuote": {
+    "text": "Evidence quote",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEvidenceRef": {
+    "text": "Evidence reference",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionAdd": {
+    "text": "Add item",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionEmpty": {
+    "text": "No items yet.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLinkedEvidence": {
+    "text": "Linked evidence",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionLabelRequired": {
+    "text": "Enter an item label.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.schedulingTitle": {
+    "text": "Scheduling",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleDate": {
+    "text": "Date",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleStart": {
+    "text": "Start",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleEnd": {
+    "text": "End",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleBook": {
+    "text": "Book slot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleBooked": {
+    "text": "Slot booked: {date} {start}–{end}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleConflict": {
+    "text": "That slot overlaps an existing booking.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleInvalid": {
+    "text": "Enter a valid date and time between 08:00 and 18:00.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.scheduleSavedSlot": {
+    "text": "Booked slot: {date} {start}–{end}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepTitle": {
+    "text": "Two-step approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusDraft": {
+    "text": "Draft",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusAwaiting": {
+    "text": "Awaiting second clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusApproved": {
+    "text": "Approved by two clinicians",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepStatusCancelled": {
+    "text": "Approval cancelled",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRequest": {
+    "text": "Request approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepSecond": {
+    "text": "Second clinician sign-off",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepCancel": {
+    "text": "Cancel approval",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedUnsigned": {
+    "text": "A signed clinician id is required.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedNotRequested": {
+    "text": "Request approval before second sign-off.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedSameSigner": {
+    "text": "A second, different clinician must sign.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRefusedApproved": {
+    "text": "An approved case cannot be changed.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepNote": {
+    "text": "Requires a first request and a second, different clinician sign-off before approval.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepRequestSigner": {
+    "text": "Requesting clinician id",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.twoStepSecondSigner": {
+    "text": "Second clinician id",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxTitle": {
+    "text": "Role inbox",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleClinician": {
+    "text": "Clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleSupervisor": {
+    "text": "Supervisor",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxFilterLabel": {
+    "text": "Filter by role",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffToSupervisor": {
+    "text": "Hand off to supervisor",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffToClinician": {
+    "text": "Hand off to clinician",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffDone": {
+    "text": "Handed off to {role}",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.roleInboxEmpty": {
+    "text": "No cases in this role inbox.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineTitle": {
+    "text": "Offline snapshot",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineNote": {
+    "text": "Showing the last saved queue snapshot. Live updates are unavailable.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.offlineEmpty": {
+    "text": "No saved snapshot available.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffSummaryTitle": {
+    "text": "Handoff summary",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.handoffSummaryNote": {
+    "text": "Structured identifiers are redacted; names and addresses are not covered.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.redactionNote": {
+    "text": "Structured identifiers only (Aadhaar, PAN, phone, email); names and addresses are not covered.",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.workflowTitle": {
+    "text": "Clinician workflow",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSoap": {
+    "text": "SOAP note updated",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSection": {
+    "text": "Order, lab or medicine item added",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditSchedule": {
+    "text": "Schedule slot booked",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalRequested": {
+    "text": "Approval requested",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalSecond": {
+    "text": "Second clinician sign-off recorded",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalCancelled": {
+    "text": "Approval cancelled",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditApprovalRefused": {
+    "text": "Approval action refused",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.auditHandoff": {
+    "text": "Queue handoff recorded",
+    "review": "machine_draft",
+    "clinical": null
+  },
+  "clinicianCase.sectionsTitle": {
+    "text": "Orders, labs and medicines",
+    "review": "machine_draft",
+    "clinical": null
   }
 }

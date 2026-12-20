@@ -1,5 +1,5 @@
 import { bundledRegistry, lookupLanguage, type LanguageEntry } from "@sancho/core/language/registry";
-import { Warning } from "@phosphor-icons/react";
+import { Warning } from "../../ui/glyph";
 import type * as React from "react";
 import { useEffect } from "react";
 import { CATALOGS } from "@/i18n/catalogs";

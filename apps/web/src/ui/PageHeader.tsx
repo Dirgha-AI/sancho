@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "./glyph";
 
 export interface PageHeaderProps {
   readonly eyebrow?: string;

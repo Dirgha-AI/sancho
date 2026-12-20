@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { ArrowUpRight, CalendarCheck, Clock, DownloadSimple, Hospital, PhoneCall, X } from "@phosphor-icons/react";
+import { ArrowUpRight, CalendarCheck, Clock, DownloadSimple, Hospital, X } from "@phosphor-icons/react";
+import { PhoneCall } from "../ui/glyph";
 import { InfoTip } from "@/ui/InfoTip";
 import { playChime } from "@/ui/sound";
 import { buildGoogleCalendarUrl, downloadAppointmentIcs } from "./ics";

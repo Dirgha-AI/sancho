@@ -22,6 +22,7 @@ const PAGES = [
   { name: "reminders", page: "reminders", label: "Reminders", detail: "What is due next." },
   { name: "voiceNotes", page: "voice-notes", label: "Voice notes", detail: "Recordings kept on this device." },
   { name: "settings", page: "settings", label: "Settings", detail: "Language, text size and permissions." },
+  { name: "device", page: "device", label: "Shared phone", detail: "Lock, hand over and wipe a shared phone." },
   { name: "consent", page: "consent", label: "Permissions", detail: "Microphone, camera and cloud processing." },
   { name: "privacy", page: "privacy", label: "Privacy notice", detail: "What we collect, why, your rights and who to contact." },
   { name: "receipt", page: "receipt", label: "Verify receipt", detail: "Check a signed approval offline." },

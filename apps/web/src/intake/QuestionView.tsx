@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { bundledRegistry, type QuestionSpec } from "@sancho/core";
-import { ArrowLeft, Check, Microphone, PhoneCall, SpeakerHigh } from "@phosphor-icons/react";
+import { ArrowLeft, Check, Microphone, SpeakerHigh } from "@phosphor-icons/react";
+import { PhoneCall } from "@/ui/glyph";
 import { BigChoice } from "@/ui/BigChoice";
 import type { ChoiceValue } from "@/ui/BigChoice";
 import { Button } from "@/ui/button";

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog";
 import { useStrings } from "@/i18n/useStrings";
 import "../strings";
-import { applyFactDecision, chipFor, factBrief, linkedEvidenceView, sourceSpanFor, transcriptSegments } from "../model/facts";
+import { chipFor, factBrief, linkedEvidenceView, sourceSpanFor, transcriptSegments } from "../model/facts";
 import { redFlagStateLabel } from "../model/clinicianBrief";
 import { factPlaybackWindow, reachedEnd } from "../model/playback";
 import { approvalErrorMessage, approveCase } from "../model/approval";
@@ -34,6 +34,7 @@ import { PlaybackPanel, useCaseAudioSrc } from "./PlaybackPanel";
 import { DemoExplainerEntryButton, markExplainerDemoApproved } from "../../explainer/ExplainerScreen";
 import { routePath } from "@/ui/routes";
 import { ClinicianLayout, DEMO_CASE, QueuePage } from "./ClinicianQueue";
+import { ClinicianWorkflow } from "./ClinicianWorkflow";
 
 export { ClinicianLayout, DEMO_CASE, QueuePage };
 
@@ -430,12 +431,24 @@ export function OcrCandidates({ record }: { readonly record: CaseRecord }) {
   );
 }
 
+const WORKFLOW_AUDIT_KEYS: Readonly<Record<string, string>> = {
+  soap_note_updated: "clinicianCase.auditSoap",
+  section_item_added: "clinicianCase.auditSection",
+  schedule_booked: "clinicianCase.auditSchedule",
+  approval_requested: "clinicianCase.auditApprovalRequested",
+  approval_second_signed: "clinicianCase.auditApprovalSecond",
+  approval_cancelled: "clinicianCase.auditApprovalCancelled",
+  approval_refused: "clinicianCase.auditApprovalRefused",
+  queue_handoff: "clinicianCase.auditHandoff",
+};
+
 function auditLabel(event: AuditEvent, text: (key: string, values?: Record<string, string | number>) => string): string {
-  return event.action === "approve_instruction"
-    ? text("clinicianCase.auditApproved")
-    : event.action.startsWith("fact_")
-      ? text("clinicianCase.auditFact", { action: event.action.slice(5) })
-      : event.action;
+  if (event.action === "approve_instruction") return text("clinicianCase.auditApproved");
+  const workflowKey = WORKFLOW_AUDIT_KEYS[event.action];
+  if (workflowKey !== undefined) return text(workflowKey);
+  return event.action.startsWith("fact_")
+    ? text("clinicianCase.auditFact", { action: event.action.slice(5) })
+    : event.action;
 }
 function AuditTimeline({ events }: { readonly events: readonly AuditEvent[] }) {
   const { text } = useStrings();
@@ -598,9 +611,7 @@ export function ApproveDialog() {
 }
 export function CasePage({ record, onBack }: { readonly record: CaseRecord; readonly onBack: () => void }) {
   const { text } = useStrings();
-  const [, setVersion] = useState(0);
   const [current, setCurrent] = useState(record);
-  const firstFact = current.facts[0];
   const source: CaseSource = {
     listNeedsReview: async () => [current],
     get: async (id) => (id === current.id ? current : undefined),
@@ -608,44 +619,20 @@ export function CasePage({ record, onBack }: { readonly record: CaseRecord; read
       setCurrent(updated);
     },
   };
-  const decide = (kind: "confirm" | "reject" | "edit") => {
-    if (firstFact === undefined) return;
-    const result = applyFactDecision(current, firstFact.id, kind === "edit" ? { kind, value: "Cough (confirmed)" } : { kind }, { clinicianId: DEMO_CLINICIAN.clinicianId, now }, () => "60000000-0000-4000-8000-000000000001");
-    setCurrent(result.record);
-    setVersion((value) => value + 1);
-  };
   return (
-    <section className="grid gap-4">
-      <Button type="button" variant="outline" onClick={onBack}>
+    <section className="grid min-w-0 gap-4">
+      <Button type="button" variant="outline" className="w-fit" onClick={onBack}>
         {text("clinicianCase.backToQueue")}
       </Button>
       <CaseHeader record={current} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-start">
-        <div className="grid gap-4">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)] lg:items-start">
+        <div className="grid min-w-0 gap-4">
           <AudioEvidence record={current} />
           <PlaybackPanel record={current} />
           <BriefPanel record={current} onRecordChange={setCurrent} />
+          <ClinicianWorkflow record={current} onRecordChange={setCurrent} nowISO={now} />
         </div>
-        <aside className="grid gap-4 lg:sticky lg:top-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>{text("clinicianCase.factReview")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" disabled={firstFact === undefined} onClick={() => decide("confirm")}>
-                  {text("clinicianCase.confirmFact")}
-                </Button>
-                <Button type="button" disabled={firstFact === undefined} onClick={() => decide("edit")}>
-                  {text("clinicianCase.editFact")}
-                </Button>
-                <Button type="button" variant="outline" disabled={firstFact === undefined} onClick={() => decide("reject")}>
-                  {text("clinicianCase.rejectFact")}
-                </Button>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">{text("clinicianCase.factActionsNote")}</p>
-            </CardContent>
-          </Card>
+        <aside className="grid min-w-0 gap-4 lg:sticky lg:top-4">
           <PrescriptionForm record={current} source={source} onApproved={setCurrent} />
           <Card>
             <CardHeader>
