@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **E06 touch-target e2e check tolerates sub-pixel layout rounding.** A correct
+  56px control can measure 55.99993896484375 in Chromium; the spec now allows
+  0.05px around the 56px contract, so a real 55px regression still fails.
+
+
 ### Added
 
 - **Voice UX completion (SA3 slice):** hold-to-talk control with a tap mirror
