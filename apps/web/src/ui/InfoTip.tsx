@@ -1,4 +1,4 @@
-import { Question } from "@phosphor-icons/react";
+import { Question } from "./glyph";
 import { useEffect, useId, useRef, useState } from "react";
 
 export function InfoTip({

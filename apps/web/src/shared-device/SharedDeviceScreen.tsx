@@ -14,8 +14,8 @@ import { routePath } from "../ui/routes";
 import { openLocalStore } from "../store/local";
 import { downloadZip } from "../export/export";
 import { appendSharedDeviceAudit, type StorageLike } from "./audit";
+import { LockedScreen } from "./LockedScreen";
 import {
-  handoverSharedDevice,
   lockSharedDevice,
   readSharedDeviceState,
   startSharedDevice,
@@ -31,96 +31,6 @@ export interface SharedDeviceScreenProps {
 
 function nowDefault(): string {
   return new Date().toISOString();
-}
-
-/** Locked-state view: shows no previous patient data, only the handover form. */
-export function LockedDeviceScreen({
-  state,
-  storage,
-  nowISO,
-  onState,
-}: {
-  readonly state: SharedDeviceState;
-  readonly storage: StorageLike | undefined;
-  readonly nowISO: () => string;
-  readonly onState: (next: SharedDeviceState) => void;
-}): React.JSX.Element {
-  const { language } = useStrings();
-  const isHindi = language.bcp47 === "hi" || language.bcp47 === "hi-Latn";
-  const [nextCode, setNextCode] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  const handover = () => {
-    const code = nextCode.trim();
-    if (code === "") {
-      setError(isHindi ? "अगले मरीज़ का कोड डालें।" : "Enter the next patient's code.");
-      return;
-    }
-    const nextSubjectId = subjectRefForCode(code);
-    const atISO = nowISO();
-    const result = handoverSharedDevice({ storage, nextSubjectId, nowISO: atISO });
-    if (!result.ok) {
-      setError(isHindi ? "हैंडओवर नहीं हो सका। पहले फ़ोन लॉक करें।" : "Handover failed. Lock the phone first.");
-      return;
-    }
-    appendSharedDeviceAudit(storage, {
-      action: "handover_completed",
-      actorRef: nextSubjectId,
-      atISO,
-      metadata: {
-        previous_subject_cleared: true,
-        locked: true,
-        epoch: result.state.session.epoch,
-      },
-    });
-    setError("");
-    setMessage(isHindi ? "अगला मरीज़ तैयार है। पिछले मरीज़ का डेटा छिपा हुआ है।" : "Next patient is ready. The previous patient's data stays hidden.");
-    setNextCode("");
-    onState(result.state);
-  };
-
-  return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6" aria-labelledby="device-locked-heading">
-      <header className="grid gap-2">
-        <h1 id="device-locked-heading" className="text-3xl font-semibold">
-          {isHindi ? "यह फ़ोन लॉक है" : "This phone is locked"}
-        </h1>
-        <p role="status" className="text-base text-muted-foreground">
-          {isHindi
-            ? "पिछले मरीज़ का डेटा छिपा हुआ है। अगले मरीज़ को फ़ोन देने के लिए उनका कोड डालें।"
-            : "The previous patient's records are hidden. Enter the next patient's code to hand over this phone."}
-        </p>
-      </header>
-
-      <section aria-labelledby="handover-heading" className="grid gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <h2 id="handover-heading" className="text-xl font-semibold">
-          {isHindi ? "अगले मरीज़ को फ़ोन दें" : "Hand over to the next patient"}
-        </h2>
-        <label htmlFor="next-patient-code" className="grid gap-1 text-base font-medium">
-          <span>{isHindi ? "अगले मरीज़ का कोड (नाम नहीं)" : "Next patient code (not a name)"}</span>
-          <input
-            id="next-patient-code"
-            value={nextCode}
-            onChange={(event) => setNextCode(event.target.value)}
-            autoComplete="off"
-            className="min-h-14 rounded-lg border border-input bg-background px-3 text-base"
-          />
-        </label>
-        {error !== "" ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-        <Button onClick={handover} className="w-full sm:w-fit">
-          {isHindi ? "अगले मरीज़ को फ़ोन दें" : "Hand over to next patient"}
-        </Button>
-        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{message}</p>
-      </section>
-
-      <p className="text-sm text-muted-foreground">
-        <Link href={routePath("settings")} className="font-medium text-primary underline-offset-4 hover:underline">
-          {isHindi ? "सेटिंग्स पर वापस जाएँ" : "Back to settings"}
-        </Link>
-      </p>
-    </main>
-  );
 }
 
 export function SharedDeviceScreen({ storage = browserStorage(), nowISO = nowDefault }: SharedDeviceScreenProps): React.JSX.Element {
@@ -147,7 +57,14 @@ export function SharedDeviceScreen({ storage = browserStorage(), nowISO = nowDef
   const [minorStatus, setMinorStatus] = useState("");
 
   if (state !== null && state.session.locked) {
-    return <LockedDeviceScreen state={state} storage={storage} nowISO={nowISO} onState={setState} />;
+    return (
+      <LockedScreen
+        variant="locked"
+        storage={storage}
+        nowISO={nowISO}
+        onResolved={() => setState(readSharedDeviceState(storage))}
+      />
+    );
   }
 
   const start = () => {

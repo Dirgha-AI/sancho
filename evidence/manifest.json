@@ -44,6 +44,12 @@
       "sha256": "bf2da89ea52579bd9f9e5e3f222503cd6e9a3db4874e4b5d63e1dcb547a5a2d8"
     },
     {
+      "path": "deploy/db/audit-ledger.sql",
+      "category": "deployment",
+      "bytes": 2591,
+      "sha256": "acbaf1b9195d9796ff76bfead98a49892e2745b8259770d354e71e39f59f42dc"
+    },
+    {
       "path": "deploy/db/deletion-requests.sql",
       "category": "deployment",
       "bytes": 5239,
@@ -110,10 +116,22 @@
       "sha256": "b6e3a46b5cfbb2a35cb844e263968bb5b1b25c60304450c737d1a9abc93258d8"
     },
     {
+      "path": "docs/CDS-HOOKS.md",
+      "category": "docs",
+      "bytes": 12196,
+      "sha256": "15c556a587d8d581d994170111f3cbf05bf02f7c9c404f3de3d08fe18393559e"
+    },
+    {
       "path": "docs/CLINICAL-REVIEW.md",
       "category": "docs",
       "bytes": 7229,
       "sha256": "dd3e11a0dab4044961b812bae5c92fce9aac5a2efd8fff1cac6cc8b79088d48a"
+    },
+    {
+      "path": "docs/CLINICIAN-WORKFLOW.md",
+      "category": "docs",
+      "bytes": 5915,
+      "sha256": "3863c1a3d4141ebc4b9d9d590953643663f636528d24deb3afcac78e7d8bea88"
     },
     {
       "path": "docs/COMPLIANCE.md",
@@ -190,8 +208,8 @@
     {
       "path": "docs/api/OPENAPI.md",
       "category": "docs",
-      "bytes": 35970,
-      "sha256": "e1bab53c944c9054fbb893259fe2c5db41bc7f303e1bc8f9c473d1eac37f7a0f"
+      "bytes": 38225,
+      "sha256": "4ff1e35e2be3f7387bc8fd9a72cbade0a2a553efc5e6b5cd4d0f61231857bed6"
     },
     {
       "path": "docs/decisions/0001-governance-boundary.md",
@@ -214,8 +232,8 @@
     {
       "path": "docs/i18n-coverage.md",
       "category": "docs",
-      "bytes": 7651,
-      "sha256": "ac979528379d809d47659df16ce8418add809c0cbb16878a5b94acf186f71485"
+      "bytes": 7657,
+      "sha256": "45cff08154a3dd22eb5612cd8049e8e4e12422c9fef92da783d8b524b5dce1fe"
     },
     {
       "path": "docs/licences.md",
@@ -483,8 +501,8 @@
     }
   ],
   "totals": {
-    "files": 80,
-    "bytes": 619197
+    "files": 83,
+    "bytes": 642160
   },
-  "digest": "cf8fcdb569ecfe537968d00a6f639d7b17c17216d628ca1f30d4e5c2c89b2cc0"
+  "digest": "e00b126edc40546e9440f4678b52dea18652ec287d7b00080bd946745ca92403"
 }

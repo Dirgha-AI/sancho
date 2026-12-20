@@ -1,10 +1,5 @@
-import {
-  CheckCircle,
-  Clock,
-  Warning,
-  WifiSlash,
-  type Icon,
-} from "@phosphor-icons/react";
+import type { ComponentType } from "react";
+import { CheckCircle, Clock, Warning, WifiSlash, type GlyphProps } from "@/ui/glyph";
 import type * as React from "react";
 import { cn } from "@/ui/utils";
 
@@ -17,7 +12,7 @@ export interface StatusBannerProps {
   readonly message: string;
 }
 
-const ICONS: Readonly<Record<BannerState, Icon>> = {
+const ICONS: Readonly<Record<BannerState, ComponentType<GlyphProps>>> = {
   offline: WifiSlash,
   pending: Clock,
   sent: CheckCircle,
