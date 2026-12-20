@@ -128,6 +128,12 @@
       "sha256": "dd3e11a0dab4044961b812bae5c92fce9aac5a2efd8fff1cac6cc8b79088d48a"
     },
     {
+      "path": "docs/CLINICIAN-WORKFLOW.md",
+      "category": "docs",
+      "bytes": 5915,
+      "sha256": "3863c1a3d4141ebc4b9d9d590953643663f636528d24deb3afcac78e7d8bea88"
+    },
+    {
       "path": "docs/COMPLIANCE.md",
       "category": "docs",
       "bytes": 10556,
@@ -220,8 +226,8 @@
     {
       "path": "docs/i18n-coverage.md",
       "category": "docs",
-      "bytes": 7651,
-      "sha256": "ac979528379d809d47659df16ce8418add809c0cbb16878a5b94acf186f71485"
+      "bytes": 7657,
+      "sha256": "45cff08154a3dd22eb5612cd8049e8e4e12422c9fef92da783d8b524b5dce1fe"
     },
     {
       "path": "docs/licences.md",
@@ -489,8 +495,8 @@
     }
   ],
   "totals": {
-    "files": 81,
-    "bytes": 630374
+    "files": 82,
+    "bytes": 636295
   },
-  "digest": "116f3f27a6323a84c15c379e3574d928f5b7156433a214b2483b198a94efac33"
+  "digest": "dd56218f9f77458543c40f6eb8ada1b0e5dcd916586f625cb804b7d2e2d7e018"
 }

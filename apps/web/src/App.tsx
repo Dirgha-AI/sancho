@@ -8,7 +8,6 @@ import { NotFound } from "./ui/NotFound";
 import { canonicalPath, matchRoute, type RouteName } from "./ui/routes";
 import { DYNAMIC_SCREENS, ROUTE_SCREENS } from "./ui/screens";
 import { NavigationContext } from "./ui/router";
-import { UpdatePrompt } from "./pwa/UpdatePrompt";
 
 const GALLERY_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DESIGN_GALLERY === "true";
 const DesignGallery = GALLERY_ENABLED ? lazy(() => import("./routes/design/DesignGallery")) : null;
@@ -18,6 +17,8 @@ const DesignGallery = GALLERY_ENABLED ? lazy(() => import("./routes/design/Desig
  * first paint instead of holding the initial route over the size budget.
  */
 const ReminderHost = lazy(() => import("./reminders/ReminderHost").then((m) => ({ default: m.ReminderHost })));
+/** The update banner only appears after a service-worker update event, so it loads after first paint. */
+const UpdatePrompt = lazy(() => import("./pwa/UpdatePrompt").then((m) => ({ default: m.UpdatePrompt })));
 /** Flows that own the whole viewport, so the desktop header steps out of the way (the mobile bottom nav still renders after the content). */
 const IMMERSIVE: ReadonlySet<RouteName> = new Set<RouteName>(["intake", "chat", "consult", "emergency", "consent"]);
 
@@ -52,7 +53,9 @@ export function App() {
     <NavigationContext.Provider value={navigate}>
       <AppShell pathname={canonicalPath(pathname)} hideNav={route !== null && IMMERSIVE.has(route.name)}>
         {route?.name !== "emergency" ? <Suspense fallback={null}><ReminderHost /></Suspense> : null}
-        <UpdatePrompt />
+        <Suspense fallback={null}>
+          <UpdatePrompt />
+        </Suspense>
         {content}
       </AppShell>
     </NavigationContext.Provider>
