@@ -1,0 +1,36 @@
+export {
+  RULE_OVERRIDE_REASON_CODES,
+  RULE_SCHEMA_VERSION,
+  ORDER_SELECT_SIGNAL_KEYS,
+  PATIENT_VIEW_SIGNAL_KEYS,
+  ExplainableRule,
+  RuleCitation,
+  RuleDerivationGraph,
+  RuleHook,
+  RuleNode,
+  RuleOverrideReasonCode,
+  RulePredicate,
+  RuleSeverity,
+  RuleSetSchema,
+  bundledRuleSet,
+  loadRuleSet,
+  type OrderSelectSignalKey,
+  type RuleSet,
+} from "./schema.js";
+export {
+  canonicalJson,
+  digestValue,
+  sha256Hex,
+} from "./fingerprint.js";
+export {
+  evaluateRules,
+  ruleFingerprint,
+  ruleSetFingerprint,
+  type OrderSelectSignals,
+  type PatientViewSignals,
+  type RuleEvaluationContext,
+  type RuleEvaluationResult,
+  type RuleNodeValue,
+  type RuleTrace,
+  type RuleTraceNode,
+} from "./evaluate.js";

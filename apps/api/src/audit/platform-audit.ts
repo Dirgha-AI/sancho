@@ -73,7 +73,11 @@ export type PlatformAuditAction =
   | "family_grant_revoked"
   | "family_grant_revoke_all"
   | "family_optin_changed"
-  | "family_projection_shown";
+  | "family_projection_shown"
+  // SA11: CDS Hooks invocations, clinician overrides and FHIR audit export.
+  | "cds_hook_invoked"
+  | "cds_override_recorded"
+  | "audit_exported";
 
 export interface PlatformAuditEvent {
   /** Server-minted event id (`createAuditId`), never client-supplied. */

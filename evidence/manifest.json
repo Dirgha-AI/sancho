@@ -44,6 +44,12 @@
       "sha256": "bf2da89ea52579bd9f9e5e3f222503cd6e9a3db4874e4b5d63e1dcb547a5a2d8"
     },
     {
+      "path": "deploy/db/audit-ledger.sql",
+      "category": "deployment",
+      "bytes": 2591,
+      "sha256": "acbaf1b9195d9796ff76bfead98a49892e2745b8259770d354e71e39f59f42dc"
+    },
+    {
       "path": "deploy/db/deletion-requests.sql",
       "category": "deployment",
       "bytes": 5239,
@@ -108,6 +114,12 @@
       "category": "docs",
       "bytes": 65395,
       "sha256": "b6e3a46b5cfbb2a35cb844e263968bb5b1b25c60304450c737d1a9abc93258d8"
+    },
+    {
+      "path": "docs/CDS-HOOKS.md",
+      "category": "docs",
+      "bytes": 12196,
+      "sha256": "15c556a587d8d581d994170111f3cbf05bf02f7c9c404f3de3d08fe18393559e"
     },
     {
       "path": "docs/CLINICAL-REVIEW.md",
@@ -190,8 +202,8 @@
     {
       "path": "docs/api/OPENAPI.md",
       "category": "docs",
-      "bytes": 35970,
-      "sha256": "e1bab53c944c9054fbb893259fe2c5db41bc7f303e1bc8f9c473d1eac37f7a0f"
+      "bytes": 38225,
+      "sha256": "4ff1e35e2be3f7387bc8fd9a72cbade0a2a553efc5e6b5cd4d0f61231857bed6"
     },
     {
       "path": "docs/decisions/0001-governance-boundary.md",
@@ -483,8 +495,8 @@
     }
   ],
   "totals": {
-    "files": 80,
-    "bytes": 619253
+    "files": 82,
+    "bytes": 636295
   },
-  "digest": "89b8af69a9f15a42f715a519afa80bd9930162691aa5aff77e28158364a3e9a6"
+  "digest": "dd56218f9f77458543c40f6eb8ada1b0e5dcd916586f625cb804b7d2e2d7e018"
 }
