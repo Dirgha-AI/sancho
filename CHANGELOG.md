@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- **Drift gate workflow.** `.github/workflows/drift-gate.yml` calls the org-wide reusable gate (`Dirgha-AI/.github/.github/workflows/drift-gate.yml@main`) on every pull request and push to `main`; it fails on version, manifest, naming and doc drift for this repository.
+- **Drift gate workflow.** `.github/workflows/drift-gate.yml` calls the org-wide reusable gate (`Dirgha-AI/.github/.github/workflows/drift-gate.yml`, pinned to a commit SHA) on every pull request and push to `main`; it fails on version, manifest, naming and doc drift for this repository.
 
 ### Security
 - **GitHub Actions pinned to commit SHAs.** Every `uses:` in `.github/workflows/android-emulator.yml`, `.github/workflows/docker-smoke.yml` and `.gitea/workflows/ci.yml` is pinned to a full 40-hex commit SHA (14 references). Regression test: `tests/workflow-pins.test.ts`.
