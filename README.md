@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="assets/banner.png" alt="Dirgha Health clinician-controlled intake, safety screening, and care summaries" width="100%">
 
 # Dirgha Health (sancho)
 
