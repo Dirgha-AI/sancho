@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+- **GitHub Actions pinned to commit SHAs.** Every `uses:` in `.github/workflows/android-emulator.yml`, `.github/workflows/docker-smoke.yml` and `.gitea/workflows/ci.yml` is pinned to a full 40-hex commit SHA (14 references). Regression test: `tests/workflow-pins.test.ts`.
+
 ### Fixed
 
 - **E06 touch-target e2e check tolerates sub-pixel layout rounding.** A correct
