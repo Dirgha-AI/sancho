@@ -504,11 +504,17 @@
       "category": "tests",
       "bytes": 3104,
       "sha256": "f835766eea783cae9777f1abeb08d7c19d3a85d8bc0d6a4b6617fc30bc4de07a"
+    },
+    {
+      "path": "tests/workflow-pins.test.ts",
+      "category": "tests",
+      "bytes": 1190,
+      "sha256": "dfb53f1ca81b87f1c245662df57d0bd86c8298d765d0827e8c97711614a81358"
     }
   ],
   "totals": {
-    "files": 84,
-    "bytes": 648807
+    "files": 85,
+    "bytes": 649997
   },
-  "digest": "764e76b8fcb4940280e263054975cea9fd6df6d7a2bd47201310d9fc55472daf"
+  "digest": "0ece7842a33fe46cdad2aad65ff94cf4d3e50778ceda41f361d6090087f2b66a"
 }
