@@ -16,8 +16,8 @@
     {
       "path": "README.md",
       "category": "docs",
-      "bytes": 4393,
-      "sha256": "455cf2354dc51651dd7ca7b32310d6b7df397819a069d583df9eae17088a978a"
+      "bytes": 4262,
+      "sha256": "0dc460590154c4aba558f0d786ce8d5205d61aed7dff1e7e86453d1030357ea1"
     },
     {
       "path": "SECURITY.md",
@@ -514,7 +514,7 @@
   ],
   "totals": {
     "files": 85,
-    "bytes": 649997
+    "bytes": 649866
   },
-  "digest": "060d26917b9c1c639cf4e72c344fc15a230d0920daeac4a791cebd1f76cdc780"
+  "digest": "42e1333aab50cb108f9965d9e8d4ba6ca3366d968a6715d5bec360e1d9df9ae4"
 }
