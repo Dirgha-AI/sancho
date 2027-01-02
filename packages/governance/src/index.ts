@@ -100,3 +100,10 @@ export {
   type LokahiWasmGate,
   type LokahiWasmToolDecision,
 } from "./lokahi-wasm.js";
+export {
+  APPROVAL_RECORD_SCHEMA_FILE,
+  APPROVAL_RECORD_SCHEMA_ID,
+  approvalRecordFromSignedReceipt,
+  approvalRecordViolations,
+  type ApprovalRecordContext,
+} from "./approval-record.js";
