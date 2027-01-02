@@ -11,7 +11,25 @@
  * the same ones the browser verifier and the Python crew use.
  */
 
-import { SignedReceipt, payloadHash, verifyReceipt } from "@sancho/governance";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  APPROVAL_RECORD_SCHEMA_FILE,
+  SignedReceipt,
+  approvalRecordFromSignedReceipt,
+  approvalRecordViolations,
+  payloadHash,
+  verifyReceipt,
+} from "@sancho/governance";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+let approvalRecordSchema: Record<string, unknown> | null = null;
+
+function sharedApprovalRecordSchema(): Record<string, unknown> {
+  approvalRecordSchema ??= JSON.parse(readFileSync(join(REPO_ROOT, APPROVAL_RECORD_SCHEMA_FILE), "utf8")) as Record<string, unknown>;
+  return approvalRecordSchema;
+}
 
 export function approvalSignatureValid(
   signature: unknown,
@@ -26,11 +44,19 @@ export function approvalSignatureValid(
     return false;
   }
   const signed = parsed.data;
+  const payloadDigest = payloadHash(payload);
+  const record = approvalRecordFromSignedReceipt(signed, {
+    workspaceId: "sancho",
+    target: signed.receipt.action,
+    summary: `${signed.receipt.actor.id} approves ${signed.receipt.action}`,
+    inputDigest: payloadDigest,
+  });
   return (
     trustedPublicKeys.includes(signed.publicKey) &&
     signed.receipt.action === "approve_instruction" &&
     signed.receipt.actor.type === "clinician" &&
-    signed.receipt.payloadHash === payloadHash(payload) &&
-    verifyReceipt(signed)
+    signed.receipt.payloadHash === payloadDigest &&
+    verifyReceipt(signed) &&
+    approvalRecordViolations(record, sharedApprovalRecordSchema()).length === 0
   );
 }
