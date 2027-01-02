@@ -68,8 +68,9 @@ describe("dirgha.approval-record/v1 adapter", () => {
     expect(approvalRecordViolations(withoutAction, schema)).toContain("approval.action is required");
     expect(approvalRecordViolations({ ...record, kind: "teleport" }, schema).length).toBeGreaterThan(0);
     expect(approvalRecordViolations({ ...record, riskLevel: "extreme" }, schema).length).toBeGreaterThan(0);
-    expect(
-      approvalRecordViolations({ ...record, action: { ...(action as object), inputDigest: undefined } }, schema),
-    ).toContain("approval.action.inputDigest is required");
+    const { inputDigest: _dropped, ...withoutDigest } = action as Record<string, unknown>;
+    expect(approvalRecordViolations({ ...record, action: withoutDigest }, schema)).toContain(
+      "approval.action.inputDigest is required",
+    );
   });
 });
