@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   APPROVAL_RECORD_SCHEMA_FILE,
@@ -9,7 +9,9 @@ import {
 } from "../src/approval-record.js";
 import type { SignedReceipt } from "../src/receipt.js";
 
-const schema = JSON.parse(readFileSync(join(process.cwd(), APPROVAL_RECORD_SCHEMA_FILE), "utf8")) as Record<string, unknown>;
+const schema = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../schema/approval-record.schema.json", import.meta.url)), "utf8"),
+) as Record<string, unknown>;
 
 const SIGNED: SignedReceipt = {
   receipt: {
